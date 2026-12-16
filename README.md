@@ -83,7 +83,19 @@ npm run coverage       # rapport de couverture dans coverage/
 
 Les tests sont à côté du code qu'ils vérifient (`snooker.js` → `snooker.test.js`). Ils couvrent la logique des jeux (`lib/games/`), les stats, les stores, le registre des jeux et la cohérence FR/EN des traductions. Ils décrivent le comportement **actuel** de l'appli : si un test casse après une modification, c'est soit une régression, soit un changement de règle voulu (et dans ce cas on met le test à jour).
 
-La CI lance les tests avant chaque build : un test rouge bloque le déploiement.
+#### Tests de bout en bout (Playwright)
+
+```bash
+npm run test:e2e                 # build + lance tous les scénarios dans Chromium
+npx playwright test snooker      # un seul fichier
+npx playwright test --ui         # mode interactif, pour voir ce qui se passe
+```
+
+Les scénarios sont dans `e2e/` : ils pilotent un vrai navigateur sur le site buildé (sous `/pool_party/`, comme en production) et jouent des parties complètes — setup, coups, fautes, annulation, victoire, mode match — puis vérifient l'écran et ce qui a été enregistré (historique, profils, progression). L'aléatoire est rendu déterministe (graine fixe) dans `e2e/fixtures.js`.
+
+Ce sont eux qui protègent les pages `.svelte` pendant une refonte, là où les tests unitaires protègent la logique de `lib/`.
+
+La CI lance les tests unitaires avant le build, puis les tests de bout en bout sur le build : un test rouge bloque le déploiement (le rapport Playwright est alors téléchargeable dans les artefacts du job).
 
 ---
 

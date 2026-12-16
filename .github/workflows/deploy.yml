@@ -39,6 +39,22 @@ jobs:
         env:
           NODE_ENV: production
 
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+        working-directory: sveltekit
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+        working-directory: sveltekit
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: sveltekit/playwright-report
+          retention-days: 7
+
       - uses: actions/configure-pages@v4
 
       - uses: actions/upload-pages-artifact@v3

@@ -1,0 +1,63 @@
+import { test, expect, history, btn, addGuests, undoBtn } from './fixtures.js';
+
+const ball = (page, n) => btn(page, `Bille ${n}`);
+const pocket = async (page, ...balls) => { for (const n of balls) await ball(page, n).click(); };
+
+test('3 joueurs : faute avec choix des billes, élimination, fin de partie', async ({ page }) => {
+  await page.goto('cutthroat');
+  await btn(page, 'Suivant →').click();
+  await addGuests(page, ['Alice', 'Bob', 'Carl']);
+  await btn(page, 'Suivant →').click();
+  // Répartition : Alice 1-5, Bob 6-10, Carl 11-15 ; coins : 11, 6, 1
+  await expect(page.getByText('Formation du triangle')).toBeVisible();
+  await btn(page, '🎱 Lancer la partie !').click();
+
+  await pocket(page, 1, 2, 6);
+  await expect(ball(page, 2)).toBeDisabled();
+
+  // Faute de Carl : une bille remise en jeu pour chaque adversaire
+  await btn(page, '⚠️ Faute').click();
+  await page.getByRole('dialog').getByRole('button', { name: /Carl/ }).click();
+  const pick = page.getByRole('dialog');
+  await expect(pick.getByRole('heading')).toHaveText('Faute de Carl');
+  await expect(pick.getByRole('button', { name: 'Valider' })).toBeDisabled();
+  await pick.getByRole('button', { name: 'Bille 2', exact: true }).click();
+  await pick.getByRole('button', { name: 'Bille 6', exact: true }).click();
+  await pick.getByRole('button', { name: 'Valider' }).click();
+  // récapitulatif de la faute
+  const recap = page.getByRole('dialog');
+  await expect(recap).toContainText('Remise en jeu des billes');
+  await expect(recap).toContainText('Alice');
+  await expect(recap).toContainText('Bob');
+  await recap.getByRole('button', { name: 'OK' }).click();
+  await expect(recap).toBeHidden();
+  await expect(ball(page, 2)).toBeEnabled();
+  await expect(ball(page, 6)).toBeEnabled();
+  await expect(ball(page, 1)).toBeDisabled();
+
+  await undoBtn(page).click();
+  await expect(ball(page, 2)).toBeDisabled();
+  await expect(ball(page, 6)).toBeDisabled();
+
+  await pocket(page, 3, 4, 5);
+  await expect(page.getByText('Éliminé', { exact: false }).first()).toBeVisible();
+  await pocket(page, 7, 8, 9, 11, 12, 13, 14);
+  // Bob et Carl n'ont plus qu'une bille : la faute est désactivée
+  await expect(btn(page, '⚠️ Faute')).toBeDisabled();
+
+  await pocket(page, 10);
+  await expect(page.getByRole('dialog')).toContainText('Carl');
+  const [e] = await history(page);
+  expect(e).toMatchObject({ gameId: 'cutthroat', winners: ['Carl'] });
+});
+
+test('2 joueurs : la 8 est retirée', async ({ page }) => {
+  await page.goto('cutthroat');
+  await btn(page, '−').click();
+  await btn(page, 'Suivant →').click();
+  await btn(page, 'Suivant →').click();
+  await btn(page, '🎱 Lancer la partie !').click();
+  await expect(ball(page, 7)).toBeVisible();
+  await expect(ball(page, 8)).toHaveCount(0);
+  await expect(ball(page, 9)).toBeVisible();
+});

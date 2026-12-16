@@ -1,0 +1,173 @@
+// Pages hors jeu : accueil, joueurs, statistiques, réglages.
+import { test, expect, history, btn, switchAfter } from './fixtures.js';
+
+const ALL_GAMES = ['Killer', 'Cutthroat', 'Chicago', 'Pool', '9 Ball', '10 Ball', '14-1',
+  'Blackball', 'Carambole', 'Casin', '5-Ball', 'Snooker', 'RDS'];
+
+const gameLinks = page => page.getByRole('link', { name: /^Jouer à / });
+const visibleGames = async page =>
+  (await gameLinks(page).allInnerTexts()).map(t => t.split('\n')[0].trim());
+/** Attend que la liste des jeux affichés soit celle attendue (le rendu est asynchrone). */
+const expectGames = (page, expected) => expect.poll(() => visibleGames(page)).toEqual(expected);
+
+async function createProfiles(page, names) {
+  await page.goto('players');
+  for (const n of names) {
+    await page.getByRole('textbox', { name: 'Nom du joueur' }).fill(n);
+    await btn(page, 'Créer').click();
+  }
+}
+
+test.describe('accueil', () => {
+  test('tous les jeux, par catégorie, et navigation vers un jeu', async ({ page }) => {
+    await page.goto('');
+    await expectGames(page, ALL_GAMES);
+    for (const cat of ['Billard américain', 'Billard anglais', 'Billard français', 'Snooker', 'Entraînement']) {
+      await expect(page.getByText(cat, { exact: true }).first()).toBeVisible();
+    }
+    await page.getByRole('link', { name: 'Jouer à Casin' }).click();
+    await expect(page).toHaveURL(/\/pool_party\/casin$/);
+    await expect(page.getByRole('heading', { name: 'Casin' })).toBeVisible();
+  });
+
+  test('filtres : nombre de joueurs et type de table', async ({ page }) => {
+    await page.goto('');
+    await btn(page, 'Filtres').click();
+    await btn(page, '+').click(); // 1 joueur
+    await expectGames(page, ['RDS']);
+    await btn(page, '+').click();
+    await btn(page, '+').click(); // 3 joueurs
+    await expectGames(page, ALL_GAMES.filter(g => !['Chicago', 'RDS'].includes(g)));
+
+    await btn(page, 'Tout afficher').click();
+    await btn(page, 'Filtres').click();
+    await btn(page, 'Anglais').click();
+    await btn(page, 'Voir les jeux').click();
+    await expectGames(page, ['Killer', 'Blackball']);
+
+    await btn(page, 'Filtres').click();
+    await btn(page, 'Tout afficher').click();
+    await expectGames(page, ALL_GAMES);
+  });
+
+  test('favoris : épinglés en haut, conservés au rechargement', async ({ page }) => {
+    await page.goto('');
+    const snookerCard = page.getByRole('link', { name: 'Jouer à Snooker' }).locator('..');
+    await snookerCard.getByRole('button', { name: 'Ajouter aux favoris' }).click();
+    await expect(page.getByText('Favoris', { exact: true })).toBeVisible();
+    const withFav = ['Snooker', ...ALL_GAMES.filter(g => g !== 'Snooker')];
+    await expectGames(page, withFav);
+    await page.reload();
+    await expectGames(page, withFav);
+    await page.getByRole('button', { name: 'Retirer des favoris' }).click();
+    await expectGames(page, ALL_GAMES);
+  });
+
+  test('règles d’un jeu depuis l’accueil', async ({ page }) => {
+    await page.goto('');
+    const card = page.getByRole('link', { name: 'Jouer à Chicago' }).locator('..');
+    await card.getByRole('button', { name: 'Règles' }).click();
+    await expect(page.getByText(/61/).last()).toBeVisible();
+  });
+});
+
+test.describe('joueurs', () => {
+  test('créer, renommer, refuser un doublon, supprimer (l’historique est délié)', async ({ page }) => {
+    await createProfiles(page, ['Alice', 'Bob']);
+    await expect(page.getByText('Profils (2)')).toBeVisible();
+
+    // jouer une partie avec le profil Alice
+    await page.goto('pool');
+    await page.getByPlaceholder('Rechercher ou saisir un nom…').first().click();
+    await page.getByRole('button', { name: /Alice/ }).first().click();
+    const guest = page.getByPlaceholder('Rechercher ou saisir un nom…').first();
+    await guest.fill('Zoé');
+    await guest.press('Enter');
+    await switchAfter(page, 'Ordre aléatoire').click();
+    await btn(page, '🎱 Lancer la partie !').click();
+    await btn(page, '🏆 Alice').click();
+    let [e] = await history(page);
+    expect(e.players[0].name).toBe('Alice');
+    expect(e.players[0].profileId).toEqual(expect.any(String));
+    expect(e.players[1]).toEqual({ name: 'Zoé', profileId: null });
+
+    // renommer
+    await page.goto('players');
+    await btn(page, '✏️').first().click();
+    await page.getByRole('textbox').nth(1).fill('Alicia');
+    await btn(page, '✓').click();
+    await expect(btn(page, 'Alicia')).toBeVisible();
+
+    // doublon ignoré (insensible à la casse)
+    await page.getByRole('textbox', { name: 'Nom du joueur' }).fill('bob');
+    await btn(page, 'Créer').click();
+    await expect(page.getByText('Profils (2)')).toBeVisible();
+
+    // supprimer
+    await btn(page, '🗑️').first().click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click();
+    await expect(page.getByText('Profils (1)')).toBeVisible();
+    [e] = await history(page);
+    expect(e.players[0]).toEqual({ name: 'Alice', profileId: null });
+  });
+});
+
+test.describe('statistiques', () => {
+  test('classement et fiche joueur après une partie', async ({ page }) => {
+    await createProfiles(page, ['Alice', 'Bob']);
+    await page.goto('nineball');
+    for (const name of ['Alice', 'Bob']) {
+      await page.getByPlaceholder('Rechercher ou saisir un nom…').first().click();
+      await page.getByRole('button', { name: new RegExp(name) }).first().click();
+    }
+    await switchAfter(page, 'Ordre aléatoire').click();
+    await btn(page, '🎱 Lancer la partie !').click();
+    await btn(page, '🏆 Bob').click();
+
+    await page.goto('stats');
+    await expect(btn(page, /1 Bob 1 victoire/)).toBeVisible();
+    await expect(btn(page, /2 Alice 0 victoire/)).toBeVisible();
+    await btn(page, /Bob/).click();
+    await expect(page.getByText('Parties', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/100\s*%/).first()).toBeVisible();
+  });
+});
+
+test.describe('réglages', () => {
+  test('thème : appliqué et conservé', async ({ page }) => {
+    await page.goto('settings');
+    await btn(page, 'Changer de thème').click();
+    await page.getByRole('button', { name: /Rouge/ }).first().click();
+    const pool = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-pool').trim());
+    await expect.poll(pool).toBe('#6b1219');
+    await page.reload();
+    await expect.poll(pool).toBe('#6b1219');
+  });
+
+  test('langue : passage en anglais', async ({ page }) => {
+    await page.goto('settings');
+    await btn(page, 'Changer de langue').click();
+    await page.getByRole('button', { name: /English/ }).click();
+    await expect(page.getByRole('navigation').getByRole('button', { name: 'Settings' })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('pool_party_lang'))).toBe('en');
+  });
+
+  test('effacer l’historique d’un jeu, puis tout l’historique', async ({ page }) => {
+    await page.goto('settings');
+    await page.evaluate(() => localStorage.setItem('pool_party_history', JSON.stringify([
+      { id: '1', gameId: 'pool',  playedAt: Date.now(), players: [], winners: [], scores: {} },
+      { id: '2', gameId: 'casin', playedAt: Date.now(), players: [], winners: [], scores: {} },
+    ])));
+    await page.reload();
+    await btn(page, 'Pool').click();
+    await btn(page, 'Supprimer').nth(1).click();
+    const confirm = page.getByRole('dialog');
+    if (await confirm.isVisible()) await confirm.getByRole('button').filter({ hasNotText: 'Annuler' }).last().click();
+    await expect.poll(async () => (await history(page)).map(e => e.id)).toEqual(['2']);
+
+    await btn(page, "💥 Effacer tout l'historique").click();
+    const confirm2 = page.getByRole('dialog');
+    if (await confirm2.isVisible()) await confirm2.getByRole('button').filter({ hasNotText: 'Annuler' }).last().click();
+    await expect.poll(() => history(page)).toEqual([]);
+  });
+});

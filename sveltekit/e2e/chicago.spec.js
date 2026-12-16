@@ -1,0 +1,54 @@
+import { test, expect, history, btn, addGuests, undoBtn } from './fixtures.js';
+
+const ball = (page, n) => btn(page, `Bille ${n}`);
+
+/** Lance une partie Alice / Bob et renvoie [premier joueur, second]. */
+async function start(page) {
+  await page.goto('chicago');
+  await addGuests(page, ['Alice', 'Bob']);
+  await btn(page, '🎱 Lancer la partie !').click();
+  const toast = page.getByText(/commence !/);
+  await expect(toast).toBeVisible();
+  const first = (await toast.innerText()).includes('Alice') ? 'Alice' : 'Bob';
+  return [first, first === 'Alice' ? 'Bob' : 'Alice'];
+}
+
+const pocket = async (page, ...balls) => { for (const n of balls) await ball(page, n).click(); };
+
+test('victoire à 61 points', async ({ page }) => {
+  const [first, second] = await start(page);
+  await pocket(page, 15, 14, 13, 12);
+  await expect(page.getByText(`${first} 54 / 61`)).toBeVisible();
+  await pocket(page, 7);
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText(first);
+  const [e] = await history(page);
+  expect(e).toMatchObject({ gameId: 'chicago', winners: [first], scores: { [first]: 61, [second]: 0 } });
+});
+
+test('passer la main, annuler', async ({ page }) => {
+  const [first, second] = await start(page);
+  await pocket(page, 9);
+  await expect(ball(page, 9)).toBeDisabled();
+  await btn(page, 'Suivant →').click();
+  await pocket(page, 4);
+  await expect(page.getByText(`${second} 4 / 61`)).toBeVisible();
+  await undoBtn(page).click();
+  await expect(page.getByText(`${second} 0 / 61`)).toBeVisible();
+  await expect(ball(page, 4)).toBeEnabled();
+  await undoBtn(page).click(); // annule le « Suivant »
+  await undoBtn(page).click(); // annule la 9
+  await expect(page.getByText(`${first} 0 / 61`)).toBeVisible();
+  await expect(undoBtn(page)).toBeDisabled();
+});
+
+test('toutes les billes sans 61 : égalité', async ({ page }) => {
+  const [first, second] = await start(page);
+  await pocket(page, 15, 14, 13, 11, 7); // 60
+  await btn(page, 'Suivant →').click();
+  await pocket(page, 1, 2, 3, 4, 5, 6, 8, 9, 10, 12); // 60
+  await expect(page.getByRole('dialog')).toContainText('Égalité !');
+  const [e] = await history(page);
+  expect(e.winners.sort()).toEqual([first, second].sort());
+  expect(e.scores).toEqual({ [first]: 60, [second]: 60 });
+});
