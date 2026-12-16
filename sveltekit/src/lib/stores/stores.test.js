@@ -132,6 +132,21 @@ describe('history', () => {
     expect(stored(KEY)).toEqual([]);
   });
 
+  it('cancelLastHistory retire seulement la dernière partie enregistrée, une seule fois', async () => {
+    await load(KEY, [{ id: 'ancienne', gameId: 'pool', playedAt: 0, players: [], winners: [] }]);
+    const h = await import('./history.js');
+    h.cancelLastHistory(); // rien d'enregistré pendant la session : sans effet
+    expect(get(h.historyStore).map(e => e.id)).toEqual(['ancienne']);
+    const a = h.recordHistory({ gameId: 'pool', players: [], winners: ['A'], scores: {} });
+    const b = h.recordHistory({ gameId: 'pool', players: [], winners: ['B'], scores: {} });
+    h.cancelLastHistory();
+    expect(get(h.historyStore).map(e => e.id)).toEqual(['ancienne', a.id]);
+    h.cancelLastHistory(); // déjà annulée : sans effet
+    expect(get(h.historyStore).map(e => e.id)).toEqual(['ancienne', a.id]);
+    expect(stored(KEY).map(e => e.id)).toEqual(['ancienne', a.id]);
+    expect(b.id).not.toBe(a.id);
+  });
+
   it('données corrompues → historique vide', async () => {
     await load(KEY, { pas: 'un tableau' });
     const h = await import('./history.js');

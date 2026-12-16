@@ -32,7 +32,7 @@
   import { get } from 'svelte/store';
   import { shuffle } from '$lib/utils.js';
   import { matchStore, startMatch, recordResult, endMatch, undoResult, isLastGame } from '$lib/stores/match.js';
-  import { recordHistory } from '$lib/stores/history.js';
+  import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import {
     JOKER_TYPES,
     KILLER_MIN_PLAYERS,
@@ -230,6 +230,7 @@
   }
 
   function onUndoFromWin() {
+    cancelLastHistory();
     handActive = false;
     state = undo(state);
     winnerName = null;
@@ -272,6 +273,7 @@
     showMatchSummary = true;
   }
   function onMatchUndo() {
+    cancelLastHistory();
     handActive = false;
     undoResult();
     state = undo(state);

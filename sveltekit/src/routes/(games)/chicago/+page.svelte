@@ -25,7 +25,7 @@
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import { matchStore, startMatch, recordResult, endMatch, undoResult, isLastGame } from '$lib/stores/match.js';
-  import { recordHistory } from '$lib/stores/history.js';
+  import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import PlayerPicker from '$lib/components/PlayerPicker.svelte';
   import {
     CHICAGO_TARGET_SCORE,
@@ -138,6 +138,7 @@
 
   // ── Annuler depuis l'overlay de victoire ──────────────
   function onUndoFromWin() {
+    cancelLastHistory();
     state = undo(state);
     winOutcome = null;
     phase = 'game';
@@ -182,6 +183,7 @@
     showMatchSummary = true;
   }
   function onMatchUndo() {
+    cancelLastHistory();
     undoResult();
     state = undo(state);
     winOutcome = null;

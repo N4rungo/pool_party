@@ -32,7 +32,7 @@
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
-  import { recordHistory } from '$lib/stores/history.js';
+  import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   const PLAYER_EMOJIS = ['🟡', '🔵', '🔴', '⚪', '🟠', '🟣'];
 
   import {
@@ -256,6 +256,7 @@
 
   // ── Undo depuis l'overlay de victoire ─────────────────
   function onUndoFromWin() {
+    cancelLastHistory();
     if (teamMode) {
       state        = undoTeam(state);
       winTeamIndex = null;
@@ -305,6 +306,7 @@
   }
 
   function onMatchUndo() {
+    cancelLastHistory();
     undoResult();
     if (teamMode) { state = undoTeam(state);       winTeamIndex = null; }
     else          { state = undoIndividual(state);  winnerIndex  = null; }

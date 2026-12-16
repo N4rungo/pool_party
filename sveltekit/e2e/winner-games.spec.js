@@ -34,13 +34,13 @@ for (const g of GAMES) {
         players: [{ name: 'Alice', profileId: null }, { name: 'Bob', profileId: null }],
       });
 
-      // Annuler la victoire : retour en jeu.
-      // Comportement actuel : l'entrée d'historique déjà enregistrée n'est pas retirée.
+      // Annuler la victoire : retour en jeu, et la partie est retirée de l'historique
       await btn(page, '↩ Annuler le dernier coup').click();
       await expect(dialog).toBeHidden();
+      expect(await history(page)).toEqual([]);
       await btn(page, '🏆 Alice').click();
       h = await history(page);
-      expect(h.map(e => e.winners[0])).toEqual(['Bob', 'Alice']);
+      expect(h.map(e => e.winners[0])).toEqual(['Alice']);
 
       // Rejouer : nouvelle partie avec les mêmes joueurs
       await btn(page, '🔄 Rejouer').click();
@@ -75,6 +75,13 @@ for (const g of GAMES) {
       await switchAfter(page, 'Ordre aléatoire').click();
       await switchAfter(page, 'Mode match').click();
       await btn(page, '🏆 Lancer le match !').click();
+
+      // victoire annulée depuis le récap : match et historique reviennent en arrière
+      await btn(page, '🏆 Bob').click();
+      await expect(page.getByText('Partie 1/3 terminée')).toBeVisible();
+      await btn(page, '↩ Annuler le dernier coup').click();
+      expect((await matchState(page)).matchScores).toEqual({ Alice: 0, Bob: 0 });
+      expect(await history(page)).toEqual([]);
 
       await btn(page, '🏆 Alice').click();
       await expect(page.getByText('Partie 1/3 terminée')).toBeVisible();

@@ -44,6 +44,9 @@ _store.subscribe(saveToStorage);
 
 export const historyStore = _store;
 
+// id de la dernière entrée enregistrée pendant cette session (cf. cancelLastHistory)
+let lastRecordedId = null;
+
 /**
  * Enregistre une partie terminée.
  *
@@ -68,7 +71,21 @@ export function recordHistory({ gameId, players, winners, scores, extras = {} })
     extras,
   };
   _store.update(list => [...list, entry]);
+  lastRecordedId = entry.id;
   return entry;
+}
+
+/**
+ * Retire la dernière partie enregistrée par recordHistory, quand le joueur
+ * annule le coup qui l'a terminée (« Annuler le dernier coup » sur l'écran de
+ * victoire ou le récap de match). Sans effet si rien n'a été enregistré
+ * depuis, ou si l'entrée a déjà été retirée.
+ */
+export function cancelLastHistory() {
+  if (lastRecordedId === null) return;
+  const id = lastRecordedId;
+  lastRecordedId = null;
+  _store.update(list => list.filter(e => e.id !== id));
 }
 
 // ── Cleanup ────────────────────────────────────────────────────────────────

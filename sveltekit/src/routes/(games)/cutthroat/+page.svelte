@@ -31,7 +31,7 @@
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import { matchStore, startMatch, recordResult, endMatch, undoResult, isLastGame } from '$lib/stores/match.js';
-  import { recordHistory } from '$lib/stores/history.js';
+  import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import {
     CT_MIN_PLAYERS,
     CT_MAX_PLAYERS,
@@ -226,6 +226,7 @@
   }
 
   function onUndoFromWin() {
+    cancelLastHistory();
     state = undo(state);
     winnerName = null;
     phase = 'game';
@@ -266,6 +267,7 @@
     showMatchSummary = true;
   }
   function onMatchUndo() {
+    cancelLastHistory();
     undoResult();
     state = undo(state);
     winnerName = null;

@@ -35,7 +35,7 @@
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import { matchStore, startMatch, recordResult, endMatch, undoResult, isLastGame } from '$lib/stores/match.js';
-  import { recordHistory } from '$lib/stores/history.js';
+  import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import {
     SNOOKER_BALLS,
     SNOOKER_COLORS_ORDER,
@@ -346,6 +346,7 @@
   }
 
   function onUndoFromWin() {
+    cancelLastHistory();
     state = undo(state);
     winnerName = null;
     isDraw = false;
@@ -389,6 +390,7 @@
     showMatchSummary = true;
   }
   function onMatchUndo() {
+    cancelLastHistory();
     undoResult();
     state = undo(state);
     winnerName = null;
