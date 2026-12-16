@@ -6,6 +6,7 @@ import {
   undo,
   doneCount,
   isComplete,
+  isBlocked,
   doAction,
   neutralShot,
   nextPlayer,
@@ -33,12 +34,22 @@ describe('casin', () => {
     expect(newState.currentIndex).toBe(0);
   });
 
-  it("doAction n'empêche pas de répéter la même action (c'est l'UI qui bloque)", () => {
+  it("interdit de répéter l'action qui vient d'être réussie", () => {
     let s = createInitialState(setup(3));
     s = doAction(s, 'libre').newState;
-    const r = doAction(s, 'libre');
-    expect(r.outcome.kind).toBe('scored');
-    expect(r.newState.players[0].scores.libre).toBe(2);
+    expect(isBlocked(s.players[0], 'libre')).toBe(true);
+    expect(isBlocked(s.players[0], 'rouge')).toBe(false);
+    expect(doAction(s, 'libre')).toEqual({ newState: s, outcome: { kind: 'blocked' } });
+    // une autre action reste possible, puis la première redevient disponible
+    s = doAction(s, 'rouge').newState;
+    expect(doAction(s, 'libre').outcome.kind).toBe('scored');
+  });
+
+  it('le coup libre et le changement de joueur lèvent le blocage', () => {
+    let s = doAction(createInitialState(setup(3)), 'libre').newState;
+    expect(doAction(neutralShot(s).newState, 'libre').outcome.kind).toBe('scored');
+    s = nextPlayer(nextPlayer(s));
+    expect(doAction(s, 'libre').outcome.kind).toBe('scored');
   });
 
   it('action déjà complète : closed, état inchangé', () => {
@@ -50,6 +61,7 @@ describe('casin', () => {
     let s = createInitialState(setup(2));
     s = doAction(s, 'direct').newState;
     expect(doneCount(s.players[0])).toBe(0);
+    s = neutralShot(s).newState;
     s = doAction(s, 'direct').newState;
     expect(doneCount(s.players[0])).toBe(1);
     expect(isComplete(s.players[0])).toBe(false);

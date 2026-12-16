@@ -37,6 +37,7 @@
     CASIN_MAX_X,
     createInitialState,
     doAction,
+    isBlocked,
     neutralShot,
     nextPlayer,
     undo,
@@ -394,7 +395,7 @@
       {#each CASIN_ACTIONS as action (action.id)}
         {@const count = activePlayer.scores[action.id]}
         {@const closed = count >= activePlayer.x}
-        {@const blocked = activePlayer.lastAction === action.id}
+        {@const blocked = isBlocked(activePlayer, action.id)}
         {@const disabled = closed || blocked}
         <button
           class="casin-action-btn"

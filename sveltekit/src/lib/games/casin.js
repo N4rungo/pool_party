@@ -93,11 +93,21 @@ export function isComplete(player) {
   return CASIN_ACTIONS.every(a => player.scores[a.id] >= player.x);
 }
 
+/**
+ * Vrai si le joueur n'a pas le droit d'annoncer cette action : c'est celle
+ * qu'il vient de réussir (interdiction de répéter la même action deux fois
+ * d'affilée, levée par un coup libre ou un changement de joueur).
+ */
+export function isBlocked(player, actionId) {
+  return player.lastAction === actionId;
+}
+
 // ── Actions ─────────────────────────────────────────────
 /**
  * Le joueur valide une action (carambolage réussi correspondant à
  * l'action annoncée). Renvoie { newState, outcome } :
  *  - { kind: 'closed' }  : l'action était déjà complétée (no-op)
+ *  - { kind: 'blocked' } : action réussie au coup précédent (no-op)
  *  - { kind: 'scored', actionId }
  *  - { kind: 'win', winner }
  */
@@ -106,6 +116,9 @@ export function doAction(state, actionId) {
 
   if (player.scores[actionId] >= player.x) {
     return { newState: state, outcome: { kind: 'closed' } };
+  }
+  if (isBlocked(player, actionId)) {
+    return { newState: state, outcome: { kind: 'blocked' } };
   }
 
   const newHistory = pushHistory(state.history, snapshot(state));
