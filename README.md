@@ -73,6 +73,18 @@ npm run build      # génère le site statique dans build/
 npm run preview    # prévisualise le build
 ```
 
+### 🧪 Tests
+
+```bash
+npm test               # lance tous les tests une fois (Vitest)
+npm run test:watch     # relance les tests à chaque modification
+npm run coverage       # rapport de couverture dans coverage/
+```
+
+Les tests sont à côté du code qu'ils vérifient (`snooker.js` → `snooker.test.js`). Ils couvrent la logique des jeux (`lib/games/`), les stats, les stores, le registre des jeux et la cohérence FR/EN des traductions. Ils décrivent le comportement **actuel** de l'appli : si un test casse après une modification, c'est soit une régression, soit un changement de règle voulu (et dans ce cas on met le test à jour).
+
+La CI lance les tests avant chaque build : un test rouge bloque le déploiement.
+
 ---
 
 ## 🗂️ Structure
@@ -112,7 +124,7 @@ sveltekit/src/
 
 ## ➕ Ajouter un jeu
 
-1. Créer `src/lib/games/mon-jeu.js` avec la logique de partie.
+1. Créer `src/lib/games/mon-jeu.js` avec la logique de partie, et `mon-jeu.test.js` à côté.
 2. Enregistrer le jeu dans `src/lib/games.js` (tableau `GAMES`) avec `id`, `name`, `tagline`, `category`, `minPlayers`, `maxPlayers`, `tableTypes`.
 3. Créer la page `src/routes/(games)/mon-jeu/+page.svelte`.
 4. Ajouter les clés i18n dans `fr.json` et `en.json`.

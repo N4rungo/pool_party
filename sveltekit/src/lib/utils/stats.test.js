@@ -1,0 +1,84 @@
+import { describe, it, expect } from 'vitest';
+import {
+  entriesForProfile,
+  entriesForProfileAndGame,
+  globalStats,
+  playedGameIds,
+  gameStats,
+  globalLeaderboard,
+  gameLeaderboard,
+} from './stats.js';
+
+const entry = (gameId, players, winners, scores = {}, extras = {}) => ({
+  id: Math.random().toString(36), gameId, playedAt: 0,
+  players: players.map(([name, profileId]) => ({ name, profileId })),
+  winners, scores, extras,
+});
+
+const history = [
+  entry('snooker', [['Alice', 'a'], ['Bob', 'b']], ['Alice'], { Alice: 80, Bob: 40 }, { Alice: { breakMax: 30 }, Bob: { breakMax: 0 } }),
+  entry('snooker', [['Alice', 'a'], ['Bob', 'b']], ['Bob'],   { Alice: 50, Bob: 60 }, { Alice: { breakMax: 21 }, Bob: { breakMax: 12 } }),
+  entry('pool',    [['Alice', 'a'], ['Invité', null]], ['Invité'], { Alice: null, 'Invité': null }),
+  entry('killer',  [['Bob', 'b'], ['Carl', 'c']], ['Bob'], { Bob: 2, Carl: 0 }),
+  // nom renommé depuis : l'entrée garde le nom d'époque
+  entry('pool',    [['Ali', 'a'], ['Bob', 'b']], ['Ali']),
+];
+
+const profiles = [{ id: 'a', name: 'Alice' }, { id: 'b', name: 'Bob' }, { id: 'c', name: 'Carl' }, { id: 'd', name: 'Dan' }];
+
+describe('stats', () => {
+  it('filtrage par profil et jeu', () => {
+    expect(entriesForProfile(history, 'a')).toHaveLength(4);
+    expect(entriesForProfileAndGame(history, 'a', 'snooker')).toHaveLength(2);
+    expect(entriesForProfile(history, null).length).toBe(1); // invités : profileId null
+  });
+
+  it('globalStats : victoires par nom porté dans l’entrée', () => {
+    expect(globalStats(history, 'a')).toEqual({ played: 4, won: 2, lost: 2, winRate: 50 });
+    expect(globalStats(history, 'b')).toEqual({ played: 4, won: 2, lost: 2, winRate: 50 });
+    expect(globalStats(history, 'c')).toEqual({ played: 1, won: 0, lost: 1, winRate: 0 });
+    expect(globalStats(history, 'zzz')).toEqual({ played: 0, won: 0, lost: 0, winRate: 0 });
+  });
+
+  it('winRate arrondi', () => {
+    const h = [entry('pool', [['X', 'x']], ['X']), entry('pool', [['X', 'x']], []), entry('pool', [['X', 'x']], [])];
+    expect(globalStats(h, 'x').winRate).toBe(33);
+  });
+
+  it('playedGameIds', () => {
+    expect(playedGameIds(history, 'a').sort()).toEqual(['pool', 'snooker']);
+  });
+
+  it('gameStats : scores et breaks (breaks à 0 ignorés)', () => {
+    expect(gameStats(history, 'a', 'snooker')).toEqual({
+      played: 2, won: 1, lost: 1, winRate: 50,
+      avgScore: 65, maxScore: 80, avgBreak: 26, maxBreak: 30,
+    });
+    expect(gameStats(history, 'b', 'snooker')).toMatchObject({ avgBreak: 12, maxBreak: 12 });
+  });
+
+  it('gameStats : scores null ou absents → null', () => {
+    expect(gameStats(history, 'a', 'pool')).toEqual({
+      played: 2, won: 1, lost: 1, winRate: 50,
+      avgScore: null, maxScore: null, avgBreak: null, maxBreak: null,
+    });
+    expect(gameStats(history, 'a', 'chicago')).toEqual({
+      played: 0, won: 0, lost: 0, winRate: 0,
+      avgScore: null, maxScore: null, avgBreak: null, maxBreak: null,
+    });
+  });
+
+  it('globalLeaderboard : tous les profils, tri décroissant (stable)', () => {
+    const rows = globalLeaderboard(history, profiles, 'won');
+    expect(rows.map(r => r.profile.id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(globalLeaderboard(history, profiles, 'played').map(r => r.stats.played)).toEqual([4, 4, 1, 0]);
+  });
+
+  it('gameLeaderboard : seulement les joueurs du jeu, null classé en dernier', () => {
+    expect(gameLeaderboard(history, profiles, 'snooker', 'maxScore').map(r => r.profile.id)).toEqual(['a', 'b']);
+    expect(gameLeaderboard(history, profiles, 'snooker', 'maxBreak').map(r => r.profile.id)).toEqual(['a', 'b']);
+    expect(gameLeaderboard(history, profiles, 'killer').map(r => r.profile.id)).toEqual(['b', 'c']);
+    const pool = gameLeaderboard(history, profiles, 'pool', 'avgScore');
+    expect(pool.map(r => r.profile.id)).toEqual(['a', 'b']);
+  });
+});

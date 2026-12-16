@@ -29,6 +29,10 @@ jobs:
         run: npm ci
         working-directory: sveltekit
 
+      - name: Test
+        run: npm test
+        working-directory: sveltekit
+
       - name: Build
         run: npm run build
         working-directory: sveltekit
