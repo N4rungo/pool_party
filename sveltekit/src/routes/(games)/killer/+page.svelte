@@ -401,7 +401,7 @@
               class="heart-btn"
               class:filled={h < player.lives}
               on:click={() => updatePlayerLives(i, h + 1)}
-              aria-label="{h + 1} vie{h > 0 ? 's' : ''}">
+              aria-label={$t('killer.livesAria', { values: { count: h + 1 } })}>
               {h < player.lives ? '❤️' : '🖤'}
             </button>
           {/each}
@@ -464,8 +464,8 @@
               </div>
             {:else if !player.eliminated && state.jokerMode === 'random'}
               <div class="kp-joker-counter" class:maxed={player.jokersUsed >= KILLER_MAX_JOKERS}>
-                🃏 Jokers : {player.jokersUsed}/{KILLER_MAX_JOKERS}
-                {#if player.jokersUsed >= KILLER_MAX_JOKERS} — épuisé{/if}
+                {$t('killer.jokerCounter', { values: { used: player.jokersUsed, max: KILLER_MAX_JOKERS } })}
+                {#if player.jokersUsed >= KILLER_MAX_JOKERS} {$t('killer.jokerCounterMaxed')}{/if}
               </div>
             {/if}
             {#if i === activeIdx && isForcedTurn}
@@ -527,7 +527,7 @@
         <div>
           <div>{$t('killer.drawRandom')}</div>
           <div class="jc-desc">
-            {state.pool.length} joker{state.pool.length > 1 ? 's' : ''} left in pool
+            {$t('killer.poolLeft', { values: { count: state.pool.length } })}
           </div>
         </div>
       </button>

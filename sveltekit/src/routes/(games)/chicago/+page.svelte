@@ -229,7 +229,7 @@
 
   // Pré-calcul des props du WinOverlay (lisibilité)
   $: winTrophy = winOutcome?.kind === 'draw' ? '🤝' : '🏆';
-  $: winName   = winOutcome?.kind === 'draw' ? 'Égalité !' : winOutcome?.winner?.name ?? '';
+  $: winName   = winOutcome?.kind === 'draw' ? $t('chicago.drawName') : winOutcome?.winner?.name ?? '';
   $: winSub    = winOutcome?.kind === 'draw'
                    ? $t('chicago.drawSub', { values: { score: winOutcome.score } })
                    : $t('chicago.winSub');
@@ -304,7 +304,7 @@
               {#each row as n}
                 <BallButton
                   src={`${base}/assets/bille_${n}.png`}
-                  alt={`Bille ${n}`}
+                  alt={$t('common.ballN', { values: { n } })}
                   pocketed={state.pocketedBalls.has(n)}
                   on:click={() => onPocketBall(n)} />
               {/each}

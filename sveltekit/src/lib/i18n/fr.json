@@ -46,7 +46,7 @@
       "chicago": "Premier à 61 points",
       "pool": "Pleines ou Rayées ?",
       "blackball": "Jaunes ou Rouges ?",
-      "nineball": "La 9 est ta seule cible",
+      "nineball": "La 9 est votre seule cible",
       "tenball": "La 10 et rien d'autre !",
       "straightpool": "Empochez-les toutes !",
       "carom": "Touchez les deux billes !",
@@ -167,7 +167,7 @@
       "wins": "Victoires",
       "losses": "Défaites",
       "winRate": "Taux de victoire",
-      "winRateBar": "Win rate",
+      "winRateBar": "Taux de victoire",
       "noGames": "Aucune partie enregistrée",
       "historyTab": "Historique",
       "max": "max",
@@ -206,11 +206,14 @@
     "confirmDeleteBefore": "Supprimer {count} partie(s) datant de plus de {period} ?",
     "confirmDeleteGame": "Supprimer {count} partie(s) de {game} ?",
     "confirmDeleteAll": "Effacer tout l'historique ({count} partie{s}) ?",
-    "confirmDeleteAllBtn": "Tout effacer"
+    "confirmDeleteAllBtn": "Tout effacer",
+    "changeTheme": "Changer de thème",
+    "changeLanguage": "Changer de langue"
   },
   "common": {
     "cancel": "Annuler",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "ballN": "Bille {n}"
   },
   "toast": {
     "actionCancelled": "↩ Action annulée",
@@ -268,7 +271,11 @@
       "blackMax": "🎱 {name} : noire empochée (vies max)",
       "joker": "{icon} {name} : {label}",
       "targetMustPlay": "🎯 {name} doit jouer maintenant !"
-    }
+    },
+    "livesAria": "{count, plural, one {{count} vie} other {{count} vies}}",
+    "poolLeft": "{count, plural, one {{count} joker restant dans la pioche} other {{count} jokers restants dans la pioche}}",
+    "jokerCounter": "🃏 Jokers : {used}/{max}",
+    "jokerCounterMaxed": "— épuisés"
   },
   "chicago": {
     "winSub": "Félicitations !",
@@ -276,7 +283,8 @@
     "toast": {
       "starts": "🎲 {name} commence !",
       "points": "🎱 +{n} pts pour {name}"
-    }
+    },
+    "drawName": "Égalité !"
   },
   "snooker": {
     "winSub": "{score} points • Meilleur break : {breakMax}",
@@ -339,6 +347,12 @@
       "freeballPlayed": "🎱 Free ball jouée",
       "respot": "⚫ Noire remise en jeu — {name} commence",
       "faultReplayNew": "⚠️ Faute (+{value} pts) — {name} rejoue depuis la nouvelle position"
+    },
+    "bestBreakTitle": "Meilleur break",
+    "phase": {
+      "red": "🔴 Jouer une rouge",
+      "color": "🔵 Jouer une couleur",
+      "endgame": "Phase finale — jouer : {ball} ({points} pts)"
     }
   },
   "carom": {
@@ -431,7 +445,7 @@
     "allSelected": "Tous les profils sont déjà sélectionnés",
     "createProfile": "+ Créer le profil",
     "nameTaken": "Ce nom est déjà utilisé dans cette partie.",
-    "nameIsProfile": "Ce nom correspond à un profil — sélectionne-le dans la liste."
+    "nameIsProfile": "Ce nom correspond à un profil — sélectionnez-le dans la liste."
   },
   "cutthroat": {
     "winSub": "Dernier joueur en lice !",
@@ -546,7 +560,7 @@
   },
   "rds": {
     "subtitle": "Runout Drill System",
-    "guestWarning": "⚠️ En tant qu'invité, ta progression ne sera pas sauvegardée.",
+    "guestWarning": "⚠️ En tant qu'invité, votre progression ne sera pas sauvegardée.",
     "levelSelect": "Niveau de départ",
     "currentLevel": "Niveau",
     "bestLevel": "Meilleur",
@@ -561,27 +575,27 @@
       "ok": "Compris"
     },
     "rule": {
-      "noCueBall": "Retire la bille blanche après la casse, puis empoche les billes directement.",
+      "noCueBall": "Retirez la bille blanche après la casse, puis empochez les billes directement.",
       "bihEveryShot": "Bille en main à chaque coup.",
       "bihBreakOnly": "Bille en main après la casse uniquement.",
       "bihExtra": "Bille en main après la casse, puis {count} fois pendant la partie.",
-      "anyOrder": "Empoche chaque bille dans l'ordre de ton choix.",
-      "inOrder": "Empoche les billes en rotation, en jouant toujours la bille la plus basse en premier.",
-      "eightBallGroups": "Empoche toutes les rayées ou toutes les pleines, puis la 8.",
-      "nineBallRules": "Règles du 9-ball : joue toujours la bille la plus basse en premier — la victoire s'obtient en empochant la 9.",
-      "remainingInOrder": "Puis empoche les billes restantes en rotation, la plus basse en premier."
+      "anyOrder": "Empochez chaque bille dans l'ordre de votre choix.",
+      "inOrder": "Empochez les billes en rotation, en jouant toujours la bille la plus basse en premier.",
+      "eightBallGroups": "Empochez toutes les rayées ou toutes les pleines, puis la 8.",
+      "nineBallRules": "Règles du 9-ball : jouez toujours la bille la plus basse en premier — la victoire s'obtient en empochant la 9.",
+      "remainingInOrder": "Puis empochez les billes restantes en rotation, la plus basse en premier."
     },
     "outcome": {
       "levelUpTitle": "2 racks sur 3 !",
-      "levelUpBody": "Tu peux monter au niveau {level}.",
+      "levelUpBody": "Vous pouvez monter au niveau {level}.",
       "next": "⬆️ Niveau suivant",
       "continueLevel": "▶️ Continuer",
       "replay": "🔄 Rejouer ce niveau",
       "stayTitle": "1 rack sur 3",
-      "stayBody": "Tu restes à ce niveau. Retente ta chance !",
+      "stayBody": "Vous restez à ce niveau. Retentez votre chance !",
       "acknowledge": "OK, on continue",
       "downTitle": "0 rack sur 3",
-      "downBody": "Tu descends au niveau {level}.",
+      "downBody": "Vous descendez au niveau {level}.",
       "acceptDown": "OK, je descends d'un niveau",
       "stayAnyway": "Rester à ce niveau"
     },

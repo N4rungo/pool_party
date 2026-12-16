@@ -1,5 +1,5 @@
 # 🎱 Billard américain
-> Empoche tes 7 billes, puis la noire.
+> Empochez vos 7 billes, puis la noire.
 
 ## 🎯 But du jeu
 Deux joueurs (ou équipes) s'affrontent. L'un joue les **pleines** (billes 1–7),

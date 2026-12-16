@@ -374,7 +374,7 @@
         <div class="ct-section-label" style="text-align:center;">{$t('cutthroat.triangleCorners')}</div>
         <div class="ct-corners">
           {#each previewCorners as b}
-            <img src="{base}/assets/bille_{b}.png" alt="Bille {b}" class="ball-corner" />
+            <img src="{base}/assets/bille_{b}.png" alt={$t('common.ballN', { values: { n: b } })} class="ball-corner" />
           {/each}
         </div>
       </div>
@@ -435,7 +435,7 @@
                 {#if state.balls[b] !== undefined}
                   <BallButton
                     src={`${base}/assets/bille_${b}.png`}
-                    alt={`Bille ${b}`}
+                    alt={$t('common.ballN', { values: { n: b } })}
                     size={ballSize}
                     pocketed={state.balls[b] === 'out'}
                     on:click={() => onPocketBall(b)} />
@@ -499,7 +499,7 @@
             {#each c.pocketed as b (b)}
               <BallButton
                 src={`${base}/assets/bille_${b}.png`}
-                alt={`Bille ${b}`}
+                alt={$t('common.ballN', { values: { n: b } })}
                 size={36}
                 selected={faultPick.selections[c.playerIdx] === b}
                 on:click={() => pickFaultBall(c.playerIdx, b)} />

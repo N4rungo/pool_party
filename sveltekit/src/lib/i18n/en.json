@@ -206,11 +206,14 @@
     "confirmDeleteBefore": "Delete {count} game(s) older than {period}?",
     "confirmDeleteGame": "Delete {count} game(s) of {game}?",
     "confirmDeleteAll": "Clear all history ({count} game{s})?",
-    "confirmDeleteAllBtn": "Clear all"
+    "confirmDeleteAllBtn": "Clear all",
+    "changeTheme": "Change theme",
+    "changeLanguage": "Change language"
   },
   "common": {
     "cancel": "Cancel",
-    "delete": "Delete"
+    "delete": "Delete",
+    "ballN": "Ball {n}"
   },
   "toast": {
     "actionCancelled": "↩ Action undone",
@@ -268,7 +271,11 @@
       "blackMax": "🎱 {name}: black potted (max lives)",
       "joker": "{icon} {name}: {label}",
       "targetMustPlay": "🎯 {name} must play now!"
-    }
+    },
+    "livesAria": "{count, plural, one {{count} life} other {{count} lives}}",
+    "poolLeft": "{count, plural, one {{count} joker left in pool} other {{count} jokers left in pool}}",
+    "jokerCounter": "🃏 Jokers: {used}/{max}",
+    "jokerCounterMaxed": "— exhausted"
   },
   "chicago": {
     "winSub": "Congratulations!",
@@ -276,7 +283,8 @@
     "toast": {
       "starts": "🎲 {name} goes first!",
       "points": "🎱 +{n} pts for {name}"
-    }
+    },
+    "drawName": "Draw!"
   },
   "snooker": {
     "winSub": "{score} points • Best break: {breakMax}",
@@ -339,6 +347,12 @@
       "freeballPlayed": "🎱 Free ball played",
       "respot": "⚫ Black re-spotted — {name} starts",
       "faultReplayNew": "⚠️ Foul (+{value} pts) — {name} replays from the new position"
+    },
+    "bestBreakTitle": "Best break",
+    "phase": {
+      "red": "🔴 Play a red",
+      "color": "🔵 Play a colour",
+      "endgame": "Final phase — play: {ball} ({points} pts)"
     }
   },
   "carom": {

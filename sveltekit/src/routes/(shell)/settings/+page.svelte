@@ -120,7 +120,7 @@
       <button
         class="picker-current"
         on:click={() => themeOpen = true}
-        aria-label="Changer de thème"
+        aria-label={$t('settings.changeTheme')}
       >
         <span class="color-rect" style="background:{currentTheme.pool}"></span>
         <span class="picker-label">{$t(`settings.themeNames.${currentTheme.id}`)}</span>
@@ -157,7 +157,7 @@
       <button
         class="picker-current"
         on:click={() => langOpen = true}
-        aria-label="Changer de langue"
+        aria-label={$t('settings.changeLanguage')}
       >
         <FlagIcon lang={currentLang.id} size={32} />
         <span class="picker-label">{currentLang.label}</span>

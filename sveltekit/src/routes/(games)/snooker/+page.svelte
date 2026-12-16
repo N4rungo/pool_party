@@ -434,7 +434,10 @@
 
   // Helpers réactifs
   $: activePlayer = state ? state.players[state.currentIndex] : null;
-  $: phaseLabelText = state ? phaseLabel(state) : '';
+  $: phaseInfo = state ? phaseLabel(state) : null;
+  $: phaseLabelText = phaseInfo
+    ? $t(phaseInfo.key, { values: phaseInfo.ball ? { ball: $t('snooker.balls.' + phaseInfo.ball), points: phaseInfo.points } : {} })
+    : '';
   $: winSubText = isDraw
     ? $t('snooker.drawSub', { values: { score: drawScore } })
     : $t('snooker.winSub', { values: { score: winnerScore, breakMax: winnerBreak } });
@@ -573,7 +576,7 @@
             <span class="snk-score-emoji">{EMOJIS[i % EMOJIS.length]}</span>
             <span class="snk-score-name">{player.name}</span>
             <span class="snk-score-pts">{player.score}</span>
-            <span class="snk-best-break" title="Meilleur break">🏆 {player.bestBreak}</span>
+            <span class="snk-best-break" title={$t('snooker.bestBreakTitle')}>🏆 {player.bestBreak}</span>
           </div>
         {/each}
       </div>
@@ -609,7 +612,7 @@
       {#if state.phase === 'red'}
         <div class="snk-red-wrap">
           <button class="snk-ball-btn" on:click={() => onPocketBall('red')}>
-            <img src="{base}{SNOOKER_BALLS.red.icon}" alt="Rouge" />
+            <img src="{base}{SNOOKER_BALLS.red.icon}" alt={$t('snooker.balls.red')} />
             <span>1 pt</span>
           </button>
           <button class="btn-multired" on:click={openMultiShot}
@@ -622,7 +625,7 @@
           {#each SNOOKER_COLORS_ORDER as colorId (colorId)}
             {@const b = SNOOKER_BALLS[colorId]}
             <button class="snk-ball-btn" on:click={() => onPocketBall(colorId)}>
-              <img src="{base}{b.icon}" alt={b.label} />
+              <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
               <span>{b.points} pts</span>
             </button>
           {/each}
@@ -638,7 +641,7 @@
               class:snk-btn-next={isNext}
               disabled={!isNext}
               on:click={() => onPocketBall(colorId)}>
-              <img src="{base}{b.icon}" alt={b.label} />
+              <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
               <span>{b.points} pts</span>
             </button>
           {/each}
@@ -690,7 +693,7 @@
             class="snk-ball-btn"
             class:selected={multiShot.colors[colorId]}
             on:click={() => multiShotToggleColor(colorId)}>
-            <img src="{base}{b.icon}" alt={b.label} />
+            <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
             <span>{b.points} pts</span>
           </button>
         {/each}

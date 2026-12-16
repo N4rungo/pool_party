@@ -1,5 +1,5 @@
 # 🎱 Billard anglais
-> Empoche tes billes, puis la noire.
+> Empochez vos billes, puis la noire.
 
 ## 🎯 But du jeu
 Deux joueurs (ou équipes) s'affrontent. L'un joue les **jaunes**, l'autre les **rouges**.

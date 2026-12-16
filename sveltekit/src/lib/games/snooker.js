@@ -148,14 +148,19 @@ function endgameLabel(state) {
   return SNOOKER_BALLS[ball];
 }
 
+/**
+ * Phase en cours, sous forme de clé i18n (`snooker.phase.*`) + valeurs.
+ * En phase finale, `ball` est l'id de la bille à jouer (à traduire via
+ * `snooker.balls.<id>`). Renvoie null pour une phase inconnue.
+ */
 export function phaseLabel(state) {
-  if (state.phase === 'red')   return '🔴 Jouer une rouge';
-  if (state.phase === 'color') return '🔵 Jouer une couleur';
+  if (state.phase === 'red')   return { key: 'snooker.phase.red' };
+  if (state.phase === 'color') return { key: 'snooker.phase.color' };
   if (state.phase === 'endgame') {
     const b = endgameLabel(state);
-    return `Phase finale — jouer : ${b.label} (${b.points} pts)`;
+    return { key: 'snooker.phase.endgame', ball: b.id, points: b.points };
   }
-  return '';
+  return null;
 }
 
 export function rankedPlayers(state) {

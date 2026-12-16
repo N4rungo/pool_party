@@ -383,11 +383,11 @@ describe('snooker — undo et historique', () => {
 describe('snooker — helpers d’affichage', () => {
   it('phaseLabel', () => {
     let s = start();
-    expect(phaseLabel(s)).toBe('🔴 Jouer une rouge');
-    expect(phaseLabel(pocketBall(s, 'red').newState)).toBe('🔵 Jouer une couleur');
+    expect(phaseLabel(s)).toEqual({ key: 'snooker.phase.red' });
+    expect(phaseLabel(pocketBall(s, 'red').newState)).toEqual({ key: 'snooker.phase.color' });
     s = toEndgame(s);
-    expect(phaseLabel(s)).toBe('Phase finale — jouer : Jaune (2 pts)');
-    expect(phaseLabel({ ...s, phase: 'x' })).toBe('');
+    expect(phaseLabel(s)).toEqual({ key: 'snooker.phase.endgame', ball: 'yellow', points: 2 });
+    expect(phaseLabel({ ...s, phase: 'x' })).toBeNull();
   });
 
   it('rankedPlayers trie par score décroissant sans muter', () => {
