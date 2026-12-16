@@ -43,11 +43,17 @@ Les points de pénalité sont **automatiquement attribués** aux autres joueurs.
 ### Mode 🔴 Expert
 Le joueur lésé a un **vrai choix** :
 - **Prendre les points** (comme en mode simple), puis tour normal.
-- **Faire rejouer** le fautif (la table est restée dans la position après la faute, c'est tactique).
+- **Faire rejouer** le fautif, au choix :
+  - depuis la **position d'origine** : les billes empochées pendant la faute sont replacées, et le fautif rejoue le même coup ;
+  - depuis la **nouvelle position** : la table reste telle qu'après la faute (les rouges tombées restent hors-jeu), et le fautif doit viser une rouge. C'est tactique !
 - **Free ball** : si la position empêche de viser une bille légale (snookered), désigner n'importe quelle bille comme bille libre, qui vaut alors les points de la bille normalement visée.
 
 ## 🏆 Victoire
 Quand toutes les billes sont empochées (ou que les autres joueurs déclarent forfait pour cause de score insuffisant à rattraper), **le plus haut score gagne**. 🥳
+
+En cas d'**égalité**, deux options :
+- **Remettre la noire en jeu** : seuls les joueurs à égalité la jouent, le premier est tiré au sort. Le premier qui l'empoche gagne ; une faute fait perdre (les points de la faute vont aux autres joueurs à égalité).
+- **Déclarer match nul** : la partie compte comme une victoire pour chaque joueur à égalité.
 
 ## 💡 Exemple — un break à 35 points
 Léa empoche : rouge (+1), noire (+7), rouge (+1), noire (+7), rouge (+1), noire (+7), rouge (+1), bleue (+5), rouge (+1), bleue (+5) → break de **35 points**.

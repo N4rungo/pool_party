@@ -285,7 +285,7 @@
     "modeExpert": "🔴 Expert",
     "faultRulesLabel": "Règles des fautes :",
     "simpleTip": "Faute : les autres joueurs reçoivent les points automatiquement.",
-    "expertTip": "Faute : le joueur lésé choisit (prendre les points / faire rejouer). Free ball disponible.",
+    "expertTip": "Faute : le joueur lésé choisit (prendre les points / faire rejouer depuis la position d'origine ou la nouvelle position). Free ball disponible.",
     "shortMode": "⏱️ Mode rapide (6 rouges)",
     "currentTurn": "Tour de {name}",
     "replaying": "Rejoue (suite à une faute)",
@@ -304,11 +304,22 @@
     "expertChoiceTitle": "⚖️ Choix de la faute",
     "expertChoiceHint": "+{value} pts attribués au lésé. Que voulez-vous faire ?",
     "takePoints": "Prendre les points et jouer",
-    "forceReplay": "Faire rejouer le fautif",
+    "replayOrigin": "Faire rejouer — position d'origine",
+    "replayOriginHint": "Les billes empochées pendant la faute sont replacées.",
+    "replayNew": "Faire rejouer — nouvelle position",
+    "replayNewHint": "Le fautif rejoue d'ici et doit viser une rouge.",
     "freeBallTitle": "🎱 Free Ball ?",
     "freeBallHint": "Suite à la faute, le joueur est snookered. Il peut désigner une bille libre qui vaudra les points de la bille normalement visée.",
     "useFreeBall": "✅ Utiliser la free ball",
     "noFreeBall": "✖️ Non merci",
+    "tieTitle": "🤝 Égalité !",
+    "tieHint": "{names} sont à égalité ({score} pts).",
+    "respotBlack": "⚫ Remettre la noire en jeu",
+    "respotBlackHint": "Seuls les joueurs à égalité la jouent, le premier est tiré au sort. Noire empochée = victoire, faute = défaite.",
+    "declareDraw": "🤝 Déclarer match nul",
+    "respotBanner": "⚫ Noire remise en jeu : {names}",
+    "drawName": "Égalité !",
+    "drawSub": "{score} points chacun",
     "balls": {
       "red": "Rouge",
       "yellow": "Jaune",
@@ -325,7 +336,9 @@
       "faultReplay": "⚠️ Faute (+{value} pts) — {name} rejoue",
       "faultPass": "⚠️ Faute (+{value} pts) — main passe",
       "freeball": "🎱 Free ball activée pour {name}",
-      "freeballPlayed": "🎱 Free ball jouée"
+      "freeballPlayed": "🎱 Free ball jouée",
+      "respot": "⚫ Noire remise en jeu — {name} commence",
+      "faultReplayNew": "⚠️ Faute (+{value} pts) — {name} rejoue depuis la nouvelle position"
     }
   },
   "carom": {

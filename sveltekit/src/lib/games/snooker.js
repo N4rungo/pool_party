@@ -15,8 +15,13 @@
  * Modes :
  *  - 'simple' : les autres joueurs reçoivent automatiquement les points.
  *  - 'expert' : le joueur lésé peut choisir entre prendre les points ou
- *               faire rejouer le fautif. En phase 'red' ou 'endgame',
- *               on lui propose aussi la free ball.
+ *               faire rejouer le fautif, depuis la position d'origine (les
+ *               billes sont replacées) ou depuis la nouvelle position. En
+ *               phase 'red' ou 'endgame', on lui propose aussi la free ball.
+ *
+ * Égalité en fin de frame : la partie propose de remettre la noire en jeu
+ * (seuls les joueurs à égalité la jouent ; noire empochée = victoire,
+ * faute = fin de la frame) ou de déclarer le match nul.
  */
 
 export const SNOOKER_BALLS = {
@@ -68,6 +73,10 @@ export function createInitialState(setupPlayers, mode, shortMode = false) {
     freeBallActive:  false,           // true = le bouton « Free Ball » est dispo
     mustReplay:      false,           // true = on affiche « X rejoue (faute) »
 
+    // Noire remise en jeu après une égalité : indices des joueurs qui la
+    // disputent (null = partie normale).
+    respotPlayers:   null,
+
     history: [],
   };
 }
@@ -98,6 +107,7 @@ function snapshot(state) {
     endgameColorIdx: state.endgameColorIdx,
     freeBallActive:  state.freeBallActive,
     mustReplay:      state.mustReplay,
+    respotPlayers:   state.respotPlayers ?? null,
   });
 }
 
@@ -120,6 +130,7 @@ export function undo(state) {
     endgameColorIdx: prev.endgameColorIdx,
     freeBallActive:  prev.freeBallActive,
     mustReplay:      prev.mustReplay,
+    respotPlayers:   prev.respotPlayers ?? null,
     history:         newHistory,
   };
 }
@@ -151,11 +162,50 @@ export function rankedPlayers(state) {
   return [...state.players].sort((a, b) => b.score - a.score);
 }
 
+/**
+ * Indices des joueurs à égalité en tête (au moins 2), ou null si un joueur
+ * est seul en tête.
+ */
+export function tiedLeaders(state) {
+  const best = Math.max(...state.players.map(p => p.score));
+  const tied = state.players
+    .map((p, i) => ({ p, i }))
+    .filter(({ p }) => p.score === best)
+    .map(({ i }) => i);
+  return tied.length > 1 ? tied : null;
+}
+
+/**
+ * Issue d'une frame terminée :
+ *  - { kind: 'win', winner }
+ *  - { kind: 'tie', players: [indices], score } si plusieurs joueurs à égalité
+ */
+function frameOutcome(state) {
+  const tied = tiedLeaders(state);
+  if (tied) {
+    return { kind: 'tie', players: tied, score: state.players[tied[0]].score };
+  }
+  return { kind: 'win', winner: rankedPlayers(state)[0] };
+}
+
+/**
+ * Joueur suivant : dans l'ordre normal, ou parmi les seuls joueurs qui
+ * disputent la noire remise en jeu.
+ */
+function nextIndex(state) {
+  if (state.respotPlayers) {
+    const pos = state.respotPlayers.indexOf(state.currentIndex);
+    return state.respotPlayers[(pos + 1) % state.respotPlayers.length];
+  }
+  return (state.currentIndex + 1) % state.players.length;
+}
+
 // ── Empocher une bille ──────────────────────────────────
 /**
  * Renvoie { newState, outcome } où outcome est :
  *  - { kind: 'continue' }
  *  - { kind: 'win', winner }
+ *  - { kind: 'tie', players, score } (cf. respotBlack)
  */
 export function pocketBall(state, ballId) {
   const newHistory = pushHistory(state.history, snapshot(state));
@@ -192,8 +242,7 @@ export function pocketBall(state, ballId) {
           freeBallActive: false,
           mustReplay: false,
         };
-        const winner = rankedPlayers(newState)[0];
-        return { newState, outcome: { kind: 'win', winner } };
+        return { newState, outcome: frameOutcome(newState) };
       }
       phase = 'endgame';
     }
@@ -299,7 +348,7 @@ export function applyFaultSimple(state, value, redsPocketed = 0) {
       history:        newHistory,
       phase,
       redsRemaining,
-      currentIndex:   (faulterIdx + 1) % state.players.length,
+      currentIndex:   nextIndex(state),
       mustReplay:     false,
       freeBallActive: false,
     }
@@ -307,13 +356,26 @@ export function applyFaultSimple(state, value, redsPocketed = 0) {
 }
 
 /**
- * Applique une faute en MODE EXPERT, choix `replay` :
- *  - Si replay = true  : le fautif rejoue (currentIndex inchangé), mustReplay = true.
- *    Les autres reçoivent quand même les points.
- *  - Si replay = false : le joueur suivant prend la main. Si phase 'red' ou
- *    'endgame', on signale qu'on peut proposer la free ball (askFreeBall = true).
+ * Choix du joueur lésé après une faute en mode expert.
+ *  - 'take'          : il prend les points et joue.
+ *  - 'replayOrigin'  : le fautif rejoue depuis la position d'origine :
+ *                      toutes les billes empochées pendant la faute sont
+ *                      replacées, la phase ne change pas.
+ *  - 'replayNew'     : le fautif rejoue depuis la nouvelle position : les
+ *                      rouges empochées pendant la faute restent hors de la
+ *                      table, et il doit jouer une rouge (ou la couleur de la
+ *                      phase finale s'il n'en reste plus).
  */
-export function applyFaultExpert(state, value, replay, redsPocketed = 0) {
+export const EXPERT_FAULT_CHOICES = ['take', 'replayOrigin', 'replayNew'];
+
+/**
+ * Applique une faute en MODE EXPERT selon le choix du lésé (cf.
+ * EXPERT_FAULT_CHOICES). Dans tous les cas, les autres joueurs reçoivent
+ * `value` points et le break du fautif est validé puis remis à 0.
+ * Renvoie { newState, askFreeBall } : askFreeBall = true quand la main passe
+ * en phase 'red' ou 'endgame' (on peut alors proposer la free ball).
+ */
+export function applyFaultExpert(state, value, choice, redsPocketed = 0) {
   const newHistory = pushHistory(state.history, snapshot(state));
   const faulterIdx = state.currentIndex;
 
@@ -325,17 +387,12 @@ export function applyFaultExpert(state, value, replay, redsPocketed = 0) {
     return { ...p, score: p.score + value };
   });
 
-  const redsRemaining = Math.max(0, state.redsRemaining - redsPocketed);
-  const phaseAfterReds = redsRemaining > 0 ? state.phase : 'endgame';
-
-  if (replay) {
+  if (choice === 'replayOrigin') {
     return {
       newState: {
         ...state,
         players,
         history: newHistory,
-        redsRemaining,
-        phase: phaseAfterReds,
         mustReplay: true,
         freeBallActive: false,
       },
@@ -343,9 +400,25 @@ export function applyFaultExpert(state, value, replay, redsPocketed = 0) {
     };
   }
 
-  // Le joueur suivant prend la main
-  const next = (faulterIdx + 1) % state.players.length;
+  const redsRemaining = Math.max(0, state.redsRemaining - redsPocketed);
   const phase = redsRemaining > 0 ? 'red' : 'endgame';
+
+  if (choice === 'replayNew') {
+    return {
+      newState: {
+        ...state,
+        players,
+        history: newHistory,
+        redsRemaining,
+        phase,
+        mustReplay: true,
+        freeBallActive: false,
+      },
+      askFreeBall: false,
+    };
+  }
+
+  // 'take' : le joueur suivant prend la main
   const askFreeBall = state.phase === 'red' || state.phase === 'endgame';
 
   return {
@@ -355,12 +428,51 @@ export function applyFaultExpert(state, value, replay, redsPocketed = 0) {
       history: newHistory,
       redsRemaining,
       phase,
-      currentIndex: next,
+      currentIndex: (faulterIdx + 1) % state.players.length,
       mustReplay: false,
       freeBallActive: false,
     },
     askFreeBall,
   };
+}
+
+// ── Égalité : noire remise en jeu ───────────────────────
+/**
+ * Après une issue { kind: 'tie' }, remet la noire en jeu : seuls les joueurs
+ * à égalité la disputent, `starterIdx` (tiré au sort parmi eux par défaut)
+ * commence. Ne pousse rien dans l'historique : un undo revient avant le coup
+ * qui a terminé la frame.
+ */
+export function respotBlack(state, tiedPlayers, starterIdx = null) {
+  const starter = starterIdx ?? tiedPlayers[Math.floor(Math.random() * tiedPlayers.length)];
+  return {
+    ...state,
+    players:         state.players.map(p => ({ ...p, currentBreak: 0 })),
+    phase:           'endgame',
+    endgameColorIdx: SNOOKER_COLORS_ORDER.length - 1,
+    respotPlayers:   [...tiedPlayers],
+    currentIndex:    starter,
+    freeBallActive:  false,
+    mustReplay:      false,
+  };
+}
+
+/**
+ * Faute sur la noire remise en jeu : elle termine la frame. Les autres
+ * joueurs qui disputent la noire reçoivent `value` points.
+ * Renvoie { newState, outcome } (outcome : 'win', ou 'tie' s'ils étaient
+ * plus de deux à égalité).
+ */
+export function applyFaultRespot(state, value) {
+  const newHistory = pushHistory(state.history, snapshot(state));
+  const faulterIdx = state.currentIndex;
+  const players = state.players.map((p, i) => {
+    if (i === faulterIdx) return bumpBestBreak({ ...p, currentBreak: 0 });
+    if (state.respotPlayers.includes(i)) return { ...p, score: p.score + value };
+    return p;
+  });
+  const newState = { ...state, players, history: newHistory, mustReplay: false, freeBallActive: false };
+  return { newState, outcome: frameOutcome(newState) };
 }
 
 /**
@@ -415,7 +527,6 @@ export function endTurn(state) {
  * Recalcule la phase en fonction des rouges restantes.
  */
 function nextPlayerInternal(state) {
-  const cur = state.players[state.currentIndex];
   const players = state.players.map((p, i) =>
     i === state.currentIndex ? bumpBestBreak({ ...p, currentBreak: 0 }) : p
   );
@@ -430,7 +541,7 @@ function nextPlayerInternal(state) {
   return {
     ...state,
     players,
-    currentIndex:   (state.currentIndex + 1) % state.players.length,
+    currentIndex:   nextIndex(state),
     phase,
     mustReplay:     false,
     freeBallActive: false,

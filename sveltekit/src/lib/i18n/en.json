@@ -285,7 +285,7 @@
     "modeExpert": "🔴 Expert",
     "faultRulesLabel": "Foul rules:",
     "simpleTip": "Foul: other players receive points automatically.",
-    "expertTip": "Foul: the fouled player chooses (take points / force replay). Free ball available.",
+    "expertTip": "Foul: the fouled player chooses (take points / force replay from the original or the new position). Free ball available.",
     "shortMode": "⏱️ Fast mode (6 reds)",
     "currentTurn": "{name}'s turn",
     "replaying": "Replaying (after foul)",
@@ -304,11 +304,22 @@
     "expertChoiceTitle": "⚖️ Foul choice",
     "expertChoiceHint": "+{value} pts awarded to fouled player. What do you want to do?",
     "takePoints": "Take points and play",
-    "forceReplay": "Force opponent to replay",
+    "replayOrigin": "Force replay — original position",
+    "replayOriginHint": "Balls potted during the foul are put back.",
+    "replayNew": "Force replay — new position",
+    "replayNewHint": "The offender plays again from here and must aim at a red.",
     "freeBallTitle": "🎱 Free Ball?",
     "freeBallHint": "Following the foul, the player is snookered. They can designate a free ball worth the points of the ball normally aimed at.",
     "useFreeBall": "✅ Use free ball",
     "noFreeBall": "✖️ No thanks",
+    "tieTitle": "🤝 Tie!",
+    "tieHint": "{names} are tied ({score} pts).",
+    "respotBlack": "⚫ Re-spot the black",
+    "respotBlackHint": "Only the tied players play it; the first one is drawn at random. Black potted = win, foul = loss.",
+    "declareDraw": "🤝 Declare a draw",
+    "respotBanner": "⚫ Re-spotted black: {names}",
+    "drawName": "Tie!",
+    "drawSub": "{score} points each",
     "balls": {
       "red": "Red",
       "yellow": "Yellow",
@@ -325,7 +336,9 @@
       "faultReplay": "⚠️ Foul (+{value} pts) — {name} replays",
       "faultPass": "⚠️ Foul (+{value} pts) — next player",
       "freeball": "🎱 Free ball for {name}",
-      "freeballPlayed": "🎱 Free ball played"
+      "freeballPlayed": "🎱 Free ball played",
+      "respot": "⚫ Black re-spotted — {name} starts",
+      "faultReplayNew": "⚠️ Foul (+{value} pts) — {name} replays from the new position"
     }
   },
   "carom": {

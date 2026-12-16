@@ -11,8 +11,10 @@
   Overlays modaux superposés à 'game' :
    - multiShotOpen   : empocher plusieurs rouges + couleurs en un coup
    - faultOpen       : sélecteur de valeur de faute
-   - expertChoiceOpen: choix prendre points / faire rejouer (mode expert)
+   - expertChoiceOpen: choix prendre points / faire rejouer depuis la
+                       position d'origine ou la nouvelle position (mode expert)
    - freeBallAskOpen : proposer la free ball (mode expert, après faute)
+   - tieOpen         : égalité en fin de frame → remettre la noire / match nul
 -->
 <script>
   import { goto } from '$app/navigation';
@@ -50,6 +52,8 @@
     maxPointsRemaining,
     applyFaultSimple,
     applyFaultExpert,
+    respotBlack,
+    applyFaultRespot,
     setFreeBall,
     playFreeBall,
     endTurn,
@@ -118,6 +122,8 @@
   let winnerScore = 0;
   let winnerBreak = 0;
   let finalRanking = [];
+  let isDraw = false;
+  let drawScore = 0;
 
   function resolveBreakOrder() {
     if (!$matchStore.isActive || $matchStore.results.length === 0) {
@@ -138,6 +144,8 @@
     state = createInitialState(players, mode, shortMode);
     winnerName = null;
     finalRanking = [];
+    isDraw = false;
+    tieOpen = false;
     phase = 'game';
     showToast(get(t)('toast.starts', { values: { name: state.players[0].name } }));
   }
@@ -146,33 +154,73 @@
   function onPocketBall(ballId) {
     const { newState, outcome } = pocketBall(state, ballId);
     state = newState;
-    if (outcome.kind === 'win') {
-      finishWin(outcome.winner);
+    if (outcome.kind === 'win' || outcome.kind === 'tie') {
+      handleFrameEnd(outcome);
     } else {
       const b = SNOOKER_BALLS[ballId];
       showToast(get(t)('snooker.toast.ball', { values: { label: get(t)('snooker.balls.' + ballId), points: b.points } }));
     }
   }
 
+  function handleFrameEnd(outcome) {
+    if (outcome.kind === 'tie') {
+      tiePlayers = outcome.players;
+      tieScore = outcome.score;
+      tieOpen = true;
+    } else {
+      finishWin(outcome.winner);
+    }
+  }
+
   function finishWin(winner) {
+    isDraw = false;
     winnerName = winner.name;
     winnerScore = winner.score;
     winnerBreak = winner.bestBreak;
+    finishFrame([winner.name]);
+  }
+
+  function finishDraw() {
+    tieOpen = false;
+    isDraw = true;
+    drawScore = tieScore;
+    winnerName = get(t)('snooker.drawName');
+    finishFrame(tiePlayers.map(i => state.players[i].name));
+  }
+
+  function finishFrame(winners) {
     finalRanking = rankedPlayers(state);
     recordHistory({
       gameId: 'snooker',
       players: state.players.map(p => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
-      winners: [winner.name],
+      winners,
       scores: Object.fromEntries(state.players.map(p => [p.name, p.score])),
       extras: Object.fromEntries(state.players.map(p => [p.name, { breakMax: p.bestBreak }])),
     });
     if ($matchStore.isActive) {
       const allScores = state.players.map(p => ({ name: p.name, score: p.score }));
-      recordResult([winner.name], allScores);
+      recordResult(winners, allScores);
       showMatchRecap = true;
     } else {
       phase = 'win';
     }
+  }
+
+  // ── Égalité en fin de frame ───────────────────────────
+  let tieOpen = false;
+  let tiePlayers = [];
+  let tieScore = 0;
+
+  function onRespotBlack() {
+    tieOpen = false;
+    state = respotBlack(state, tiePlayers);
+    showToast(get(t)('snooker.toast.respot', { values: { name: state.players[state.currentIndex].name } }));
+  }
+
+  function onUndoFromTie() {
+    tieOpen = false;
+    state = undo(state);
+    showToast(get(t)('toast.finalShotCancelled'));
   }
 
   // ── Multi-shot overlay ────────────────────────────────
@@ -240,7 +288,13 @@
 
   function confirmFault() {
     faultOpen = false;
-    if (state.mode === 'simple') {
+    if (state.respotPlayers) {
+      // Faute sur la noire remise en jeu : fin de la frame
+      const { newState, outcome } = applyFaultRespot(state, faultValue);
+      state = newState;
+      showToast(get(t)('snooker.toast.fault', { values: { value: faultValue } }));
+      handleFrameEnd(outcome);
+    } else if (state.mode === 'simple') {
       const { newState } = applyFaultSimple(state, faultValue, faultRedsPocketed);
       state = newState;
       showToast(get(t)('snooker.toast.fault', { values: { value: faultValue } }));
@@ -252,12 +306,13 @@
     }
   }
 
-  function expertChoice(replay) {
+  function expertChoice(choice) {
     expertChoiceOpen = false;
-    const { newState, askFreeBall } = applyFaultExpert(state, pendingFaultValue, replay, pendingRedsPocketed);
+    const { newState, askFreeBall } = applyFaultExpert(state, pendingFaultValue, choice, pendingRedsPocketed);
     state = newState;
-    if (replay) {
-      showToast(get(t)('snooker.toast.faultReplay', { values: { value: pendingFaultValue, name: state.players[state.currentIndex].name } }));
+    if (choice !== 'take') {
+      const key = choice === 'replayNew' ? 'snooker.toast.faultReplayNew' : 'snooker.toast.faultReplay';
+      showToast(get(t)(key, { values: { value: pendingFaultValue, name: state.players[state.currentIndex].name } }));
     } else {
       showToast(get(t)('snooker.toast.faultPass', { values: { value: pendingFaultValue } }));
       if (askFreeBall) {
@@ -293,6 +348,7 @@
   function onUndoFromWin() {
     state = undo(state);
     winnerName = null;
+    isDraw = false;
     finalRanking = [];
     phase = 'game';
     showToast(get(t)('toast.finalShotCancelled'));
@@ -336,6 +392,7 @@
     undoResult();
     state = undo(state);
     winnerName = null;
+    isDraw = false;
     winnerScore = 0;
     winnerBreak = 0;
     finalRanking = [];
@@ -376,7 +433,11 @@
   // Helpers réactifs
   $: activePlayer = state ? state.players[state.currentIndex] : null;
   $: phaseLabelText = state ? phaseLabel(state) : '';
-  $: winSubText = $t('snooker.winSub', { values: { score: winnerScore, breakMax: winnerBreak } });
+  $: winSubText = isDraw
+    ? $t('snooker.drawSub', { values: { score: drawScore } })
+    : $t('snooker.winSub', { values: { score: winnerScore, breakMax: winnerBreak } });
+  $: tieNames = tiePlayers.map(i => state?.players[i]?.name).join(' & ');
+  $: respotNames = state?.respotPlayers ? state.respotPlayers.map(i => state.players[i].name).join(' & ') : '';
   $: msPoints = multiShot ? multiShotPoints(multiShot) : null;
   $: maxRemainingPoints = state ? maxPointsRemaining(state) : 0;
   $: showMaxRemaining = state
@@ -529,6 +590,11 @@
       <div class="snk-phase-label">
         {$t('snooker.redsLeft', { values: { n: state.redsRemaining } })} {phaseLabelText}
       </div>
+      {#if state.respotPlayers}
+        <div class="snk-phase-label snk-max-remaining">
+          {$t('snooker.respotBanner', { values: { names: respotNames } })}
+        </div>
+      {/if}
       {#if showMaxRemaining}
         <div class="snk-phase-label snk-max-remaining">
           {$t('snooker.maxRemaining', { values: { n: maxRemainingPoints } })}
@@ -694,11 +760,16 @@
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.65);margin-bottom:14px;">
       {$t('snooker.expertChoiceHint', { values: { value: pendingFaultValue } })}
     </div>
-    <button class="btn-main btn-gold" on:click={() => expertChoice(false)}>
+    <button class="btn-main btn-gold" on:click={() => expertChoice('take')}>
       {$t('snooker.takePoints')}
     </button>
-    <button class="btn-main btn-gray" on:click={() => expertChoice(true)}>
-      {$t('snooker.forceReplay')}
+    <button class="btn-main btn-gray snk-choice-btn" on:click={() => expertChoice('replayOrigin')}>
+      {$t('snooker.replayOrigin')}
+      <span class="snk-choice-hint">{$t('snooker.replayOriginHint')}</span>
+    </button>
+    <button class="btn-main btn-gray snk-choice-btn" on:click={() => expertChoice('replayNew')}>
+      {$t('snooker.replayNew')}
+      <span class="snk-choice-hint">{$t('snooker.replayNewHint')}</span>
     </button>
   {/if}
 </Overlay>
@@ -719,10 +790,28 @@
   </button>
 </Overlay>
 
+<!-- ============== OVERLAY ÉGALITÉ ============== -->
+<Overlay open={tieOpen} dismissOnBackdrop={false} showClose={false}>
+  <h2 style="text-align:center;margin-bottom:6px;">{$t('snooker.tieTitle')}</h2>
+  <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.65);margin-bottom:14px;">
+    {$t('snooker.tieHint', { values: { names: tieNames, score: tieScore } })}
+  </div>
+  <button class="btn-main btn-gold snk-choice-btn" on:click={onRespotBlack}>
+    {$t('snooker.respotBlack')}
+    <span class="snk-choice-hint">{$t('snooker.respotBlackHint')}</span>
+  </button>
+  <button class="btn-main btn-gray" on:click={finishDraw}>
+    {$t('snooker.declareDraw')}
+  </button>
+  <button class="btn-main btn-gray" on:click={onUndoFromTie}>
+    {$t('win.undo')}
+  </button>
+</Overlay>
+
 <!-- ============== WIN avec ranking ============== -->
 <WinOverlay
   open={phase === 'win'}
-  trophy="🏆"
+  trophy={isDraw ? '🤝' : '🏆'}
   name={winnerName}
   sub={winSubText}
   canUndo={state?.history?.length > 0}
@@ -732,8 +821,9 @@
   {#if finalRanking.length > 0}
     <div class="snk-final-ranking">
       {#each finalRanking as p, i (p.name)}
-        <div class="snk-ranking-row" class:winner={i === 0}>
-          <span>{i === 0 ? '🏆' : EMOJIS[state.players.indexOf(p) % EMOJIS.length]}</span>
+        {@const isTop = i === 0 || (isDraw && p.score === finalRanking[0].score)}
+        <div class="snk-ranking-row" class:winner={isTop}>
+          <span>{isTop ? (isDraw ? '🤝' : '🏆') : EMOJIS[state.players.indexOf(p) % EMOJIS.length]}</span>
           <span class="snk-rank-name">{p.name}</span>
           <span class="snk-rank-score">{p.score} pts</span>
           <span class="snk-rank-break">🏅 {p.bestBreak}</span>
@@ -775,6 +865,17 @@
 
 
 <style>
+  .snk-choice-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .snk-choice-hint {
+    font-size: 11px;
+    font-weight: 400;
+    opacity: 0.7;
+  }
   .setup, .game {
     width: var(--content-w, 92%);
     max-width: var(--content-max, 480px);
