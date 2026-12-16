@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { GAMES } from '$lib/games.js';
 import {
   CHICAGO_TARGET_SCORE,
   CHICAGO_MAX_HISTORY,
@@ -16,6 +17,10 @@ const startWith = (first = 0) => {
 const pocket = (s, ...balls) => balls.reduce((st, b) => pocketBall(st, b).newState, s);
 
 describe('chicago', () => {
+  it('se joue à 2 joueurs uniquement (registre aligné sur la page)', () => {
+    expect(GAMES.find(g => g.id === 'chicago')).toMatchObject({ minPlayers: 2, maxPlayers: 2 });
+  });
+
   it('triangle de 15 billes', () => {
     expect(CHICAGO_TRIANGLE.flat()).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
   });
