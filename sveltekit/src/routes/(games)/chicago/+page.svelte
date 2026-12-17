@@ -28,6 +28,7 @@
     CHICAGO_TARGET_SCORE,
     CHICAGO_TRIANGLE,
     createInitialState,
+    nextStarter,
     pocketBall,
     endTurn,
     undo
@@ -55,8 +56,11 @@
   // ── Mode match ────────────────────────────────────────
   let matchMode = $state(false);
   let matchTotalGames = $state(3);
+  /** @type {'alternate'|'winner'} */
   let breakOrder = $state('alternate');
   let picksMap = {};
+  /** Qui a cassé la partie précédente du match (0/1), null si inconnu. */
+  let previousStarter = null;
 
   // Match resté en cours (page rechargée) : on relance une partie
   onMount(() => {
@@ -84,11 +88,24 @@
     ];
   }
 
-  // ── Démarrage (random sur qui commence) ───────────────
+  // ── Démarrage ─────────────────────────────────────────
+  // Hors match, et à la 1re partie d'un match : tirage au sort.
+  // Ensuite : alternance ou gagnant qui casse (option du mode match).
   function startGame() {
     const [n1, n2] = playerNames();
     picksMap = { [n1]: pick1.profileId, [n2]: pick2.profileId };
-    game = createInitialState(n1, n2);
+    const { match } = session;
+    const inMatch = match.isActive && match.results.length > 0;
+    const starter = inMatch
+      ? nextStarter({
+          breakOrder,
+          previousStarter,
+          lastWinners: match.results[match.results.length - 1].winners,
+          names: [n1, n2]
+        })
+      : null;
+    game = createInitialState(n1, n2, starter);
+    previousStarter = game.currentIndex;
     winOutcome = null;
     session.phase = 'game';
     showToast(

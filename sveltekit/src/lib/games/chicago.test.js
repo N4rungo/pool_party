@@ -5,6 +5,7 @@ import {
   CHICAGO_MAX_HISTORY,
   CHICAGO_TRIANGLE,
   createInitialState,
+  nextStarter,
   pocketBall,
   endTurn,
   undo
@@ -116,5 +117,45 @@ describe('chicago', () => {
     pocketBall(s, 4);
     expect(s.pocketedBalls.size).toBe(0);
     expect(s.players[0].score).toBe(0);
+  });
+
+  it('casseur imposé : starterIndex prime sur le tirage', () => {
+    expect(createInitialState('A', 'B', 1).currentIndex).toBe(1);
+    expect(createInitialState('A', 'B', 0).currentIndex).toBe(0);
+  });
+
+  describe('nextStarter (mode match)', () => {
+    const names = ['A', 'B'];
+    it('1re partie (pas de résultat) : tirage au sort', () => {
+      expect(
+        nextStarter({ breakOrder: 'alternate', previousStarter: 0, lastWinners: null, names })
+      ).toBeNull();
+    });
+    it('alternance : l’autre joueur casse', () => {
+      expect(
+        nextStarter({ breakOrder: 'alternate', previousStarter: 0, lastWinners: ['A'], names })
+      ).toBe(1);
+      expect(
+        nextStarter({ breakOrder: 'alternate', previousStarter: 1, lastWinners: ['A'], names })
+      ).toBe(0);
+    });
+    it('gagnant qui casse', () => {
+      expect(
+        nextStarter({ breakOrder: 'winner', previousStarter: 0, lastWinners: ['B'], names })
+      ).toBe(1);
+      expect(
+        nextStarter({ breakOrder: 'winner', previousStarter: null, lastWinners: ['A'], names })
+      ).toBe(0);
+    });
+    it('gagnant qui casse, mais égalité : on alterne', () => {
+      expect(
+        nextStarter({ breakOrder: 'winner', previousStarter: 0, lastWinners: names, names })
+      ).toBe(1);
+    });
+    it('alternance après reload (casseur précédent inconnu) : tirage', () => {
+      expect(
+        nextStarter({ breakOrder: 'alternate', previousStarter: null, lastWinners: ['A'], names })
+      ).toBeNull();
+    });
   });
 });
