@@ -95,7 +95,17 @@ Les scénarios sont dans `e2e/` : ils pilotent un vrai navigateur sur le site bu
 
 Ce sont eux qui protègent les pages `.svelte` pendant une refonte, là où les tests unitaires protègent la logique de `lib/`.
 
-La CI lance les tests unitaires avant le build, puis les tests de bout en bout sur le build : un test rouge bloque le déploiement (le rapport Playwright est alors téléchargeable dans les artefacts du job).
+#### Qualité du code
+
+```bash
+npm run lint      # vérifie le formatage (Prettier) puis lance ESLint
+npm run format    # reformate tout le code avec Prettier
+npm run check     # svelte-check : types JSDoc, accessibilité, CSS inutilisé
+```
+
+Prettier fixe la mise en forme (plus de débat sur les espaces) ; ESLint attrape le code mort et les erreurs classiques ; `svelte-check` repère les props inutilisées, le CSS qui ne s'applique à rien et les soucis d'accessibilité. Les trois doivent être au vert : la CI les lance en premier. Le commit de formatage initial est listé dans `.git-blame-ignore-revs`, pour que `git blame` montre le vrai auteur de chaque ligne.
+
+La CI lance d'abord le lint et `svelte-check`, puis les tests unitaires avant le build, puis les tests de bout en bout sur le build : un test rouge bloque le déploiement (le rapport Playwright est alors téléchargeable dans les artefacts du job).
 
 ---
 
