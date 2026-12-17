@@ -79,12 +79,6 @@
     playerTeams = newTeams;
   }
 
-  $: teamAPreview = picks
-    .filter((_, i) => playerTeams[i] === 0 && picks[i].name.trim())
-    .map(p => p.name.trim());
-  $: teamBPreview = picks
-    .filter((_, i) => playerTeams[i] === 1 && picks[i].name.trim())
-    .map(p => p.name.trim());
 
   // ── État de partie ─────────────────────────────────────
   let state = null;

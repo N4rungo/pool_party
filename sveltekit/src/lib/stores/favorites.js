@@ -16,7 +16,7 @@ function load() {
 
 function save(ids) {
   if (typeof window === 'undefined') return;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch { /* stockage indisponible : on ignore */ }
 }
 
 function createFavorites() {

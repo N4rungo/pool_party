@@ -6,7 +6,6 @@
     <RulesViewer gameId="killer" open={showRules} on:close={() => showRules = false} />
 -->
 <script>
-  import { onMount } from 'svelte';
   import { marked } from 'marked';
   import { base } from '$app/paths';
   import { locale } from 'svelte-i18n';

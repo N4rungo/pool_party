@@ -31,14 +31,13 @@
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import { shuffle } from '$lib/utils.js';
-  import { matchStore, startMatch, recordResult, endMatch, undoResult, isLastGame } from '$lib/stores/match.js';
+  import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
   import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import {
     JOKER_TYPES,
     KILLER_MIN_PLAYERS,
     KILLER_MAX_PLAYERS,
     KILLER_DEFAULT_PLAYERS,
-    KILLER_MIN_LIVES,
     KILLER_MAX_LIVES,
     KILLER_DEFAULT_LIVES,
     KILLER_MAX_JOKERS,
@@ -176,11 +175,9 @@
 
   // ── Jokers ────────────────────────────────────────────
   let jokerOpen = false;
-  let pendingJokerId = null;  // après tirage random, on connaît le joker
   let targetOpen = false;
 
   function openJokerMenu() {
-    pendingJokerId = null;
     jokerOpen = true;
   }
 

@@ -253,7 +253,7 @@ describe('killer — undo', () => {
     s = drawAndApplyRandomJoker(s).newState;
     s = undo(s);
     s = undo(s);
-    const strip = ({ history, ...rest }) => rest;
+    const strip = ({ history: _history, ...rest }) => rest;
     expect(strip(s)).toEqual(strip(s0));
     expect(s.history).toEqual([]);
   });

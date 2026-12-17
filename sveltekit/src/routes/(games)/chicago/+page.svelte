@@ -24,7 +24,7 @@
   import { askConfirm } from '$lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import { matchStore, startMatch, recordResult, endMatch, undoResult, isLastGame } from '$lib/stores/match.js';
+  import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
   import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import PlayerPicker from '$lib/components/PlayerPicker.svelte';
   import {
@@ -222,6 +222,8 @@
   let rulesOpen = false;
 
   // Helper réactif : pourcentage de progression d'un joueur
+  // Fonction recréée quand `state` change, pour que le template se mette à jour.
+  // eslint-disable-next-line svelte/no-reactive-functions -- disparaîtra avec la migration aux runes
   $: progressPct = (i) => {
     if (!state) return 0;
     return Math.min(100, Math.round(state.players[i].score / CHICAGO_TARGET_SCORE * 100));

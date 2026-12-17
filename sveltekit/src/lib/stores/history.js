@@ -36,7 +36,9 @@ function saveToStorage(history) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-  } catch {}
+  } catch {
+    /* stockage indisponible (navigation privée, quota) : on ignore */
+  }
 }
 
 const _store = writable(loadFromStorage());

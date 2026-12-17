@@ -2,7 +2,6 @@
   import { page } from '$app/stores';
   import { base } from '$app/paths';
   import { goto } from '$app/navigation';
-  import { onMount } from 'svelte';
   import { profilesStore, renameProfile } from '$lib/stores/profiles.js';
   import { historyStore } from '$lib/stores/history.js';
   import {

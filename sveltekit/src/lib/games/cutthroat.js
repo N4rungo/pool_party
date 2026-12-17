@@ -159,7 +159,6 @@ export function pocketBall(state, ballNum) {
   }
 
   const newBalls = { ...state.balls, [ballNum]: 'out' };
-  let players = state.players;
   const newHistory = pushHistory(state.history, snapshot(state));
 
   let newState = {

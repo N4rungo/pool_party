@@ -103,12 +103,6 @@
       searchEl.setSelectionRange(search.length, search.length);
     }
   }
-
-  function clear() {
-    value  = { name: '', profileId: null };
-    search = '';
-    mode   = 'idle';
-  }
 </script>
 
 <div class="player-picker">

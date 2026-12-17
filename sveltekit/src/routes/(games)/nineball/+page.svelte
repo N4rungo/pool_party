@@ -100,12 +100,6 @@
     playerTeams = newTeams;
   }
 
-  $: teamAPreview = picks
-    .filter((_, i) => playerTeams[i] === 0 && picks[i].name.trim())
-    .map(p => p.name.trim());
-  $: teamBPreview = picks
-    .filter((_, i) => playerTeams[i] === 1 && picks[i].name.trim())
-    .map(p => p.name.trim());
 
   function buildTeams() {
     const _t = get(t);
@@ -214,7 +208,7 @@
   // ── Déclarer un vainqueur ──────────────────────────────
   function onDeclareWinner(idx) {
     if (teamMode) {
-      const { newState, outcome } = declareTeamWinner(state, idx);
+      const { newState } = declareTeamWinner(state, idx);
       state        = newState;
       winTeamIndex = idx;
 
@@ -424,7 +418,6 @@
       {#if playerCount > 2}
         <div class="team-mode-row">
           <span class="team-mode-label">{$t('setup.teamMode')}</span>
-          <!-- svelte-ignore a11y-click-events-have-key-events -->
           <div
             class="toggle-track"
             class:on={teamMode}

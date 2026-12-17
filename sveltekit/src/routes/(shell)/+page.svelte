@@ -1,5 +1,4 @@
 <script>
-  import { base } from '$app/paths';
   import GameCard from '$lib/components/GameCard.svelte';
   import RulesViewer from '$lib/components/RulesViewer.svelte';
   import { GAMES, CATEGORIES, TABLE_TYPES } from '$lib/games.js';

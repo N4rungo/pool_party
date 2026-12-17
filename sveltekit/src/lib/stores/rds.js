@@ -29,7 +29,9 @@ function saveToStorage(progress) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-  } catch {}
+  } catch {
+    /* stockage indisponible (navigation privée, quota) : on ignore */
+  }
 }
 
 const _store = writable(loadFromStorage());
