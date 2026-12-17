@@ -105,6 +105,19 @@ npm run check     # svelte-check : types JSDoc, accessibilité, CSS inutilisé
 
 Prettier fixe la mise en forme (plus de débat sur les espaces) ; ESLint attrape le code mort et les erreurs classiques ; `svelte-check` repère les props inutilisées, le CSS qui ne s'applique à rien et les soucis d'accessibilité. Les trois doivent être au vert : la CI les lance en premier. Le commit de formatage initial est listé dans `.git-blame-ignore-revs`, pour que `git blame` montre le vrai auteur de chaque ligne.
 
+#### Numéro de version
+
+Le numéro affiché dans l'appli (écran « info ») vient du champ `version` de `sveltekit/package.json`. Chaque PR l'incrémente — la CI des pull requests vérifie qu'il est plus grand que celui de `main` :
+
+- **dernier chiffre** (1.4.0 → 1.4.1) : chaque étape d'un chantier en cours ;
+- **deuxième chiffre** (1.4.x → 1.5.0) : à la fin d'un chantier ;
+- **premier chiffre** : grosse évolution, décidée au cas par cas.
+
+```bash
+npm version patch --no-git-tag-version   # 1.4.0 → 1.4.1
+npm version minor --no-git-tag-version   # 1.4.1 → 1.5.0
+```
+
 La CI lance d'abord le lint et `svelte-check`, puis les tests unitaires avant le build, puis les tests de bout en bout sur le build : un test rouge bloque le déploiement (le rapport Playwright est alors téléchargeable dans les artefacts du job).
 
 ---
@@ -120,6 +133,12 @@ sveltekit/src/
 │   ├── components/
 │   │   ├── icons/                 # Icônes SVG de la barre de navigation
 │   │   └── *.svelte               # Composants partagés (GameCard, Overlay, …)
+│   ├── session/
+│   │   ├── gameSession.svelte.js  # Squelette commun d'une partie : phase, fin, annulation, match
+│   │   └── SessionOverlays.svelte # Écran de victoire, récap de match, récap final
+│   ├── pages/                     # Pages de jeu partagées entre plusieurs routes
+│   │   ├── RotationGame.svelte    # 9-Ball et 10-Ball
+│   │   └── rotationGames.js       # … et leur configuration
 │   ├── i18n/
 │   │   ├── fr.json
 │   │   └── en.json
@@ -148,7 +167,7 @@ sveltekit/src/
 
 1. Créer `src/lib/games/mon-jeu.js` avec la logique de partie, et `mon-jeu.test.js` à côté.
 2. Enregistrer le jeu dans `src/lib/games.js` (tableau `GAMES`) avec `id`, `name`, `tagline`, `category`, `minPlayers`, `maxPlayers`, `tableTypes`.
-3. Créer la page `src/routes/(games)/mon-jeu/+page.svelte`.
+3. Créer la page `src/routes/(games)/mon-jeu/+page.svelte`. Elle délègue le squelette commun (fin de partie, historique, annulation de la victoire, mode match, retour accueil) à `createGameSession()` de `$lib/session/gameSession.svelte.js` et affiche `SessionOverlays` : voir `src/lib/pages/RotationGame.svelte` pour un exemple.
 4. Ajouter les clés i18n dans `fr.json` et `en.json`.
 5. Ajouter les fichiers de règles `static/rules/fr/mon-jeu.md` et `static/rules/en/mon-jeu.md`.
 
