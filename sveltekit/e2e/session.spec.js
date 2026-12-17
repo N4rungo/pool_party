@@ -95,6 +95,21 @@ for (const g of GAMES) {
       expect((await playOrder(page))[0]).toBe(winner);
     });
 
+    test('rejouer : la casse alterne, quel que soit le vainqueur', async ({ page }) => {
+      await addGuests(page, ['Alice', 'Bob']);
+      await btn(page, '🎱 Lancer la partie !').click();
+      const breaker = page.locator('.team-card-breaker .team-label');
+      // Plusieurs parties de suite : la casse change de côté à chaque fois
+      let prev = await breaker.innerText();
+      for (const winner of ['Alice', 'Alice', 'Bob', 'Alice']) {
+        await btn(page, `🏆 ${winner}`).click();
+        await btn(page, '🔄 Rejouer').click();
+        const now = await breaker.innerText();
+        expect(now).not.toBe(prev);
+        prev = now;
+      }
+    });
+
     test('retour à l’accueil : confirmation, puis abandon', async ({ page }) => {
       await addGuests(page, ['Alice', 'Bob']);
       await switchAfter(page, 'Mode match').click();

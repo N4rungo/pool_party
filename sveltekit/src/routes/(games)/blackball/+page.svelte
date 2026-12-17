@@ -198,7 +198,8 @@
 
   // ── Rejouer / nouveau jeu ──────────────────────────────
   function replay() {
-    startGame();
+    // La casse suit la règle choisie (alternée par défaut), comme en match
+    startGame(state.breakerTeamIndex);
   }
 
   function newGame() {
