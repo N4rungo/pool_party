@@ -13,6 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Chaque PR doit incrémenter la version affichée dans l'appli.
+      - name: Version bumped
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          base=$(git show FETCH_HEAD:sveltekit/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
+          head=$(node -p 'require("./sveltekit/package.json").version')
+          node .github/scripts/check-version-bump.mjs "$base" "$head"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20

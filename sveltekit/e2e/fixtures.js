@@ -46,11 +46,6 @@ export function btn(page, name) {
   return page.getByRole('button', { name, exact: typeof name === 'string' });
 }
 
-/** Active / désactive un interrupteur de réglage par son libellé. */
-export async function toggle(page, label) {
-  await page.locator('label', { hasText: label }).getByRole('switch').click();
-}
-
 /** Bouton « annuler » de l'en-tête de jeu. */
 export function undoBtn(page) {
   return page.locator('.btn-undo');
