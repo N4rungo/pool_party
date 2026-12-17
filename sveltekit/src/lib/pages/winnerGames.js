@@ -1,26 +1,65 @@
 /**
- * Jeux « de rotation » (9-Ball, 10-Ball) : même page (RotationGame.svelte),
- * seuls changent la bille du titre et les rappels de règles.
+ * Jeux où l'on déclare simplement le vainqueur de chaque partie : même page
+ * (WinnerGame.svelte), seules changent ces options.
  *
- * - id        : id du jeu (route, historique, clés i18n `<id>.*`, règles)
- * - ball      : numéro de la bille gagnante (titre et icône)
- * - reminders : rappels affichés pendant la partie, clés `<id>.<key>` ;
- *               `highlight` met le rappel en avant.
+ * @typedef {object} WinnerGameConfig
+ * @property {string} id          id du jeu (route, historique, clés i18n `<id>.*`, règles)
+ * @property {string} name        titre de l'écran de réglages
+ * @property {string} gameTitle   titre pendant la partie
+ * @property {string} icon        image dans static/assets/
+ * @property {number} maxPlayers
+ * @property {boolean} solo       mode « chacun pour soi » possible (sinon toujours en équipes)
+ * @property {string} teamKeys    préfixe des clés i18n du mode équipe (`pool.teamA`…)
+ * @property {{ key: string, highlight?: boolean }[]} reminders
+ *   rappels de règles affichés pendant la partie, clés `<id>.<key>` ;
+ *   `highlight` met le rappel en avant
  */
-export const ROTATION_GAMES = {
+
+/** @type {Record<string, WinnerGameConfig>} */
+export const WINNER_GAMES = {
   nineball: {
     id: 'nineball',
-    ball: 9,
+    name: '9 Ball',
+    gameTitle: '9 BALL',
+    icon: 'bille_9.png',
+    maxPlayers: 6,
+    solo: true,
+    teamKeys: 'pool',
     reminders: [{ key: 'reminderLowest' }, { key: 'reminderNine' }, { key: 'reminderFault' }]
   },
   tenball: {
     id: 'tenball',
-    ball: 10,
+    name: '10 Ball',
+    gameTitle: '10 BALL',
+    icon: 'bille_10.png',
+    maxPlayers: 6,
+    solo: true,
+    teamKeys: 'pool',
     reminders: [
       { key: 'reminderLowest' },
       { key: 'reminderCall', highlight: true },
       { key: 'reminderTen' },
       { key: 'reminderFault' }
     ]
+  },
+  pool: {
+    id: 'pool',
+    name: 'Pool',
+    gameTitle: 'POOL',
+    icon: 'bille_8.png',
+    maxPlayers: 8,
+    solo: false,
+    teamKeys: 'pool',
+    reminders: [{ key: 'reminderFault' }, { key: 'reminderBlack' }]
+  },
+  blackball: {
+    id: 'blackball',
+    name: 'Blackball',
+    gameTitle: 'BLACK BALL',
+    icon: '3_billes_blackball.png',
+    maxPlayers: 8,
+    solo: false,
+    teamKeys: 'blackball',
+    reminders: [{ key: 'reminderFault' }, { key: 'reminderBlack' }]
   }
 };

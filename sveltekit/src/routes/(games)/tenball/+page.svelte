@@ -1,6 +1,6 @@
 <script>
-  import RotationGame from '$lib/pages/RotationGame.svelte';
-  import { ROTATION_GAMES } from '$lib/pages/rotationGames.js';
+  import WinnerGame from '$lib/pages/WinnerGame.svelte';
+  import { WINNER_GAMES } from '$lib/pages/winnerGames.js';
 </script>
 
-<RotationGame config={ROTATION_GAMES.tenball} />
+<WinnerGame config={WINNER_GAMES.tenball} />

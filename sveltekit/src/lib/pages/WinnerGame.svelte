@@ -1,15 +1,18 @@
 <!--
-  Page des jeux de rotation : 9-Ball et 10-Ball (config dans rotationGames.js).
+  Page des jeux où l'on déclare simplement le vainqueur de chaque partie :
+  9-Ball, 10-Ball, Pool, Blackball (config dans winnerGames.js).
 
   Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
-   - 'setup' → joueurs, mode équipe optionnel (3+ joueurs), ordre de casse, mode match
+   - 'setup' → joueurs, équipes, ordre de casse, mode match
    - 'game'  → ordre de jeu (mode individuel) ou cartes équipes (mode équipe)
    - 'win'   → overlay de victoire
 
-  2 joueurs  : toujours individuel, 2 boutons dorés
-  3+ joueurs : toggle mode équipe (défaut OFF)
-    OFF → chacun pour soi, 1 bouton → overlay de sélection
-    ON  → équipes A/B, 2 boutons colorés + rappel de passage de main
+  Jeux avec mode individuel (config.solo : 9-Ball, 10-Ball) :
+    2 joueurs  : toujours individuel, 2 boutons dorés
+    3+ joueurs : toggle mode équipe (défaut OFF)
+      OFF → chacun pour soi, 1 bouton → overlay de sélection
+      ON  → équipes A/B, 2 boutons colorés + rappel de passage de main
+  Autres jeux (Pool, Blackball) : toujours en équipes A/B (un joueur = une équipe).
 
   Logique individuelle : $lib/games/nineball.js  (game.players / game.breakerIndex)
   Logique équipes      : $lib/games/pool.js       (game.teams / game.breakerTeamIndex)
@@ -30,6 +33,14 @@
   import { createGameSession } from '$lib/session/gameSession.svelte.js';
   import { showToast } from '$lib/stores/toast.js';
   import {
+    resizeSlots,
+    toggleTeam as toggledTeam,
+    shuffledTeams,
+    fillUnnamed,
+    hasEmptyTeam,
+    buildTeams
+  } from '$lib/session/teams.js';
+  import {
     createInitialState as createIndividualState,
     declareWinner as declareIndividualWinner,
     undo as undoIndividual
@@ -40,13 +51,15 @@
     undo as undoTeam
   } from '$lib/games/pool.js';
 
-  /** @type {{ config: { id: string, ball: number, reminders: { key: string, highlight?: boolean }[] } }} */
+  /** @type {{ config: import('./winnerGames.js').WinnerGameConfig }} */
   let { config } = $props();
 
   const PLAYER_EMOJIS = ['🟡', '🔵', '🔴', '⚪', '🟠', '🟣'];
   /** Clé i18n propre au jeu : `nineball.breakBadge`, `tenball.breakBadge`… */
   const k = (key) => `${config.id}.${key}`;
-  const ballIcon = $derived(`${base}/assets/bille_${config.ball}.png`);
+  /** Clé i18n du mode équipe : `pool.teamA`, `blackball.teamA`… */
+  const kt = (key) => `${config.teamKeys}.${key}`;
+  const icon = $derived(`${base}/assets/${config.icon}`);
 
   // ── Session (phase, fin de partie, match) ──────────────
   // La config ne change pas pendant la vie de la page.
@@ -80,7 +93,9 @@
     { name: '', profileId: null }
   ]);
   let playerTeams = $state([0, 1]);
-  let teamMode = $state(false);
+  // Sans mode individuel, on joue toujours en équipes
+  // svelte-ignore state_referenced_locally
+  let teamMode = $state(!config.solo);
   let randomOrder = $state(true);
   let breakOrder = $state('alternate');
   let matchMode = $state(false);
@@ -88,17 +103,9 @@
 
   /** Ajuste les emplacements de joueurs quand le nombre change. */
   function setPlayerCount(n) {
-    if (n > playerCount) {
-      for (let i = playerCount; i < n; i++) {
-        picks.push({ name: '', profileId: null });
-        playerTeams.push(i % 2);
-      }
-    } else {
-      picks = picks.slice(0, n);
-      playerTeams = playerTeams.slice(0, n);
-    }
-    // Pas de mode équipe à 2 joueurs
-    if (n === 2) teamMode = false;
+    ({ picks, teams: playerTeams } = resizeSlots(picks, playerTeams, n));
+    // Pas de mode équipe optionnel à 2 joueurs
+    if (config.solo && n === 2) teamMode = false;
     playerCount = n;
   }
 
@@ -106,36 +113,8 @@
   const selectedNames = $derived(picks.map((p) => p.name.trim().toLowerCase()).filter(Boolean));
 
   // ── Gestion des équipes ────────────────────────────────
-  function toggleTeam(i) {
-    playerTeams[i] = 1 - playerTeams[i];
-  }
-
-  function randomizeTeams() {
-    const n = picks.length;
-    const indices = Array.from({ length: n }, (_, i) => i);
-    for (let i = n - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [indices[i], indices[j]] = [indices[j], indices[i]];
-    }
-    const half = Math.round(n / 2);
-    const newTeams = new Array(n).fill(1);
-    indices.slice(0, half).forEach((i) => (newTeams[i] = 0));
-    playerTeams = newTeams;
-  }
-
-  function buildTeams(players) {
-    const _t = get(t);
-    const team = (idx) =>
-      players
-        .filter((p, i) => playerTeams[i] === idx && p.name.trim())
-        .map((p) => ({ name: p.name.trim(), profileId: p.profileId }));
-    const tA = team(0);
-    const tB = team(1);
-    return [
-      { label: tA.length === 1 ? tA[0].name : _t('pool.teamA'), players: tA },
-      { label: tB.length === 1 ? tB[0].name : _t('pool.teamB'), players: tB }
-    ];
-  }
+  const toggleTeam = (i) => (playerTeams = toggledTeam(playerTeams, i));
+  const randomizeTeams = () => (playerTeams = shuffledTeams(picks.length));
 
   // ── État de partie ─────────────────────────────────────
   let game = $state.raw(null);
@@ -162,27 +141,13 @@
       let current = $state.snapshot(picks);
       if (!current.every((p) => p.name.trim())) {
         // Les joueurs sans nom complètent l'équipe la moins nombreuse
-        let countA = current.filter((p, i) => p.name.trim() && playerTeams[i] === 0).length;
-        let countB = current.filter((p, i) => p.name.trim() && playerTeams[i] === 1).length;
-        const newTeams = [...playerTeams];
-        current = current.map((p, i) => {
-          if (p.name.trim()) return p;
-          if (countA <= countB) {
-            newTeams[i] = 0;
-            countA++;
-          } else {
-            newTeams[i] = 1;
-            countB++;
-          }
-          return { ...p, name: defaultName(i) };
-        });
+        ({ picks: current, teams: playerTeams } = fillUnnamed(current, playerTeams, defaultName));
         picks = current;
-        playerTeams = newTeams;
-      } else if (!playerTeams.includes(0) || !playerTeams.includes(1)) {
-        showToast(_t('pool.toast.onePlayerPerTeam'));
+      } else if (hasEmptyTeam(playerTeams)) {
+        showToast(_t(kt('toast.onePlayerPerTeam')));
         return;
       }
-      gameTeams = buildTeams(current);
+      gameTeams = buildTeams(current, playerTeams, { a: _t(kt('teamA')), b: _t(kt('teamB')) });
       picksMap = Object.fromEntries(current.map((p) => [p.name.trim(), p.profileId]));
       session.beginMatch(
         matchMode,
@@ -225,7 +190,7 @@
     winTeamIndex = null;
     session.phase = 'game';
     showToast(
-      get(t)('pool.toast.break', { values: { team: game.teams[game.breakerTeamIndex].label } })
+      get(t)(kt('toast.break'), { values: { team: game.teams[game.breakerTeamIndex].label } })
     );
   }
 
@@ -290,7 +255,7 @@
     teamMode
       ? winnerTeam && winnerTeam.players.length > 1
         ? winnerTeam.players.map((p) => p.name).join(' & ')
-        : $t('pool.winSub')
+        : $t(kt('winSub'))
       : $t(k('winSub'))
   );
   const winOpen = $derived(
@@ -309,8 +274,8 @@
 {#if session.phase === 'setup'}
   <div class="setup">
     <h1>
-      <img src={ballIcon} alt="" class="icon-title" />
-      {config.ball} Ball
+      <img src={icon} alt="" class="icon-title" />
+      {config.name}
     </h1>
     <div class="setup-sub">{$t('setup.configuration')}</div>
 
@@ -319,7 +284,7 @@
         <NumberSelector
           bind:value={() => playerCount, setPlayerCount}
           min={2}
-          max={6}
+          max={config.maxPlayers}
           step={1}
           label={$t('setup.playerCount')}
         />
@@ -327,7 +292,7 @@
           <button
             class="btn-shuffle btn-shuffle-inline"
             onclick={randomizeTeams}
-            title={$t('pool.randomize')}
+            title={$t(kt('randomize'))}
           >
             <ShuffleIcon size={18} />
           </button>
@@ -345,13 +310,13 @@
                 excludeNames={selectedNames.filter((n) => n !== pick.name.trim().toLowerCase())}
               />
             </div>
-            {#if teamMode && picks[i].name}
+            {#if teamMode && picks[i].name && playerCount > 2}
               <button
                 class="team-toggle"
                 class:team-a={playerTeams[i] === 0}
                 class:team-b={playerTeams[i] === 1}
                 onclick={() => toggleTeam(i)}
-                title={$t('pool.toggleTeam')}
+                title={$t(kt('toggleTeam'))}
               >
                 {playerTeams[i] === 0 ? 'A' : 'B'}
               </button>
@@ -360,8 +325,8 @@
         {/each}
       </div>
 
-      <!-- Mode équipe (3+ joueurs seulement) -->
-      {#if playerCount > 2}
+      <!-- Mode équipe optionnel (jeux avec mode individuel, 3+ joueurs) -->
+      {#if config.solo && playerCount > 2}
         <div class="team-mode-row">
           <span class="team-mode-label">{$t('setup.teamMode')}</span>
           <div
@@ -399,8 +364,8 @@
 {#if session.phase === 'game' && game}
   <div class="game">
     <GameLayout
-      title="{config.ball} BALL"
-      icon={ballIcon}
+      title={config.gameTitle}
+      {icon}
       canUndo={false}
       on:home={() => session.confirmLeave()}
       on:rules={() => (rulesOpen = true)}
@@ -416,7 +381,7 @@
               class:team-card-breaker={game.breakerTeamIndex === i}
             >
               {#if game.breakerTeamIndex === i}
-                <div class="break-badge">{$t('pool.breakBadge')}</div>
+                <div class="break-badge">{$t(kt('breakBadge'))}</div>
               {/if}
               <div class="team-label" class:team-label-a={i === 0} class:team-label-b={i === 1}>
                 {team.label}
@@ -431,10 +396,10 @@
         <div class="reminders">
           {#if game.teams.some((tm) => tm.players.length > 1)}
             <div class="reminder-item">
-              {@html $t('pool.reminderTeam')}
+              {@html $t(kt('reminderTeam'))}
               <ul class="reminder-list">
-                <li>{$t('pool.reminderTeamRule1')}</li>
-                <li>{$t('pool.reminderTeamRule2')}</li>
+                <li>{$t(kt('reminderTeamRule1'))}</li>
+                <li>{$t(kt('reminderTeamRule2'))}</li>
               </ul>
             </div>
           {/if}
