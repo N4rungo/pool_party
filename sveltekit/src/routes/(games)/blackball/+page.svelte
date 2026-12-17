@@ -688,6 +688,10 @@
     line-height: 1.5;
   }
 
+  .reminder-item :global(strong) {
+    color: rgba(var(--color-text-rgb), 0.9);
+  }
+
   .reminder-list {
     margin: 4px 0 0 4px;
     padding-left: 18px;
