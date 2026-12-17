@@ -4,12 +4,12 @@ import * as blackball from './blackball.js';
 
 const teams = [
   { label: 'A', players: [{ name: 'a1', profileId: null }] },
-  { label: 'B', players: [{ name: 'b1', profileId: 'x' }] },
+  { label: 'B', players: [{ name: 'b1', profileId: 'x' }] }
 ];
 
 describe.each([
   ['pool', pool],
-  ['blackball', blackball],
+  ['blackball', blackball]
 ])('%s (équipes)', (_name, game) => {
   it('casseur initial imposé ou tiré au sort', () => {
     expect(game.createInitialState(teams, 'winner', 1).breakerTeamIndex).toBe(1);

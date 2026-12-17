@@ -26,7 +26,7 @@
   import { askConfirm } from '$lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import { matchStore, startMatch, recordResult, endMatch, undoResult, isLastGame } from '$lib/stores/match.js';
+  import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
   import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import {
     CASIN_ACTIONS,
@@ -47,7 +47,7 @@
   const EMOJIS = ['🟡', '🔵', '🔴', '⚪', '🟠', '🟣', '🟤', '🟢'];
 
   let phase = 'setup1';
-  $: phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' });
+  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
 
   // ── Mode match ────────────────────────────────────────
   let matchMode = false;
@@ -63,10 +63,10 @@
     if ($matchStore.isActive && $matchStore.gameId === 'casin') {
       const p = $matchStore.players;
       count = p.length;
-      setupPlayers = p.map(name => ({ name, x: CASIN_DEFAULT_X }));
+      setupPlayers = p.map((name) => ({ name, x: CASIN_DEFAULT_X }));
       matchMode = true;
       matchTotalGames = $matchStore.totalGames;
-      picks = p.map(name => ({ name, profileId: null }));
+      picks = p.map((name) => ({ name, profileId: null }));
       startGame();
     }
   });
@@ -80,11 +80,11 @@
   function gotoSetup2() {
     setupPlayers = Array.from({ length: count }, (_, i) => ({
       name: setupPlayers[i]?.name ?? '',
-      x:    setupPlayers[i]?.x ?? globalX,
+      x: setupPlayers[i]?.x ?? globalX
     }));
     picks = Array.from({ length: count }, (_, i) => ({
-      name:      picks[i]?.name      ?? setupPlayers[i]?.name ?? '',
-      profileId: picks[i]?.profileId ?? null,
+      name: picks[i]?.name ?? setupPlayers[i]?.name ?? '',
+      profileId: picks[i]?.profileId ?? null
     }));
     phase = 'setup2';
   }
@@ -93,15 +93,13 @@
     const _t = get(t);
     setupPlayers = setupPlayers.map((p, i) => ({
       ...p,
-      name: picks[i]?.name?.trim() || _t('setup.defaultPlayer', { values: { n: i + 1 } }),
+      name: picks[i]?.name?.trim() || _t('setup.defaultPlayer', { values: { n: i + 1 } })
     }));
     phase = 'setup3';
   }
 
   function updatePlayerX(i, newX) {
-    setupPlayers = setupPlayers.map((p, idx) =>
-      idx === i ? { ...p, x: newX } : p
-    );
+    setupPlayers = setupPlayers.map((p, idx) => (idx === i ? { ...p, x: newX } : p));
   }
 
   // Game state
@@ -114,15 +112,17 @@
     }
     if (breakOrder === 'winner') {
       const lastName = $matchStore.results[$matchStore.results.length - 1]?.winners[0];
-      const idx = setupPlayers.findIndex(p => p.name === lastName);
-      return idx > 0 ? [...setupPlayers.slice(idx), ...setupPlayers.slice(0, idx)] : [...setupPlayers];
+      const idx = setupPlayers.findIndex((p) => p.name === lastName);
+      return idx > 0
+        ? [...setupPlayers.slice(idx), ...setupPlayers.slice(0, idx)]
+        : [...setupPlayers];
     }
     const offset = ($matchStore.currentGame - 1) % setupPlayers.length;
     return [...setupPlayers.slice(offset), ...setupPlayers.slice(0, offset)];
   }
 
   function startGame() {
-    picksMap = Object.fromEntries(picks.map(p => [p.name.trim() || p.name, p.profileId]));
+    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim() || p.name, p.profileId]));
     const players = resolveBreakOrder();
     state = createInitialState(players);
     winnerName = null;
@@ -140,19 +140,23 @@
       winnerName = outcome.winner.name;
       recordHistory({
         gameId: 'casin',
-        players: state.players.map(p => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+        players: state.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
         winners: [outcome.winner.name],
-        scores: Object.fromEntries(state.players.map(p => [p.name, doneCount(p)])),
+        scores: Object.fromEntries(state.players.map((p) => [p.name, doneCount(p)]))
       });
       if ($matchStore.isActive) {
-        const allScores = state.players.map(p => ({ name: p.name, score: doneCount(p) }));
+        const allScores = state.players.map((p) => ({ name: p.name, score: doneCount(p) }));
         recordResult([outcome.winner.name], allScores);
         showMatchRecap = true;
       } else {
         phase = 'win';
       }
     } else if (outcome.kind === 'scored') {
-      showToast(get(t)('casin.actionDone', { values: { label: get(t)('casin.actions.' + outcome.actionId) } }));
+      showToast(
+        get(t)('casin.actionDone', {
+          values: { label: get(t)('casin.actions.' + outcome.actionId) }
+        })
+      );
     }
   }
 
@@ -168,7 +172,9 @@
 
   function onNextPlayer() {
     state = nextPlayer(state);
-    showToast(get(t)('toast.yourTurn', { values: { name: state.players[state.currentIndex].name } }));
+    showToast(
+      get(t)('toast.yourTurn', { values: { name: state.players[state.currentIndex].name } })
+    );
   }
 
   function onUndo() {
@@ -194,8 +200,8 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveGame'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
-      iconImage:    `${base}/assets/home.png`
+      cancelLabel: _t('confirm.continueLabel'),
+      iconImage: `${base}/assets/home.png`
     });
     if (ok) {
       if (matchMode) endMatch();
@@ -227,7 +233,7 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveMatch'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
+      cancelLabel: _t('confirm.continueLabel')
     });
     if (!ok) return;
     showMatchRecap = false;
@@ -265,14 +271,17 @@
       <img src="{base}/assets/3_billes_check.png" alt="" class="icon-title" />
       Casin
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}
+    </div>
 
     <div class="popup-box setup-box">
       <NumberSelector
         bind:value={count}
         min={CASIN_MIN_PLAYERS}
         max={CASIN_MAX_PLAYERS}
-        label={$t('setup.playerCount')} />
+        label={$t('setup.playerCount')}
+      />
 
       <div class="sep"></div>
 
@@ -280,13 +289,16 @@
         bind:value={globalX}
         min={CASIN_MIN_X}
         max={CASIN_MAX_X}
-        label={$t('casin.repetitionsLabel')} />
+        label={$t('casin.repetitionsLabel')}
+      />
       <div class="setup-tip">
         {$t('casin.repetitionsTip')}
       </div>
 
       <button class="btn-main btn-gold" on:click={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -298,13 +310,17 @@
       <img src="{base}/assets/3_billes_check.png" alt="" class="icon-title" />
       Casin
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}
+    </div>
 
     <div class="popup-box setup-box">
       <PlayerSetupList bind:picks count={setupPlayers.length} />
 
       <button class="btn-main btn-gold" on:click={gotoSetup3}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => phase = 'setup1'}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => (phase = 'setup1')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -316,7 +332,9 @@
       <img src="{base}/assets/3_billes_check.png" alt="" class="icon-title" />
       Casin
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}
+    </div>
 
     <div class="popup-box setup-box">
       <div class="casin-target-title">{$t('casin.targetPerPlayer')}</div>
@@ -327,15 +345,34 @@
           value={player.x}
           min={CASIN_MIN_X}
           max={CASIN_MAX_X}
-          on:change={(e) => updatePlayerX(i, e.detail)} />
+          on:change={(e) => updatePlayerX(i, e.detail)}
+        />
       </RecapList>
 
-      <MatchSetup bind:randomizeOrder bind:matchMode bind:totalGames={matchTotalGames} bind:breakOrder />
+      <MatchSetup
+        bind:randomizeOrder
+        bind:matchMode
+        bind:totalGames={matchTotalGames}
+        bind:breakOrder
+      />
 
-      <button class="btn-main btn-gold" on:click={() => { if (matchMode) startMatch('casin', setupPlayers.map(p => p.name), matchTotalGames); startGame(); }}>
+      <button
+        class="btn-main btn-gold"
+        on:click={() => {
+          if (matchMode)
+            startMatch(
+              'casin',
+              setupPlayers.map((p) => p.name),
+              matchTotalGames
+            );
+          startGame();
+        }}
+      >
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => phase = 'setup2'}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => (phase = 'setup2')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -346,20 +383,20 @@
     <GameLayout
       title="CASIN"
       icon="{base}/assets/3_billes_check.png"
-      gameId="casin"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
-      on:rules={() => rulesOpen = true}>
-
+      on:rules={() => (rulesOpen = true)}
+    >
       <!-- Scoreboard compact -->
       {#if state.players.length === 2}
         <div class="casin-scores-2p">
           {#each state.players as player, i (i)}
             {@const isActive = i === state.currentIndex}
-            {@const blockedAction = isActive && player.lastAction && player.scores[player.lastAction] < player.x
-              ? CASIN_ACTIONS.find(a => a.id === player.lastAction)
-              : null}
+            {@const blockedAction =
+              isActive && player.lastAction && player.scores[player.lastAction] < player.x
+                ? CASIN_ACTIONS.find((a) => a.id === player.lastAction)
+                : null}
             <div class="casin-card-2p" class:casin-card-active={isActive}>
               <div class="casin-card-emoji">{EMOJIS[i % EMOJIS.length]}</div>
               <div class="casin-card-name">{player.name}</div>
@@ -368,54 +405,64 @@
                 <span class="casin-card-total">/ {CASIN_ACTIONS.length}</span>
               </div>
               {#if blockedAction}
-                <div class="casin-blocked-badge">{$t('casin.blockedBadge', { values: { action: $t('casin.actions.' + blockedAction.id) } })}</div>
+                <div class="casin-blocked-badge">
+                  {$t('casin.blockedBadge', {
+                    values: { action: $t('casin.actions.' + blockedAction.id) }
+                  })}
+                </div>
               {/if}
             </div>
           {/each}
         </div>
       {:else}
         <div class="casin-scoreboard" style="--tab-cols: {tabCols}">
-        {#each state.players as player, i (i)}
-          {@const isActive = i === state.currentIndex}
-          {@const blockedAction = isActive && player.lastAction && player.scores[player.lastAction] < player.x
-            ? CASIN_ACTIONS.find(a => a.id === player.lastAction)
-            : null}
-          <div class="casin-score-card" class:active={isActive}>
-            <span class="casin-score-emoji">{EMOJIS[i % EMOJIS.length]}</span>
-            <span class="casin-score-name">{player.name}</span>
-            {#if blockedAction}
-              <span class="casin-blocked-badge">{$t('casin.blockedBadge', { values: { action: $t('casin.actions.' + blockedAction.id) } })}</span>
-            {/if}
-            <span class="casin-score-progress">{doneCount(player)} / {CASIN_ACTIONS.length}</span>
-          </div>
-        {/each}
-      </div>
+          {#each state.players as player, i (i)}
+            {@const isActive = i === state.currentIndex}
+            {@const blockedAction =
+              isActive && player.lastAction && player.scores[player.lastAction] < player.x
+                ? CASIN_ACTIONS.find((a) => a.id === player.lastAction)
+                : null}
+            <div class="casin-score-card" class:active={isActive}>
+              <span class="casin-score-emoji">{EMOJIS[i % EMOJIS.length]}</span>
+              <span class="casin-score-name">{player.name}</span>
+              {#if blockedAction}
+                <span class="casin-blocked-badge">
+                  {$t('casin.blockedBadge', {
+                    values: { action: $t('casin.actions.' + blockedAction.id) }
+                  })}
+                </span>
+              {/if}
+              <span class="casin-score-progress">{doneCount(player)} / {CASIN_ACTIONS.length}</span>
+            </div>
+          {/each}
+        </div>
       {/if}
 
-    <!-- Grille des actions -->
-    <div class="casin-grid">
-      {#each CASIN_ACTIONS as action (action.id)}
-        {@const count = activePlayer.scores[action.id]}
-        {@const closed = count >= activePlayer.x}
-        {@const blocked = isBlocked(activePlayer, action.id)}
-        {@const disabled = closed || blocked}
-        <button
-          class="casin-action-btn"
-          class:closed
-          class:blocked
-          {disabled}
-          title={$t('casin.actions.' + action.id + 'Desc')}
-          on:click={() => onDoAction(action.id)}>
-          <span class="casin-action-icon">{action.icon}</span>
-          <span class="casin-action-label">{$t('casin.actions.' + action.id)}</span>
-          <div class="casin-pips">
-            {#each Array(activePlayer.x) as _, h}
-              <span class="casin-pip" class:filled={h < count}></span>
-            {/each}
-          </div>
-        </button>
-      {/each}
-    </div>
+      <!-- Grille des actions -->
+      <div class="casin-grid">
+        {#each CASIN_ACTIONS as action (action.id)}
+          {@const count = activePlayer.scores[action.id]}
+          {@const closed = count >= activePlayer.x}
+          {@const blocked = isBlocked(activePlayer, action.id)}
+          {@const disabled = closed || blocked}
+          <button
+            class="casin-action-btn"
+            class:closed
+            class:blocked
+            {disabled}
+            title={$t('casin.actions.' + action.id + 'Desc')}
+            on:click={() => onDoAction(action.id)}
+          >
+            <span class="casin-action-icon">{action.icon}</span>
+            <span class="casin-action-label">{$t('casin.actions.' + action.id)}</span>
+            <div class="casin-pips">
+              {#each Array(activePlayer.x) as _, h}
+                <span class="casin-pip" class:filled={h < count}></span>
+              {/each}
+            </div>
+          </button>
+        {/each}
+      </div>
 
       <svelte:fragment slot="footer">
         <div class="game-bottombar">
@@ -436,7 +483,8 @@
   canUndo={state?.history?.length > 0}
   on:undo={onUndoFromWin}
   on:replay={replay}
-  on:newGame={newGame} />
+  on:newGame={newGame}
+/>
 
 <!-- ============== OVERLAY RÉCAP MATCH ============== -->
 {#if showMatchRecap}
@@ -450,7 +498,8 @@
     onUndo={onMatchUndo}
     onNext={onMatchNext}
     onViewFinal={onMatchViewFinal}
-    onAbandon={onMatchAbandon} />
+    onAbandon={onMatchAbandon}
+  />
 {/if}
 
 <!-- ============== OVERLAY RÉCAP FINAL MATCH ============== -->
@@ -458,16 +507,15 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="casin"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
-    onNewGame={onMatchNewGame} />
+    onNewGame={onMatchNewGame}
+  />
 {/if}
 
 <!-- ============== RULES ============== -->
-<RulesViewer gameId="casin" open={rulesOpen} on:close={() => rulesOpen = false} />
-
+<RulesViewer gameId="casin" open={rulesOpen} on:close={() => (rulesOpen = false)} />
 
 <style>
   .setup,
@@ -538,7 +586,9 @@
     border-radius: 16px;
     padding: 14px 10px 12px;
     text-align: center;
-    transition: border-color .3s, box-shadow .3s;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -618,7 +668,9 @@
     border-radius: 10px;
     padding: 6px 10px;
     font-size: 13px;
-    transition: border-color .2s, box-shadow .2s;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
   }
 
   .casin-score-card.active {
@@ -681,7 +733,11 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    transition: transform .1s, border-color .15s, box-shadow .15s, opacity .2s;
+    transition:
+      transform 0.1s,
+      border-color 0.15s,
+      box-shadow 0.15s,
+      opacity 0.2s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -732,7 +788,7 @@
     border-radius: 50%;
     background: rgba(var(--color-text-rgb), 0.15);
     border: 1px solid rgba(var(--color-text-rgb), 0.2);
-    transition: background .2s;
+    transition: background 0.2s;
   }
 
   .casin-pip.filled {
@@ -758,14 +814,16 @@
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-    transition: background .15s;
+    transition: background 0.15s;
   }
-  .btn-neutral:hover { background: rgba(var(--color-text-rgb), 0.15); }
+  .btn-neutral:hover {
+    background: rgba(var(--color-text-rgb), 0.15);
+  }
 
   .btn-next {
     flex: 1;
     padding: 14px;
-    background: linear-gradient(145deg, #2196F3, #1565C0);
+    background: linear-gradient(145deg, #2196f3, #1565c0);
     color: white;
     border: none;
     border-radius: 50px;
@@ -773,8 +831,10 @@
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 4px 0 #0D47A1;
-    transition: transform .1s, box-shadow .1s;
+    box-shadow: 0 4px 0 #0d47a1;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
   }
   .btn-next:active {
     transform: translateY(2px);

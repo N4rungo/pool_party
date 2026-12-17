@@ -11,34 +11,34 @@
  *  - Victoire : un joueur atteint son score cible.
  */
 
-export const CAROM_MIN_PLAYERS    = 2;
-export const CAROM_MAX_PLAYERS    = 6;
+export const CAROM_MIN_PLAYERS = 2;
+export const CAROM_MAX_PLAYERS = 6;
 export const CAROM_DEFAULT_TARGET = 20;
-export const CAROM_MIN_TARGET     = 5;
-export const CAROM_MAX_TARGET     = 200;
-export const CAROM_TARGET_STEP    = 5;
+export const CAROM_MIN_TARGET = 5;
+export const CAROM_MAX_TARGET = 200;
+export const CAROM_TARGET_STEP = 5;
 
-export const CAROM_HISTORY_MAX    = 10;
+export const CAROM_HISTORY_MAX = 10;
 
 export function createInitialState(setupPlayers) {
   return {
-    players: setupPlayers.map(p => ({
-      name:      p.name || 'Joueur',
-      target:    p.target,
-      score:     0,
-      bestBreak: 0,
+    players: setupPlayers.map((p) => ({
+      name: p.name || 'Joueur',
+      target: p.target,
+      score: 0,
+      bestBreak: 0
     })),
     currentIndex: 0,
     currentBreak: 0,
-    history:      [],
+    history: []
   };
 }
 
 function snapshot(state) {
   return JSON.stringify({
-    players:      state.players,
+    players: state.players,
     currentIndex: state.currentIndex,
-    currentBreak: state.currentBreak,
+    currentBreak: state.currentBreak
   });
 }
 
@@ -53,10 +53,10 @@ export function undo(state) {
   const newHistory = [...state.history];
   const prev = JSON.parse(newHistory.pop());
   return {
-    players:      prev.players,
+    players: prev.players,
     currentIndex: prev.currentIndex,
     currentBreak: prev.currentBreak,
-    history:      newHistory,
+    history: newHistory
   };
 }
 
@@ -75,9 +75,9 @@ export function incBreak(state) {
 
   const newState = {
     ...state,
-    players:      newPlayers,
+    players: newPlayers,
     currentBreak: state.currentBreak + 1,
-    history:      newHistory,
+    history: newHistory
   };
 
   if (player.score >= player.target) {
@@ -88,7 +88,7 @@ export function incBreak(state) {
     );
     return {
       newState: { ...newState, players: finalPlayers, currentBreak: 0 },
-      outcome:  { kind: 'win', winner: finalPlayers[state.currentIndex] }
+      outcome: { kind: 'win', winner: finalPlayers[state.currentIndex] }
     };
   }
 
@@ -105,8 +105,8 @@ export function decBreak(state) {
   );
   return {
     ...state,
-    players:      newPlayers,
-    currentBreak: state.currentBreak - 1,
+    players: newPlayers,
+    currentBreak: state.currentBreak - 1
   };
 }
 
@@ -116,16 +116,14 @@ export function decBreak(state) {
 export function passTurn(state) {
   const newHistory = pushHistory(state.history, snapshot(state));
   const newPlayers = state.players.map((p, i) =>
-    i === state.currentIndex
-      ? { ...p, bestBreak: Math.max(p.bestBreak, state.currentBreak) }
-      : p
+    i === state.currentIndex ? { ...p, bestBreak: Math.max(p.bestBreak, state.currentBreak) } : p
   );
   return {
     ...state,
-    players:      newPlayers,
+    players: newPlayers,
     currentBreak: 0,
     currentIndex: (state.currentIndex + 1) % state.players.length,
-    history:      newHistory,
+    history: newHistory
   };
 }
 

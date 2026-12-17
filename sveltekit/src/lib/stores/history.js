@@ -36,7 +36,9 @@ function saveToStorage(history) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-  } catch {}
+  } catch {
+    /* stockage indisponible (navigation privée, quota) : on ignore */
+  }
 }
 
 const _store = writable(loadFromStorage());
@@ -54,23 +56,24 @@ let lastRecordedId = null;
  *   gameId   : string,
  *   players  : { name: string, profileId: string|null }[],
  *   winners  : string[],
- *   scores   : { [name]: number|null },
- *   extras?  : { [name]: { breakMax?: number } },
+ *   scores   : Record<string, number|null>,
+ *   extras?  : Record<string, { breakMax?: number }>,
  * }} entry
  */
 export function recordHistory({ gameId, players, winners, scores, extras = {} }) {
   const entry = {
-    id: typeof crypto !== 'undefined' && crypto.randomUUID
-      ? crypto.randomUUID()
-      : Date.now().toString(36) + Math.random().toString(36).slice(2),
+    id:
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2),
     gameId,
     playedAt: Date.now(),
     players,
     winners,
     scores,
-    extras,
+    extras
   };
-  _store.update(list => [...list, entry]);
+  _store.update((list) => [...list, entry]);
   lastRecordedId = entry.id;
   return entry;
 }
@@ -85,7 +88,7 @@ export function cancelLastHistory() {
   if (lastRecordedId === null) return;
   const id = lastRecordedId;
   lastRecordedId = null;
-  _store.update(list => list.filter(e => e.id !== id));
+  _store.update((list) => list.filter((e) => e.id !== id));
 }
 
 // ── Cleanup ────────────────────────────────────────────────────────────────
@@ -95,9 +98,7 @@ export function cancelLastHistory() {
  * Utile avant/après deleteProfile si on veut aussi effacer les stats.
  */
 export function deleteHistoryForProfile(profileId) {
-  _store.update(list =>
-    list.filter(e => !e.players.some(p => p.profileId === profileId))
-  );
+  _store.update((list) => list.filter((e) => !e.players.some((p) => p.profileId === profileId)));
 }
 
 /**
@@ -105,12 +106,10 @@ export function deleteHistoryForProfile(profileId) {
  * qui le référencent, sans supprimer les entrées elles-mêmes.
  */
 export function unlinkProfile(profileId) {
-  _store.update(list =>
-    list.map(e => ({
+  _store.update((list) =>
+    list.map((e) => ({
       ...e,
-      players: e.players.map(p =>
-        p.profileId === profileId ? { ...p, profileId: null } : p
-      ),
+      players: e.players.map((p) => (p.profileId === profileId ? { ...p, profileId: null } : p))
     }))
   );
 }
@@ -120,14 +119,14 @@ export function unlinkProfile(profileId) {
  * @param {number} beforeTimestamp
  */
 export function deleteHistoryBefore(beforeTimestamp) {
-  _store.update(list => list.filter(e => e.playedAt >= beforeTimestamp));
+  _store.update((list) => list.filter((e) => e.playedAt >= beforeTimestamp));
 }
 
 /**
  * Supprime toutes les entrées d'un jeu donné.
  */
 export function deleteHistoryForGame(gameId) {
-  _store.update(list => list.filter(e => e.gameId !== gameId));
+  _store.update((list) => list.filter((e) => e.gameId !== gameId));
 }
 
 /**
@@ -143,29 +142,27 @@ export function clearAllHistory() {
  * Retourne toutes les entrées d'un profil (par profileId).
  */
 export function getHistoryForProfile(profileId) {
-  return get(_store).filter(e =>
-    e.players.some(p => p.profileId === profileId)
-  );
+  return get(_store).filter((e) => e.players.some((p) => p.profileId === profileId));
 }
 
 /**
  * Constantes de période utilisées par filterByPeriod.
  */
 export const PERIODS = [
-  { id: '7d',  label: '7 derniers jours',  days: 7   },
-  { id: '30d', label: '30 derniers jours', days: 30  },
-  { id: '6m',  label: '6 derniers mois',   days: 183 },
-  { id: 'all', label: 'Tout le temps',     days: null },
+  { id: '7d', label: '7 derniers jours', days: 7 },
+  { id: '30d', label: '30 derniers jours', days: 30 },
+  { id: '6m', label: '6 derniers mois', days: 183 },
+  { id: 'all', label: 'Tout le temps', days: null }
 ];
 
 /**
  * Filtre un tableau d'entrées selon une période.
  * @param {object[]} entries
- * @param {'7d'|'30d'|'6m'|'all'} periodId
+ * @param {string} periodId — '7d' | '30d' | '6m' | 'all' (id inconnu = pas de filtre)
  */
 export function filterByPeriod(entries, periodId) {
-  const period = PERIODS.find(p => p.id === periodId);
+  const period = PERIODS.find((p) => p.id === periodId);
   if (!period || period.days === null) return entries;
   const cutoff = Date.now() - period.days * 24 * 60 * 60 * 1000;
-  return entries.filter(e => e.playedAt >= cutoff);
+  return entries.filter((e) => e.playedAt >= cutoff);
 }

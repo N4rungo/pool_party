@@ -27,17 +27,22 @@
 
   export let title;
   export let icon = null;
-  export let gameId;
   export let canUndo = false;
 
   let matchInfoOpen = false;
 </script>
 
 <div class="game-layout">
-  <GameHeader {title} {icon} {gameId} {canUndo}
-              showMatchInfo={$matchStore.isActive}
-              on:home on:undo on:rules
-              on:matchInfo={() => (matchInfoOpen = true)} />
+  <GameHeader
+    {title}
+    {icon}
+    {canUndo}
+    showMatchInfo={$matchStore.isActive}
+    on:home
+    on:undo
+    on:rules
+    on:matchInfo={() => (matchInfoOpen = true)}
+  />
 
   <div class="game-layout-body">
     <slot />
@@ -53,22 +58,17 @@
 {#if $matchStore.isActive}
   <MatchInfoOverlay
     open={matchInfoOpen}
-    {gameId}
     currentGame={$matchStore.currentGame}
     totalGames={$matchStore.totalGames}
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    on:close={() => (matchInfoOpen = false)} />
+    on:close={() => (matchInfoOpen = false)}
+  />
 {/if}
 
 <style>
   .game-layout {
     width: 100%;
-  }
-
-  .game-layout-body {
-    /* Pas de scroll spécifique : le scroll global du body suffit.
-       Cette section pousse simplement le footer en sticky. */
   }
 
   .game-layout-footer {
@@ -85,17 +85,5 @@
     background: var(--color-pool);
     margin-top: 12px;
     padding: 12px 0 8px;
-
-  }
-
-  .game-footer::before {
-    content: '';
-    position: absolute;
-    top: -20px;
-    left: 0;
-    right: 0;
-    height: 20px;
-    background: linear-gradient(to bottom, transparent, var(--color-pool));
-    pointer-events: none;
   }
 </style>

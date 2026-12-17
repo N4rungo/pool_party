@@ -1,6 +1,7 @@
 import { test, expect, btn, undoBtn } from './fixtures.js';
 
-const progress = page => page.evaluate(() => JSON.parse(localStorage.getItem('pool_party_rds_progress') ?? '{}'));
+const progress = (page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('pool_party_rds_progress') ?? '{}'));
 const level = (page, n) => expect(page.getByText(`Niveau ${n}`, { exact: true })).toBeVisible();
 
 async function launchWithProfile(page, name, { create = false } = {}) {
@@ -11,11 +12,16 @@ async function launchWithProfile(page, name, { create = false } = {}) {
     await btn(page, '+ Créer le profil').click();
   } else {
     await input.click();
-    await page.getByRole('button', { name: new RegExp(name) }).first().click();
+    await page
+      .getByRole('button', { name: new RegExp(name) })
+      .first()
+      .click();
   }
 }
 
-test('profil : progression sauvegardée, intro masquable, montée et descente de niveau', async ({ page }) => {
+test('profil : progression sauvegardée, intro masquable, montée et descente de niveau', async ({
+  page
+}) => {
   await launchWithProfile(page, 'Alice', { create: true });
   await btn(page, '+').click(); // départ niveau 2
   await btn(page, '🎱 Lancer la partie !').click();

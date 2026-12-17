@@ -4,7 +4,6 @@
 
   Props :
     - open       : boolean — contrôle la visibilité
-    - gameId     : string
     - currentGame: numéro de la partie en cours
     - totalGames : nombre total de parties
     - matchScores: { playerName: matchPoints }
@@ -15,7 +14,6 @@
   import { t } from 'svelte-i18n';
 
   export let open = false;
-  export let gameId = '';
   export let currentGame = 1;
   export let totalGames = 3;
   export let matchScores = {};
@@ -28,7 +26,7 @@
   $: maxPts = sortedPlayers.length > 0 ? sortedPlayers[0].pts : 0;
 
   function wonGame(playerName, gameNumber) {
-    const result = results.find(r => r.gameNumber === gameNumber);
+    const result = results.find((r) => r.gameNumber === gameNumber);
     return result ? result.winners.includes(playerName) : false;
   }
 </script>
@@ -36,7 +34,9 @@
 <Overlay {open} on:close>
   <div class="info-content">
     <div class="info-header">{$t('match.inProgress')}</div>
-    <div class="info-progress">{$t('match.game', { values: { n: currentGame, total: totalGames } })}</div>
+    <div class="info-progress">
+      {$t('match.game', { values: { n: currentGame, total: totalGames } })}
+    </div>
 
     <div class="section-label">{$t('match.ranking')}</div>
     <div class="standings-table">
@@ -168,7 +168,8 @@
     font-size: 13px;
   }
 
-  .grid-header, .grid-row {
+  .grid-header,
+  .grid-row {
     display: flex;
     align-items: center;
     gap: 4px;

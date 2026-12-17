@@ -15,21 +15,36 @@
  */
 
 export const JOKER_TYPES = [
-  { id: 'pass',   icon: '⏭️', label: 'Passez votre tour',   desc: 'La main passe directement au joueur suivant' },
-  { id: 'hand',   icon: '✋',  label: 'Bille en main',      desc: 'Posez la blanche où vous voulez avant de jouer' },
-  { id: 'target', icon: '🎯', label: 'Choisir un joueur', desc: 'Ce joueur joue immédiatement un tour forcé' },
+  {
+    id: 'pass',
+    icon: '⏭️',
+    label: 'Passez votre tour',
+    desc: 'La main passe directement au joueur suivant'
+  },
+  {
+    id: 'hand',
+    icon: '✋',
+    label: 'Bille en main',
+    desc: 'Posez la blanche où vous voulez avant de jouer'
+  },
+  {
+    id: 'target',
+    icon: '🎯',
+    label: 'Choisir un joueur',
+    desc: 'Ce joueur joue immédiatement un tour forcé'
+  }
 ];
 
-export const KILLER_MIN_PLAYERS     = 2;
-export const KILLER_MAX_PLAYERS     = 15;
+export const KILLER_MIN_PLAYERS = 2;
+export const KILLER_MAX_PLAYERS = 15;
 export const KILLER_DEFAULT_PLAYERS = 4;
 
-export const KILLER_MIN_LIVES     = 1;
-export const KILLER_MAX_LIVES     = 5;
+export const KILLER_MIN_LIVES = 1;
+export const KILLER_MAX_LIVES = 5;
 export const KILLER_DEFAULT_LIVES = 3;
 
-export const KILLER_MAX_JOKERS    = 3;
-export const KILLER_HISTORY_MAX   = 10;
+export const KILLER_MAX_JOKERS = 3;
+export const KILLER_HISTORY_MAX = 10;
 
 // Fisher-Yates shuffle
 function shuffle(arr) {
@@ -47,19 +62,18 @@ function shuffle(arr) {
  * En mode 'random', construit et mélange le pool de jokers.
  */
 export function createInitialState(setupPlayers, jokerMode) {
-  const players = setupPlayers.map(p => ({
-    name:       p.name || 'Joueur',
-    lives:      p.lives,
-    jokers:     jokerMode === 'choice'
-                  ? { pass: 1, hand: 1, target: 1 }
-                  : { pass: 0, hand: 0, target: 0 },
+  const players = setupPlayers.map((p) => ({
+    name: p.name || 'Joueur',
+    lives: p.lives,
+    jokers:
+      jokerMode === 'choice' ? { pass: 1, hand: 1, target: 1 } : { pass: 0, hand: 0, target: 0 },
     jokersUsed: 0,
-    eliminated: false,
+    eliminated: false
   }));
 
   let pool = [];
   if (jokerMode === 'random') {
-    JOKER_TYPES.forEach(j => {
+    JOKER_TYPES.forEach((j) => {
       for (let i = 0; i < players.length; i++) pool.push(j.id);
     });
     pool = shuffle(pool);
@@ -67,23 +81,23 @@ export function createInitialState(setupPlayers, jokerMode) {
 
   return {
     players,
-    currentIndex:   0,
+    currentIndex: 0,
     jokerMode,
     pool,
-    forcedTurnFor:  null,   // index du joueur en tour forcé, ou null
-    forcedTurnBack: null,   // index où retourner après le tour forcé
-    history:        [],
+    forcedTurnFor: null, // index du joueur en tour forcé, ou null
+    forcedTurnBack: null, // index où retourner après le tour forcé
+    history: []
   };
 }
 
 // ── Snapshot / undo ─────────────────────────────────────
 function snapshot(state) {
   return JSON.stringify({
-    players:        state.players,
-    currentIndex:   state.currentIndex,
-    pool:           state.pool,
-    forcedTurnFor:  state.forcedTurnFor,
-    forcedTurnBack: state.forcedTurnBack,
+    players: state.players,
+    currentIndex: state.currentIndex,
+    pool: state.pool,
+    forcedTurnFor: state.forcedTurnFor,
+    forcedTurnBack: state.forcedTurnBack
   });
 }
 
@@ -99,12 +113,12 @@ export function undo(state) {
   const prev = JSON.parse(newHistory.pop());
   return {
     ...state,
-    players:        prev.players,
-    currentIndex:   prev.currentIndex,
-    pool:           prev.pool,
-    forcedTurnFor:  prev.forcedTurnFor,
+    players: prev.players,
+    currentIndex: prev.currentIndex,
+    pool: prev.pool,
+    forcedTurnFor: prev.forcedTurnFor,
     forcedTurnBack: prev.forcedTurnBack,
-    history:        newHistory,
+    history: newHistory
   };
 }
 
@@ -137,14 +151,14 @@ function endTurn(state) {
   if (state.forcedTurnFor !== null) {
     return {
       ...state,
-      currentIndex:   state.forcedTurnBack,
-      forcedTurnFor:  null,
-      forcedTurnBack: null,
+      currentIndex: state.forcedTurnBack,
+      forcedTurnFor: null,
+      forcedTurnBack: null
     };
   }
   return {
     ...state,
-    currentIndex: nextAlive(state),
+    currentIndex: nextAlive(state)
   };
 }
 
@@ -152,11 +166,11 @@ function endTurn(state) {
  * Le joueur actif peut-il utiliser un joker ?
  */
 export function canUseJoker(state) {
-  if (state.forcedTurnFor !== null) return false;  // pas pendant un tour forcé
+  if (state.forcedTurnFor !== null) return false; // pas pendant un tour forcé
   const player = state.players[state.currentIndex];
   if (player.jokersUsed >= KILLER_MAX_JOKERS) return false;
   if (state.jokerMode === 'random') return state.pool.length > 0;
-  return Object.values(player.jokers).some(v => v > 0);
+  return Object.values(player.jokers).some((v) => v > 0);
 }
 
 // ── Actions de tir ──────────────────────────────────────
@@ -172,7 +186,7 @@ export function canUseJoker(state) {
 export function doAction(state, type) {
   const newHistory = pushHistory(state.history, snapshot(state));
   const idx = activeIndex(state);
-  let players = state.players.map((p, i) => i === idx ? { ...p } : p);
+  let players = state.players.map((p, i) => (i === idx ? { ...p } : p));
   const player = players[idx];
 
   let outcome;
@@ -183,11 +197,11 @@ export function doAction(state, type) {
     player.lives = Math.max(0, player.lives - 1);
     if (player.lives === 0) {
       player.eliminated = true;
-      const alive = players.filter(p => !p.eliminated);
+      const alive = players.filter((p) => !p.eliminated);
       if (alive.length === 1) {
         return {
           newState: { ...state, players, history: newHistory },
-          outcome:  { kind: 'win', winner: alive[0] }
+          outcome: { kind: 'win', winner: alive[0] }
         };
       }
       outcome = { kind: 'eliminated', name: player.name };
@@ -254,7 +268,7 @@ export function drawRandomJoker(state) {
   const drawn = newPool.splice(idx, 1)[0];
   return {
     newState: { ...state, pool: newPool, history: newHistory },
-    jokerId:  drawn,
+    jokerId: drawn
   };
 }
 
@@ -276,9 +290,10 @@ export function useJoker(state, jokerId) {
     return {
       ...p,
       jokersUsed: p.jokersUsed + 1,
-      jokers:     state.jokerMode === 'choice'
-                    ? { ...p.jokers, [jokerId]: Math.max(0, p.jokers[jokerId] - 1) }
-                    : p.jokers,
+      jokers:
+        state.jokerMode === 'choice'
+          ? { ...p.jokers, [jokerId]: Math.max(0, p.jokers[jokerId] - 1) }
+          : p.jokers
     };
   });
 
@@ -300,8 +315,8 @@ export function useJoker(state, jokerId) {
 export function applyTarget(state, targetIdx) {
   return {
     ...state,
-    forcedTurnFor:  targetIdx,
-    forcedTurnBack: state.currentIndex,
+    forcedTurnFor: targetIdx,
+    forcedTurnBack: state.currentIndex
   };
 }
 
@@ -311,5 +326,5 @@ export function applyTarget(state, targetIdx) {
 export function targetCandidates(state) {
   return state.players
     .map((p, i) => ({ ...p, index: i }))
-    .filter(p => !p.eliminated && p.index !== state.currentIndex);
+    .filter((p) => !p.eliminated && p.index !== state.currentIndex);
 }

@@ -5,23 +5,28 @@ Réécriture progressive de Pool Party en [SvelteKit](https://kit.svelte.dev/), 
 ## 🚀 Lancer en local
 
 ### Pré-requis (une fois)
+
 - [Node.js](https://nodejs.org/en) 18+ recommandé (LTS).
 
 ### Installation
+
 ```bash
 cd sveltekit
 npm install
 ```
 
 ### Dev (hot reload)
+
 ```bash
 npm run dev
 ```
+
 Puis ouvre http://localhost:5173/.
 
 Toute modif d'un fichier `.svelte` / `.js` / `.css` provoque un re-render automatique du navigateur.
 
 ### Build production
+
 ```bash
 npm run build      # génère le site statique dans build/
 npm run preview    # sert le build local pour vérification
@@ -62,16 +67,16 @@ sveltekit/
 
 ## 🎮 État de la migration
 
-| Jeu | Statut |
-|---|---|
-| Launcher | ✅ porté |
-| Killer | 🚧 stub |
-| Cutthroat | 🚧 stub |
-| Chicago | 🚧 stub (prochain) |
-| 14-1 Continu | 🚧 stub |
-| Casin | 🚧 stub |
-| Snooker | 🚧 stub |
-| 5-Ball | 🚧 stub |
+| Jeu          | Statut             |
+| ------------ | ------------------ |
+| Launcher     | ✅ porté           |
+| Killer       | 🚧 stub            |
+| Cutthroat    | 🚧 stub            |
+| Chicago      | 🚧 stub (prochain) |
+| 14-1 Continu | 🚧 stub            |
+| Casin        | 🚧 stub            |
+| Snooker      | 🚧 stub            |
+| 5-Ball       | 🚧 stub            |
 
 Les fichiers `static/assets/` et `static/rules/` sont des copies des dossiers à la racine. Quand la migration sera terminée, on les supprimera de la racine.
 

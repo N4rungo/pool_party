@@ -8,24 +8,33 @@ function flatten(obj, prefix = '') {
     v && typeof v === 'object' ? flatten(v, `${prefix}${k}.`) : [[`${prefix}${k}`, v]]
   );
 }
-const vars = s => (typeof s === 'string' ? [...s.matchAll(/\{(\w+)/g)].map(m => m[1]).sort() : []);
+const vars = (s) =>
+  typeof s === 'string' ? [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort() : [];
 
 describe('i18n', () => {
   const F = Object.fromEntries(flatten(fr));
   const E = Object.fromEntries(flatten(en));
 
   it('mêmes clés en FR et EN', () => {
-    expect(Object.keys(E).filter(k => !(k in F))).toEqual([]);
-    expect(Object.keys(F).filter(k => !(k in E))).toEqual([]);
+    expect(Object.keys(E).filter((k) => !(k in F))).toEqual([]);
+    expect(Object.keys(F).filter((k) => !(k in E))).toEqual([]);
   });
 
   it('mêmes variables {x} dans chaque traduction', () => {
-    const diff = Object.keys(F).filter(k => k in E && vars(F[k]).join() !== vars(E[k]).join());
+    const diff = Object.keys(F).filter((k) => k in E && vars(F[k]).join() !== vars(E[k]).join());
     expect(diff).toEqual([]);
   });
 
   it('aucune traduction vide', () => {
-    expect(Object.entries(F).filter(([, v]) => v === '').map(([k]) => k)).toEqual([]);
-    expect(Object.entries(E).filter(([, v]) => v === '').map(([k]) => k)).toEqual([]);
+    expect(
+      Object.entries(F)
+        .filter(([, v]) => v === '')
+        .map(([k]) => k)
+    ).toEqual([]);
+    expect(
+      Object.entries(E)
+        .filter(([, v]) => v === '')
+        .map(([k]) => k)
+    ).toEqual([]);
   });
 });

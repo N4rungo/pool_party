@@ -8,20 +8,33 @@ import {
   toggleBall,
   validateTurn,
   undo,
-  findHintBalls,
+  findHintBalls
 } from './fiveball.js';
 
-const setup = (t1 = 51, t2 = 51) => [{ name: 'A', target: t1 }, { name: 'B', target: t2 }];
+const setup = (t1 = 51, t2 = 51) => [
+  { name: 'A', target: t1 },
+  { name: 'B', target: t2 }
+];
 const select = (s, ...balls) => balls.reduce(toggleBall, s);
 const play = (s, ...balls) => validateTurn(select(s, ...balls));
 /** État après l'engagement (1er tour) passé. */
-const afterFirst = (t1 = 51, t2 = 51) => ({ ...createInitialState(setup(t1, t2)), isFirstTurn: false });
+const afterFirst = (t1 = 51, t2 = 51) => ({
+  ...createInitialState(setup(t1, t2)),
+  isFirstTurn: false
+});
 
 describe('5-ball — bases', () => {
   it('état initial : score = cible', () => {
     expect(createInitialState(setup(51, 31))).toEqual({
-      players: [{ name: 'A', target: 51, score: 51 }, { name: 'B', target: 31, score: 31 }],
-      currentIndex: 0, turnNumber: 0, isFirstTurn: true, selected: [], history: [],
+      players: [
+        { name: 'A', target: 51, score: 51 },
+        { name: 'B', target: 31, score: 31 }
+      ],
+      currentIndex: 0,
+      turnNumber: 0,
+      isFirstTurn: true,
+      selected: [],
+      history: []
     });
   });
 
@@ -43,7 +56,15 @@ describe('5-ball — bases', () => {
   });
 
   it('isBustRemaining : négatif, 1, 2 ou 4', () => {
-    expect([-1, 0, 1, 2, 3, 4, 5].map(isBustRemaining)).toEqual([true, false, true, true, false, true, false]);
+    expect([-1, 0, 1, 2, 3, 4, 5].map(isBustRemaining)).toEqual([
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false
+    ]);
   });
 });
 
@@ -52,13 +73,22 @@ describe('5-ball — validateTurn', () => {
     const { newState, outcome } = play(createInitialState(setup()), 'red', 'blue');
     expect(outcome).toEqual({ kind: 'scored', delta: 8 });
     expect(newState.players[0].score).toBe(43);
-    expect(newState).toMatchObject({ currentIndex: 1, turnNumber: 1, isFirstTurn: false, selected: [] });
+    expect(newState).toMatchObject({
+      currentIndex: 1,
+      turnNumber: 1,
+      isFirstTurn: false,
+      selected: []
+    });
     expect(activeCueBall(newState)).toBe('yellow');
   });
 
   it('moins de 2 billes : faute « count », tour passé sans point', () => {
     let r = play(afterFirst(), 'blue');
-    expect(r.outcome).toEqual({ kind: 'fault', reason: 'count', detail: '1 seule bille touchée — tour passé.' });
+    expect(r.outcome).toEqual({
+      kind: 'fault',
+      reason: 'count',
+      detail: '1 seule bille touchée — tour passé.'
+    });
     expect(r.newState.players[0].score).toBe(51);
     expect(r.newState.currentIndex).toBe(1);
     r = validateTurn(afterFirst());
@@ -78,7 +108,11 @@ describe('5-ball — validateTurn', () => {
     let r = play(afterFirst(9), 'red', 'green'); // reste 6 → ok
     expect(r.outcome.kind).toBe('scored');
     r = play(afterFirst(7), 'red', 'green'); // reste 4
-    expect(r.outcome).toEqual({ kind: 'fault', reason: 'bust', detail: 'Reste 4 : score impossible à clore — tour annulé.' });
+    expect(r.outcome).toEqual({
+      kind: 'fault',
+      reason: 'bust',
+      detail: 'Reste 4 : score impossible à clore — tour annulé.'
+    });
     expect(r.newState.players[0].score).toBe(7);
     r = play(afterFirst(5), 'blue', 'green'); // -2
     expect(r.outcome.detail).toBe('Score négatif (-2) — tour annulé.');

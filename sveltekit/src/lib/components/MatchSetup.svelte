@@ -32,12 +32,12 @@
   <div class="sep"></div>
 
   {#if extraToggle !== undefined}
-    <label class="option-row">
+    <div class="option-row">
       <span class="option-label">{extraToggleLabel}</span>
       <div
         class="toggle-track"
         class:on={extraToggle}
-        on:click={() => extraToggle = !extraToggle}
+        on:click={() => (extraToggle = !extraToggle)}
         role="switch"
         aria-checked={extraToggle}
         tabindex="0"
@@ -45,32 +45,33 @@
       >
         <div class="toggle-thumb"></div>
       </div>
-    </label>
+    </div>
   {/if}
 
   {#if randomizeOrder !== undefined}
-    <label class="option-row">
+    <div class="option-row">
       <span class="option-label">{$t('match.randomOrder')}</span>
       <div
         class="toggle-track"
         class:on={randomizeOrder}
-        on:click={() => randomizeOrder = !randomizeOrder}
+        on:click={() => (randomizeOrder = !randomizeOrder)}
         role="switch"
         aria-checked={randomizeOrder}
         tabindex="0"
-        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && (randomizeOrder = !randomizeOrder)}
+        on:keydown={(e) =>
+          (e.key === 'Enter' || e.key === ' ') && (randomizeOrder = !randomizeOrder)}
       >
         <div class="toggle-thumb"></div>
       </div>
-    </label>
+    </div>
   {/if}
 
-  <label class="option-row">
+  <div class="option-row">
     <span class="option-label">{$t('match.matchMode')}</span>
     <div
       class="toggle-track"
       class:on={matchMode}
-      on:click={() => matchMode = !matchMode}
+      on:click={() => (matchMode = !matchMode)}
       role="switch"
       aria-checked={matchMode}
       tabindex="0"
@@ -78,17 +79,20 @@
     >
       <div class="toggle-thumb"></div>
     </div>
-  </label>
+  </div>
 
   {#if matchMode}
     <div class="match-options" class:two-col={breakOrder !== undefined}>
-
       <div class="match-col">
         <div class="match-col-label">{$t('match.boFormat')}</div>
         <div class="match-stepper">
-          <button class="stepper-btn" on:click={() => totalGames = Math.max(3, totalGames - 2)}>−</button>
+          <button class="stepper-btn" on:click={() => (totalGames = Math.max(3, totalGames - 2))}>
+            −
+          </button>
           <span class="stepper-val">{totalGames} {$t('match.boUnit')}</span>
-          <button class="stepper-btn" on:click={() => totalGames = Math.min(9, totalGames + 2)}>+</button>
+          <button class="stepper-btn" on:click={() => (totalGames = Math.min(9, totalGames + 2))}>
+            +
+          </button>
         </div>
       </div>
 
@@ -100,17 +104,20 @@
             <button
               class="break-chip"
               class:active={breakOrder === 'alternate'}
-              on:click={() => breakOrder = 'alternate'}
-            >{$t('match.breakAlternate')}</button>
+              on:click={() => (breakOrder = 'alternate')}
+            >
+              {$t('match.breakAlternate')}
+            </button>
             <button
               class="break-chip"
               class:active={breakOrder === 'winner'}
-              on:click={() => breakOrder = 'winner'}
-            >{$t('match.breakWinner')}</button>
+              on:click={() => (breakOrder = 'winner')}
+            >
+              {$t('match.breakWinner')}
+            </button>
           </div>
         </div>
       {/if}
-
     </div>
   {/if}
 </div>
@@ -151,7 +158,9 @@
     position: relative;
     flex-shrink: 0;
     cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
+    transition:
+      background 0.2s,
+      border-color 0.2s;
   }
 
   .toggle-track.on {
@@ -267,7 +276,10 @@
     font-family: inherit;
     font-size: 11px;
     cursor: pointer;
-    transition: background 0.12s, border-color 0.12s, color 0.12s;
+    transition:
+      background 0.12s,
+      border-color 0.12s,
+      color 0.12s;
     -webkit-tap-highlight-color: transparent;
     white-space: nowrap;
   }

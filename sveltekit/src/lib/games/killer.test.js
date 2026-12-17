@@ -12,11 +12,10 @@ import {
   drawAndApplyRandomJoker,
   useJoker,
   applyTarget,
-  targetCandidates,
+  targetCandidates
 } from './killer.js';
 
-const setup = (lives = [3, 3, 3]) =>
-  lives.map((l, i) => ({ name: 'ABCDEFGHIJ'[i], lives: l }));
+const setup = (lives = [3, 3, 3]) => lives.map((l, i) => ({ name: 'ABCDEFGHIJ'[i], lives: l }));
 
 const act = (s, type) => doAction(s, type).newState;
 
@@ -25,17 +24,27 @@ describe('killer — état initial', () => {
     const s = createInitialState(setup([3, 2]), 'choice');
     expect(s.pool).toEqual([]);
     expect(s.players[0]).toEqual({
-      name: 'A', lives: 3, jokers: { pass: 1, hand: 1, target: 1 }, jokersUsed: 0, eliminated: false,
+      name: 'A',
+      lives: 3,
+      jokers: { pass: 1, hand: 1, target: 1 },
+      jokersUsed: 0,
+      eliminated: false
     });
     expect(s.players[1].lives).toBe(2);
-    expect(s).toMatchObject({ currentIndex: 0, jokerMode: 'choice', forcedTurnFor: null, forcedTurnBack: null, history: [] });
+    expect(s).toMatchObject({
+      currentIndex: 0,
+      jokerMode: 'choice',
+      forcedTurnFor: null,
+      forcedTurnBack: null,
+      history: []
+    });
   });
 
   it("mode 'random' : pool de 3 × nb joueurs jokers, mélangé", () => {
     const s = createInitialState(setup([3, 3, 3, 3]), 'random');
     expect(s.pool).toHaveLength(12);
     for (const j of JOKER_TYPES) {
-      expect(s.pool.filter(x => x === j.id)).toHaveLength(4);
+      expect(s.pool.filter((x) => x === j.id)).toHaveLength(4);
     }
     expect(s.players[0].jokers).toEqual({ pass: 0, hand: 0, target: 0 });
   });
@@ -47,7 +56,15 @@ describe('killer — état initial', () => {
   });
 
   it("nom vide → 'Joueur'", () => {
-    expect(createInitialState([{ name: '', lives: 1 }, { name: 'B', lives: 1 }], 'choice').players[0].name).toBe('Joueur');
+    expect(
+      createInitialState(
+        [
+          { name: '', lives: 1 },
+          { name: 'B', lives: 1 }
+        ],
+        'choice'
+      ).players[0].name
+    ).toBe('Joueur');
   });
 });
 
@@ -94,7 +111,12 @@ describe('killer — actions de tir', () => {
     let r = doAction(s, 'black');
     expect(r.outcome).toEqual({ kind: 'black', name: 'A', gained: true, newLives: 5 });
     r = doAction(r.newState, 'black');
-    expect(r.outcome).toEqual({ kind: 'black', name: 'B', gained: false, newLives: KILLER_MAX_LIVES });
+    expect(r.outcome).toEqual({
+      kind: 'black',
+      name: 'B',
+      gained: false,
+      newLives: KILLER_MAX_LIVES
+    });
     expect(r.newState.currentIndex).toBe(0);
   });
 
@@ -135,7 +157,7 @@ describe('killer — jokers en mode choice', () => {
     s = act(s, 'hit'); // B joue
     s = useJoker(s, 'target').newState;
     expect(s.currentIndex).toBe(1);
-    expect(targetCandidates(s).map(p => p.index)).toEqual([0, 2, 3]);
+    expect(targetCandidates(s).map((p) => p.index)).toEqual([0, 2, 3]);
     s = applyTarget(s, 3);
     expect(s.forcedTurnFor).toBe(3);
     expect(s.forcedTurnBack).toBe(1);
@@ -177,7 +199,7 @@ describe('killer — jokers en mode choice', () => {
     let s = createInitialState(setup([3, 1, 3]), 'choice');
     s = act(s, 'hit');
     s = act(s, 'miss'); // B éliminé, main à C
-    expect(targetCandidates(s).map(p => p.name)).toEqual(['A']);
+    expect(targetCandidates(s).map((p) => p.name)).toEqual(['A']);
   });
 
   it('canUseJoker : faux après 3 jokers, ou sans joker restant', () => {
@@ -240,7 +262,10 @@ describe('killer — jokers en mode random', () => {
   it('canUseJoker en random : dépend du pool et du plafond de 3', () => {
     const s = createInitialState(setup(), 'random');
     expect(canUseJoker(s)).toBe(true);
-    const capped = { ...s, players: s.players.map((p, i) => i === 0 ? { ...p, jokersUsed: 3 } : p) };
+    const capped = {
+      ...s,
+      players: s.players.map((p, i) => (i === 0 ? { ...p, jokersUsed: 3 } : p))
+    };
     expect(canUseJoker(capped)).toBe(false);
   });
 });
@@ -253,7 +278,7 @@ describe('killer — undo', () => {
     s = drawAndApplyRandomJoker(s).newState;
     s = undo(s);
     s = undo(s);
-    const strip = ({ history, ...rest }) => rest;
+    const strip = ({ history: _history, ...rest }) => rest;
     expect(strip(s)).toEqual(strip(s0));
     expect(s.history).toEqual([]);
   });

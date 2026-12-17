@@ -31,13 +31,13 @@
 
   // ── Phase courante ─────────────────────────────────────
   let phase = 'setup';
-  $: phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' });
+  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
 
   // ── Setup ──────────────────────────────────────────────
   let playerCount = 2;
   let picks = [
     { name: '', profileId: null },
-    { name: '', profileId: null },
+    { name: '', profileId: null }
   ];
   let playerTeams = [0, 1]; // 0 = Équipe A, 1 = Équipe B
   let randomizeOrder = true;
@@ -59,8 +59,8 @@
     _prevCount = playerCount;
   }
 
-  $: selectedIds   = picks.map(p => p.profileId).filter(Boolean);
-  $: selectedNames = picks.map(p => p.name.trim().toLowerCase()).filter(Boolean);
+  $: selectedIds = picks.map((p) => p.profileId).filter(Boolean);
+  $: selectedNames = picks.map((p) => p.name.trim().toLowerCase()).filter(Boolean);
 
   function toggleTeam(i) {
     playerTeams = playerTeams.map((t, j) => (j === i ? 1 - t : t));
@@ -75,16 +75,9 @@
     }
     const half = Math.round(n / 2);
     const newTeams = new Array(n).fill(1);
-    indices.slice(0, half).forEach(i => (newTeams[i] = 0));
+    indices.slice(0, half).forEach((i) => (newTeams[i] = 0));
     playerTeams = newTeams;
   }
-
-  $: teamAPreview = picks
-    .filter((_, i) => playerTeams[i] === 0 && picks[i].name.trim())
-    .map(p => p.name.trim());
-  $: teamBPreview = picks
-    .filter((_, i) => playerTeams[i] === 1 && picks[i].name.trim())
-    .map(p => p.name.trim());
 
   // ── État de partie ─────────────────────────────────────
   let state = null;
@@ -102,20 +95,20 @@
   function buildTeams() {
     const tA = picks
       .filter((_, i) => playerTeams[i] === 0 && picks[i].name.trim())
-      .map(p => ({ name: p.name.trim(), profileId: p.profileId }));
+      .map((p) => ({ name: p.name.trim(), profileId: p.profileId }));
     const tB = picks
       .filter((_, i) => playerTeams[i] === 1 && picks[i].name.trim())
-      .map(p => ({ name: p.name.trim(), profileId: p.profileId }));
+      .map((p) => ({ name: p.name.trim(), profileId: p.profileId }));
     return [
       { label: tA.length === 1 ? tA[0].name : get(t)('blackball.teamA'), players: tA },
-      { label: tB.length === 1 ? tB[0].name : get(t)('blackball.teamB'), players: tB },
+      { label: tB.length === 1 ? tB[0].name : get(t)('blackball.teamB'), players: tB }
     ];
   }
 
   // ── Lancement ──────────────────────────────────────────
   function handleLaunch() {
     const _t = get(t);
-    const allNamed = picks.every(p => p.name.trim());
+    const allNamed = picks.every((p) => p.name.trim());
 
     if (!allNamed) {
       let countA = picks.filter((p, i) => p.name.trim() && playerTeams[i] === 0).length;
@@ -124,8 +117,13 @@
       const newTeams = [...playerTeams];
       picks = picks.map((p, i) => {
         if (p.name.trim()) return p;
-        if (countA <= countB) { newTeams[i] = 0; countA++; }
-        else { newTeams[i] = 1; countB++; }
+        if (countA <= countB) {
+          newTeams[i] = 0;
+          countA++;
+        } else {
+          newTeams[i] = 1;
+          countB++;
+        }
         return { ...p, name: _t('setup.defaultPlayer', { values: { n: i + 1 } }) };
       });
       playerTeams = newTeams;
@@ -140,10 +138,14 @@
 
     gameTeams = buildTeams();
     gameBreakOrder = breakOrder;
-    picksMap = Object.fromEntries(picks.map(p => [p.name.trim(), p.profileId]));
+    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim(), p.profileId]));
 
     if (matchMode) {
-      startMatch('blackball', gameTeams.map(t => t.label), matchTotalGames);
+      startMatch(
+        'blackball',
+        gameTeams.map((t) => t.label),
+        matchTotalGames
+      );
     }
 
     startGame(randomizeOrder ? null : 0);
@@ -153,7 +155,11 @@
     state = createInitialState(gameTeams, gameBreakOrder, initialBreakerIndex);
     winTeamIndex = null;
     phase = 'game';
-    showToast(get(t)('blackball.toast.break', { values: { team: state.teams[state.breakerTeamIndex].label } }));
+    showToast(
+      get(t)('blackball.toast.break', {
+        values: { team: state.teams[state.breakerTeamIndex].label }
+      })
+    );
   }
 
   // ── Déclarer un vainqueur ──────────────────────────────
@@ -163,17 +169,17 @@
     winTeamIndex = teamIndex;
 
     const allPlayers = [...state.teams[0].players, ...state.teams[1].players];
-    const winners = state.teams[teamIndex].players.map(p => p.name);
+    const winners = state.teams[teamIndex].players.map((p) => p.name);
 
     recordHistory({
       gameId: 'blackball',
-      players: allPlayers.map(p => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+      players: allPlayers.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
       winners,
-      scores: Object.fromEntries(allPlayers.map(p => [p.name, null])),
+      scores: Object.fromEntries(allPlayers.map((p) => [p.name, null]))
     });
 
     if ($matchStore.isActive) {
-      const allScores = state.teams.map(t => ({ name: t.label, score: null }));
+      const allScores = state.teams.map((t) => ({ name: t.label, score: null }));
       recordResult([state.teams[teamIndex].label], allScores);
       showMatchRecap = true;
     } else {
@@ -205,8 +211,8 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveGame'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
-      iconImage:    `${base}/assets/home.png`,
+      cancelLabel: _t('confirm.continueLabel'),
+      iconImage: `${base}/assets/home.png`
     });
     if (ok) {
       if (matchMode) endMatch();
@@ -239,7 +245,7 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveMatch'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
+      cancelLabel: _t('confirm.continueLabel')
     });
     if (!ok) return;
     showMatchRecap = false;
@@ -250,7 +256,11 @@
   function onMatchPlayAgain() {
     const savedTotal = $matchStore.totalGames;
     endMatch();
-    startMatch('blackball', gameTeams.map(t => t.label), savedTotal);
+    startMatch(
+      'blackball',
+      gameTeams.map((t) => t.label),
+      savedTotal
+    );
     matchAbandoned = false;
     showMatchSummary = false;
     winTeamIndex = null;
@@ -270,14 +280,14 @@
   // ── Dérivés ────────────────────────────────────────────
   $: winnerTeam = winTeamIndex !== null && state ? state.teams[winTeamIndex] : null;
   $: winName = winnerTeam?.label ?? '';
-  $: winSub = winnerTeam && winnerTeam.players.length > 1
-    ? winnerTeam.players.map(p => p.name).join(' & ')
-    : $t('blackball.winSub');
+  $: winSub =
+    winnerTeam && winnerTeam.players.length > 1
+      ? winnerTeam.players.map((p) => p.name).join(' & ')
+      : $t('blackball.winSub');
 
   $: matchRecapGameNumber = $matchStore.currentGame - 1;
   $: matchRecapWinners = $matchStore.results?.[$matchStore.results.length - 1]?.winners ?? [];
 </script>
-
 
 <!-- ===== PHASE SETUP ===== -->
 {#if phase === 'setup'}
@@ -289,16 +299,20 @@
     <div class="setup-sub">{$t('setup.configuration')}</div>
 
     <div class="popup-box setup-box">
-
       <div class="number-row">
         <NumberSelector
           bind:value={playerCount}
           min={2}
           max={8}
           step={1}
-          label={$t('setup.playerCount')} />
+          label={$t('setup.playerCount')}
+        />
         {#if playerCount > 2}
-          <button class="btn-shuffle btn-shuffle-inline" on:click={randomizeTeams} title={$t('blackball.randomize')}>
+          <button
+            class="btn-shuffle btn-shuffle-inline"
+            on:click={randomizeTeams}
+            title={$t('blackball.randomize')}
+          >
             <ShuffleIcon size={18} />
           </button>
         {/if}
@@ -311,8 +325,8 @@
               <PlayerPicker
                 bind:value={picks[i]}
                 index={i}
-                exclude={selectedIds.filter(id => id !== pick.profileId)}
-                excludeNames={selectedNames.filter(n => n !== pick.name.trim().toLowerCase())}
+                exclude={selectedIds.filter((id) => id !== pick.profileId)}
+                excludeNames={selectedNames.filter((n) => n !== pick.name.trim().toLowerCase())}
               />
             </div>
             {#if picks[i].name && playerCount > 2}
@@ -330,16 +344,22 @@
         {/each}
       </div>
 
-      <MatchSetup bind:randomizeOrder bind:matchMode bind:totalGames={matchTotalGames} bind:breakOrder />
+      <MatchSetup
+        bind:randomizeOrder
+        bind:matchMode
+        bind:totalGames={matchTotalGames}
+        bind:breakOrder
+      />
 
       <button class="btn-main btn-gold" on:click={handleLaunch}>
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
-
 
 <!-- ===== PHASE GAME ===== -->
 {#if phase === 'game' && state}
@@ -347,12 +367,10 @@
     <GameLayout
       title="BLACK BALL"
       icon="{base}/assets/3_billes_blackball.png"
-      gameId="blackball"
       canUndo={false}
       on:home={confirmGoHome}
       on:rules={() => (rulesOpen = true)}
     >
-
       <!-- Cartes des équipes -->
       <div class="teams-container">
         {#each state.teams as team, i}
@@ -365,16 +383,12 @@
             {#if state.breakerTeamIndex === i}
               <div class="break-badge">{$t('blackball.breakBadge')}</div>
             {/if}
-            <div
-              class="team-label"
-              class:team-label-a={i === 0}
-              class:team-label-b={i === 1}
-            >
+            <div class="team-label" class:team-label-a={i === 0} class:team-label-b={i === 1}>
               {team.label}
             </div>
             {#if team.players.length > 1}
               <div class="team-players">
-                {team.players.map(p => p.name).join(', ')}
+                {team.players.map((p) => p.name).join(', ')}
               </div>
             {/if}
           </div>
@@ -383,7 +397,7 @@
 
       <!-- Rappels de règles -->
       <div class="reminders">
-        {#if state.teams.some(t => t.players.length > 1)}
+        {#if state.teams.some((t) => t.players.length > 1)}
           <div class="reminder-item">
             {@html $t('blackball.reminderTeam')}
             <ul class="reminder-list">
@@ -403,16 +417,10 @@
       <!-- Boutons victoire dans le footer -->
       <svelte:fragment slot="footer">
         <div class="victory-buttons">
-          <button
-            class="btn-victory btn-victory-a"
-            on:click={() => onDeclareWinner(0)}
-          >
+          <button class="btn-victory btn-victory-a" on:click={() => onDeclareWinner(0)}>
             🏆 {state.teams[0].label}
           </button>
-          <button
-            class="btn-victory btn-victory-b"
-            on:click={() => onDeclareWinner(1)}
-          >
+          <button class="btn-victory btn-victory-b" on:click={() => onDeclareWinner(1)}>
             🏆 {state.teams[1].label}
           </button>
         </div>
@@ -420,7 +428,6 @@
     </GameLayout>
   </div>
 {/if}
-
 
 <!-- ===== OVERLAY VICTOIRE ===== -->
 <WinOverlay
@@ -433,7 +440,6 @@
   on:replay={replay}
   on:newGame={newGame}
 />
-
 
 <!-- ===== OVERLAY RÉCAP MATCH ===== -->
 {#if showMatchRecap}
@@ -451,13 +457,11 @@
   />
 {/if}
 
-
 <!-- ===== OVERLAY RÉCAP FINAL MATCH ===== -->
 {#if showMatchSummary}
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="blackball"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
@@ -465,10 +469,8 @@
   />
 {/if}
 
-
 <!-- ===== OVERLAY RÈGLES ===== -->
 <RulesViewer gameId="blackball" open={rulesOpen} on:close={() => (rulesOpen = false)} />
-
 
 <style>
   .setup,
@@ -525,7 +527,9 @@
     font-weight: bold;
     font-family: inherit;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
+    transition:
+      background 0.15s,
+      border-color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -567,7 +571,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s, border-color 0.15s;
+    transition:
+      background 0.15s,
+      border-color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -577,43 +583,7 @@
     color: white;
   }
 
-  .team-badge {
-    font-size: 11px;
-    font-weight: bold;
-    border-radius: 6px;
-    padding: 2px 7px;
-    flex-shrink: 0;
-    line-height: 1.6;
-  }
-
-  .team-badge-a {
-    background: rgba(33, 150, 243, 0.15);
-    border: 1px solid rgba(33, 150, 243, 0.45);
-    color: #64b5f6;
-  }
-
-  .team-badge-b {
-    background: rgba(229, 57, 53, 0.15);
-    border: 1px solid rgba(229, 57, 53, 0.45);
-    color: #ef9a9a;
-  }
-
   /* ── Équipes (section header) ── */
-  .section-sep {
-    height: 1px;
-    background: rgba(var(--color-text-rgb), 0.1);
-    margin: 16px 0 12px;
-  }
-
-  .section-label {
-    font-size: 11px;
-    color: rgba(var(--color-text-rgb), 0.4);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 8px;
-    text-align: left;
-  }
-
   /* ── Écran de jeu ── */
   .teams-container {
     display: flex;
@@ -630,7 +600,9 @@
     padding: 22px 10px 14px;
     text-align: center;
     position: relative;
-    transition: border-color 0.3s, box-shadow 0.3s;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
     min-height: 90px;
     display: flex;
     flex-direction: column;
@@ -682,8 +654,12 @@
     max-width: 100%;
   }
 
-  .team-label-a { color: #64b5f6; }
-  .team-label-b { color: #ef9a9a; }
+  .team-label-a {
+    color: #64b5f6;
+  }
+  .team-label-b {
+    color: #ef9a9a;
+  }
 
   .team-players {
     font-size: 11px;
@@ -709,10 +685,6 @@
     color: rgba(var(--color-text-rgb), 0.65);
     text-align: left;
     line-height: 1.5;
-  }
-
-  .reminder-item strong {
-    color: rgba(var(--color-text-rgb), 0.9);
   }
 
   .reminder-list {
@@ -743,7 +715,9 @@
     font-size: 14px;
     font-weight: bold;
     cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.1s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
     -webkit-tap-highlight-color: transparent;
     white-space: nowrap;
     overflow: hidden;

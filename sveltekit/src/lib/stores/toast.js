@@ -20,7 +20,7 @@ let nextId = 1;
  */
 export function showToast(message, duration = 3000) {
   const id = nextId++;
-  toasts.update(list => [...list, { id, message, duration }]);
+  toasts.update((list) => [...list, { id, message, duration }]);
 
   // Auto-dismiss
   setTimeout(() => dismissToast(id), duration);
@@ -29,5 +29,5 @@ export function showToast(message, duration = 3000) {
 }
 
 export function dismissToast(id) {
-  toasts.update(list => list.filter(t => t.id !== id));
+  toasts.update((list) => list.filter((t) => t.id !== id));
 }

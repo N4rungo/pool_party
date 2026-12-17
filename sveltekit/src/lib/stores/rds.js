@@ -29,7 +29,9 @@ function saveToStorage(progress) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-  } catch {}
+  } catch {
+    /* stockage indisponible (navigation privée, quota) : on ignore */
+  }
 }
 
 const _store = writable(loadFromStorage());
@@ -54,7 +56,7 @@ export function getProgress(profileId) {
  */
 export function saveProgress(profileId, progress) {
   if (!profileId) return;
-  _store.update(all => ({ ...all, [profileId]: { ...all[profileId], ...progress } }));
+  _store.update((all) => ({ ...all, [profileId]: { ...all[profileId], ...progress } }));
 }
 
 /**
@@ -74,14 +76,14 @@ export function getHideIntro(profileId) {
  */
 export function setHideIntro(profileId, value) {
   if (!profileId) return;
-  _store.update(all => ({ ...all, [profileId]: { ...all[profileId], hideIntro: value } }));
+  _store.update((all) => ({ ...all, [profileId]: { ...all[profileId], hideIntro: value } }));
 }
 
 /**
  * Supprime la progression d'un profil (utile si le profil est supprimé).
  */
 export function deleteProgress(profileId) {
-  _store.update(all => {
+  _store.update((all) => {
     const { [profileId]: _removed, ...rest } = all;
     return rest;
   });

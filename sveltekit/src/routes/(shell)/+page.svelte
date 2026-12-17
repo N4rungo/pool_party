@@ -1,5 +1,4 @@
 <script>
-  import { base } from '$app/paths';
   import GameCard from '$lib/components/GameCard.svelte';
   import RulesViewer from '$lib/components/RulesViewer.svelte';
   import { GAMES, CATEGORIES, TABLE_TYPES } from '$lib/games.js';
@@ -10,9 +9,9 @@
   let rulesGameId = null;
 
   // ── Filtres ───────────────────────────────────────────
-  let playerFilter  = 0;        // 0 = tous
-  let tableFilters  = new Set(); // vide = tous
-  let filterOpen    = false;
+  let playerFilter = 0; // 0 = tous
+  let tableFilters = new Set(); // vide = tous
+  let filterOpen = false;
 
   $: isFilterActive = playerFilter > 0 || tableFilters.size > 0;
 
@@ -27,7 +26,7 @@
   function resetFilter() {
     playerFilter = 0;
     tableFilters = new Set();
-    filterOpen   = false;
+    filterOpen = false;
   }
 
   function toggleTableFilter(id) {
@@ -48,18 +47,19 @@
   // ── Jeux filtrés & sections ───────────────────────────
   $: favIds = $favorites;
 
-  $: visibleGames = GAMES.filter(g => {
-    if (playerFilter > 0 && (g.minPlayers > playerFilter || g.maxPlayers < playerFilter)) return false;
-    if (tableFilters.size > 0 && !g.tableTypes.some(t => tableFilters.has(t))) return false;
+  $: visibleGames = GAMES.filter((g) => {
+    if (playerFilter > 0 && (g.minPlayers > playerFilter || g.maxPlayers < playerFilter))
+      return false;
+    if (tableFilters.size > 0 && !g.tableTypes.some((t) => tableFilters.has(t))) return false;
     return true;
   });
 
-  $: favGames = visibleGames.filter(g => favIds.includes(g.id));
+  $: favGames = visibleGames.filter((g) => favIds.includes(g.id));
 
-  $: sections = CATEGORIES.map(cat => ({
+  $: sections = CATEGORIES.map((cat) => ({
     ...cat,
-    games: visibleGames.filter(g => g.category === cat.id && !favIds.includes(g.id)),
-  })).filter(s => s.games.length > 0);
+    games: visibleGames.filter((g) => g.category === cat.id && !favIds.includes(g.id))
+  })).filter((s) => s.games.length > 0);
 
   function showRules(event) {
     rulesGameId = event.detail;
@@ -72,22 +72,30 @@
 </script>
 
 <div id="launcher">
-
   <!-- Bouton filtre -->
   <div class="filter-row">
     <button
       class="filter-chip"
       class:active={isFilterActive}
       on:click={openFilter}
-      aria-label="Filtres">
+      aria-label="Filtres"
+    >
       <!-- Icône sliders -->
-      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="flex-shrink:0">
-        <rect x="1"  y="1"  width="1.8" height="13" rx="0.9" fill="currentColor"/>
-        <rect x="6.1" y="1" width="1.8" height="13" rx="0.9" fill="currentColor"/>
-        <rect x="11.2" y="1" width="1.8" height="13" rx="0.9" fill="currentColor"/>
-        <circle cx="1.9"  cy="9"  r="2.4" fill="currentColor"/>
-        <circle cx="7"    cy="5"  r="2.4" fill="currentColor"/>
-        <circle cx="12.1" cy="10.5" r="2.4" fill="currentColor"/>
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 15 15"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        style="flex-shrink:0"
+      >
+        <rect x="1" y="1" width="1.8" height="13" rx="0.9" fill="currentColor" />
+        <rect x="6.1" y="1" width="1.8" height="13" rx="0.9" fill="currentColor" />
+        <rect x="11.2" y="1" width="1.8" height="13" rx="0.9" fill="currentColor" />
+        <circle cx="1.9" cy="9" r="2.4" fill="currentColor" />
+        <circle cx="7" cy="5" r="2.4" fill="currentColor" />
+        <circle cx="12.1" cy="10.5" r="2.4" fill="currentColor" />
       </svg>
       <span class="filter-label">{$t('home.filterLabel')}</span>
       {#if isFilterActive}
@@ -116,7 +124,12 @@
     </div>
     <div class="games-list">
       {#each section.games as game (game.id)}
-        <GameCard {game} isFavorite={favIds.includes(game.id)} on:rules={showRules} on:favorite={onFavorite} />
+        <GameCard
+          {game}
+          isFavorite={favIds.includes(game.id)}
+          on:rules={showRules}
+          on:favorite={onFavorite}
+        />
       {/each}
     </div>
   {/each}
@@ -132,7 +145,6 @@
       <div class="game-arrow">Bientôt</div>
     </div>
   {/if}
-
 </div>
 
 <!-- ── Overlay filtres ── -->
@@ -141,12 +153,13 @@
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div class="filter-overlay" on:click|self={closeFilter}>
     <div class="filter-panel">
-
       <!-- Nombre de joueurs -->
       <div class="fp-section-title">{$t('setup.playerCount')}</div>
       <div class="fp-control">
         <button class="fp-btn" on:click={decFilter} disabled={playerFilter === 0}>−</button>
-        <span class="fp-value" class:muted={playerFilter === 0}>{playerFilter === 0 ? '—' : playerFilter}</span>
+        <span class="fp-value" class:muted={playerFilter === 0}>
+          {playerFilter === 0 ? '—' : playerFilter}
+        </span>
         <button class="fp-btn" on:click={incFilter} disabled={playerFilter >= 15}>+</button>
       </div>
 
@@ -159,7 +172,8 @@
           <button
             class="fp-type-chip"
             class:active={tableFilters.has(tt.id)}
-            on:click={() => toggleTableFilter(tt.id)}>
+            on:click={() => toggleTableFilter(tt.id)}
+          >
             {$t('games.tableTypes.' + tt.id)}
           </button>
         {/each}
@@ -171,7 +185,7 @@
   </div>
 {/if}
 
-<RulesViewer gameId={rulesGameId} open={rulesOpen} on:close={() => rulesOpen = false} />
+<RulesViewer gameId={rulesGameId} open={rulesOpen} on:close={() => (rulesOpen = false)} />
 
 <style>
   #launcher {
@@ -200,7 +214,10 @@
     color: rgba(var(--color-text-rgb), 0.35);
     border-radius: 20px;
     cursor: pointer;
-    transition: background .15s, color .15s, border-color .15s;
+    transition:
+      background 0.15s,
+      color 0.15s,
+      border-color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -239,7 +256,9 @@
     margin-top: 24px;
     margin-bottom: 12px;
   }
-  .section-header.first { margin-top: 0; }
+  .section-header.first {
+    margin-top: 0;
+  }
 
   .section-icon {
     font-size: 13px;
@@ -297,7 +316,9 @@
     text-align: center;
   }
 
-  .game-card.unavailable .game-info { flex: 1; }
+  .game-card.unavailable .game-info {
+    flex: 1;
+  }
 
   .game-card.unavailable .game-name {
     font-size: 20px;
@@ -373,7 +394,10 @@
     justify-content: center;
     line-height: 1;
     box-shadow: 0 3px 0 var(--color-gold-dark);
-    transition: transform .1s, box-shadow .1s, opacity .15s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s,
+      opacity 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
   .fp-btn:active:not(:disabled) {
@@ -393,7 +417,7 @@
     min-width: 52px;
     text-align: center;
     line-height: 1;
-    transition: color .15s;
+    transition: color 0.15s;
   }
   .fp-value.muted {
     color: rgba(var(--color-text-rgb), 0.25);
@@ -425,7 +449,10 @@
     border-radius: 20px;
     padding: 6px 14px;
     cursor: pointer;
-    transition: background .15s, color .15s, border-color .15s;
+    transition:
+      background 0.15s,
+      color 0.15s,
+      border-color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
   .fp-type-chip:hover {
@@ -451,7 +478,9 @@
     padding: 12px 0;
     cursor: pointer;
     box-shadow: 0 3px 0 var(--color-gold-dark);
-    transition: transform .1s, box-shadow .1s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
     -webkit-tap-highlight-color: transparent;
   }
   .fp-confirm:active {
@@ -468,7 +497,9 @@
     border-radius: 20px;
     padding: 5px 16px;
     cursor: pointer;
-    transition: background .15s, color .15s;
+    transition:
+      background 0.15s,
+      color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
   .fp-reset:hover {

@@ -15,14 +15,14 @@
  *  (pas les -1 qui sont des corrections).
  */
 
-export const STRAIGHTPOOL_MIN_PLAYERS    = 2;
-export const STRAIGHTPOOL_MAX_PLAYERS    = 6;
+export const STRAIGHTPOOL_MIN_PLAYERS = 2;
+export const STRAIGHTPOOL_MAX_PLAYERS = 6;
 export const STRAIGHTPOOL_DEFAULT_TARGET = 50;
-export const STRAIGHTPOOL_MIN_TARGET     = 10;
-export const STRAIGHTPOOL_MAX_TARGET     = 300;
-export const STRAIGHTPOOL_TARGET_STEP    = 10;
+export const STRAIGHTPOOL_MIN_TARGET = 10;
+export const STRAIGHTPOOL_MAX_TARGET = 300;
+export const STRAIGHTPOOL_TARGET_STEP = 10;
 
-export const STRAIGHTPOOL_HISTORY_MAX    = 10;
+export const STRAIGHTPOOL_HISTORY_MAX = 10;
 
 /**
  * Crée l'état initial à partir de la liste des joueurs configurés.
@@ -30,24 +30,24 @@ export const STRAIGHTPOOL_HISTORY_MAX    = 10;
  */
 export function createInitialState(setupPlayers) {
   return {
-    players: setupPlayers.map(p => ({
-      name:      p.name || 'Joueur',
-      target:    p.target,
-      score:     0,
-      bestBreak: 0,
+    players: setupPlayers.map((p) => ({
+      name: p.name || 'Joueur',
+      target: p.target,
+      score: 0,
+      bestBreak: 0
     })),
     currentIndex: 0,
     currentBreak: 0,
-    history:      [],
+    history: []
   };
 }
 
 // ── Snapshot / undo ─────────────────────────────────────
 function snapshot(state) {
   return JSON.stringify({
-    players:      state.players,
+    players: state.players,
     currentIndex: state.currentIndex,
-    currentBreak: state.currentBreak,
+    currentBreak: state.currentBreak
   });
 }
 
@@ -62,10 +62,10 @@ export function undo(state) {
   const newHistory = [...state.history];
   const prev = JSON.parse(newHistory.pop());
   return {
-    players:      prev.players,
+    players: prev.players,
     currentIndex: prev.currentIndex,
     currentBreak: prev.currentBreak,
-    history:      newHistory,
+    history: newHistory
   };
 }
 
@@ -85,9 +85,9 @@ export function incBreak(state) {
 
   const newState = {
     ...state,
-    players:      newPlayers,
+    players: newPlayers,
     currentBreak: state.currentBreak + 1,
-    history:      newHistory,
+    history: newHistory
   };
 
   if (player.score >= player.target) {
@@ -99,7 +99,7 @@ export function incBreak(state) {
     );
     return {
       newState: { ...newState, players: finalPlayers, currentBreak: 0 },
-      outcome:  { kind: 'win', winner: finalPlayers[state.currentIndex] }
+      outcome: { kind: 'win', winner: finalPlayers[state.currentIndex] }
     };
   }
 
@@ -117,8 +117,8 @@ export function decBreak(state) {
   );
   return {
     ...state,
-    players:      newPlayers,
-    currentBreak: state.currentBreak - 1,
+    players: newPlayers,
+    currentBreak: state.currentBreak - 1
   };
 }
 
@@ -128,16 +128,14 @@ export function decBreak(state) {
 export function passTurn(state) {
   const newHistory = pushHistory(state.history, snapshot(state));
   const newPlayers = state.players.map((p, i) =>
-    i === state.currentIndex
-      ? { ...p, bestBreak: Math.max(p.bestBreak, state.currentBreak) }
-      : p
+    i === state.currentIndex ? { ...p, bestBreak: Math.max(p.bestBreak, state.currentBreak) } : p
   );
   return {
     ...state,
-    players:      newPlayers,
+    players: newPlayers,
     currentBreak: 0,
     currentIndex: (state.currentIndex + 1) % state.players.length,
-    history:      newHistory,
+    history: newHistory
   };
 }
 
@@ -151,16 +149,16 @@ export function fault(state) {
     if (i !== state.currentIndex) return p;
     return {
       ...p,
-      score:     Math.max(0, p.score - 1),
-      bestBreak: Math.max(p.bestBreak, effectiveBreak),
+      score: Math.max(0, p.score - 1),
+      bestBreak: Math.max(p.bestBreak, effectiveBreak)
     };
   });
   return {
     ...state,
-    players:      newPlayers,
+    players: newPlayers,
     currentBreak: 0,
     currentIndex: (state.currentIndex + 1) % state.players.length,
-    history:      newHistory,
+    history: newHistory
   };
 }
 

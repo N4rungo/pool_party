@@ -6,7 +6,6 @@
     <RulesViewer gameId="killer" open={showRules} on:close={() => showRules = false} />
 -->
 <script>
-  import { onMount } from 'svelte';
   import { marked } from 'marked';
   import { base } from '$app/paths';
   import { locale } from 'svelte-i18n';
@@ -34,7 +33,7 @@
       }
       if (!r.ok) throw new Error(`${r.status}`);
       const md = (await r.text()).replaceAll('{{base}}', base);
-      html = marked.parse(md);
+      html = await marked.parse(md);
     } catch (e) {
       error = e.message;
     } finally {
@@ -64,7 +63,9 @@
     padding: 40px 12px;
     color: rgba(var(--color-text-rgb), 0.6);
   }
-  .rules-error { color: #ff8a8a; }
+  .rules-error {
+    color: #ff8a8a;
+  }
 
   /* Styles markdown — :global() est nécessaire car le HTML est injecté
      dynamiquement (Svelte ne voit pas les balises rendues par marked). */
@@ -118,8 +119,12 @@
     margin: 8px auto;
     border-radius: 8px;
   }
-  .rules-content :global(strong) { color: white; }
-  .rules-content :global(em)     { color: rgba(var(--color-text-rgb), 0.7); }
+  .rules-content :global(strong) {
+    color: white;
+  }
+  .rules-content :global(em) {
+    color: rgba(var(--color-text-rgb), 0.7);
+  }
   .rules-content :global(code) {
     background: rgba(0, 0, 0, 0.35);
     padding: 1px 6px;
@@ -144,5 +149,7 @@
     font-weight: bold;
     background: rgba(0, 0, 0, 0.2);
   }
-  .rules-content :global(tr:last-child td) { border-bottom: none; }
+  .rules-content :global(tr:last-child td) {
+    border-bottom: none;
+  }
 </style>

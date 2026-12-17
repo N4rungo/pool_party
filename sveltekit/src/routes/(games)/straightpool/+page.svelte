@@ -26,7 +26,7 @@
   import { askConfirm } from '$lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import { matchStore, startMatch, recordResult, endMatch, undoResult, isLastGame } from '$lib/stores/match.js';
+  import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
   import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import {
     STRAIGHTPOOL_MIN_PLAYERS,
@@ -47,7 +47,7 @@
   const EMOJIS = ['🟡', '🔵', '🔴', '⚪', '🟠', '🟣', '🟤', '🟢'];
 
   let phase = 'setup1';
-  $: phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' });
+  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
 
   // ── Mode match ────────────────────────────────────────
   let matchMode = false;
@@ -62,10 +62,10 @@
     if ($matchStore.isActive && $matchStore.gameId === 'straightpool') {
       const p = $matchStore.players;
       count = p.length;
-      setupPlayers = p.map(name => ({ name, target: STRAIGHTPOOL_DEFAULT_TARGET }));
+      setupPlayers = p.map((name) => ({ name, target: STRAIGHTPOOL_DEFAULT_TARGET }));
       matchMode = true;
       matchTotalGames = $matchStore.totalGames;
-      picks = p.map(name => ({ name, profileId: null }));
+      picks = p.map((name) => ({ name, profileId: null }));
       startGame();
     }
   });
@@ -78,12 +78,12 @@
 
   function gotoSetup2() {
     setupPlayers = Array.from({ length: count }, (_, i) => ({
-      name:   setupPlayers[i]?.name ?? '',
-      target: setupPlayers[i]?.target ?? defaultTarget,
+      name: setupPlayers[i]?.name ?? '',
+      target: setupPlayers[i]?.target ?? defaultTarget
     }));
     picks = Array.from({ length: count }, (_, i) => ({
-      name:      picks[i]?.name      ?? setupPlayers[i]?.name ?? '',
-      profileId: picks[i]?.profileId ?? null,
+      name: picks[i]?.name ?? setupPlayers[i]?.name ?? '',
+      profileId: picks[i]?.profileId ?? null
     }));
     phase = 'setup2';
   }
@@ -91,15 +91,13 @@
   function gotoSetup3() {
     setupPlayers = setupPlayers.map((p, i) => ({
       ...p,
-      name: picks[i]?.name?.trim() || get(t)('setup.defaultPlayer', { values: { n: i + 1 } }),
+      name: picks[i]?.name?.trim() || get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
     }));
     phase = 'setup3';
   }
 
   function updatePlayerTarget(i, newTarget) {
-    setupPlayers = setupPlayers.map((p, idx) =>
-      idx === i ? { ...p, target: newTarget } : p
-    );
+    setupPlayers = setupPlayers.map((p, idx) => (idx === i ? { ...p, target: newTarget } : p));
   }
 
   let state = null;
@@ -112,15 +110,17 @@
     }
     if (breakOrder === 'winner') {
       const lastName = $matchStore.results[$matchStore.results.length - 1]?.winners[0];
-      const idx = setupPlayers.findIndex(p => p.name === lastName);
-      return idx > 0 ? [...setupPlayers.slice(idx), ...setupPlayers.slice(0, idx)] : [...setupPlayers];
+      const idx = setupPlayers.findIndex((p) => p.name === lastName);
+      return idx > 0
+        ? [...setupPlayers.slice(idx), ...setupPlayers.slice(0, idx)]
+        : [...setupPlayers];
     }
     const offset = ($matchStore.currentGame - 1) % setupPlayers.length;
     return [...setupPlayers.slice(offset), ...setupPlayers.slice(0, offset)];
   }
 
   function startGame() {
-    picksMap = Object.fromEntries(picks.map(p => [p.name.trim() || p.name, p.profileId]));
+    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim() || p.name, p.profileId]));
     const players = resolveBreakOrder();
     state = createInitialState(players);
     winnerName = null;
@@ -137,13 +137,13 @@
       winnerRanking = rankedPlayers(state);
       recordHistory({
         gameId: 'straightpool',
-        players: state.players.map(p => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+        players: state.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
         winners: [outcome.winner.name],
-        scores: Object.fromEntries(state.players.map(p => [p.name, p.score])),
-        extras: Object.fromEntries(state.players.map(p => [p.name, { breakMax: p.bestBreak }])),
+        scores: Object.fromEntries(state.players.map((p) => [p.name, p.score])),
+        extras: Object.fromEntries(state.players.map((p) => [p.name, { breakMax: p.bestBreak }]))
       });
       if ($matchStore.isActive) {
-        const allScores = state.players.map(p => ({ name: p.name, score: p.score }));
+        const allScores = state.players.map((p) => ({ name: p.name, score: p.score }));
         recordResult([outcome.winner.name], allScores);
         showMatchRecap = true;
       } else {
@@ -158,7 +158,9 @@
 
   function onPassTurn() {
     state = passTurn(state);
-    showToast(get(t)('toast.yourTurn', { values: { name: state.players[state.currentIndex].name } }));
+    showToast(
+      get(t)('toast.yourTurn', { values: { name: state.players[state.currentIndex].name } })
+    );
   }
 
   function onFault() {
@@ -190,8 +192,8 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveGame'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
-      iconImage:    `${base}/assets/home.png`
+      cancelLabel: _t('confirm.continueLabel'),
+      iconImage: `${base}/assets/home.png`
     });
     if (ok) {
       if (matchMode) endMatch();
@@ -225,7 +227,7 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveMatch'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
+      cancelLabel: _t('confirm.continueLabel')
     });
     if (!ok) return;
     showMatchRecap = false;
@@ -250,6 +252,8 @@
     goto(base || '/');
   }
 
+  // Fonction recréée quand `state` change, pour que le template se mette à jour.
+  // eslint-disable-next-line svelte/no-reactive-functions -- disparaîtra avec la migration aux runes
   $: progressPct = (i) => {
     if (!state) return 0;
     const p = state.players[i];
@@ -268,14 +272,17 @@
       <img src="{base}/assets/triangle_14-1.png" alt="" class="icon-title" />
       14-1 Continu
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}
+    </div>
 
     <div class="popup-box setup-box">
       <NumberSelector
         bind:value={count}
         min={STRAIGHTPOOL_MIN_PLAYERS}
         max={STRAIGHTPOOL_MAX_PLAYERS}
-        label={$t('setup.playerCount')} />
+        label={$t('setup.playerCount')}
+      />
 
       <div class="sep"></div>
 
@@ -284,11 +291,14 @@
         min={STRAIGHTPOOL_MIN_TARGET}
         max={STRAIGHTPOOL_MAX_TARGET}
         step={STRAIGHTPOOL_TARGET_STEP}
-        label={$t('setup.targetScore')} />
+        label={$t('setup.targetScore')}
+      />
       <div class="setup-tip">{$t('straightpool.setupTip')}</div>
 
       <button class="btn-main btn-gold" on:click={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -300,13 +310,17 @@
       <img src="{base}/assets/triangle_14-1.png" alt="" class="icon-title" />
       14-1 Continu
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}
+    </div>
 
     <div class="popup-box setup-box">
       <PlayerSetupList bind:picks count={setupPlayers.length} />
 
       <button class="btn-main btn-gold" on:click={gotoSetup3}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => phase = 'setup1'}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => (phase = 'setup1')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -318,7 +332,9 @@
       <img src="{base}/assets/triangle_14-1.png" alt="" class="icon-title" />
       14-1 Continu
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}
+    </div>
 
     <div class="popup-box setup-box">
       <div class="sp-target-title">{$t('straightpool.targetPerPlayer')}</div>
@@ -330,15 +346,34 @@
           min={STRAIGHTPOOL_MIN_TARGET}
           max={STRAIGHTPOOL_MAX_TARGET}
           step={STRAIGHTPOOL_TARGET_STEP}
-          on:change={(e) => updatePlayerTarget(i, e.detail)} />
+          on:change={(e) => updatePlayerTarget(i, e.detail)}
+        />
       </RecapList>
 
-      <MatchSetup bind:randomizeOrder bind:matchMode bind:totalGames={matchTotalGames} bind:breakOrder />
+      <MatchSetup
+        bind:randomizeOrder
+        bind:matchMode
+        bind:totalGames={matchTotalGames}
+        bind:breakOrder
+      />
 
-      <button class="btn-main btn-gold" on:click={() => { if (matchMode) startMatch('straightpool', setupPlayers.map(p => p.name), matchTotalGames); startGame(); }}>
+      <button
+        class="btn-main btn-gold"
+        on:click={() => {
+          if (matchMode)
+            startMatch(
+              'straightpool',
+              setupPlayers.map((p) => p.name),
+              matchTotalGames
+            );
+          startGame();
+        }}
+      >
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => phase = 'setup2'}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => (phase = 'setup2')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -349,42 +384,48 @@
     <GameLayout
       title="14-1 CONTINU"
       icon="{base}/assets/triangle_14-1.png"
-      gameId="straightpool"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
-      on:rules={() => rulesOpen = true}>
-
+      on:rules={() => (rulesOpen = true)}
+    >
       <!-- Liste des joueurs -->
       <div class="sp-players" style="--tab-cols: {tabCols}">
-      {#each state.players as player, i (i)}
-        <div class="sp-player-card" class:active={i === state.currentIndex}>
-          <div class="sp-card-top">
-            <div class="sp-player-name">
-              {EMOJIS[i % EMOJIS.length]} {player.name}
-              {#if i === state.currentIndex}
-                <span class="sp-badge-active">EN JEU</span>
-              {/if}
+        {#each state.players as player, i (i)}
+          <div class="sp-player-card" class:active={i === state.currentIndex}>
+            <div class="sp-card-top">
+              <div class="sp-player-name">
+                {EMOJIS[i % EMOJIS.length]}
+                {player.name}
+                {#if i === state.currentIndex}
+                  <span class="sp-badge-active">EN JEU</span>
+                {/if}
+              </div>
+              <div class="sp-score">
+                {player.score} <span class="sp-target-label">/ {player.target}</span>
+              </div>
             </div>
-            <div class="sp-score">
-              {player.score} <span class="sp-target-label">/ {player.target}</span>
+            <div class="sp-progress-bar">
+              <div class="sp-progress-fill" style="width: {progressPct(i)}%"></div>
+            </div>
+            <div class="sp-best-break">
+              {$t('straightpool.bestBreak', { values: { n: player.bestBreak } })}
             </div>
           </div>
-          <div class="sp-progress-bar">
-            <div class="sp-progress-fill" style="width: {progressPct(i)}%"></div>
-          </div>
-          <div class="sp-best-break">{$t('straightpool.bestBreak', { values: { n: player.bestBreak } })}</div>
-        </div>
-      {/each}
-    </div>
+        {/each}
+      </div>
 
       <svelte:fragment slot="footer">
-        <div class="sp-action-title">{$t('straightpool.currentTurn', { values: { name: activePlayer.name } })}</div>
+        <div class="sp-action-title">
+          {$t('straightpool.currentTurn', { values: { name: activePlayer.name } })}
+        </div>
         <!-- Sélecteur de break courant — toujours visible -->
         <div class="sp-break-section">
           <div class="sp-break-label">{$t('straightpool.currentBreakLabel')}</div>
           <div class="sp-break-selector">
-            <button class="sp-break-btn" on:click={onDecBreak} disabled={state.currentBreak === 0}>−</button>
+            <button class="sp-break-btn" on:click={onDecBreak} disabled={state.currentBreak === 0}>
+              −
+            </button>
             <span class="sp-break-value">{state.currentBreak}</span>
             <button class="sp-break-btn" on:click={onIncBreak}>+</button>
           </div>
@@ -408,7 +449,8 @@
   canUndo={state?.history?.length > 0}
   on:undo={onUndoFromWin}
   on:replay={replay}
-  on:newGame={newGame}>
+  on:newGame={newGame}
+>
   {#if winnerRanking.length > 0}
     <div class="sp-ranking">
       {#each winnerRanking as p (p.name)}
@@ -437,7 +479,8 @@
     onUndo={onMatchUndo}
     onNext={onMatchNext}
     onViewFinal={onMatchViewFinal}
-    onAbandon={onMatchAbandon} />
+    onAbandon={onMatchAbandon}
+  />
 {/if}
 
 <!-- ============== OVERLAY RÉCAP FINAL MATCH ============== -->
@@ -445,16 +488,15 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="straightpool"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
-    onNewGame={onMatchNewGame} />
+    onNewGame={onMatchNewGame}
+  />
 {/if}
 
 <!-- ============== RULES ============== -->
-<RulesViewer gameId="straightpool" open={rulesOpen} on:close={() => rulesOpen = false} />
-
+<RulesViewer gameId="straightpool" open={rulesOpen} on:close={() => (rulesOpen = false)} />
 
 <style>
   .setup,
@@ -537,7 +579,9 @@
     border: 1px solid rgba(var(--color-text-rgb), 0.07);
     border-radius: 14px;
     padding: 12px 14px;
-    transition: border-color .2s, box-shadow .2s;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
   }
 
   .sp-player-card.active {
@@ -601,9 +645,9 @@
 
   .sp-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--color-gold), #FFA500);
+    background: linear-gradient(90deg, var(--color-gold), #ffa500);
     border-radius: 4px;
-    transition: width .4s ease;
+    transition: width 0.4s ease;
   }
 
   .sp-best-break {
@@ -663,7 +707,10 @@
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 4px 0 var(--color-gold-dark);
-    transition: transform .1s, box-shadow .1s, opacity .15s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s,
+      opacity 0.15s;
     line-height: 1;
   }
 
@@ -702,7 +749,9 @@
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 4px 0 #8b0000;
-    transition: transform .1s, box-shadow .1s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
   }
   .btn-fault:active {
     transform: translateY(2px);
@@ -712,7 +761,7 @@
   .btn-next {
     flex: 1;
     padding: 14px;
-    background: linear-gradient(145deg, #2196F3, #1565C0);
+    background: linear-gradient(145deg, #2196f3, #1565c0);
     color: white;
     border: none;
     border-radius: 50px;
@@ -720,8 +769,10 @@
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 4px 0 #0D47A1;
-    transition: transform .1s, box-shadow .1s;
+    box-shadow: 0 4px 0 #0d47a1;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
   }
   .btn-next:active {
     transform: translateY(2px);

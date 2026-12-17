@@ -17,12 +17,14 @@ export default defineConfig({
     viewport: { width: 400, height: 860 },
     serviceWorkers: 'block',
     trace: 'off',
-    ...(process.env.PW_CHROMIUM_PATH ? { launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH } } : {}),
+    ...(process.env.PW_CHROMIUM_PATH
+      ? { launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH } }
+      : {})
   },
   webServer: {
     command: process.env.CI ? serve : `NODE_ENV=production npm run build && ${serve}`,
     url: `http://localhost:${PORT}/pool_party/`,
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+    timeout: 120_000
+  }
 });

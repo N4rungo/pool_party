@@ -13,26 +13,26 @@
  *  - 0 pile → victoire
  */
 
-export const FIVE_BALL_MIN_PLAYERS     = 2;
-export const FIVE_BALL_MAX_PLAYERS     = 6;
+export const FIVE_BALL_MIN_PLAYERS = 2;
+export const FIVE_BALL_MAX_PLAYERS = 6;
 export const FIVE_BALL_DEFAULT_PLAYERS = 2;
 
-export const FIVE_BALL_DEFAULT_TARGET  = 51;
-export const FIVE_BALL_MIN_TARGET      = 21;
-export const FIVE_BALL_TARGET_STEP     = 10;
+export const FIVE_BALL_DEFAULT_TARGET = 51;
+export const FIVE_BALL_MIN_TARGET = 21;
+export const FIVE_BALL_TARGET_STEP = 10;
 
 // Scores restants impossibles à clore en un coup à 2+ carambolages
-export const FIVE_BALL_BUST_REMAINING  = [1, 2, 4];
+export const FIVE_BALL_BUST_REMAINING = [1, 2, 4];
 
-export const FIVE_BALL_HISTORY_MAX     = 10;
+export const FIVE_BALL_HISTORY_MAX = 10;
 
 // id -> { value, label, asset }
 export const FIVE_BALL_BALLS = {
-  red:    { id: 'red',    value: 2, label: 'Rouge',   asset: 'rouge_2.png'   },
-  green:  { id: 'green',  value: 1, label: 'Verte',   asset: 'verte_1.png'   },
-  blue:   { id: 'blue',   value: 6, label: 'Bleue',   asset: 'bleue_6.png'   },
-  white:  { id: 'white',  value: 4, label: 'Blanche', asset: 'blanche_4.png' },
-  yellow: { id: 'yellow', value: 4, label: 'Jaune',   asset: 'jaune_4.png'   },
+  red: { id: 'red', value: 2, label: 'Rouge', asset: 'rouge_2.png' },
+  green: { id: 'green', value: 1, label: 'Verte', asset: 'verte_1.png' },
+  blue: { id: 'blue', value: 6, label: 'Bleue', asset: 'bleue_6.png' },
+  white: { id: 'white', value: 4, label: 'Blanche', asset: 'blanche_4.png' },
+  yellow: { id: 'yellow', value: 4, label: 'Jaune', asset: 'jaune_4.png' }
 };
 
 // Ordre d'affichage en T (utilisé par le composant pour positionner sur la grille)
@@ -45,16 +45,16 @@ export const FIVE_BALL_BOARD_LAYOUT = ['red', 'blue', 'white', 'green', 'yellow'
  */
 export function createInitialState(setupPlayers) {
   return {
-    players: setupPlayers.map(p => ({
-      name:   p.name || 'Joueur',
+    players: setupPlayers.map((p) => ({
+      name: p.name || 'Joueur',
       target: p.target,
-      score:  p.target,
+      score: p.target
     })),
     currentIndex: 0,
-    turnNumber:   0,
-    isFirstTurn:  true,
-    selected:     [],
-    history:      [],
+    turnNumber: 0,
+    isFirstTurn: true,
+    selected: [],
+    history: []
   };
 }
 
@@ -70,9 +70,7 @@ export function activeCueBall(state) {
  * Somme des valeurs des billes actuellement sélectionnées.
  */
 export function selectedTotal(state) {
-  return state.selected.reduce(
-    (sum, id) => sum + FIVE_BALL_BALLS[id].value, 0
-  );
+  return state.selected.reduce((sum, id) => sum + FIVE_BALL_BALLS[id].value, 0);
 }
 
 /**
@@ -91,7 +89,7 @@ export function toggleBall(state, ballId) {
   const selected = [...state.selected];
   const idx = selected.indexOf(ballId);
   if (idx >= 0) selected.splice(idx, 1);
-  else          selected.push(ballId);
+  else selected.push(ballId);
   return { ...state, selected };
 }
 
@@ -100,10 +98,10 @@ export function toggleBall(state, ballId) {
  */
 function snapshot(state) {
   return JSON.stringify({
-    players:      state.players,
+    players: state.players,
     currentIndex: state.currentIndex,
-    turnNumber:   state.turnNumber,
-    isFirstTurn:  state.isFirstTurn,
+    turnNumber: state.turnNumber,
+    isFirstTurn: state.isFirstTurn
   });
 }
 
@@ -123,14 +121,14 @@ function pushHistory(history, snap) {
  *  - { kind: 'win', winner }
  */
 export function validateTurn(state) {
-  const selected  = state.selected;
-  const player    = state.players[state.currentIndex];
-  const total     = selectedTotal(state);
+  const selected = state.selected;
+  const player = state.players[state.currentIndex];
+  const total = selectedTotal(state);
   const remaining = player.score - total;
 
   const validCount = selected.length >= 2;
-  const hasRed     = selected.includes('red');
-  const bust       = isBustRemaining(remaining);
+  const hasRed = selected.includes('red');
+  const bust = isBustRemaining(remaining);
 
   // Snapshot avant modification (pour permettre l'undo)
   const newHistory = pushHistory(state.history, snapshot(state));
@@ -140,25 +138,27 @@ export function validateTurn(state) {
 
   if (!validCount) {
     outcome = {
-      kind:   'fault',
+      kind: 'fault',
       reason: 'count',
-      detail: selected.length === 1
-        ? '1 seule bille touchée — tour passé.'
-        : 'Aucune bille touchée — tour passé.',
+      detail:
+        selected.length === 1
+          ? '1 seule bille touchée — tour passé.'
+          : 'Aucune bille touchée — tour passé.'
     };
   } else if (state.isFirstTurn && !hasRed) {
     outcome = {
-      kind:   'fault',
+      kind: 'fault',
       reason: 'engagement',
-      detail: 'Engagement raté : la rouge doit être touchée en premier.',
+      detail: 'Engagement raté : la rouge doit être touchée en premier.'
     };
   } else if (bust) {
     outcome = {
-      kind:   'fault',
+      kind: 'fault',
       reason: 'bust',
-      detail: remaining < 0
-        ? `Score négatif (${remaining}) — tour annulé.`
-        : `Reste ${remaining} : score impossible à clore — tour annulé.`,
+      detail:
+        remaining < 0
+          ? `Score négatif (${remaining}) — tour annulé.`
+          : `Reste ${remaining} : score impossible à clore — tour annulé.`
     };
   } else {
     // Coup légal et scorant
@@ -170,9 +170,9 @@ export function validateTurn(state) {
       // Victoire
       const newState = {
         ...state,
-        players:     newPlayers,
-        history:     newHistory,
-        isFirstTurn: false,
+        players: newPlayers,
+        history: newHistory,
+        isFirstTurn: false
       };
       return { newState, outcome: { kind: 'win', winner: newPlayers[state.currentIndex] } };
     }
@@ -183,12 +183,12 @@ export function validateTurn(state) {
   // Tour suivant (succès ou faute, on avance)
   const newState = {
     ...state,
-    players:      newPlayers,
-    history:      newHistory,
-    isFirstTurn:  false,
-    selected:     [],
-    turnNumber:   state.turnNumber + 1,
-    currentIndex: (state.currentIndex + 1) % state.players.length,
+    players: newPlayers,
+    history: newHistory,
+    isFirstTurn: false,
+    selected: [],
+    turnNumber: state.turnNumber + 1,
+    currentIndex: (state.currentIndex + 1) % state.players.length
   };
 
   return { newState, outcome };
@@ -202,12 +202,12 @@ export function undo(state) {
   const newHistory = [...state.history];
   const prev = JSON.parse(newHistory.pop());
   return {
-    players:      prev.players,
+    players: prev.players,
     currentIndex: prev.currentIndex,
-    turnNumber:   prev.turnNumber,
-    isFirstTurn:  prev.isFirstTurn,
-    selected:     [],
-    history:      newHistory,
+    turnNumber: prev.turnNumber,
+    isFirstTurn: prev.isFirstTurn,
+    selected: [],
+    history: newHistory
   };
 }
 
@@ -217,10 +217,7 @@ function _combinations(arr, k) {
   if (k === 0) return [[]];
   if (arr.length < k) return [];
   const [first, ...rest] = arr;
-  return [
-    ..._combinations(rest, k - 1).map(c => [first, ...c]),
-    ..._combinations(rest, k),
-  ];
+  return [..._combinations(rest, k - 1).map((c) => [first, ...c]), ..._combinations(rest, k)];
 }
 
 /**
@@ -235,11 +232,11 @@ export function findHintBalls(state) {
   if (!state || state.selected.length > 0) return null;
 
   const player = state.players[state.currentIndex];
-  const score  = player.score;
+  const score = player.score;
   if (score <= 0 || score > 13) return null;
 
   const cue = activeCueBall(state);
-  const selectableIds = Object.keys(FIVE_BALL_BALLS).filter(id => id !== cue);
+  const selectableIds = Object.keys(FIVE_BALL_BALLS).filter((id) => id !== cue);
 
   for (let size = 2; size <= selectableIds.length; size++) {
     for (const combo of _combinations(selectableIds, size)) {

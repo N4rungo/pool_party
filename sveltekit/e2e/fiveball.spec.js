@@ -1,4 +1,13 @@
-import { test, expect, history, btn, switchAfter, addGuests, setNumber, undoBtn } from './fixtures.js';
+import {
+  test,
+  expect,
+  history,
+  btn,
+  switchAfter,
+  addGuests,
+  setNumber,
+  undoBtn
+} from './fixtures.js';
 
 const ball = (page, name) => btn(page, name);
 const play = async (page, ...balls) => {
@@ -45,5 +54,9 @@ test('engagement, cue ball alternée, bust, victoire à 0 pile', async ({ page }
   await play(page, 'Bleue (6)', 'Rouge (2)', 'Verte (1)');
   await expect(page.getByRole('dialog')).toContainText('Alice');
   const [e] = await history(page);
-  expect(e).toMatchObject({ gameId: 'fiveball', winners: ['Alice'], scores: { Alice: 0, Bob: 13 } });
+  expect(e).toMatchObject({
+    gameId: 'fiveball',
+    winners: ['Alice'],
+    scores: { Alice: 0, Bob: 13 }
+  });
 });

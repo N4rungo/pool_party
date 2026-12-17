@@ -1,0 +1,5 @@
+# Commits purement mécaniques, ignorés par git blame
+# (git config blame.ignoreRevsFile .git-blame-ignore-revs ; GitHub le lit tout seul).
+
+# Formatage Prettier de tout le code
+3c620968dd3e70d39da70d5c7cae0dbc8f42ff46

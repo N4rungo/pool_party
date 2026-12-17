@@ -33,9 +33,9 @@ export const confirmState = writable(null);
 export function askConfirm(message, options = {}) {
   const {
     confirmLabel = 'Confirmer',
-    cancelLabel  = 'Annuler',
-    icon         = '⚠️',
-    iconImage    = null,
+    cancelLabel = 'Annuler',
+    icon = '⚠️',
+    iconImage = null
   } = options;
 
   return new Promise((resolve) => {
@@ -48,7 +48,7 @@ export function askConfirm(message, options = {}) {
  * `result` est true si confirmé, false sinon.
  */
 export function _resolveConfirm(result) {
-  confirmState.update(state => {
+  confirmState.update((state) => {
     if (state) state.resolve(result);
     return null;
   });

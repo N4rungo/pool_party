@@ -16,22 +16,42 @@
  */
 
 export const CASIN_ACTIONS = [
-  { id: 'direct',      icon: '🎯',  label: 'Direct',      desc: 'Toucher les 2 billes sans toucher de bande' },
-  { id: 'libre',       icon: '🔓',  label: 'Libre',       desc: 'Aucune restriction' },
-  { id: 'rouge',       icon: '🔴',  label: 'Rouge',       desc: 'Toucher la bille rouge en premier' },
-  { id: 'bande1',      icon: '1️⃣', label: '1 bande',     desc: '1 bande avant de toucher la 2e bille' },
-  { id: 'bande2',      icon: '2️⃣', label: '2 bandes',    desc: '2 bandes avant de toucher la 2e bille' },
-  { id: 'bande3',      icon: '3️⃣', label: '3 bandes',    desc: '3 bandes ou + avant de toucher la 2e bille' },
-  { id: 'bande_avant', icon: '↩️',  label: 'Bande avant', desc: 'Au moins 1 bande avant de toucher les 2 billes' },
-  { id: 'main_gauche', icon: '✋',  label: 'Main gauche',  desc: 'Coup légal avec la main non dominante' },
-  { id: 'casin',       icon: '🌀',  label: 'Casin',       desc: 'Toucher la rouge qui touche la 2e bille via au moins 1 bande' },
+  { id: 'direct', icon: '🎯', label: 'Direct', desc: 'Toucher les 2 billes sans toucher de bande' },
+  { id: 'libre', icon: '🔓', label: 'Libre', desc: 'Aucune restriction' },
+  { id: 'rouge', icon: '🔴', label: 'Rouge', desc: 'Toucher la bille rouge en premier' },
+  { id: 'bande1', icon: '1️⃣', label: '1 bande', desc: '1 bande avant de toucher la 2e bille' },
+  { id: 'bande2', icon: '2️⃣', label: '2 bandes', desc: '2 bandes avant de toucher la 2e bille' },
+  {
+    id: 'bande3',
+    icon: '3️⃣',
+    label: '3 bandes',
+    desc: '3 bandes ou + avant de toucher la 2e bille'
+  },
+  {
+    id: 'bande_avant',
+    icon: '↩️',
+    label: 'Bande avant',
+    desc: 'Au moins 1 bande avant de toucher les 2 billes'
+  },
+  {
+    id: 'main_gauche',
+    icon: '✋',
+    label: 'Main gauche',
+    desc: 'Coup légal avec la main non dominante'
+  },
+  {
+    id: 'casin',
+    icon: '🌀',
+    label: 'Casin',
+    desc: 'Toucher la rouge qui touche la 2e bille via au moins 1 bande'
+  }
 ];
 
 export const CASIN_MIN_PLAYERS = 2;
 export const CASIN_MAX_PLAYERS = 6;
-export const CASIN_DEFAULT_X   = 2;
-export const CASIN_MIN_X       = 1;
-export const CASIN_MAX_X       = 5;
+export const CASIN_DEFAULT_X = 2;
+export const CASIN_MIN_X = 1;
+export const CASIN_MAX_X = 5;
 
 export const CASIN_HISTORY_MAX = 10;
 
@@ -40,23 +60,23 @@ export const CASIN_HISTORY_MAX = 10;
  */
 export function createInitialState(setupPlayers) {
   return {
-    players: setupPlayers.map(p => ({
+    players: setupPlayers.map((p) => ({
       name: p.name || 'Joueur',
-      x:    p.x,
+      x: p.x,
       // Compteur initialisé à 0 pour chaque action
-      scores: Object.fromEntries(CASIN_ACTIONS.map(a => [a.id, 0])),
-      lastAction: null,
+      scores: Object.fromEntries(CASIN_ACTIONS.map((a) => [a.id, 0])),
+      lastAction: null
     })),
     currentIndex: 0,
-    history:      [],
+    history: []
   };
 }
 
 // ── Snapshot / undo ─────────────────────────────────────
 function snapshot(state) {
   return JSON.stringify({
-    players:      state.players,
-    currentIndex: state.currentIndex,
+    players: state.players,
+    currentIndex: state.currentIndex
   });
 }
 
@@ -72,9 +92,9 @@ export function undo(state) {
   const prev = JSON.parse(newHistory.pop());
   return {
     ...state,
-    players:      prev.players,
+    players: prev.players,
     currentIndex: prev.currentIndex,
-    history:      newHistory,
+    history: newHistory
   };
 }
 
@@ -83,14 +103,14 @@ export function undo(state) {
  * Renvoie le nb d'actions complétées pour un joueur (chacune ≥ x).
  */
 export function doneCount(player) {
-  return CASIN_ACTIONS.filter(a => player.scores[a.id] >= player.x).length;
+  return CASIN_ACTIONS.filter((a) => player.scores[a.id] >= player.x).length;
 }
 
 /**
  * Vrai si toutes les actions sont complétées pour ce joueur.
  */
 export function isComplete(player) {
-  return CASIN_ACTIONS.every(a => player.scores[a.id] >= player.x);
+  return CASIN_ACTIONS.every((a) => player.scores[a.id] >= player.x);
 }
 
 /**
@@ -126,15 +146,15 @@ export function doAction(state, actionId) {
     if (i !== state.currentIndex) return p;
     return {
       ...p,
-      scores:     { ...p.scores, [actionId]: p.scores[actionId] + 1 },
-      lastAction: actionId,
+      scores: { ...p.scores, [actionId]: p.scores[actionId] + 1 },
+      lastAction: actionId
     };
   });
 
   const newState = {
     ...state,
     players: newPlayers,
-    history: newHistory,
+    history: newHistory
   };
 
   const updated = newPlayers[state.currentIndex];
@@ -160,7 +180,7 @@ export function neutralShot(state) {
   );
   return {
     newState: { ...state, players: newPlayers, history: newHistory },
-    outcome:  { kind: 'reset' },
+    outcome: { kind: 'reset' }
   };
 }
 
@@ -174,8 +194,8 @@ export function nextPlayer(state) {
   );
   return {
     ...state,
-    players:      newPlayers,
-    history:      newHistory,
-    currentIndex: (state.currentIndex + 1) % state.players.length,
+    players: newPlayers,
+    history: newHistory,
+    currentIndex: (state.currentIndex + 1) % state.players.length
   };
 }

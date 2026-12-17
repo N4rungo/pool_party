@@ -28,27 +28,75 @@
   // carré, les deux diffèrent).
   const SHAPES = {
     triangle6: {
-      widthPx: 198, heightPx: 180, dPctX: 33.3, dPctY: 36.6,
-      positions: [[50, 18.3], [33.3, 50], [66.7, 50], [16.7, 81.7], [50, 81.7], [83.3, 81.7]],
+      widthPx: 198,
+      heightPx: 180,
+      dPctX: 33.3,
+      dPctY: 36.6,
+      positions: [
+        [50, 18.3],
+        [33.3, 50],
+        [66.7, 50],
+        [16.7, 81.7],
+        [50, 81.7],
+        [83.3, 81.7]
+      ]
     },
     // "Flèche" : rangée 1 - 2 - 3 - 1 (tête large au milieu, pointe en bas)
     arrow7: {
-      widthPx: 192, heightPx: 230, dPctX: 33.3, dPctY: 27.8,
-      positions: [[50, 13.9], [33.3, 38], [66.7, 38], [16.7, 62], [50, 62], [83.3, 62], [50, 86.1]],
+      widthPx: 192,
+      heightPx: 230,
+      dPctX: 33.3,
+      dPctY: 27.8,
+      positions: [
+        [50, 13.9],
+        [33.3, 38],
+        [66.7, 38],
+        [16.7, 62],
+        [50, 62],
+        [83.3, 62],
+        [50, 86.1]
+      ]
     },
     diamond9: {
-      widthPx: 186, heightPx: 277, dPctX: 33.3, dPctY: 22.4,
-      positions: [[50, 11.2], [33.3, 30.6], [66.7, 30.6], [16.7, 50], [50, 50], [83.3, 50], [33.3, 69.4], [66.7, 69.4], [50, 88.8]],
+      widthPx: 186,
+      heightPx: 277,
+      dPctX: 33.3,
+      dPctY: 22.4,
+      positions: [
+        [50, 11.2],
+        [33.3, 30.6],
+        [66.7, 30.6],
+        [16.7, 50],
+        [50, 50],
+        [83.3, 50],
+        [33.3, 69.4],
+        [66.7, 69.4],
+        [50, 88.8]
+      ]
     },
     triangle15: {
-      widthPx: 300, heightPx: 268, dPctX: 20, dPctY: 22.4,
+      widthPx: 300,
+      heightPx: 268,
+      dPctX: 20,
+      dPctY: 22.4,
       positions: [
-        [50, 11.2], [40, 30.6], [60, 30.6],
-        [30, 50], [50, 50], [70, 50],
-        [20, 69.4], [40, 69.4], [60, 69.4], [80, 69.4],
-        [10, 88.8], [30, 88.8], [50, 88.8], [70, 88.8], [90, 88.8],
-      ],
-    },
+        [50, 11.2],
+        [40, 30.6],
+        [60, 30.6],
+        [30, 50],
+        [50, 50],
+        [70, 50],
+        [20, 69.4],
+        [40, 69.4],
+        [60, 69.4],
+        [80, 69.4],
+        [10, 88.8],
+        [30, 88.8],
+        [50, 88.8],
+        [70, 88.8],
+        [90, 88.8]
+      ]
+    }
   };
 
   function assetFor(value) {
@@ -59,7 +107,13 @@
     return `${base}/assets/grise.png`;
   }
 
-  $: shapeDef = SHAPES[shape] ?? { widthPx: 150, heightPx: 150, dPctX: 20, dPctY: 20, positions: [] };
+  $: shapeDef = SHAPES[shape] ?? {
+    widthPx: 150,
+    heightPx: 150,
+    dPctX: 20,
+    dPctY: 20,
+    positions: []
+  };
 </script>
 
 <div

@@ -11,7 +11,7 @@ export default defineConfig({
     restoreMocks: true,
     coverage: {
       include: ['src/lib/**/*.js'],
-      exclude: ['src/lib/**/*.test.js'],
-    },
-  },
+      exclude: ['src/lib/**/*.test.js']
+    }
+  }
 });

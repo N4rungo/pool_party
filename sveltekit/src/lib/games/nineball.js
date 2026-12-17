@@ -7,9 +7,8 @@ const NINEBALL_MAX_HISTORY = 5;
  */
 export function createInitialState(players, breakOrder, initialBreakerIndex = null) {
   const n = players.length;
-  const breakerIndex = initialBreakerIndex !== null
-    ? initialBreakerIndex
-    : Math.floor(Math.random() * n);
+  const breakerIndex =
+    initialBreakerIndex !== null ? initialBreakerIndex : Math.floor(Math.random() * n);
   return { players, breakOrder, breakerIndex, history: [] };
 }
 
@@ -17,20 +16,19 @@ export function declareWinner(state, winnerIndex) {
   const snapshot = {
     players: state.players,
     breakOrder: state.breakOrder,
-    breakerIndex: state.breakerIndex,
+    breakerIndex: state.breakerIndex
   };
   const n = state.players.length;
-  const newBreakerIndex = state.breakOrder === 'winner'
-    ? winnerIndex
-    : (state.breakerIndex + 1) % n;
+  const newBreakerIndex =
+    state.breakOrder === 'winner' ? winnerIndex : (state.breakerIndex + 1) % n;
   const newState = {
     ...state,
     breakerIndex: newBreakerIndex,
-    history: [...state.history.slice(-(NINEBALL_MAX_HISTORY - 1)), snapshot],
+    history: [...state.history.slice(-(NINEBALL_MAX_HISTORY - 1)), snapshot]
   };
   return {
     newState,
-    outcome: { kind: 'win', winnerIndex, winner: state.players[winnerIndex] },
+    outcome: { kind: 'win', winnerIndex, winner: state.players[winnerIndex] }
   };
 }
 

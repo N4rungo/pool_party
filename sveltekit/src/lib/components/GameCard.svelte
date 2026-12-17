@@ -38,7 +38,8 @@
     class="star-btn"
     class:is-favorite={isFavorite}
     on:click={toggleFavorite}
-    aria-label={isFavorite ? $t('games.card.removeFavorite') : $t('games.card.addFavorite')}>
+    aria-label={isFavorite ? $t('games.card.removeFavorite') : $t('games.card.addFavorite')}
+  >
     {isFavorite ? '★' : '☆'}
   </button>
 
@@ -47,9 +48,10 @@
     class="card-play-area"
     href="{base}/{game.id}"
     aria-label={$t('games.card.play', { values: { name: game.name } })}
-    on:touchstart={() => pressing = true}
-    on:touchend={() => pressing = false}
-    on:touchcancel={() => pressing = false}>
+    on:touchstart={() => (pressing = true)}
+    on:touchend={() => (pressing = false)}
+    on:touchcancel={() => (pressing = false)}
+  >
     <div class="game-icon">
       <img src="{base}{game.icon}" alt={game.name} />
     </div>
@@ -61,7 +63,9 @@
 
   <!-- Bouton règles -->
   <div class="game-card-actions">
-    <button class="btn-card-rules" on:click={openRules} aria-label={$t('games.card.rules')}>📖</button>
+    <button class="btn-card-rules" on:click={openRules} aria-label={$t('games.card.rules')}>
+      📖
+    </button>
   </div>
 </div>
 
@@ -76,14 +80,18 @@
     display: flex;
     align-items: center;
     gap: 0;
-    transition: border-color .1s, box-shadow .1s;
+    transition:
+      border-color 0.1s,
+      box-shadow 0.1s;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   }
 
   /* Effet gold immédiat au touch (géré en JS pour éviter le délai :active mobile) */
   .game-card.pressing {
     border-color: rgba(var(--color-gold-rgb), 0.8);
-    box-shadow: 0 0 0 1px rgba(var(--color-gold-rgb), 0.25), 0 4px 20px rgba(0, 0, 0, 0.4);
+    box-shadow:
+      0 0 0 1px rgba(var(--color-gold-rgb), 0.25),
+      0 4px 20px rgba(0, 0, 0, 0.4);
   }
 
   /* ── Zone cliquable gauche ── */
@@ -140,6 +148,7 @@
     font-style: italic;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -161,7 +170,9 @@
     font-family: inherit;
     font-size: 16px;
     cursor: pointer;
-    transition: transform .1s, box-shadow .1s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
     -webkit-tap-highlight-color: transparent;
     background: rgba(var(--color-text-rgb), 0.08);
     border: 1px solid rgba(var(--color-text-rgb), 0.15);
@@ -169,7 +180,9 @@
     box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
     padding: 0 12px;
   }
-  .btn-card-rules:hover { background: rgba(var(--color-text-rgb), 0.14); }
+  .btn-card-rules:hover {
+    background: rgba(var(--color-text-rgb), 0.14);
+  }
   .btn-card-rules:active {
     transform: translateY(3px);
     box-shadow: none;
@@ -192,7 +205,9 @@
     cursor: pointer;
     padding: 0;
     line-height: 1;
-    transition: color .15s, transform .1s;
+    transition:
+      color 0.15s,
+      transform 0.1s;
     -webkit-tap-highlight-color: transparent;
   }
   .star-btn:hover {
@@ -205,7 +220,9 @@
   .star-btn.is-favorite:hover {
     color: rgba(var(--color-gold-rgb), 0.7);
   }
-  .star-btn:active { transform: scale(0.9); }
+  .star-btn:active {
+    transform: scale(0.9);
+  }
 
   /* ── Tablette / Desktop ── */
   @media (min-width: 700px) {

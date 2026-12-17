@@ -1,9 +1,20 @@
 // 14-1 continu et carambole : score cible par joueur, comptage par breaks.
-import { test, expect, history, btn, switchAfter, addGuests, setNumber, undoBtn } from './fixtures.js';
+import {
+  test,
+  expect,
+  history,
+  btn,
+  switchAfter,
+  addGuests,
+  setNumber,
+  undoBtn
+} from './fixtures.js';
 
-const plus = page => btn(page, '+');
-const minus = page => btn(page, '−');
-const tap = async (page, n) => { for (let i = 0; i < n; i++) await plus(page).click(); };
+const plus = (page) => btn(page, '+');
+const minus = (page) => btn(page, '−');
+const tap = async (page, n) => {
+  for (let i = 0; i < n; i++) await plus(page).click();
+};
 
 /**
  * Setup en 3 étapes : cible commune réglée à `target`, puis cible de Bob
@@ -53,7 +64,7 @@ test.describe('straightpool', () => {
       gameId: 'straightpool',
       winners: ['Alice'],
       scores: { Alice: 10, Bob: 1 },
-      extras: { Alice: { breakMax: 8 }, Bob: { breakMax: 1 } },
+      extras: { Alice: { breakMax: 8 }, Bob: { breakMax: 1 } }
     });
   });
 });
@@ -77,7 +88,7 @@ test.describe('carom', () => {
       gameId: 'carom',
       winners: ['Alice'],
       scores: { Alice: 5, Bob: 3 },
-      extras: { Alice: { breakMax: 4 }, Bob: { breakMax: 3 } },
+      extras: { Alice: { breakMax: 4 }, Bob: { breakMax: 3 } }
     });
   });
 });

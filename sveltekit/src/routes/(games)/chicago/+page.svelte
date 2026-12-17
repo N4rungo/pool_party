@@ -24,7 +24,7 @@
   import { askConfirm } from '$lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import { matchStore, startMatch, recordResult, endMatch, undoResult, isLastGame } from '$lib/stores/match.js';
+  import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
   import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import PlayerPicker from '$lib/components/PlayerPicker.svelte';
   import {
@@ -37,8 +37,8 @@
   } from '$lib/games/chicago.js';
 
   // ── Phase courante ────────────────────────────────────
-  let phase = 'setup';   // 'setup' | 'game' | 'win'
-  $: phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' });
+  let phase = 'setup'; // 'setup' | 'game' | 'win'
+  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
 
   // ── État du setup ─────────────────────────────────────
   let pick1 = { name: '', profileId: null };
@@ -75,16 +75,24 @@
     const _t = get(t);
     const d1 = _t('setup.defaultPlayer', { values: { n: 1 } });
     const d2 = _t('setup.defaultPlayer', { values: { n: 2 } });
-    picksMap = { [pick1.name.trim() || d1]: pick1.profileId, [pick2.name.trim() || d2]: pick2.profileId };
+    picksMap = {
+      [pick1.name.trim() || d1]: pick1.profileId,
+      [pick2.name.trim() || d2]: pick2.profileId
+    };
     state = createInitialState(name1.trim() || d1, name2.trim() || d2);
     phase = 'game';
-    showToast(get(t)('chicago.toast.starts', { values: { name: state.players[state.currentIndex].name } }));
+    showToast(
+      get(t)('chicago.toast.starts', { values: { name: state.players[state.currentIndex].name } })
+    );
   }
 
   function handleLaunch() {
     if (matchMode) {
       const _t = get(t);
-      const players = [name1.trim() || _t('setup.defaultPlayer', { values: { n: 1 } }), name2.trim() || _t('setup.defaultPlayer', { values: { n: 2 } })];
+      const players = [
+        name1.trim() || _t('setup.defaultPlayer', { values: { n: 1 } }),
+        name2.trim() || _t('setup.defaultPlayer', { values: { n: 2 } })
+      ];
       startMatch('chicago', players, matchTotalGames);
     }
     startGame();
@@ -99,21 +107,22 @@
     if (outcome.kind === 'win' || outcome.kind === 'draw') {
       winOutcome = outcome;
       {
-        const winners = outcome.kind === 'draw'
-          ? state.players.map(p => p.name)
-          : [outcome.winner.name];
+        const winners =
+          outcome.kind === 'draw' ? state.players.map((p) => p.name) : [outcome.winner.name];
         recordHistory({
           gameId: 'chicago',
-          players: state.players.map(p => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+          players: state.players.map((p) => ({
+            name: p.name,
+            profileId: picksMap[p.name] ?? null
+          })),
           winners,
-          scores: Object.fromEntries(state.players.map(p => [p.name, p.score])),
+          scores: Object.fromEntries(state.players.map((p) => [p.name, p.score]))
         });
       }
       if ($matchStore.isActive) {
-        const winners = outcome.kind === 'draw'
-          ? state.players.map(p => p.name)
-          : [outcome.winner.name];
-        const allScores = state.players.map(p => ({ name: p.name, score: p.score }));
+        const winners =
+          outcome.kind === 'draw' ? state.players.map((p) => p.name) : [outcome.winner.name];
+        const allScores = state.players.map((p) => ({ name: p.name, score: p.score }));
         recordResult(winners, allScores);
         showMatchRecap = true;
       } else {
@@ -127,7 +136,9 @@
   // ── Passer la main ────────────────────────────────────
   function onEndTurn() {
     state = endTurn(state);
-    showToast(get(t)('toast.yourTurn', { values: { name: state.players[state.currentIndex].name } }));
+    showToast(
+      get(t)('toast.yourTurn', { values: { name: state.players[state.currentIndex].name } })
+    );
   }
 
   // ── Annuler (en jeu) ──────────────────────────────────
@@ -150,7 +161,9 @@
     state = createInitialState(state.players[0].name, state.players[1].name);
     winOutcome = null;
     phase = 'game';
-    showToast(get(t)('chicago.toast.starts', { values: { name: state.players[state.currentIndex].name } }));
+    showToast(
+      get(t)('chicago.toast.starts', { values: { name: state.players[state.currentIndex].name } })
+    );
   }
 
   // ── Nouveau jeu (retour launcher) ─────────────────────
@@ -163,8 +176,8 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveGame'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
-      iconImage:    `${base}/assets/home.png`
+      cancelLabel: _t('confirm.continueLabel'),
+      iconImage: `${base}/assets/home.png`
     });
     if (ok) {
       if (matchMode) endMatch();
@@ -194,7 +207,7 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveMatch'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
+      cancelLabel: _t('confirm.continueLabel')
     });
     if (!ok) return;
     showMatchRecap = false;
@@ -222,17 +235,21 @@
   let rulesOpen = false;
 
   // Helper réactif : pourcentage de progression d'un joueur
+  // Fonction recréée quand `state` change, pour que le template se mette à jour.
+  // eslint-disable-next-line svelte/no-reactive-functions -- disparaîtra avec la migration aux runes
   $: progressPct = (i) => {
     if (!state) return 0;
-    return Math.min(100, Math.round(state.players[i].score / CHICAGO_TARGET_SCORE * 100));
+    return Math.min(100, Math.round((state.players[i].score / CHICAGO_TARGET_SCORE) * 100));
   };
 
   // Pré-calcul des props du WinOverlay (lisibilité)
   $: winTrophy = winOutcome?.kind === 'draw' ? '🤝' : '🏆';
-  $: winName   = winOutcome?.kind === 'draw' ? $t('chicago.drawName') : winOutcome?.winner?.name ?? '';
-  $: winSub    = winOutcome?.kind === 'draw'
-                   ? $t('chicago.drawSub', { values: { score: winOutcome.score } })
-                   : $t('chicago.winSub');
+  $: winName =
+    winOutcome?.kind === 'draw' ? $t('chicago.drawName') : (winOutcome?.winner?.name ?? '');
+  $: winSub =
+    winOutcome?.kind === 'draw'
+      ? $t('chicago.drawSub', { values: { score: winOutcome.score } })
+      : $t('chicago.winSub');
 
   // Pour les overlays match : on lit le store APRÈS recordResult
   $: matchRecapGameNumber = $matchStore.currentGame - 1;
@@ -249,19 +266,27 @@
     <div class="setup-sub">{$t('setup.configuration')}</div>
 
     <div class="popup-box setup-box">
-      <PlayerPicker bind:value={pick1} index={0}
+      <PlayerPicker
+        bind:value={pick1}
+        index={0}
         exclude={pick2.profileId ? [pick2.profileId] : []}
-        excludeNames={pick2.name.trim() ? [pick2.name.trim().toLowerCase()] : []} />
-      <PlayerPicker bind:value={pick2} index={1}
+        excludeNames={pick2.name.trim() ? [pick2.name.trim().toLowerCase()] : []}
+      />
+      <PlayerPicker
+        bind:value={pick2}
+        index={1}
         exclude={pick1.profileId ? [pick1.profileId] : []}
-        excludeNames={pick1.name.trim() ? [pick1.name.trim().toLowerCase()] : []} />
+        excludeNames={pick1.name.trim() ? [pick1.name.trim().toLowerCase()] : []}
+      />
 
       <MatchSetup bind:matchMode bind:totalGames={matchTotalGames} bind:breakOrder />
 
       <button class="btn-main btn-gold" on:click={handleLaunch}>
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -272,12 +297,11 @@
     <GameLayout
       title="CHICAGO"
       icon="{base}/assets/3_billes_americain.png"
-      gameId="chicago"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
-      on:rules={() => rulesOpen = true}>
-
+      on:rules={() => (rulesOpen = true)}
+    >
       <!-- Cartes de score -->
       <div class="chicago-scores">
         {#each state.players as player, i}
@@ -306,7 +330,8 @@
                   src={`${base}/assets/bille_${n}.png`}
                   alt={$t('common.ballN', { values: { n } })}
                   pocketed={state.pocketedBalls.has(n)}
-                  on:click={() => onPocketBall(n)} />
+                  on:click={() => onPocketBall(n)}
+                />
               {/each}
             </div>
           {/each}
@@ -331,7 +356,8 @@
   canUndo={state?.history?.length > 0}
   on:undo={onUndoFromWin}
   on:replay={replay}
-  on:newGame={newGame} />
+  on:newGame={newGame}
+/>
 
 <!-- ===== OVERLAY RÉCAP MATCH ===== -->
 {#if showMatchRecap}
@@ -345,7 +371,8 @@
     onUndo={onMatchUndo}
     onNext={onMatchNext}
     onViewFinal={onMatchViewFinal}
-    onAbandon={onMatchAbandon} />
+    onAbandon={onMatchAbandon}
+  />
 {/if}
 
 <!-- ===== OVERLAY RÉCAP FINAL MATCH ===== -->
@@ -353,16 +380,15 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="chicago"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
-    onNewGame={onMatchNewGame} />
+    onNewGame={onMatchNewGame}
+  />
 {/if}
 
 <!-- ===== OVERLAY RÈGLES ===== -->
-<RulesViewer gameId="chicago" open={rulesOpen} on:close={() => rulesOpen = false} />
-
+<RulesViewer gameId="chicago" open={rulesOpen} on:close={() => (rulesOpen = false)} />
 
 <style>
   /* ===== Layout général ===== */
@@ -391,45 +417,6 @@
     text-align: center;
   }
 
-  .setup-tip {
-    font-size: 13px;
-    color: rgba(var(--color-gold-rgb), 0.85);
-    margin: 12px 0 4px;
-    font-style: italic;
-  }
-
-  .name-input-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-
-  .name-input-wrap input {
-    flex: 1;
-    background: rgba(var(--color-text-rgb), 0.08);
-    border: 1px solid rgba(var(--color-text-rgb), 0.2);
-    border-radius: 10px;
-    color: #fff;
-    font-family: inherit;
-    font-size: 15px;
-    padding: 10px 14px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .name-input-wrap input:focus {
-    border-color: rgba(var(--color-gold-rgb), 0.6);
-  }
-  .name-input-wrap input::placeholder {
-    color: rgba(var(--color-text-rgb), 0.3);
-  }
-  .player-emoji {
-    font-size: 22px;
-    width: 30px;
-    text-align: center;
-    flex-shrink: 0;
-  }
-
   /* ===== Cartes de score ===== */
   .chicago-scores {
     display: flex;
@@ -446,7 +433,7 @@
     border-radius: 16px;
     padding: 14px 10px 10px;
     text-align: center;
-    transition: border-color .3s;
+    transition: border-color 0.3s;
   }
 
   .chicago-score-card.active-card {
@@ -493,9 +480,9 @@
   }
   .chicago-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--color-gold), #FFA500);
+    background: linear-gradient(90deg, var(--color-gold), #ffa500);
     border-radius: 4px;
-    transition: width .4s ease;
+    transition: width 0.4s ease;
   }
 
   /* ===== Triangle de billes ===== */
@@ -524,7 +511,7 @@
     flex: 1;
     width: 100%;
     padding: 15px;
-    background: linear-gradient(145deg, #2196F3, #1565C0);
+    background: linear-gradient(145deg, #2196f3, #1565c0);
     color: white;
     border: none;
     border-radius: 50px;
@@ -532,8 +519,10 @@
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 4px 0 #0D47A1;
-    transition: transform .1s, box-shadow .1s;
+    box-shadow: 0 4px 0 #0d47a1;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
   }
   .btn-next:active {
     transform: translateY(2px);

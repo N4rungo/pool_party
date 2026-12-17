@@ -18,10 +18,10 @@ import {
   tiedLeaders,
   setFreeBall,
   playFreeBall,
-  endTurn,
+  endTurn
 } from './snooker.js';
 
-const players = (...names) => names.map(name => ({ name }));
+const players = (...names) => names.map((name) => ({ name }));
 const start = (mode = 'simple', n = 2, short = false) =>
   createInitialState(players(...['A', 'B', 'C', 'D', 'E', 'F'].slice(0, n)), mode, short);
 
@@ -44,13 +44,19 @@ describe('snooker — état initial', () => {
   it('15 rouges en mode normal, phase rouge, joueur 0', () => {
     const s = start('simple');
     expect(s).toMatchObject({
-      currentIndex: 0, totalReds: 15, redsRemaining: 15, phase: 'red',
-      endgameColorIdx: 0, mode: 'simple', freeBallActive: false, mustReplay: false,
-      history: [],
+      currentIndex: 0,
+      totalReds: 15,
+      redsRemaining: 15,
+      phase: 'red',
+      endgameColorIdx: 0,
+      mode: 'simple',
+      freeBallActive: false,
+      mustReplay: false,
+      history: []
     });
     expect(s.players).toEqual([
       { name: 'A', score: 0, currentBreak: 0, bestBreak: 0 },
-      { name: 'B', score: 0, currentBreak: 0, bestBreak: 0 },
+      { name: 'B', score: 0, currentBreak: 0, bestBreak: 0 }
     ]);
   });
 
@@ -149,11 +155,17 @@ describe('snooker — pocketBall', () => {
   it('égalité finale : issue « tie » avec les joueurs à égalité', () => {
     let s = start('simple', 3, true);
     s = { ...s, phase: 'endgame', redsRemaining: 0, endgameColorIdx: 5 };
-    s = { ...s, players: s.players.map((p, i) => ({ ...p, score: [10, 3, 10][i] })), currentIndex: 1 };
+    s = {
+      ...s,
+      players: s.players.map((p, i) => ({ ...p, score: [10, 3, 10][i] })),
+      currentIndex: 1
+    };
     expect(tiedLeaders(s)).toEqual([0, 2]);
     const r = pocketBall(s, 'black'); // B = 10 → égalité à trois
     expect(r.outcome).toEqual({ kind: 'tie', players: [0, 1, 2], score: 10 });
-    expect(tiedLeaders({ ...s, players: s.players.map((p, i) => ({ ...p, score: i })) })).toBe(null);
+    expect(tiedLeaders({ ...s, players: s.players.map((p, i) => ({ ...p, score: i })) })).toBe(
+      null
+    );
   });
 
   it('toute action efface free ball et mustReplay', () => {
@@ -174,8 +186,11 @@ describe('snooker — pocketBall', () => {
 
 describe('snooker — multi-shot', () => {
   it('multiShotPoints additionne rouges et couleurs cochées', () => {
-    expect(multiShotPoints({ reds: 2, colors: { pink: true, black: true, blue: false } }))
-      .toEqual({ redPts: 2, colorPts: 13, total: 15 });
+    expect(multiShotPoints({ reds: 2, colors: { pink: true, black: true, blue: false } })).toEqual({
+      redPts: 2,
+      colorPts: 13,
+      total: 15
+    });
     expect(multiShotPoints({ reds: 0, colors: {} })).toEqual({ redPts: 0, colorPts: 0, total: 0 });
   });
 
@@ -213,7 +228,7 @@ describe('snooker — fautes', () => {
     s = pocketAll(s, ['red', 'black']).state;
     s = pocketBall(s, 'red').newState; // A en phase couleur, break 9
     const { newState } = applyFaultSimple(s, 5);
-    expect(newState.players.map(p => p.score)).toEqual([9, 5, 5]);
+    expect(newState.players.map((p) => p.score)).toEqual([9, 5, 5]);
     expect(newState.players[0]).toMatchObject({ currentBreak: 0, bestBreak: 9 });
     expect(newState.currentIndex).toBe(1);
     expect(newState.phase).toBe('red');
@@ -242,22 +257,32 @@ describe('snooker — fautes', () => {
     expect(newState.mustReplay).toBe(true);
     expect(newState.phase).toBe('color');
     expect(newState.redsRemaining).toBe(14);
-    expect(newState.players.map(p => p.score)).toEqual([1, 4]);
+    expect(newState.players.map((p) => p.score)).toEqual([1, 4]);
     expect(newState.players[0]).toMatchObject({ currentBreak: 0, bestBreak: 1 });
   });
 
   it('faute expert, rejouer depuis la position d’origine en phase finale : couleur inchangée', () => {
     const s = { ...toEndgame(start('expert')), endgameColorIdx: 2 };
     const { newState } = applyFaultExpert(s, 4, 'replayOrigin');
-    expect(newState).toMatchObject({ phase: 'endgame', endgameColorIdx: 2, redsRemaining: 0, currentIndex: 0 });
+    expect(newState).toMatchObject({
+      phase: 'endgame',
+      endgameColorIdx: 2,
+      redsRemaining: 0,
+      currentIndex: 0
+    });
   });
 
   it('faute expert, rejouer depuis la nouvelle position : rouges tombées retirées, le fautif joue une rouge', () => {
     const s = pocketBall(start('expert'), 'red').newState; // phase couleur
     const { newState, askFreeBall } = applyFaultExpert(s, 4, 'replayNew', 2);
     expect(askFreeBall).toBe(false);
-    expect(newState).toMatchObject({ currentIndex: 0, mustReplay: true, phase: 'red', redsRemaining: 12 });
-    expect(newState.players.map(p => p.score)).toEqual([1, 4]);
+    expect(newState).toMatchObject({
+      currentIndex: 0,
+      mustReplay: true,
+      phase: 'red',
+      redsRemaining: 12
+    });
+    expect(newState.players.map((p) => p.score)).toEqual([1, 4]);
   });
 
   it('faute expert, rejouer depuis la nouvelle position sans rouge restante → phase finale', () => {
@@ -395,12 +420,12 @@ describe('snooker — helpers d’affichage', () => {
     s = applyFaultSimple(s, 4).newState; // B=4, C=4, main à B
     s = pocketAll(s, ['red', 'black']).state; // B = 12
     const ranked = rankedPlayers(s);
-    expect(ranked.map(p => p.name)).toEqual(['B', 'C', 'A']);
-    expect(s.players.map(p => p.name)).toEqual(['A', 'B', 'C']);
+    expect(ranked.map((p) => p.name)).toEqual(['B', 'C', 'A']);
+    expect(s.players.map((p) => p.name)).toEqual(['A', 'B', 'C']);
   });
 
   it('valeurs des billes', () => {
-    expect(Object.values(SNOOKER_BALLS).map(b => b.points)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(Object.values(SNOOKER_BALLS).map((b) => b.points)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 });
 
@@ -408,7 +433,12 @@ describe('snooker — faute expert, prendre les points', () => {
   it('avec la dernière rouge tombée → phase finale, main au suivant', () => {
     const s = { ...start('expert'), redsRemaining: 1 };
     const { newState } = applyFaultExpert(s, 4, 'take', 1);
-    expect(newState).toMatchObject({ redsRemaining: 0, phase: 'endgame', currentIndex: 1, mustReplay: false });
+    expect(newState).toMatchObject({
+      redsRemaining: 0,
+      phase: 'endgame',
+      currentIndex: 1,
+      mustReplay: false
+    });
   });
 });
 
@@ -417,7 +447,14 @@ describe('snooker — égalité et noire remise en jeu', () => {
   function tiedFrame() {
     let s = start('expert', 3, true);
     s = { ...s, phase: 'endgame', redsRemaining: 0, endgameColorIdx: 5, currentIndex: 1 };
-    s = { ...s, players: s.players.map((p, i) => ({ ...p, score: [40, 20, 33][i], currentBreak: i === 1 ? 7 : 0 })) };
+    s = {
+      ...s,
+      players: s.players.map((p, i) => ({
+        ...p,
+        score: [40, 20, 33][i],
+        currentBreak: i === 1 ? 7 : 0
+      }))
+    };
     s = endTurn(s); // main à C
     return pocketBall(s, 'black'); // C = 40
   }
@@ -426,8 +463,13 @@ describe('snooker — égalité et noire remise en jeu', () => {
     const { newState, outcome } = tiedFrame();
     expect(outcome).toEqual({ kind: 'tie', players: [0, 2], score: 40 });
     const s = respotBlack(newState, outcome.players, 2);
-    expect(s).toMatchObject({ phase: 'endgame', endgameColorIdx: 5, respotPlayers: [0, 2], currentIndex: 2 });
-    expect(s.players.every(p => p.currentBreak === 0)).toBe(true);
+    expect(s).toMatchObject({
+      phase: 'endgame',
+      endgameColorIdx: 5,
+      respotPlayers: [0, 2],
+      currentIndex: 2
+    });
+    expect(s.players.every((p) => p.currentBreak === 0)).toBe(true);
     expect(s.history).toHaveLength(newState.history.length);
     expect(maxPointsRemaining(s)).toBe(7);
     expect(getMinFault(s)).toBe(7);
@@ -464,13 +506,19 @@ describe('snooker — égalité et noire remise en jeu', () => {
     const r = applyFaultRespot(s, 7);
     expect(r.outcome.kind).toBe('win');
     expect(r.outcome.winner.name).toBe('A');
-    expect(r.newState.players.map(p => p.score)).toEqual([47, 20, 40]);
+    expect(r.newState.players.map((p) => p.score)).toEqual([47, 20, 40]);
     expect(undo(r.newState)).toMatchObject({ respotPlayers: [0, 2], currentIndex: 2 });
   });
 
   it('faute sur la noire remise à trois : nouvelle égalité entre les deux autres', () => {
     let s = start('simple', 3);
-    s = { ...s, players: s.players.map(p => ({ ...p, score: 30 })), phase: 'endgame', redsRemaining: 0, endgameColorIdx: 5 };
+    s = {
+      ...s,
+      players: s.players.map((p) => ({ ...p, score: 30 })),
+      phase: 'endgame',
+      redsRemaining: 0,
+      endgameColorIdx: 5
+    };
     s = respotBlack(s, [0, 1, 2], 0);
     expect(applyFaultRespot(s, 7).outcome).toEqual({ kind: 'tie', players: [1, 2], score: 37 });
   });

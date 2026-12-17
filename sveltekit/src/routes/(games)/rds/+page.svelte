@@ -20,12 +20,18 @@
   import { askConfirm } from '$lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import { getLevel, buildRestrictionKeys, evaluateAttempts, MIN_LEVEL, MAX_LEVEL } from '$lib/games/rds.js';
+  import {
+    getLevel,
+    buildRestrictionKeys,
+    evaluateAttempts,
+    MIN_LEVEL,
+    MAX_LEVEL
+  } from '$lib/games/rds.js';
   import { getProgress, saveProgress, getHideIntro, setHideIntro } from '$lib/stores/rds.js';
 
   // ── Phase courante ─────────────────────────────────────
   let phase = 'setup';
-  $: phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' });
+  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
 
   // ── Setup ──────────────────────────────────────────────
   let pick = { name: '', profileId: null };
@@ -79,9 +85,9 @@
     if (history.length === 0) return;
     const prev = history[history.length - 1];
     history = history.slice(0, -1);
-    level       = prev.level;
-    maxLevel    = prev.maxLevel;
-    attempts    = prev.attempts;
+    level = prev.level;
+    maxLevel = prev.maxLevel;
+    attempts = prev.attempts;
     outcomeOpen = prev.outcomeOpen;
     canContinue = prev.canContinue;
     persist();
@@ -95,11 +101,11 @@
   function handleLaunch() {
     const _t = get(t);
     playerName = pick.name.trim() || _t('setup.defaultPlayer', { values: { n: 1 } });
-    profileId  = pick.profileId;
-    level      = startLevel;
+    profileId = pick.profileId;
+    level = startLevel;
     const prog = profileId ? getProgress(profileId) : null;
-    maxLevel   = prog ? Math.max(prog.maxLevel, level) : level;
-    attempts   = [];
+    maxLevel = prog ? Math.max(prog.maxLevel, level) : level;
+    attempts = [];
     outcomeOpen = null;
     history = [];
     introOpen = !getHideIntro(profileId);
@@ -181,8 +187,8 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveGame'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
-      iconImage:    `${base}/assets/home.png`,
+      cancelLabel: _t('confirm.continueLabel'),
+      iconImage: `${base}/assets/home.png`
     });
     if (ok) {
       persist();
@@ -193,7 +199,6 @@
   // ── Règles ─────────────────────────────────────────────
   let rulesOpen = false;
 </script>
-
 
 <!-- ===== PHASE SETUP ===== -->
 {#if phase === 'setup'}
@@ -217,21 +222,28 @@
         max={MAX_LEVEL}
         step={1}
         label={$t('rds.levelSelect')}
-        on:change={() => (hasStartLevelChoice = true)} />
+        on:change={() => (hasStartLevelChoice = true)}
+      />
 
       <button class="btn-main btn-gold" on:click={handleLaunch}>{$t('setup.launchGame')}</button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
 
-
 <!-- ===== PHASE GAME ===== -->
 {#if phase === 'game'}
   <div class="game">
-    <GameLayout title="RDS" icon="{base}/assets/rds.png" gameId="rds" canUndo={history.length > 0}
-                on:home={confirmGoHome} on:undo={onUndo} on:rules={() => (rulesOpen = true)}>
-
+    <GameLayout
+      title="RDS"
+      icon="{base}/assets/rds.png"
+      canUndo={history.length > 0}
+      on:home={confirmGoHome}
+      on:undo={onUndo}
+      on:rules={() => (rulesOpen = true)}
+    >
       <div class="zone player-card">
         <div class="player-card-col">
           <span class="player-name">{playerName}</span>
@@ -248,20 +260,43 @@
 
       <div class="zone restrictions">
         {#each restrictionKeys as r}
-          <div class="restriction-item">• {$t(r.key, r.values ? { values: r.values } : undefined)}</div>
+          <div class="restriction-item">
+            • {$t(r.key, r.values ? { values: r.values } : undefined)}
+          </div>
         {/each}
       </div>
 
       <div class="zone rack-wrap">
         <div class="attempts-indicator">
           {#each [0, 1, 2] as i}
-            <span class="attempt-box" class:success={attempts[i] === true} class:fail={attempts[i] === false}>
+            <span
+              class="attempt-box"
+              class:success={attempts[i] === true}
+              class:fail={attempts[i] === false}
+            >
               {#if attempts[i] === true}
-                <svg class="attempt-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg
+                  class="attempt-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
                   <polyline points="3 8.5 6.5 12 13 4" />
                 </svg>
               {:else if attempts[i] === false}
-                <svg class="attempt-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <svg
+                  class="attempt-icon"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
                   <line x1="4" y1="4" x2="12" y2="12" />
                   <line x1="12" y1="4" x2="4" y2="12" />
                 </svg>
@@ -286,14 +321,15 @@
   </div>
 {/if}
 
-
 <!-- ===== OVERLAY : niveau réussi (2 ou 3 sur 3) ===== -->
 <Overlay open={outcomeOpen === 'levelUp'} dismissOnBackdrop={false} showClose={false}>
   <div class="outcome-content">
     <div class="outcome-trophy">🏆</div>
     <div class="outcome-title">{$t('rds.outcome.levelUpTitle')}</div>
     {#if level < MAX_LEVEL}
-      <div class="outcome-body">{$t('rds.outcome.levelUpBody', { values: { level: level + 1 } })}</div>
+      <div class="outcome-body">
+        {$t('rds.outcome.levelUpBody', { values: { level: level + 1 } })}
+      </div>
     {/if}
   </div>
   <svelte:fragment slot="footer">
@@ -301,12 +337,13 @@
       <button class="btn-main btn-gold" on:click={onNextLevel}>{$t('rds.outcome.next')}</button>
     {/if}
     {#if canContinue}
-      <button class="btn-main btn-gray" on:click={onContinueLevel}>{$t('rds.outcome.continueLevel')}</button>
+      <button class="btn-main btn-gray" on:click={onContinueLevel}>
+        {$t('rds.outcome.continueLevel')}
+      </button>
     {/if}
     <button class="btn-main btn-gray" on:click={onReplayLevel}>{$t('rds.outcome.replay')}</button>
   </svelte:fragment>
 </Overlay>
-
 
 <!-- ===== OVERLAY : reste au niveau (1 sur 3) ===== -->
 <Overlay open={outcomeOpen === 'stay'} dismissOnBackdrop={false} showClose={false}>
@@ -316,24 +353,28 @@
     <div class="outcome-body">{$t('rds.outcome.stayBody')}</div>
   </div>
   <svelte:fragment slot="footer">
-    <button class="btn-main btn-gold" on:click={onAcknowledgeStay}>{$t('rds.outcome.acknowledge')}</button>
+    <button class="btn-main btn-gold" on:click={onAcknowledgeStay}>
+      {$t('rds.outcome.acknowledge')}
+    </button>
   </svelte:fragment>
 </Overlay>
-
 
 <!-- ===== OVERLAY : descend d'un niveau (0 sur 3) ===== -->
 <Overlay open={outcomeOpen === 'levelDown'} dismissOnBackdrop={false} showClose={false}>
   <div class="outcome-content">
     <div class="outcome-trophy">📉</div>
     <div class="outcome-title">{$t('rds.outcome.downTitle')}</div>
-    <div class="outcome-body">{$t('rds.outcome.downBody', { values: { level: Math.max(MIN_LEVEL, level - 1) } })}</div>
+    <div class="outcome-body">
+      {$t('rds.outcome.downBody', { values: { level: Math.max(MIN_LEVEL, level - 1) } })}
+    </div>
   </div>
   <svelte:fragment slot="footer">
-    <button class="btn-main btn-gold" on:click={onAcceptLevelDown}>{$t('rds.outcome.acceptDown')}</button>
+    <button class="btn-main btn-gold" on:click={onAcceptLevelDown}>
+      {$t('rds.outcome.acceptDown')}
+    </button>
     <button class="btn-small-link" on:click={onStayAnyway}>{$t('rds.outcome.stayAnyway')}</button>
   </svelte:fragment>
 </Overlay>
-
 
 <!-- ===== OVERLAY : introduction (règles générales) ===== -->
 <Overlay open={introOpen} dismissOnBackdrop={false} showClose={false}>
@@ -356,10 +397,8 @@
   </svelte:fragment>
 </Overlay>
 
-
 <!-- ===== OVERLAY RÈGLES ===== -->
 <RulesViewer gameId="rds" open={rulesOpen} on:close={() => (rulesOpen = false)} />
-
 
 <style>
   .setup,
@@ -551,7 +590,9 @@
     font-size: 14px;
     font-weight: bold;
     cursor: pointer;
-    transition: transform .1s, box-shadow .1s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
     -webkit-tap-highlight-color: transparent;
     white-space: nowrap;
     overflow: hidden;

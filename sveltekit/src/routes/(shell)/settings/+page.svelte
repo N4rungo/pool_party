@@ -1,5 +1,11 @@
 <script>
-  import { historyStore, PERIODS, deleteHistoryBefore, deleteHistoryForGame, clearAllHistory } from '$lib/stores/history.js';
+  import {
+    historyStore,
+    PERIODS,
+    deleteHistoryBefore,
+    deleteHistoryForGame,
+    clearAllHistory
+  } from '$lib/stores/history.js';
   import { GAMES } from '$lib/games.js';
   import { askConfirm } from '$lib/stores/confirm.js';
   import FlagIcon from '$lib/components/FlagIcon.svelte';
@@ -10,7 +16,7 @@
 
   const LANGS = [
     { id: 'fr', label: 'Français' },
-    { id: 'en', label: 'English'  },
+    { id: 'en', label: 'English' }
   ];
 
   // ── Nettoyage par ancienneté ─────────────────────────────────────────
@@ -18,14 +24,23 @@
 
   async function handleClearBefore() {
     const $t = get(t);
-    const period = PERIODS.find(p => p.id === cleanPeriodId);
+    const period = PERIODS.find((p) => p.id === cleanPeriodId);
     if (!period?.days) return;
     const cutoff = Date.now() - period.days * 24 * 60 * 60 * 1000;
-    const count = $historyStore.filter(e => e.playedAt < cutoff).length;
+    const count = $historyStore.filter((e) => e.playedAt < cutoff).length;
     if (!count) return;
-    if (await askConfirm($t('settings.confirmDeleteBefore', { values: { count, period: period.label.toLowerCase() } }), {
-      icon: '📅', confirmLabel: $t('settings.delete'), cancelLabel: $t('common.cancel'),
-    })) {
+    if (
+      await askConfirm(
+        $t('settings.confirmDeleteBefore', {
+          values: { count, period: period.label.toLowerCase() }
+        }),
+        {
+          icon: '📅',
+          confirmLabel: $t('settings.delete'),
+          cancelLabel: $t('common.cancel')
+        }
+      )
+    ) {
       deleteHistoryBefore(cutoff);
     }
   }
@@ -35,12 +50,16 @@
 
   async function handleClearGame() {
     const $t = get(t);
-    const game  = GAMES.find(g => g.id === cleanGameId);
-    const count = $historyStore.filter(e => e.gameId === cleanGameId).length;
+    const game = GAMES.find((g) => g.id === cleanGameId);
+    const count = $historyStore.filter((e) => e.gameId === cleanGameId).length;
     if (!count) return;
-    if (await askConfirm($t('settings.confirmDeleteGame', { values: { count, game: game?.name } }), {
-      icon: '🎱', confirmLabel: $t('settings.delete'), cancelLabel: $t('common.cancel'),
-    })) {
+    if (
+      await askConfirm($t('settings.confirmDeleteGame', { values: { count, game: game?.name } }), {
+        icon: '🎱',
+        confirmLabel: $t('settings.delete'),
+        cancelLabel: $t('common.cancel')
+      })
+    ) {
       deleteHistoryForGame(cleanGameId);
     }
   }
@@ -50,16 +69,23 @@
     const $t = get(t);
     const count = $historyStore.length;
     if (!count) return;
-    if (await askConfirm($t('settings.confirmDeleteAll', { values: { count, s: count > 1 ? 's' : '' } }), {
-      icon: '💥', confirmLabel: $t('settings.confirmDeleteAllBtn'), cancelLabel: $t('common.cancel'),
-    })) {
+    if (
+      await askConfirm(
+        $t('settings.confirmDeleteAll', { values: { count, s: count > 1 ? 's' : '' } }),
+        {
+          icon: '💥',
+          confirmLabel: $t('settings.confirmDeleteAllBtn'),
+          cancelLabel: $t('common.cancel')
+        }
+      )
+    ) {
       clearAllHistory();
     }
   }
 
   // ── Accordéons ───────────────────────────────────────────────────────
   let themeOpen = false;
-  let langOpen  = false;
+  let langOpen = false;
 
   function selectTheme(id) {
     themeStore.set(id);
@@ -71,26 +97,32 @@
     langOpen = false;
   }
 
-  $: currentTheme = THEMES.find(t => t.id === $themeStore) ?? THEMES[0];
-  $: currentLang  = LANGS.find(l => l.id === $locale) ?? LANGS[0];
+  $: currentTheme = THEMES.find((t) => t.id === $themeStore) ?? THEMES[0];
+  $: currentLang = LANGS.find((l) => l.id === $locale) ?? LANGS[0];
 
   $: PERIOD_SHORT = {
-    '7d': $t('stats.periods.7d'), '30d': $t('stats.periods.30d'),
-    '6m': $t('stats.periods.6m'), 'all': $t('stats.periods.all'),
+    '7d': $t('stats.periods.7d'),
+    '30d': $t('stats.periods.30d'),
+    '6m': $t('stats.periods.6m'),
+    all: $t('stats.periods.all')
   };
 </script>
 
 <div class="page">
-
   <!-- ── Historique ── -->
   <div class="section-label">{$t('settings.history')}</div>
 
   <div class="setting-block">
     <div class="setting-desc">{$t('settings.deleteOlderThan')}</div>
     <div class="pill-group">
-      {#each PERIODS.filter(p => p.days) as p}
-        <button class="pill" class:active={cleanPeriodId === p.id}
-          on:click={() => cleanPeriodId = p.id}>{PERIOD_SHORT[p.id]}</button>
+      {#each PERIODS.filter((p) => p.days) as p}
+        <button
+          class="pill"
+          class:active={cleanPeriodId === p.id}
+          on:click={() => (cleanPeriodId = p.id)}
+        >
+          {PERIOD_SHORT[p.id]}
+        </button>
       {/each}
     </div>
     <button class="btn-action" on:click={handleClearBefore}>{$t('settings.delete')}</button>
@@ -100,8 +132,13 @@
     <div class="setting-desc">{$t('settings.deleteByGame')}</div>
     <div class="pill-group wrap">
       {#each GAMES as g}
-        <button class="pill" class:active={cleanGameId === g.id}
-          on:click={() => cleanGameId = g.id}>{g.name}</button>
+        <button
+          class="pill"
+          class:active={cleanGameId === g.id}
+          on:click={() => (cleanGameId = g.id)}
+        >
+          {g.name}
+        </button>
       {/each}
     </div>
     <button class="btn-action" on:click={handleClearGame}>{$t('settings.delete')}</button>
@@ -119,7 +156,7 @@
       <!-- Thème actif — clic pour ouvrir -->
       <button
         class="picker-current"
-        on:click={() => themeOpen = true}
+        on:click={() => (themeOpen = true)}
         aria-label={$t('settings.changeTheme')}
       >
         <span class="color-rect" style="background:{currentTheme.pool}"></span>
@@ -144,7 +181,7 @@
           </button>
         {/each}
       </div>
-      <button class="btn-action close-btn" on:click={() => themeOpen = false}>✕</button>
+      <button class="btn-action close-btn" on:click={() => (themeOpen = false)}>✕</button>
     {/if}
   </div>
 
@@ -156,7 +193,7 @@
       <!-- Langue active — clic pour ouvrir -->
       <button
         class="picker-current"
-        on:click={() => langOpen = true}
+        on:click={() => (langOpen = true)}
         aria-label={$t('settings.changeLanguage')}
       >
         <FlagIcon lang={currentLang.id} size={32} />
@@ -181,10 +218,9 @@
           </button>
         {/each}
       </div>
-      <button class="btn-action close-btn" on:click={() => langOpen = false}>✕</button>
+      <button class="btn-action close-btn" on:click={() => (langOpen = false)}>✕</button>
     {/if}
   </div>
-
 </div>
 
 <style>
@@ -283,7 +319,9 @@
     justify-content: flex-end;
     padding-bottom: 6px;
     overflow: hidden;
-    transition: border-color 0.15s, transform 0.1s;
+    transition:
+      border-color 0.15s,
+      transform 0.1s;
     -webkit-tap-highlight-color: transparent;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   }
@@ -293,7 +331,9 @@
     border-width: 2.5px;
   }
 
-  .color-tile:active { transform: scale(0.95); }
+  .color-tile:active {
+    transform: scale(0.95);
+  }
 
   .tile-check {
     position: absolute;
@@ -309,7 +349,9 @@
     font-size: 11px;
     font-weight: bold;
     color: rgba(255, 255, 255, 0.92);
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 1), 0 0 8px rgba(0, 0, 0, 0.8);
+    text-shadow:
+      0 1px 5px rgba(0, 0, 0, 1),
+      0 0 8px rgba(0, 0, 0, 0.8);
     letter-spacing: 0.3px;
     text-transform: uppercase;
   }
@@ -333,7 +375,10 @@
     cursor: pointer;
     font-family: inherit;
     color: rgba(var(--color-text-rgb), 0.6);
-    transition: background 0.12s, border-color 0.12s, color 0.12s;
+    transition:
+      background 0.12s,
+      border-color 0.12s,
+      color 0.12s;
     -webkit-tap-highlight-color: transparent;
     text-align: left;
   }
@@ -372,7 +417,9 @@
     gap: 6px;
   }
 
-  .pill-group.wrap { flex-wrap: wrap; }
+  .pill-group.wrap {
+    flex-wrap: wrap;
+  }
 
   .pill {
     padding: 6px 10px;
@@ -384,7 +431,10 @@
     font-size: 12px;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.12s, border-color 0.12s, color 0.12s;
+    transition:
+      background 0.12s,
+      border-color 0.12s,
+      color 0.12s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -409,7 +459,9 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .btn-action:hover { background: rgba(var(--color-text-rgb), 0.12); }
+  .btn-action:hover {
+    background: rgba(var(--color-text-rgb), 0.12);
+  }
 
   .close-btn {
     align-self: center;
@@ -431,5 +483,7 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .btn-danger:hover { background: rgba(200, 30, 30, 0.35); }
+  .btn-danger:hover {
+    background: rgba(200, 30, 30, 0.35);
+  }
 </style>

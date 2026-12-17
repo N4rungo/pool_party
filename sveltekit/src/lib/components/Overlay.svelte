@@ -17,8 +17,8 @@
 </script>
 
 {#if open}
-  <div class="overlay" on:click={onBackdropClick} role="dialog" aria-modal="true">
-    <div class="popup-box">
+  <div class="overlay" on:click={onBackdropClick} role="presentation">
+    <div class="popup-box" role="dialog" aria-modal="true">
       <div class="popup-body">
         {#if showClose}
           <button class="overlay-close" on:click={close} aria-label="Fermer">✕</button>
@@ -84,7 +84,9 @@
     line-height: 1;
     z-index: 1;
   }
-  .overlay-close:hover { background: rgba(0, 0, 0, 0.6); }
+  .overlay-close:hover {
+    background: rgba(0, 0, 0, 0.6);
+  }
 
   .popup-footer {
     flex-shrink: 0;

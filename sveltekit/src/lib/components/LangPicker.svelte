@@ -97,7 +97,10 @@
     border-radius: 14px;
     padding: 16px 20px;
     cursor: pointer;
-    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    transition:
+      border-color 0.15s,
+      background 0.15s,
+      transform 0.12s;
     -webkit-tap-highlight-color: transparent;
   }
 

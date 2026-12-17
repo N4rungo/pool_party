@@ -31,14 +31,13 @@
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import { shuffle } from '$lib/utils.js';
-  import { matchStore, startMatch, recordResult, endMatch, undoResult, isLastGame } from '$lib/stores/match.js';
+  import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
   import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import {
     JOKER_TYPES,
     KILLER_MIN_PLAYERS,
     KILLER_MAX_PLAYERS,
     KILLER_DEFAULT_PLAYERS,
-    KILLER_MIN_LIVES,
     KILLER_MAX_LIVES,
     KILLER_DEFAULT_LIVES,
     KILLER_MAX_JOKERS,
@@ -53,12 +52,28 @@
     undo
   } from '$lib/games/killer.js';
 
-  const EMOJIS = ['🟡', '🔵', '🔴', '⚪', '🟠', '🟣', '🟤', '🟢',
-                  '🟦', '🟥', '🟨', '🟩', '🟧', '🟪', '🟫', '⚫'];
+  const EMOJIS = [
+    '🟡',
+    '🔵',
+    '🔴',
+    '⚪',
+    '🟠',
+    '🟣',
+    '🟤',
+    '🟢',
+    '🟦',
+    '🟥',
+    '🟨',
+    '🟩',
+    '🟧',
+    '🟪',
+    '🟫',
+    '⚫'
+  ];
 
   // ── Phase courante ────────────────────────────────────
   let phase = 'setup1';
-  $: phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' });
+  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
 
   // ── Mode match ────────────────────────────────────────
   let matchMode = false;
@@ -73,10 +88,10 @@
     if ($matchStore.isActive && $matchStore.gameId === 'killer') {
       const p = $matchStore.players;
       count = p.length;
-      setupPlayers = p.map(name => ({ name, lives: KILLER_DEFAULT_LIVES }));
+      setupPlayers = p.map((name) => ({ name, lives: KILLER_DEFAULT_LIVES }));
       matchMode = true;
       matchTotalGames = $matchStore.totalGames;
-      picks = p.map(name => ({ name, profileId: null }));
+      picks = p.map((name) => ({ name, profileId: null }));
       startGame();
     }
   });
@@ -89,12 +104,12 @@
 
   function gotoSetup2() {
     setupPlayers = Array.from({ length: count }, (_, i) => ({
-      name:  setupPlayers[i]?.name  ?? '',
-      lives: setupPlayers[i]?.lives ?? KILLER_DEFAULT_LIVES,
+      name: setupPlayers[i]?.name ?? '',
+      lives: setupPlayers[i]?.lives ?? KILLER_DEFAULT_LIVES
     }));
     picks = Array.from({ length: count }, (_, i) => ({
-      name:      picks[i]?.name      ?? setupPlayers[i]?.name ?? '',
-      profileId: picks[i]?.profileId ?? null,
+      name: picks[i]?.name ?? setupPlayers[i]?.name ?? '',
+      profileId: picks[i]?.profileId ?? null
     }));
     phase = 'setup2';
   }
@@ -103,15 +118,13 @@
     const _t = get(t);
     setupPlayers = setupPlayers.map((p, i) => ({
       ...p,
-      name: picks[i]?.name?.trim() || _t('setup.defaultPlayer', { values: { n: i + 1 } }),
+      name: picks[i]?.name?.trim() || _t('setup.defaultPlayer', { values: { n: i + 1 } })
     }));
     phase = 'setup3';
   }
 
   function updatePlayerLives(i, newLives) {
-    setupPlayers = setupPlayers.map((p, idx) =>
-      idx === i ? { ...p, lives: newLives } : p
-    );
+    setupPlayers = setupPlayers.map((p, idx) => (idx === i ? { ...p, lives: newLives } : p));
   }
 
   // ── État de partie ────────────────────────────────────
@@ -119,7 +132,7 @@
   let winnerName = null;
 
   function startGame() {
-    picksMap = Object.fromEntries(picks.map(p => [p.name.trim() || p.name, p.profileId]));
+    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim() || p.name, p.profileId]));
     const players = randomizeOrder ? shuffle(setupPlayers) : setupPlayers;
     state = createInitialState(players, jokerMode);
     winnerName = null;
@@ -139,12 +152,12 @@
       winnerName = outcome.winner.name;
       recordHistory({
         gameId: 'killer',
-        players: state.players.map(p => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+        players: state.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
         winners: [outcome.winner.name],
-        scores: Object.fromEntries(state.players.map(p => [p.name, p.lives])),
+        scores: Object.fromEntries(state.players.map((p) => [p.name, p.lives]))
       });
       if ($matchStore.isActive) {
-        const allScores = state.players.map(p => ({ name: p.name, score: p.lives }));
+        const allScores = state.players.map((p) => ({ name: p.name, score: p.lives }));
         recordResult([outcome.winner.name], allScores);
         showMatchRecap = true;
       } else {
@@ -159,14 +172,20 @@
         showToast(_t('killer.toast.hit', { values: { name: outcome.name } }));
         break;
       case 'miss':
-        showToast(_t('killer.toast.miss', { values: { name: outcome.name, lives: outcome.livesLeft } }));
+        showToast(
+          _t('killer.toast.miss', { values: { name: outcome.name, lives: outcome.livesLeft } })
+        );
         break;
       case 'eliminated':
         showToast(_t('killer.toast.eliminated', { values: { name: outcome.name } }));
         break;
       case 'black':
         if (outcome.gained) {
-          showToast(_t('killer.toast.blackGained', { values: { name: outcome.name, lives: outcome.newLives } }));
+          showToast(
+            _t('killer.toast.blackGained', {
+              values: { name: outcome.name, lives: outcome.newLives }
+            })
+          );
         } else {
           showToast(_t('killer.toast.blackMax', { values: { name: outcome.name } }));
         }
@@ -176,11 +195,9 @@
 
   // ── Jokers ────────────────────────────────────────────
   let jokerOpen = false;
-  let pendingJokerId = null;  // après tirage random, on connaît le joker
   let targetOpen = false;
 
   function openJokerMenu() {
-    pendingJokerId = null;
     jokerOpen = true;
   }
 
@@ -191,8 +208,16 @@
     if (jokerId === null) return;
 
     handActive = false;
-    const j = JOKER_TYPES.find(j => j.id === jokerId);
-    showToast(get(t)('killer.toast.joker', { values: { icon: j.icon, name: state.players[state.currentIndex].name, label: get(t)('killer.jokers.' + jokerId) } }));
+    const j = JOKER_TYPES.find((j) => j.id === jokerId);
+    showToast(
+      get(t)('killer.toast.joker', {
+        values: {
+          icon: j.icon,
+          name: state.players[state.currentIndex].name,
+          label: get(t)('killer.jokers.' + jokerId)
+        }
+      })
+    );
     if (jokerId === 'target') targetOpen = true;
     else if (jokerId === 'hand') handActive = true;
   }
@@ -206,8 +231,16 @@
     handActive = false;
     const { newState, action } = useJoker(state, jokerId);
     state = newState;
-    const j = JOKER_TYPES.find(j => j.id === jokerId);
-    showToast(get(t)('killer.toast.joker', { values: { icon: j.icon, name: state.players[state.currentIndex].name, label: get(t)('killer.jokers.' + jokerId) } }));
+    const j = JOKER_TYPES.find((j) => j.id === jokerId);
+    showToast(
+      get(t)('killer.toast.joker', {
+        values: {
+          icon: j.icon,
+          name: state.players[state.currentIndex].name,
+          label: get(t)('killer.jokers.' + jokerId)
+        }
+      })
+    );
 
     if (action === 'target') {
       targetOpen = true;
@@ -219,7 +252,9 @@
   function onSelectTarget(targetIdx) {
     targetOpen = false;
     state = applyTarget(state, targetIdx);
-    showToast(get(t)('killer.toast.targetMustPlay', { values: { name: state.players[targetIdx].name } }));
+    showToast(
+      get(t)('killer.toast.targetMustPlay', { values: { name: state.players[targetIdx].name } })
+    );
   }
 
   // ── Annuler ───────────────────────────────────────────
@@ -249,8 +284,8 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveGame'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
-      iconImage:    `${base}/assets/home.png`
+      cancelLabel: _t('confirm.continueLabel'),
+      iconImage: `${base}/assets/home.png`
     });
     if (ok) {
       if (matchMode) endMatch();
@@ -285,7 +320,7 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveMatch'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
+      cancelLabel: _t('confirm.continueLabel')
     });
     if (!ok) return;
     showMatchRecap = false;
@@ -309,10 +344,10 @@
   }
 
   // Helpers réactifs
-  $: activeIdx     = state ? activeIndex(state) : 0;
-  $: activePlayer  = state ? state.players[activeIdx] : null;
-  $: isForcedTurn  = state ? state.forcedTurnFor !== null : false;
-  $: jokerEnabled  = state ? canUseJoker(state) : false;
+  $: activeIdx = state ? activeIndex(state) : 0;
+  $: activePlayer = state ? state.players[activeIdx] : null;
+  $: isForcedTurn = state ? state.forcedTurnFor !== null : false;
+  $: jokerEnabled = state ? canUseJoker(state) : false;
   $: tabCols = state ? (state.players.length >= 5 ? 3 : 2) : 2;
   $: matchRecapGameNumber = $matchStore.currentGame - 1;
   $: matchRecapWinners = $matchStore.results?.[$matchStore.results.length - 1]?.winners ?? [];
@@ -325,23 +360,34 @@
       <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-title" />
       Killer
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}
+    </div>
 
     <div class="popup-box setup-box">
       <NumberSelector
         bind:value={count}
         min={KILLER_MIN_PLAYERS}
         max={KILLER_MAX_PLAYERS}
-        label={$t('setup.playerCount')} />
+        label={$t('setup.playerCount')}
+      />
 
       <div class="sep"></div>
 
       <div class="ns-label" style="margin-bottom:10px;">{$t('killer.jokerMode')}</div>
       <div class="toggle-group">
-        <button class="toggle-btn" class:active={jokerMode === 'random'} on:click={() => jokerMode = 'random'}>
+        <button
+          class="toggle-btn"
+          class:active={jokerMode === 'random'}
+          on:click={() => (jokerMode = 'random')}
+        >
           {$t('killer.jokerRandom')}
         </button>
-        <button class="toggle-btn" class:active={jokerMode === 'choice'} on:click={() => jokerMode = 'choice'}>
+        <button
+          class="toggle-btn"
+          class:active={jokerMode === 'choice'}
+          on:click={() => (jokerMode = 'choice')}
+        >
           {$t('killer.jokerChoice')}
         </button>
       </div>
@@ -354,7 +400,9 @@
       </div>
 
       <button class="btn-main btn-gold" on:click={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -366,13 +414,17 @@
       <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-title" />
       Killer
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}
+    </div>
 
     <div class="popup-box setup-box">
       <PlayerSetupList bind:picks count={setupPlayers.length} />
 
       <button class="btn-main btn-gold" on:click={gotoSetup3}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => phase = 'setup1'}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => (phase = 'setup1')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -384,7 +436,9 @@
       <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-title" />
       Killer
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}
+    </div>
 
     <div class="popup-box setup-box">
       <div class="setup-tip" style="margin-bottom:2px;">
@@ -401,7 +455,8 @@
               class="heart-btn"
               class:filled={h < player.lives}
               on:click={() => updatePlayerLives(i, h + 1)}
-              aria-label={$t('killer.livesAria', { values: { count: h + 1 } })}>
+              aria-label={$t('killer.livesAria', { values: { count: h + 1 } })}
+            >
               {h < player.lives ? '❤️' : '🖤'}
             </button>
           {/each}
@@ -410,10 +465,23 @@
 
       <MatchSetup bind:randomizeOrder bind:matchMode bind:totalGames={matchTotalGames} />
 
-      <button class="btn-main btn-gold" on:click={() => { if (matchMode) startMatch('killer', setupPlayers.map(p => p.name), matchTotalGames); startGame(); }}>
+      <button
+        class="btn-main btn-gold"
+        on:click={() => {
+          if (matchMode)
+            startMatch(
+              'killer',
+              setupPlayers.map((p) => p.name),
+              matchTotalGames
+            );
+          startGame();
+        }}
+      >
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => phase = 'setup2'}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => (phase = 'setup2')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -424,64 +492,70 @@
     <GameLayout
       title="KILLER"
       icon="{base}/assets/bille_8_killer.png"
-      gameId="killer"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
-      on:rules={() => rulesOpen = true}>
-
+      on:rules={() => (rulesOpen = true)}
+    >
       <!-- Liste des joueurs -->
-      <div class="killer-players" class:two-col={state.players.length >= 5} style="--tab-cols: {tabCols}">
-      {#each state.players as player, i (i)}
-        <div class="killer-player-card"
-             class:active={i === activeIdx && !player.eliminated}
-             class:eliminated={player.eliminated}>
-
-          <div class="kp-top">
-            <div class="kp-name">
-              <span class="kp-emoji">{EMOJIS[i % EMOJIS.length]}</span>
-              <span class="kp-name-text">{player.name}</span>
+      <div
+        class="killer-players"
+        class:two-col={state.players.length >= 5}
+        style="--tab-cols: {tabCols}"
+      >
+        {#each state.players as player, i (i)}
+          <div
+            class="killer-player-card"
+            class:active={i === activeIdx && !player.eliminated}
+            class:eliminated={player.eliminated}
+          >
+            <div class="kp-top">
+              <div class="kp-name">
+                <span class="kp-emoji">{EMOJIS[i % EMOJIS.length]}</span>
+                <span class="kp-name-text">{player.name}</span>
+              </div>
+              <div class="kp-hearts">
+                {#if player.eliminated}
+                  💀
+                {:else}
+                  {#each Array(KILLER_MAX_LIVES) as _, h}
+                    <span>{h < player.lives ? '❤️' : '🖤'}</span>
+                  {/each}
+                {/if}
+              </div>
             </div>
-            <div class="kp-hearts">
-              {#if player.eliminated}
-                💀
-              {:else}
-                {#each Array(KILLER_MAX_LIVES) as _, h}
-                  <span>{h < player.lives ? '❤️' : '🖤'}</span>
-                {/each}
+
+            <div class="kp-bottom">
+              {#if state.jokerMode === 'choice' && !player.eliminated}
+                <div class="kp-joker-badges">
+                  {#each JOKER_TYPES as j (j.id)}
+                    <span class="kp-joker-badge" class:used={player.jokers[j.id] === 0}>
+                      {j.icon}
+                    </span>
+                  {/each}
+                </div>
+              {:else if !player.eliminated && state.jokerMode === 'random'}
+                <div class="kp-joker-counter" class:maxed={player.jokersUsed >= KILLER_MAX_JOKERS}>
+                  {$t('killer.jokerCounter', {
+                    values: { used: player.jokersUsed, max: KILLER_MAX_JOKERS }
+                  })}
+                  {#if player.jokersUsed >= KILLER_MAX_JOKERS}
+                    {$t('killer.jokerCounterMaxed')}{/if}
+                </div>
+              {/if}
+              {#if i === activeIdx && isForcedTurn}
+                <span class="kp-badge kp-badge-forced">{$t('killer.forcedBadge')}</span>
+              {:else if i === activeIdx && !player.eliminated}
+                {#if handActive}
+                  <span class="kp-badge kp-badge-hand">{$t('killer.handBadge')}</span>
+                {:else}
+                  <span class="kp-badge kp-badge-active">{$t('killer.activeBadge')}</span>
+                {/if}
               {/if}
             </div>
           </div>
-
-          <div class="kp-bottom">
-            {#if state.jokerMode === 'choice' && !player.eliminated}
-              <div class="kp-joker-badges">
-                {#each JOKER_TYPES as j (j.id)}
-                  <span class="kp-joker-badge" class:used={player.jokers[j.id] === 0}>
-                    {j.icon}
-                  </span>
-                {/each}
-              </div>
-            {:else if !player.eliminated && state.jokerMode === 'random'}
-              <div class="kp-joker-counter" class:maxed={player.jokersUsed >= KILLER_MAX_JOKERS}>
-                {$t('killer.jokerCounter', { values: { used: player.jokersUsed, max: KILLER_MAX_JOKERS } })}
-                {#if player.jokersUsed >= KILLER_MAX_JOKERS} {$t('killer.jokerCounterMaxed')}{/if}
-              </div>
-            {/if}
-            {#if i === activeIdx && isForcedTurn}
-              <span class="kp-badge kp-badge-forced">{$t('killer.forcedBadge')}</span>
-            {:else if i === activeIdx && !player.eliminated}
-              {#if handActive}
-                <span class="kp-badge kp-badge-hand">{$t('killer.handBadge')}</span>
-              {:else}
-                <span class="kp-badge kp-badge-active">{$t('killer.activeBadge')}</span>
-              {/if}
-            {/if}
-          </div>
-
-        </div>
-      {/each}
-    </div>
+        {/each}
+      </div>
 
       <svelte:fragment slot="footer">
         <div class="killer-action-section">
@@ -494,17 +568,22 @@
             {/if}
           </div>
           <div class="killer-actions">
-            <button class="btn-action btn-hit"   on:click={() => onAction('hit')}>{$t('killer.actionHit')}</button>
-            <button class="btn-action btn-miss"  on:click={() => onAction('miss')}>{$t('killer.actionMiss')}</button>
-            <button class="btn-action btn-black" on:click={() => onAction('black')}>
-              <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-img" /> {$t('killer.actionBlack')}
+            <button class="btn-action btn-hit" on:click={() => onAction('hit')}>
+              {$t('killer.actionHit')}
             </button>
-            <button class="btn-action btn-joker"
-                    on:click={openJokerMenu}
-                    disabled={!jokerEnabled}>
+            <button class="btn-action btn-miss" on:click={() => onAction('miss')}>
+              {$t('killer.actionMiss')}
+            </button>
+            <button class="btn-action btn-black" on:click={() => onAction('black')}>
+              <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-img" />
+              {$t('killer.actionBlack')}
+            </button>
+            <button class="btn-action btn-joker" on:click={openJokerMenu} disabled={!jokerEnabled}>
               {$t('killer.actionJoker')}
-              {#if isForcedTurn} {$t('killer.jokerBlocked')}
-              {:else if activePlayer.jokersUsed >= KILLER_MAX_JOKERS} {$t('killer.jokerExhaustedLabel')}
+              {#if isForcedTurn}
+                {$t('killer.jokerBlocked')}
+              {:else if activePlayer.jokersUsed >= KILLER_MAX_JOKERS}
+                {$t('killer.jokerExhaustedLabel')}
               {/if}
             </button>
           </div>
@@ -515,7 +594,7 @@
 {/if}
 
 <!-- ============== OVERLAY JOKER ============== -->
-<Overlay open={jokerOpen} on:close={() => jokerOpen = false}>
+<Overlay open={jokerOpen} on:close={() => (jokerOpen = false)}>
   {#if state && activePlayer}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('killer.useJoker')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:14px;">
@@ -533,9 +612,11 @@
       </button>
     {:else}
       {#each JOKER_TYPES as j (j.id)}
-        <button class="joker-choice-btn"
-                disabled={activePlayer.jokers[j.id] === 0}
-                on:click={() => onUseJoker(j.id)}>
+        <button
+          class="joker-choice-btn"
+          disabled={activePlayer.jokers[j.id] === 0}
+          on:click={() => onUseJoker(j.id)}
+        >
           <span class="jc-icon">{j.icon}</span>
           <div>
             <div>{$t('killer.jokers.' + j.id)}</div>
@@ -548,7 +629,7 @@
 </Overlay>
 
 <!-- ============== OVERLAY CIBLE ============== -->
-<Overlay open={targetOpen} on:close={() => targetOpen = false}>
+<Overlay open={targetOpen} on:close={() => (targetOpen = false)}>
   {#if state}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('killer.chooseTarget')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:14px;">
@@ -579,7 +660,8 @@
   canUndo={state?.history?.length > 0}
   on:undo={onUndoFromWin}
   on:replay={replay}
-  on:newGame={newGame} />
+  on:newGame={newGame}
+/>
 
 <!-- ============== OVERLAY RÉCAP MATCH ============== -->
 {#if showMatchRecap}
@@ -593,7 +675,8 @@
     onUndo={onMatchUndo}
     onNext={onMatchNext}
     onViewFinal={onMatchViewFinal}
-    onAbandon={onMatchAbandon} />
+    onAbandon={onMatchAbandon}
+  />
 {/if}
 
 <!-- ============== OVERLAY RÉCAP FINAL MATCH ============== -->
@@ -601,16 +684,15 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="killer"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
-    onNewGame={onMatchNewGame} />
+    onNewGame={onMatchNewGame}
+  />
 {/if}
 
 <!-- ============== RULES ============== -->
-<RulesViewer gameId="killer" open={rulesOpen} on:close={() => rulesOpen = false} />
-
+<RulesViewer gameId="killer" open={rulesOpen} on:close={() => (rulesOpen = false)} />
 
 <style>
   .setup,
@@ -677,7 +759,9 @@
     font-family: inherit;
     font-size: 13px;
     font-weight: bold;
-    transition: background .15s, color .15s;
+    transition:
+      background 0.15s,
+      color 0.15s;
   }
   .toggle-btn.active {
     background: linear-gradient(145deg, var(--color-gold-light), var(--color-gold));
@@ -821,7 +905,10 @@
     border: 1px solid rgba(var(--color-text-rgb), 0.07);
     border-radius: 14px;
     padding: 10px 14px;
-    transition: border-color .2s, opacity .3s, box-shadow .2s;
+    transition:
+      border-color 0.2s,
+      opacity 0.3s,
+      box-shadow 0.2s;
     container-type: inline-size;
     display: flex;
     flex-direction: column;
@@ -830,7 +917,9 @@
 
   /* Masque l'emoji quand la tuile est trop étroite (mobile 2-col ou tablette 3-col) */
   @container (max-width: 175px) {
-    .kp-emoji { display: none; }
+    .kp-emoji {
+      display: none;
+    }
   }
 
   .killer-player-card.active {
@@ -906,7 +995,7 @@
   .kp-joker-badge {
     font-size: 14px;
     opacity: 1;
-    transition: opacity .2s;
+    transition: opacity 0.2s;
   }
   .kp-joker-badge.used {
     opacity: 0.25;
@@ -979,7 +1068,10 @@
     font-size: 14px;
     font-weight: bold;
     cursor: pointer;
-    transition: transform .1s, box-shadow .1s, opacity .15s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s,
+      opacity 0.15s;
     color: white;
   }
 
@@ -992,10 +1084,23 @@
     cursor: not-allowed;
   }
 
-  .btn-hit   { background: linear-gradient(145deg, #4caf50, #2e7d32); box-shadow: 0 4px 0 #1b5e20; }
-  .btn-miss  { background: linear-gradient(145deg, #9e9e9e, #616161); box-shadow: 0 4px 0 #424242; }
-  .btn-black { background: linear-gradient(145deg, #424242, #212121); box-shadow: 0 4px 0 #000;    color: var(--color-gold); }
-  .btn-joker { background: linear-gradient(145deg, #ab47bc, #7b1fa2); box-shadow: 0 4px 0 #4a148c; }
+  .btn-hit {
+    background: linear-gradient(145deg, #4caf50, #2e7d32);
+    box-shadow: 0 4px 0 #1b5e20;
+  }
+  .btn-miss {
+    background: linear-gradient(145deg, #9e9e9e, #616161);
+    box-shadow: 0 4px 0 #424242;
+  }
+  .btn-black {
+    background: linear-gradient(145deg, #424242, #212121);
+    box-shadow: 0 4px 0 #000;
+    color: var(--color-gold);
+  }
+  .btn-joker {
+    background: linear-gradient(145deg, #ab47bc, #7b1fa2);
+    box-shadow: 0 4px 0 #4a148c;
+  }
 
   /* ===== Overlay joker ===== */
   .joker-choice-btn {
@@ -1012,7 +1117,9 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    transition: background .15s, border-color .15s;
+    transition:
+      background 0.15s,
+      border-color 0.15s;
   }
   .joker-choice-btn:hover:not(:disabled) {
     background: rgba(var(--color-text-rgb), 0.12);
@@ -1050,7 +1157,9 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    transition: background .15s, border-color .15s;
+    transition:
+      background 0.15s,
+      border-color 0.15s;
   }
   .target-btn:hover {
     background: rgba(var(--color-text-rgb), 0.12);

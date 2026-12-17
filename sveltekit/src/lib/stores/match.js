@@ -17,7 +17,7 @@ const DEFAULT_STATE = {
   currentGame: 1,
   players: [],
   results: [],
-  matchScores: {},
+  matchScores: {}
 };
 
 function loadFromStorage() {
@@ -78,7 +78,7 @@ export function startMatch(gameId, players, totalGames) {
     currentGame: 1,
     players,
     results: [],
-    matchScores,
+    matchScores
   });
 }
 
@@ -88,7 +88,7 @@ export function startMatch(gameId, players, totalGames) {
  * @param {{ name: string, score: number }[]} allScores - scores de tous les joueurs
  */
 export function recordResult(winners, allScores) {
-  _store.update(s => {
+  _store.update((s) => {
     const newMatchScores = { ...s.matchScores };
     for (const name of winners) {
       if (name in newMatchScores) {
@@ -100,14 +100,14 @@ export function recordResult(winners, allScores) {
       {
         gameNumber: s.currentGame,
         winners: [...winners],
-        allScores,
-      },
+        allScores
+      }
     ];
     return {
       ...s,
       matchScores: newMatchScores,
       results: newResults,
-      currentGame: s.currentGame + 1,
+      currentGame: s.currentGame + 1
     };
   });
 }
@@ -116,7 +116,7 @@ export function recordResult(winners, allScores) {
  * Annule le dernier résultat enregistré (pour l'undo du coup décisif).
  */
 export function undoResult() {
-  _store.update(s => {
+  _store.update((s) => {
     if (s.results.length === 0) return s;
     const last = s.results[s.results.length - 1];
     const newMatchScores = { ...s.matchScores };
@@ -129,7 +129,7 @@ export function undoResult() {
       ...s,
       matchScores: newMatchScores,
       results: s.results.slice(0, -1),
-      currentGame: s.currentGame - 1,
+      currentGame: s.currentGame - 1
     };
   });
 }
@@ -145,20 +145,14 @@ export function endMatch() {
  * Store dérivé : true quand la partie en cours est la dernière du match.
  * Note : on compare currentGame au totalGames AVANT l'incrément de recordResult.
  */
-export const isLastGame = derived(
-  _store,
-  $s => $s.isActive && $s.currentGame === $s.totalGames
-);
+export const isLastGame = derived(_store, ($s) => $s.isActive && $s.currentGame === $s.totalGames);
 
 /**
  * Store dérivé : true dès qu'un joueur a atteint la cible de victoires (BO X).
  * winTarget = Math.ceil(totalGames / 2) → ex. BO3 = 2 victoires, BO5 = 3.
  */
-export const isMatchClinched = derived(
-  _store,
-  $s => {
-    if (!$s.isActive) return false;
-    const target = Math.ceil($s.totalGames / 2);
-    return Object.values($s.matchScores).some(pts => pts >= target);
-  }
-);
+export const isMatchClinched = derived(_store, ($s) => {
+  if (!$s.isActive) return false;
+  const target = Math.ceil($s.totalGames / 2);
+  return Object.values($s.matchScores).some((pts) => pts >= target);
+});

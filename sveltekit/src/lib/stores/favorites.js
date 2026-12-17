@@ -16,7 +16,11 @@ function load() {
 
 function save(ids) {
   if (typeof window === 'undefined') return;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch {}
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    /* stockage indisponible : on ignore */
+  }
 }
 
 function createFavorites() {
@@ -24,14 +28,12 @@ function createFavorites() {
   return {
     subscribe,
     toggle(gameId) {
-      update(ids => {
-        const next = ids.includes(gameId)
-          ? ids.filter(id => id !== gameId)
-          : [...ids, gameId];
+      update((ids) => {
+        const next = ids.includes(gameId) ? ids.filter((id) => id !== gameId) : [...ids, gameId];
         save(next);
         return next;
       });
-    },
+    }
   };
 }
 

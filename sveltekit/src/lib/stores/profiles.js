@@ -26,7 +26,9 @@ function saveToStorage(profiles) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
-  } catch {}
+  } catch {
+    /* stockage indisponible (navigation privée, quota) : on ignore */
+  }
 }
 
 const _store = writable(loadFromStorage());
@@ -41,13 +43,14 @@ export const profilesStore = _store;
  */
 export function createProfile(name) {
   const profile = {
-    id: typeof crypto !== 'undefined' && crypto.randomUUID
-      ? crypto.randomUUID()
-      : Date.now().toString(36) + Math.random().toString(36).slice(2),
+    id:
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2),
     name: name.trim(),
-    createdAt: Date.now(),
+    createdAt: Date.now()
   };
-  _store.update(list => [...list, profile]);
+  _store.update((list) => [...list, profile]);
   return profile;
 }
 
@@ -57,9 +60,7 @@ export function createProfile(name) {
  * le nom qu'elles avaient au moment de l'enregistrement).
  */
 export function renameProfile(id, newName) {
-  _store.update(list =>
-    list.map(p => p.id === id ? { ...p, name: newName.trim() } : p)
-  );
+  _store.update((list) => list.map((p) => (p.id === id ? { ...p, name: newName.trim() } : p)));
 }
 
 /**
@@ -68,14 +69,14 @@ export function renameProfile(id, newName) {
  * (géré dans history.js via unlinkProfile).
  */
 export function deleteProfile(id) {
-  _store.update(list => list.filter(p => p.id !== id));
+  _store.update((list) => list.filter((p) => p.id !== id));
 }
 
 /**
  * Retourne un profil par son id, ou null.
  */
 export function getProfile(id) {
-  return get(_store).find(p => p.id === id) ?? null;
+  return get(_store).find((p) => p.id === id) ?? null;
 }
 
 /**
@@ -83,5 +84,5 @@ export function getProfile(id) {
  */
 export function findProfileByName(name) {
   const lower = name.trim().toLowerCase();
-  return get(_store).find(p => p.name.toLowerCase() === lower) ?? null;
+  return get(_store).find((p) => p.name.toLowerCase() === lower) ?? null;
 }

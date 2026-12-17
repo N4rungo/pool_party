@@ -8,7 +8,6 @@
   Props :
    - title   : nom du jeu (string)
    - icon    : chemin vers l'icône du titre (optionnel)
-   - gameId  : id du jeu (utilisé pour ouvrir les bonnes règles)
    - canUndo : booléen, désactive le bouton Annuler quand l'historique est vide
 
   Événements :
@@ -23,7 +22,6 @@
 
   export let title;
   export let icon = null;
-  export let gameId;
   export let canUndo = false;
   export let showMatchInfo = false;
 
@@ -39,10 +37,17 @@
     {title}<button
       class="rules-mark"
       on:click={() => dispatch('rules')}
-      aria-label={$t('header.rules')}>i</button>
+      aria-label={$t('header.rules')}
+    >
+      i
+    </button>
   </h1>
   {#if showMatchInfo}
-    <button class="btn-match" on:click={() => dispatch('matchInfo')} aria-label={$t('header.matchInfo')}>
+    <button
+      class="btn-match"
+      on:click={() => dispatch('matchInfo')}
+      aria-label={$t('header.matchInfo')}
+    >
       🏆
     </button>
   {:else}
@@ -133,7 +138,9 @@
     padding: 0;
     margin-left: 0.25em;
     opacity: 0.65;
-    transition: opacity .2s, transform .15s;
+    transition:
+      opacity 0.2s,
+      transform 0.15s;
   }
   .rules-mark:hover,
   .rules-mark:focus-visible {

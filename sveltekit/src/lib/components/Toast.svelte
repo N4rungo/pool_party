@@ -16,10 +16,7 @@
 
 <div class="toast-container" aria-live="polite" aria-atomic="true">
   {#each $toasts as toast (toast.id)}
-    <div
-      class="toast"
-      in:fly={{ y: 20, duration: 200 }}
-      out:fade={{ duration: 200 }}>
+    <div class="toast" in:fly={{ y: 20, duration: 200 }} out:fade={{ duration: 200 }}>
       {toast.message}
     </div>
   {/each}

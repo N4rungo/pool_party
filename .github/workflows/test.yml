@@ -23,6 +23,10 @@ jobs:
         run: npm ci
         working-directory: sveltekit
 
+      - name: Lint and type check
+        run: npm run lint && npm run check
+        working-directory: sveltekit
+
       - name: Unit tests
         run: npm test
         working-directory: sveltekit

@@ -2,11 +2,11 @@ import { describe, it, expect, vi } from 'vitest';
 import * as nineball from './nineball.js';
 import * as tenball from './tenball.js';
 
-const players = ['A', 'B', 'C'].map(name => ({ name, profileId: null }));
+const players = ['A', 'B', 'C'].map((name) => ({ name, profileId: null }));
 
 describe.each([
   ['nineball', nineball],
-  ['tenball', tenball],
+  ['tenball', tenball]
 ])('%s (individuel)', (_name, game) => {
   it('casseur initial imposé ou tiré au sort', () => {
     expect(game.createInitialState(players, 'winner', 2).breakerIndex).toBe(2);

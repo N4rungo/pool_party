@@ -3,21 +3,29 @@ import { describe, it, expect } from 'vitest';
 import * as straightpool from './straightpool.js';
 import * as carom from './carom.js';
 
-const setup = (t1 = 3, t2 = 3) => [{ name: 'A', target: t1 }, { name: 'B', target: t2 }];
+const setup = (t1 = 3, t2 = 3) => [
+  { name: 'A', target: t1 },
+  { name: 'B', target: t2 }
+];
 
 describe.each([
   ['straightpool', straightpool],
-  ['carom', carom],
+  ['carom', carom]
 ])('%s — mécanique de breaks', (_name, game) => {
-  const inc = (s, n) => { for (let i = 0; i < n; i++) s = game.incBreak(s).newState; return s; };
+  const inc = (s, n) => {
+    for (let i = 0; i < n; i++) s = game.incBreak(s).newState;
+    return s;
+  };
 
   it('état initial', () => {
     expect(game.createInitialState(setup(50, 30))).toEqual({
       players: [
         { name: 'A', target: 50, score: 0, bestBreak: 0 },
-        { name: 'B', target: 30, score: 0, bestBreak: 0 },
+        { name: 'B', target: 30, score: 0, bestBreak: 0 }
       ],
-      currentIndex: 0, currentBreak: 0, history: [],
+      currentIndex: 0,
+      currentBreak: 0,
+      history: []
     });
     expect(game.createInitialState([{ name: '', target: 5 }]).players[0].name).toBe('Joueur');
   });
@@ -75,10 +83,14 @@ describe.each([
   });
 
   it('rankedPlayers', () => {
-    let s = game.createInitialState([{ name: 'A', target: 9 }, { name: 'B', target: 9 }, { name: 'C', target: 9 }]);
+    let s = game.createInitialState([
+      { name: 'A', target: 9 },
+      { name: 'B', target: 9 },
+      { name: 'C', target: 9 }
+    ]);
     s = game.passTurn(inc(s, 1));
     s = game.passTurn(inc(s, 3));
-    expect(game.rankedPlayers(s).map(p => p.name)).toEqual(['B', 'A', 'C']);
+    expect(game.rankedPlayers(s).map((p) => p.name)).toEqual(['B', 'A', 'C']);
   });
 });
 
