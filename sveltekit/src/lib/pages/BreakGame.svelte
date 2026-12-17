@@ -307,7 +307,7 @@
                 {EMOJIS[i % EMOJIS.length]}
                 {player.name}
                 {#if i === game.currentIndex}
-                  <span class="sp-badge-active">EN JEU</span>
+                  <span class="sp-badge-active">{$t('common.activeBadge')}</span>
                 {/if}
               </div>
               <div class="sp-score">
