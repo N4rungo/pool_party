@@ -139,7 +139,9 @@ sveltekit/src/
 │   │   └── SessionOverlays.svelte # Écran de victoire, récap de match, récap final
 │   ├── pages/                     # Pages de jeu partagées entre plusieurs routes
 │   │   ├── WinnerGame.svelte      # 9-Ball, 10-Ball, Pool, Blackball (on déclare le vainqueur)
-│   │   └── winnerGames.js         # … et leur configuration
+│   │   ├── winnerGames.js         # … et leur configuration
+│   │   ├── BreakGame.svelte       # 14-1 et carambole (score par séries)
+│   │   └── breakGames.js          # … et leur configuration
 │   ├── i18n/
 │   │   ├── fr.json
 │   │   └── en.json
@@ -168,7 +170,7 @@ sveltekit/src/
 
 1. Créer `src/lib/games/mon-jeu.js` avec la logique de partie, et `mon-jeu.test.js` à côté.
 2. Enregistrer le jeu dans `src/lib/games.js` (tableau `GAMES`) avec `id`, `name`, `tagline`, `category`, `minPlayers`, `maxPlayers`, `tableTypes`.
-3. Créer la page `src/routes/(games)/mon-jeu/+page.svelte`. Elle délègue le squelette commun (fin de partie, historique, annulation de la victoire, mode match, retour accueil) à `createGameSession()` de `$lib/session/gameSession.svelte.js` et affiche `SessionOverlays` : voir `src/lib/pages/WinnerGame.svelte` pour un exemple. Les équipes A/B se gèrent avec `$lib/session/teams.js`. Si le nouveau jeu ressemble à un jeu existant, une entrée de config suffit parfois (`winnerGames.js`).
+3. Créer la page `src/routes/(games)/mon-jeu/+page.svelte`. Elle délègue le squelette commun (fin de partie, historique, annulation de la victoire, mode match, retour accueil) à `createGameSession()` de `$lib/session/gameSession.svelte.js` et affiche `SessionOverlays` : voir `src/lib/pages/WinnerGame.svelte` pour un exemple. Les équipes A/B se gèrent avec `$lib/session/teams.js`. Si le nouveau jeu ressemble à un jeu existant, une entrée de config suffit parfois (`winnerGames.js`, `breakGames.js`).
 4. Ajouter les clés i18n dans `fr.json` et `en.json`.
 5. Ajouter les fichiers de règles `static/rules/fr/mon-jeu.md` et `static/rules/en/mon-jeu.md`.
 
