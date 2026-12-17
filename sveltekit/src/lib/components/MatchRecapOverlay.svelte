@@ -17,12 +17,10 @@
     .map(([name, pts]) => ({ name, pts }))
     .sort((a, b) => b.pts - a.pts);
 
-  $: winnerText = winners.length === 1
-    ? winners[0]
-    : winners.join(' & ');
+  $: winnerText = winners.length === 1 ? winners[0] : winners.join(' & ');
 
   $: winTarget = Math.ceil(totalGames / 2);
-  $: matchWinner = sortedPlayers.find(p => p.pts >= winTarget)?.name ?? null;
+  $: matchWinner = sortedPlayers.find((p) => p.pts >= winTarget)?.name ?? null;
   $: isMatchClinched = matchWinner !== null;
 </script>
 
@@ -209,7 +207,9 @@
     cursor: pointer;
     padding: 10px;
     margin-bottom: 10px;
-    transition: background 0.15s, color 0.15s;
+    transition:
+      background 0.15s,
+      color 0.15s;
   }
 
   .btn-undo:hover {

@@ -4,26 +4,44 @@
   import { goto } from '$app/navigation';
   import Overlay from '$lib/components/Overlay.svelte';
   import { t } from 'svelte-i18n';
-  import NavIconGames    from '$lib/components/icons/NavIconGames.svelte';
-  import NavIconPlayers  from '$lib/components/icons/NavIconPlayers.svelte';
-  import NavIconStats    from '$lib/components/icons/NavIconStats.svelte';
+  import NavIconGames from '$lib/components/icons/NavIconGames.svelte';
+  import NavIconPlayers from '$lib/components/icons/NavIconPlayers.svelte';
+  import NavIconStats from '$lib/components/icons/NavIconStats.svelte';
   import NavIconSettings from '$lib/components/icons/NavIconSettings.svelte';
 
   const version = __APP_VERSION__;
 
   $: NAV = [
-    { id: 'jeux',     path: '/',         label: $t('nav.games'),    title: $t('nav.games'),       icon: NavIconGames    },
-    { id: 'joueurs',  path: '/players',  label: $t('nav.players'),  title: $t('nav.players'),     icon: NavIconPlayers  },
-    { id: 'stats',    path: '/stats',    label: $t('nav.stats'),    title: $t('nav.statsTitle'),  icon: NavIconStats    },
-    { id: 'reglages', path: '/settings', label: $t('nav.settings'), title: $t('nav.settings'),    icon: NavIconSettings },
+    { id: 'jeux', path: '/', label: $t('nav.games'), title: $t('nav.games'), icon: NavIconGames },
+    {
+      id: 'joueurs',
+      path: '/players',
+      label: $t('nav.players'),
+      title: $t('nav.players'),
+      icon: NavIconPlayers
+    },
+    {
+      id: 'stats',
+      path: '/stats',
+      label: $t('nav.stats'),
+      title: $t('nav.statsTitle'),
+      icon: NavIconStats
+    },
+    {
+      id: 'reglages',
+      path: '/settings',
+      label: $t('nav.settings'),
+      title: $t('nav.settings'),
+      icon: NavIconSettings
+    }
   ];
 
   $: rawPath = $page.url.pathname.replace(base, '') || '/';
 
   $: activeId = (() => {
     if (rawPath === '/' || rawPath === '') return 'jeux';
-    if (rawPath.startsWith('/players'))  return 'joueurs';
-    if (rawPath.startsWith('/stats'))    return 'stats';
+    if (rawPath.startsWith('/players')) return 'joueurs';
+    if (rawPath.startsWith('/stats')) return 'stats';
     if (rawPath.startsWith('/settings')) return 'reglages';
     return 'jeux';
   })();
@@ -38,27 +56,27 @@
 </script>
 
 <!-- ══ HEADER ══ -->
-<header
-  class="shell-header"
-  class:expanded={isHome}
-  class:compact={!isHome}
->
+<header class="shell-header" class:expanded={isHome} class:compact={!isHome}>
   {#if isHome}
     <!-- Section Jeux : branding complet -->
     <div class="header-home">
       <img src="{base}/assets/pool_party.png" alt="" class="header-logo" />
-      <span class="header-pool-party">POOL PARTY<button
-        class="header-info-btn"
-        on:click={() => infoOpen = true}
-        aria-label="Infos & installation"
-      >i</button></span>
+      <span class="header-pool-party">
+        POOL PARTY<button
+          class="header-info-btn"
+          on:click={() => (infoOpen = true)}
+          aria-label="Infos & installation"
+        >
+          i
+        </button>
+      </span>
     </div>
   {:else}
     <!-- Autres sections : nom de la section -->
     <div class="header-section">
       <img src="{base}/assets/pool_party.png" alt="" class="header-icon-sm" />
       <span class="header-section-title">
-        {NAV.find(n => n.id === activeId)?.title ?? ''}
+        {NAV.find((n) => n.id === activeId)?.title ?? ''}
       </span>
     </div>
   {/if}
@@ -87,7 +105,7 @@
 </nav>
 
 <!-- ══ INFO OVERLAY (Pool Party) ══ -->
-<Overlay open={infoOpen} on:close={() => infoOpen = false}>
+<Overlay open={infoOpen} on:close={() => (infoOpen = false)}>
   <div class="info-content">
     <h2>
       <img src="{base}/assets/pool_party.png" alt="" class="info-logo" />
@@ -115,7 +133,9 @@
 
 <style>
   /* ── Neutralise le padding-bottom body (géré ici) ── */
-  :global(body) { padding-bottom: 0 !important; }
+  :global(body) {
+    padding-bottom: 0 !important;
+  }
 
   /* ══ HEADER ══ */
   .shell-header {
@@ -134,8 +154,12 @@
     overflow: hidden;
   }
 
-  .shell-header.expanded { height: 80px; }
-  .shell-header.compact  { height: 52px; }
+  .shell-header.expanded {
+    height: 80px;
+  }
+  .shell-header.compact {
+    height: 52px;
+  }
 
   /* ── Jeux (home) ── */
   .header-home {
@@ -150,20 +174,33 @@
     object-fit: contain;
   }
 
-  .expanded .header-logo { width: 52px; height: 52px; }
-  .compact  .header-logo { width: 32px; height: 32px; }
+  .expanded .header-logo {
+    width: 52px;
+    height: 52px;
+  }
+  .compact .header-logo {
+    width: 32px;
+    height: 32px;
+  }
 
   .header-pool-party {
     color: var(--color-gold);
     font-weight: bold;
-    text-shadow: 0 0 16px rgba(var(--color-gold-rgb), 0.45),
-                 2px 2px 0 rgba(0, 0, 0, 0.4);
+    text-shadow:
+      0 0 16px rgba(var(--color-gold-rgb), 0.45),
+      2px 2px 0 rgba(0, 0, 0, 0.4);
     letter-spacing: 3px;
     white-space: nowrap;
   }
 
-  .expanded .header-pool-party { font-size: 26px; letter-spacing: 3px; }
-  .compact  .header-pool-party { font-size: 16px; letter-spacing: 2px; }
+  .expanded .header-pool-party {
+    font-size: 26px;
+    letter-spacing: 3px;
+  }
+  .compact .header-pool-party {
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
 
   .header-info-btn {
     display: inline-flex;
@@ -185,7 +222,9 @@
     padding: 0;
     margin-left: 0.25em;
     opacity: 0.65;
-    transition: opacity 0.2s, transform 0.15s;
+    transition:
+      opacity 0.2s,
+      transform 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -262,7 +301,9 @@
     padding: 0;
   }
 
-  .nav-item.active { color: var(--color-gold); }
+  .nav-item.active {
+    color: var(--color-gold);
+  }
 
   .nav-icon {
     width: 24px;
@@ -279,7 +320,9 @@
   }
 
   /* ══ INFO OVERLAY ══ */
-  .info-content { padding: 4px 0; }
+  .info-content {
+    padding: 4px 0;
+  }
 
   .info-content h2 {
     display: flex;
@@ -290,7 +333,11 @@
     margin-bottom: 8px;
   }
 
-  .info-logo { width: 36px; height: 36px; object-fit: contain; }
+  .info-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+  }
 
   .info-version {
     margin-left: auto;
@@ -351,5 +398,4 @@
     color: rgba(var(--color-text-rgb), 0.85);
     line-height: 1.5;
   }
-
 </style>

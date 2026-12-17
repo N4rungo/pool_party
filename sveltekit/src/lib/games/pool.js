@@ -18,11 +18,10 @@ export const POOL_MAX_HISTORY = 5;
 export function createInitialState(teams, breakOrder, initialBreakerIndex = null) {
   return {
     teams,
-    breakerTeamIndex: initialBreakerIndex !== null
-      ? initialBreakerIndex
-      : (Math.random() < 0.5 ? 0 : 1),
+    breakerTeamIndex:
+      initialBreakerIndex !== null ? initialBreakerIndex : Math.random() < 0.5 ? 0 : 1,
     breakOrder,
-    history: [],
+    history: []
   };
 }
 
@@ -45,14 +44,13 @@ function pushHistory(history, snap) {
  * @returns {{ newState: object, outcome: { kind: 'win', winnerTeamIndex: number, winnerTeam: object } }}
  */
 export function declareWinner(state, winnerTeamIndex) {
-  const nextBreakerTeamIndex = state.breakOrder === 'winner'
-    ? winnerTeamIndex
-    : 1 - state.breakerTeamIndex;
+  const nextBreakerTeamIndex =
+    state.breakOrder === 'winner' ? winnerTeamIndex : 1 - state.breakerTeamIndex;
 
   const newState = {
     ...state,
     breakerTeamIndex: nextBreakerTeamIndex,
-    history: pushHistory(state.history, snapshot(state)),
+    history: pushHistory(state.history, snapshot(state))
   };
 
   return {
@@ -60,8 +58,8 @@ export function declareWinner(state, winnerTeamIndex) {
     outcome: {
       kind: 'win',
       winnerTeamIndex,
-      winnerTeam: state.teams[winnerTeamIndex],
-    },
+      winnerTeam: state.teams[winnerTeamIndex]
+    }
   };
 }
 
@@ -75,6 +73,6 @@ export function undo(state) {
   return {
     ...state,
     breakerTeamIndex: prev.breakerTeamIndex,
-    history: newHistory,
+    history: newHistory
   };
 }

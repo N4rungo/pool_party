@@ -31,13 +31,13 @@
 
   // ── Phase courante ─────────────────────────────────────
   let phase = 'setup';
-  $: phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' });
+  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
 
   // ── Setup ──────────────────────────────────────────────
   let playerCount = 2;
   let picks = [
     { name: '', profileId: null },
-    { name: '', profileId: null },
+    { name: '', profileId: null }
   ];
   let playerTeams = [0, 1]; // 0 = Équipe A, 1 = Équipe B
   let randomizeOrder = true;
@@ -61,8 +61,8 @@
   }
 
   // Listes d'exclusion pour les PlayerPickers
-  $: selectedIds   = picks.map(p => p.profileId).filter(Boolean);
-  $: selectedNames = picks.map(p => p.name.trim().toLowerCase()).filter(Boolean);
+  $: selectedIds = picks.map((p) => p.profileId).filter(Boolean);
+  $: selectedNames = picks.map((p) => p.name.trim().toLowerCase()).filter(Boolean);
 
   function toggleTeam(i) {
     playerTeams = playerTeams.map((t, j) => (j === i ? 1 - t : t));
@@ -77,7 +77,7 @@
     }
     const half = Math.round(n / 2);
     const newTeams = new Array(n).fill(1);
-    indices.slice(0, half).forEach(i => (newTeams[i] = 0));
+    indices.slice(0, half).forEach((i) => (newTeams[i] = 0));
     playerTeams = newTeams;
   }
 
@@ -99,20 +99,20 @@
   function buildTeams() {
     const tA = picks
       .filter((_, i) => playerTeams[i] === 0 && picks[i].name.trim())
-      .map(p => ({ name: p.name.trim(), profileId: p.profileId }));
+      .map((p) => ({ name: p.name.trim(), profileId: p.profileId }));
     const tB = picks
       .filter((_, i) => playerTeams[i] === 1 && picks[i].name.trim())
-      .map(p => ({ name: p.name.trim(), profileId: p.profileId }));
+      .map((p) => ({ name: p.name.trim(), profileId: p.profileId }));
     return [
       { label: tA.length === 1 ? tA[0].name : get(t)('pool.teamA'), players: tA },
-      { label: tB.length === 1 ? tB[0].name : get(t)('pool.teamB'), players: tB },
+      { label: tB.length === 1 ? tB[0].name : get(t)('pool.teamB'), players: tB }
     ];
   }
 
   // ── Lancement ──────────────────────────────────────────
   function handleLaunch() {
     const _t = get(t);
-    const allNamed = picks.every(p => p.name.trim());
+    const allNamed = picks.every((p) => p.name.trim());
 
     if (!allNamed) {
       // Compte les joueurs nommés déjà affectés à chaque équipe
@@ -123,8 +123,13 @@
       const newTeams = [...playerTeams];
       picks = picks.map((p, i) => {
         if (p.name.trim()) return p;
-        if (countA <= countB) { newTeams[i] = 0; countA++; }
-        else { newTeams[i] = 1; countB++; }
+        if (countA <= countB) {
+          newTeams[i] = 0;
+          countA++;
+        } else {
+          newTeams[i] = 1;
+          countB++;
+        }
         return { ...p, name: _t('setup.defaultPlayer', { values: { n: i + 1 } }) };
       });
       playerTeams = newTeams;
@@ -140,10 +145,14 @@
 
     gameTeams = buildTeams();
     gameBreakOrder = breakOrder;
-    picksMap = Object.fromEntries(picks.map(p => [p.name.trim(), p.profileId]));
+    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim(), p.profileId]));
 
     if (matchMode) {
-      startMatch('pool', gameTeams.map(t => t.label), matchTotalGames);
+      startMatch(
+        'pool',
+        gameTeams.map((t) => t.label),
+        matchTotalGames
+      );
     }
 
     startGame(randomizeOrder ? null : 0);
@@ -153,7 +162,9 @@
     state = createInitialState(gameTeams, gameBreakOrder, initialBreakerIndex);
     winTeamIndex = null;
     phase = 'game';
-    showToast(get(t)('pool.toast.break', { values: { team: state.teams[state.breakerTeamIndex].label } }));
+    showToast(
+      get(t)('pool.toast.break', { values: { team: state.teams[state.breakerTeamIndex].label } })
+    );
   }
 
   // ── Déclarer un vainqueur ──────────────────────────────
@@ -163,17 +174,17 @@
     winTeamIndex = teamIndex;
 
     const allPlayers = [...state.teams[0].players, ...state.teams[1].players];
-    const winners = state.teams[teamIndex].players.map(p => p.name);
+    const winners = state.teams[teamIndex].players.map((p) => p.name);
 
     recordHistory({
       gameId: 'pool',
-      players: allPlayers.map(p => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+      players: allPlayers.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
       winners,
-      scores: Object.fromEntries(allPlayers.map(p => [p.name, null])),
+      scores: Object.fromEntries(allPlayers.map((p) => [p.name, null]))
     });
 
     if ($matchStore.isActive) {
-      const allScores = state.teams.map(t => ({ name: t.label, score: null }));
+      const allScores = state.teams.map((t) => ({ name: t.label, score: null }));
       recordResult([state.teams[teamIndex].label], allScores);
       showMatchRecap = true;
     } else {
@@ -206,7 +217,7 @@
     const ok = await askConfirm(_t('confirm.leaveGame'), {
       confirmLabel: _t('confirm.abandonLabel'),
       cancelLabel: _t('confirm.continueLabel'),
-      iconImage: `${base}/assets/home.png`,
+      iconImage: `${base}/assets/home.png`
     });
     if (ok) {
       if (matchMode) endMatch();
@@ -239,7 +250,7 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveMatch'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel: _t('confirm.continueLabel'),
+      cancelLabel: _t('confirm.continueLabel')
     });
     if (!ok) return;
     showMatchRecap = false;
@@ -250,7 +261,11 @@
   function onMatchPlayAgain() {
     const savedTotal = $matchStore.totalGames;
     endMatch();
-    startMatch('pool', gameTeams.map(t => t.label), savedTotal);
+    startMatch(
+      'pool',
+      gameTeams.map((t) => t.label),
+      savedTotal
+    );
     matchAbandoned = false;
     showMatchSummary = false;
     winTeamIndex = null;
@@ -270,9 +285,10 @@
   // ── Dérivés ────────────────────────────────────────────
   $: winnerTeam = winTeamIndex !== null && state ? state.teams[winTeamIndex] : null;
   $: winName = winnerTeam?.label ?? '';
-  $: winSub = winnerTeam && winnerTeam.players.length > 1
-    ? winnerTeam.players.map(p => p.name).join(' & ')
-    : $t('pool.winSub');
+  $: winSub =
+    winnerTeam && winnerTeam.players.length > 1
+      ? winnerTeam.players.map((p) => p.name).join(' & ')
+      : $t('pool.winSub');
 
   $: matchRecapGameNumber = $matchStore.currentGame - 1;
   $: matchRecapWinners = $matchStore.results?.[$matchStore.results.length - 1]?.winners ?? [];
@@ -288,16 +304,20 @@
     <div class="setup-sub">{$t('setup.configuration')}</div>
 
     <div class="popup-box setup-box">
-
       <div class="number-row">
         <NumberSelector
           bind:value={playerCount}
           min={2}
           max={8}
           step={1}
-          label={$t('setup.playerCount')} />
+          label={$t('setup.playerCount')}
+        />
         {#if playerCount > 2}
-          <button class="btn-shuffle btn-shuffle-inline" on:click={randomizeTeams} title={$t('pool.randomize')}>
+          <button
+            class="btn-shuffle btn-shuffle-inline"
+            on:click={randomizeTeams}
+            title={$t('pool.randomize')}
+          >
             <ShuffleIcon size={18} />
           </button>
         {/if}
@@ -310,8 +330,8 @@
               <PlayerPicker
                 bind:value={picks[i]}
                 index={i}
-                exclude={selectedIds.filter(id => id !== pick.profileId)}
-                excludeNames={selectedNames.filter(n => n !== pick.name.trim().toLowerCase())}
+                exclude={selectedIds.filter((id) => id !== pick.profileId)}
+                excludeNames={selectedNames.filter((n) => n !== pick.name.trim().toLowerCase())}
               />
             </div>
             {#if picks[i].name && playerCount > 2}
@@ -329,12 +349,19 @@
         {/each}
       </div>
 
-      <MatchSetup bind:randomizeOrder bind:matchMode bind:totalGames={matchTotalGames} bind:breakOrder />
+      <MatchSetup
+        bind:randomizeOrder
+        bind:matchMode
+        bind:totalGames={matchTotalGames}
+        bind:breakOrder
+      />
 
       <button class="btn-main btn-gold" on:click={handleLaunch}>
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -349,7 +376,6 @@
       on:home={confirmGoHome}
       on:rules={() => (rulesOpen = true)}
     >
-
       <!-- Cartes des équipes -->
       <div class="teams-container">
         {#each state.teams as team, i}
@@ -362,16 +388,12 @@
             {#if state.breakerTeamIndex === i}
               <div class="break-badge">{$t('pool.breakBadge')}</div>
             {/if}
-            <div
-              class="team-label"
-              class:team-label-a={i === 0}
-              class:team-label-b={i === 1}
-            >
+            <div class="team-label" class:team-label-a={i === 0} class:team-label-b={i === 1}>
               {team.label}
             </div>
             {#if team.players.length > 1}
               <div class="team-players">
-                {team.players.map(p => p.name).join(', ')}
+                {team.players.map((p) => p.name).join(', ')}
               </div>
             {/if}
           </div>
@@ -380,7 +402,7 @@
 
       <!-- Rappels de règles -->
       <div class="reminders">
-        {#if state.teams.some(t => t.players.length > 1)}
+        {#if state.teams.some((t) => t.players.length > 1)}
           <div class="reminder-item">
             {@html $t('pool.reminderTeam')}
             <ul class="reminder-list">
@@ -400,16 +422,10 @@
       <!-- Boutons victoire dans le footer -->
       <svelte:fragment slot="footer">
         <div class="victory-buttons">
-          <button
-            class="btn-victory btn-victory-a"
-            on:click={() => onDeclareWinner(0)}
-          >
+          <button class="btn-victory btn-victory-a" on:click={() => onDeclareWinner(0)}>
             🏆 {state.teams[0].label}
           </button>
-          <button
-            class="btn-victory btn-victory-b"
-            on:click={() => onDeclareWinner(1)}
-          >
+          <button class="btn-victory btn-victory-b" on:click={() => onDeclareWinner(1)}>
             🏆 {state.teams[1].label}
           </button>
         </div>
@@ -460,7 +476,6 @@
 
 <!-- ===== OVERLAY RÈGLES ===== -->
 <RulesViewer gameId="pool" open={rulesOpen} on:close={() => (rulesOpen = false)} />
-
 
 <style>
   .setup,
@@ -518,7 +533,9 @@
     font-weight: bold;
     font-family: inherit;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
+    transition:
+      background 0.15s,
+      border-color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -560,7 +577,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s, border-color 0.15s;
+    transition:
+      background 0.15s,
+      border-color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -587,7 +606,9 @@
     padding: 22px 10px 14px;
     text-align: center;
     position: relative;
-    transition: border-color 0.3s, box-shadow 0.3s;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
     min-height: 90px;
     display: flex;
     flex-direction: column;
@@ -639,8 +660,12 @@
     max-width: 100%;
   }
 
-  .team-label-a { color: #64b5f6; }
-  .team-label-b { color: #ef9a9a; }
+  .team-label-a {
+    color: #64b5f6;
+  }
+  .team-label-b {
+    color: #ef9a9a;
+  }
 
   .team-players {
     font-size: 11px;
@@ -696,7 +721,9 @@
     font-size: 14px;
     font-weight: bold;
     cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.1s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
     -webkit-tap-highlight-color: transparent;
     white-space: nowrap;
     overflow: hidden;

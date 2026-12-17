@@ -10,20 +10,23 @@ import { test as base, expect } from '@playwright/test';
 
 export const test = base.extend({
   page: async ({ page }, use) => {
-    page.on('pageerror', err => { throw err; });
+    page.on('pageerror', (err) => {
+      throw err;
+    });
     await page.addInitScript(() => {
       localStorage.setItem('pool_party_lang', 'fr');
       // mulberry32, graine fixe
       let a = 0x9e3779b9;
       Math.random = () => {
-        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
         let t = Math.imul(a ^ (a >>> 15), 1 | a);
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     });
     await use(page);
-  },
+  }
 });
 
 export { expect };

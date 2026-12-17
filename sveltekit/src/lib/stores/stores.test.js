@@ -10,9 +10,10 @@ beforeEach(() => {
 });
 
 const load = async (key, value) => {
-  if (value !== undefined) localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+  if (value !== undefined)
+    localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
 };
-const stored = key => JSON.parse(localStorage.getItem(key));
+const stored = (key) => JSON.parse(localStorage.getItem(key));
 
 describe('match', () => {
   const KEY = 'pool_party_match';
@@ -20,10 +21,21 @@ describe('match', () => {
   it('état par défaut, et persistance de chaque changement', async () => {
     const m = await import('./match.js');
     expect(get(m.matchStore)).toEqual({
-      isActive: false, gameId: null, totalGames: 3, currentGame: 1, players: [], results: [], matchScores: {},
+      isActive: false,
+      gameId: null,
+      totalGames: 3,
+      currentGame: 1,
+      players: [],
+      results: [],
+      matchScores: {}
     });
     m.startMatch('pool', ['A', 'B'], 5);
-    expect(stored(KEY)).toMatchObject({ isActive: true, gameId: 'pool', totalGames: 5, matchScores: { A: 0, B: 0 } });
+    expect(stored(KEY)).toMatchObject({
+      isActive: true,
+      gameId: 'pool',
+      totalGames: 5,
+      matchScores: { A: 0, B: 0 }
+    });
   });
 
   it('recordResult / undoResult', async () => {
@@ -36,7 +48,7 @@ describe('match', () => {
     expect(s.currentGame).toBe(3);
     expect(s.results).toEqual([
       { gameNumber: 1, winners: ['A'], allScores: [{ name: 'A', score: 1 }] },
-      { gameNumber: 2, winners: ['A', 'Inconnu'], allScores: [] },
+      { gameNumber: 2, winners: ['A', 'Inconnu'], allScores: [] }
     ]);
     m.undoResult();
     s = get(m.matchStore);
@@ -77,13 +89,18 @@ describe('match', () => {
   it('relit un match sauvegardé, complété par les valeurs par défaut', async () => {
     await load(KEY, { isActive: true, gameId: 'killer', players: ['X'], results: [] });
     const m = await import('./match.js');
-    expect(get(m.matchStore)).toMatchObject({ isActive: true, gameId: 'killer', totalGames: 3, currentGame: 1 });
+    expect(get(m.matchStore)).toMatchObject({
+      isActive: true,
+      gameId: 'killer',
+      totalGames: 3,
+      currentGame: 1
+    });
   });
 
   it.each([
     ['JSON invalide', '{oops'],
     ['isActive manquant', { players: [], results: [] }],
-    ['players invalide', { isActive: true, players: 'A', results: [] }],
+    ['players invalide', { isActive: true, players: 'A', results: [] }]
   ])('données corrompues (%s) → état par défaut', async (_l, value) => {
     await load(KEY, value);
     const m = await import('./match.js');
@@ -97,7 +114,12 @@ describe('history', () => {
 
   it('recordHistory ajoute une entrée datée avec un id', async () => {
     const h = await import('./history.js');
-    const e = h.recordHistory({ gameId: 'pool', players: [{ name: 'A', profileId: 'a' }], winners: ['A'], scores: { A: null } });
+    const e = h.recordHistory({
+      gameId: 'pool',
+      players: [{ name: 'A', profileId: 'a' }],
+      winners: ['A'],
+      scores: { A: null }
+    });
     expect(e).toMatchObject({ gameId: 'pool', winners: ['A'], extras: {} });
     expect(typeof e.id).toBe('string');
     expect(typeof e.playedAt).toBe('number');
@@ -107,14 +129,35 @@ describe('history', () => {
   it('nettoyage : par profil, par jeu, par date, tout', async () => {
     const now = Date.now();
     await load(KEY, [
-      { id: '1', gameId: 'pool',    playedAt: now - 40 * DAY, players: [{ name: 'A', profileId: 'a' }], winners: [] },
-      { id: '2', gameId: 'snooker', playedAt: now - 2 * DAY,  players: [{ name: 'B', profileId: 'b' }], winners: [] },
-      { id: '3', gameId: 'pool',    playedAt: now,            players: [{ name: 'A', profileId: 'a' }, { name: 'B', profileId: 'b' }], winners: [] },
+      {
+        id: '1',
+        gameId: 'pool',
+        playedAt: now - 40 * DAY,
+        players: [{ name: 'A', profileId: 'a' }],
+        winners: []
+      },
+      {
+        id: '2',
+        gameId: 'snooker',
+        playedAt: now - 2 * DAY,
+        players: [{ name: 'B', profileId: 'b' }],
+        winners: []
+      },
+      {
+        id: '3',
+        gameId: 'pool',
+        playedAt: now,
+        players: [
+          { name: 'A', profileId: 'a' },
+          { name: 'B', profileId: 'b' }
+        ],
+        winners: []
+      }
     ]);
     const h = await import('./history.js');
-    expect(h.getHistoryForProfile('a').map(e => e.id)).toEqual(['1', '3']);
-    expect(h.filterByPeriod(get(h.historyStore), '7d').map(e => e.id)).toEqual(['2', '3']);
-    expect(h.filterByPeriod(get(h.historyStore), '30d').map(e => e.id)).toEqual(['2', '3']);
+    expect(h.getHistoryForProfile('a').map((e) => e.id)).toEqual(['1', '3']);
+    expect(h.filterByPeriod(get(h.historyStore), '7d').map((e) => e.id)).toEqual(['2', '3']);
+    expect(h.filterByPeriod(get(h.historyStore), '30d').map((e) => e.id)).toEqual(['2', '3']);
     expect(h.filterByPeriod(get(h.historyStore), '6m')).toHaveLength(3);
     expect(h.filterByPeriod(get(h.historyStore), 'all')).toHaveLength(3);
     expect(h.filterByPeriod(get(h.historyStore), 'inconnu')).toHaveLength(3);
@@ -122,9 +165,9 @@ describe('history', () => {
     h.unlinkProfile('b');
     expect(get(h.historyStore)[2].players[1]).toEqual({ name: 'B', profileId: null });
     h.deleteHistoryBefore(now - 30 * DAY);
-    expect(get(h.historyStore).map(e => e.id)).toEqual(['2', '3']);
+    expect(get(h.historyStore).map((e) => e.id)).toEqual(['2', '3']);
     h.deleteHistoryForGame('snooker');
-    expect(get(h.historyStore).map(e => e.id)).toEqual(['3']);
+    expect(get(h.historyStore).map((e) => e.id)).toEqual(['3']);
     h.deleteHistoryForProfile('a');
     expect(get(h.historyStore)).toEqual([]);
     h.recordHistory({ gameId: 'pool', players: [], winners: [], scores: {} });
@@ -136,14 +179,14 @@ describe('history', () => {
     await load(KEY, [{ id: 'ancienne', gameId: 'pool', playedAt: 0, players: [], winners: [] }]);
     const h = await import('./history.js');
     h.cancelLastHistory(); // rien d'enregistré pendant la session : sans effet
-    expect(get(h.historyStore).map(e => e.id)).toEqual(['ancienne']);
+    expect(get(h.historyStore).map((e) => e.id)).toEqual(['ancienne']);
     const a = h.recordHistory({ gameId: 'pool', players: [], winners: ['A'], scores: {} });
     const b = h.recordHistory({ gameId: 'pool', players: [], winners: ['B'], scores: {} });
     h.cancelLastHistory();
-    expect(get(h.historyStore).map(e => e.id)).toEqual(['ancienne', a.id]);
+    expect(get(h.historyStore).map((e) => e.id)).toEqual(['ancienne', a.id]);
     h.cancelLastHistory(); // déjà annulée : sans effet
-    expect(get(h.historyStore).map(e => e.id)).toEqual(['ancienne', a.id]);
-    expect(stored(KEY).map(e => e.id)).toEqual(['ancienne', a.id]);
+    expect(get(h.historyStore).map((e) => e.id)).toEqual(['ancienne', a.id]);
+    expect(stored(KEY).map((e) => e.id)).toEqual(['ancienne', a.id]);
     expect(b.id).not.toBe(a.id);
   });
 

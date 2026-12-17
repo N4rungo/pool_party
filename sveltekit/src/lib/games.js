@@ -16,19 +16,19 @@
  */
 
 export const CATEGORIES = [
-  { id: 'americain',    label: 'Billard américain' },
-  { id: 'anglais',      label: 'Billard anglais'   },
-  { id: 'francais',     label: 'Billard français'  },
-  { id: 'snooker',      label: 'Snooker'           },
-  { id: 'entrainement', label: 'Entraînement'      },
+  { id: 'americain', label: 'Billard américain' },
+  { id: 'anglais', label: 'Billard anglais' },
+  { id: 'francais', label: 'Billard français' },
+  { id: 'snooker', label: 'Snooker' },
+  { id: 'entrainement', label: 'Entraînement' }
 ];
 
 export const TABLE_TYPES = [
-  { id: 'americain',    label: 'Américain' },
-  { id: 'anglais',      label: 'Anglais'   },
-  { id: 'francais',     label: 'Français'  },
-  { id: 'snooker',      label: 'Snooker'   },
-  { id: 'entrainement', label: 'Entraînement' },
+  { id: 'americain', label: 'Américain' },
+  { id: 'anglais', label: 'Anglais' },
+  { id: 'francais', label: 'Français' },
+  { id: 'snooker', label: 'Snooker' },
+  { id: 'entrainement', label: 'Entraînement' }
 ];
 
 export const GAMES = [
@@ -40,7 +40,7 @@ export const GAMES = [
     category: 'americain',
     tableTypes: ['americain', 'anglais'],
     minPlayers: 2,
-    maxPlayers: 15,
+    maxPlayers: 15
   },
   {
     id: 'cutthroat',
@@ -50,7 +50,7 @@ export const GAMES = [
     category: 'americain',
     tableTypes: ['americain'],
     minPlayers: 2,
-    maxPlayers: 15,
+    maxPlayers: 15
   },
   {
     id: 'chicago',
@@ -60,7 +60,7 @@ export const GAMES = [
     category: 'americain',
     tableTypes: ['americain'],
     minPlayers: 2,
-    maxPlayers: 2,
+    maxPlayers: 2
   },
   {
     id: 'pool',
@@ -70,7 +70,7 @@ export const GAMES = [
     category: 'americain',
     tableTypes: ['americain'],
     minPlayers: 2,
-    maxPlayers: 8,
+    maxPlayers: 8
   },
   {
     id: 'nineball',
@@ -80,7 +80,7 @@ export const GAMES = [
     category: 'americain',
     tableTypes: ['americain'],
     minPlayers: 2,
-    maxPlayers: 6,
+    maxPlayers: 6
   },
   {
     id: 'tenball',
@@ -90,7 +90,7 @@ export const GAMES = [
     category: 'americain',
     tableTypes: ['americain'],
     minPlayers: 2,
-    maxPlayers: 6,
+    maxPlayers: 6
   },
   {
     id: 'straightpool',
@@ -100,7 +100,7 @@ export const GAMES = [
     category: 'americain',
     tableTypes: ['americain'],
     minPlayers: 2,
-    maxPlayers: 6,
+    maxPlayers: 6
   },
   {
     id: 'blackball',
@@ -110,7 +110,7 @@ export const GAMES = [
     category: 'anglais',
     tableTypes: ['anglais'],
     minPlayers: 2,
-    maxPlayers: 8,
+    maxPlayers: 8
   },
   {
     id: 'carom',
@@ -120,7 +120,7 @@ export const GAMES = [
     category: 'francais',
     tableTypes: ['francais'],
     minPlayers: 2,
-    maxPlayers: 6,
+    maxPlayers: 6
   },
   {
     id: 'casin',
@@ -130,7 +130,7 @@ export const GAMES = [
     category: 'francais',
     tableTypes: ['francais'],
     minPlayers: 2,
-    maxPlayers: 6,
+    maxPlayers: 6
   },
   {
     id: 'fiveball',
@@ -140,7 +140,7 @@ export const GAMES = [
     category: 'francais',
     tableTypes: ['francais'],
     minPlayers: 2,
-    maxPlayers: 6,
+    maxPlayers: 6
   },
   {
     id: 'snooker',
@@ -150,7 +150,7 @@ export const GAMES = [
     category: 'snooker',
     tableTypes: ['snooker'],
     minPlayers: 2,
-    maxPlayers: 6,
+    maxPlayers: 6
   },
   {
     id: 'rds',
@@ -160,6 +160,6 @@ export const GAMES = [
     category: 'entrainement',
     tableTypes: ['entrainement'],
     minPlayers: 1,
-    maxPlayers: 1,
-  },
+    maxPlayers: 1
+  }
 ];

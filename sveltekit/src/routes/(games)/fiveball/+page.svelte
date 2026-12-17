@@ -60,7 +60,7 @@
 
   // ── Phase courante ────────────────────────────────────
   let phase = 'setup1';
-  $: phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' });
+  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
 
   // ── Mode match ────────────────────────────────────────
   let matchMode = false;
@@ -75,10 +75,10 @@
     if ($matchStore.isActive && $matchStore.gameId === 'fiveball') {
       const p = $matchStore.players;
       count = p.length;
-      setupPlayers = p.map(name => ({ name, target: FIVE_BALL_DEFAULT_TARGET }));
+      setupPlayers = p.map((name) => ({ name, target: FIVE_BALL_DEFAULT_TARGET }));
       matchMode = true;
       matchTotalGames = $matchStore.totalGames;
-      picks = p.map(name => ({ name, profileId: null }));
+      picks = p.map((name) => ({ name, profileId: null }));
       startGame();
     }
   });
@@ -94,12 +94,12 @@
     // Crée le tableau de joueurs avec les valeurs par défaut.
     // On préserve les noms si on revient en arrière.
     setupPlayers = Array.from({ length: count }, (_, i) => ({
-      name:   setupPlayers[i]?.name ?? '',
-      target: setupPlayers[i]?.target ?? defaultTarget,
+      name: setupPlayers[i]?.name ?? '',
+      target: setupPlayers[i]?.target ?? defaultTarget
     }));
     picks = Array.from({ length: count }, (_, i) => ({
-      name:      picks[i]?.name      ?? setupPlayers[i]?.name ?? '',
-      profileId: picks[i]?.profileId ?? null,
+      name: picks[i]?.name ?? setupPlayers[i]?.name ?? '',
+      profileId: picks[i]?.profileId ?? null
     }));
     phase = 'setup2';
   }
@@ -108,7 +108,7 @@
     // Defaults pour les noms vides
     setupPlayers = setupPlayers.map((p, i) => ({
       ...p,
-      name: picks[i]?.name?.trim() || get(t)('setup.defaultPlayer', { values: { n: i + 1 } }),
+      name: picks[i]?.name?.trim() || get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
     }));
     phase = 'setup3';
   }
@@ -117,9 +117,7 @@
   // On réassigne le tableau pour forcer la réactivité Svelte (mutation
   // d'une propriété profonde n'est pas détectée automatiquement).
   function updatePlayerTarget(i, newTarget) {
-    setupPlayers = setupPlayers.map((p, idx) =>
-      idx === i ? { ...p, target: newTarget } : p
-    );
+    setupPlayers = setupPlayers.map((p, idx) => (idx === i ? { ...p, target: newTarget } : p));
   }
 
   // ── État de partie ────────────────────────────────────
@@ -132,15 +130,17 @@
     }
     if (breakOrder === 'winner') {
       const lastName = $matchStore.results[$matchStore.results.length - 1]?.winners[0];
-      const idx = setupPlayers.findIndex(p => p.name === lastName);
-      return idx > 0 ? [...setupPlayers.slice(idx), ...setupPlayers.slice(0, idx)] : [...setupPlayers];
+      const idx = setupPlayers.findIndex((p) => p.name === lastName);
+      return idx > 0
+        ? [...setupPlayers.slice(idx), ...setupPlayers.slice(0, idx)]
+        : [...setupPlayers];
     }
     const offset = ($matchStore.currentGame - 1) % setupPlayers.length;
     return [...setupPlayers.slice(offset), ...setupPlayers.slice(0, offset)];
   }
 
   function startGame() {
-    picksMap = Object.fromEntries(picks.map(p => [p.name.trim() || p.name, p.profileId]));
+    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim() || p.name, p.profileId]));
     const players = resolveBreakOrder();
     state = createInitialState(players);
     winnerName = null;
@@ -161,13 +161,13 @@
       winnerName = outcome.winner.name;
       recordHistory({
         gameId: 'fiveball',
-        players: state.players.map(p => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+        players: state.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
         winners: [outcome.winner.name],
-        scores: Object.fromEntries(state.players.map(p => [p.name, p.score])),
+        scores: Object.fromEntries(state.players.map((p) => [p.name, p.score]))
       });
       if ($matchStore.isActive) {
         // Lower score = better in fiveball (winner reached 0). Use negative for ranking.
-        const allScores = state.players.map(p => ({ name: p.name, score: -p.score }));
+        const allScores = state.players.map((p) => ({ name: p.name, score: -p.score }));
         recordResult([outcome.winner.name], allScores);
         showMatchRecap = true;
       } else {
@@ -212,8 +212,8 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveGame'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
-      iconImage:    `${base}/assets/home.png`
+      cancelLabel: _t('confirm.continueLabel'),
+      iconImage: `${base}/assets/home.png`
     });
     if (ok) {
       if (matchMode) endMatch();
@@ -226,7 +226,9 @@
 
   // ── Taille des billes selon la largeur du viewport ───
   let innerWidth = 480;
-  onMount(() => { innerWidth = window.innerWidth; });
+  onMount(() => {
+    innerWidth = window.innerWidth;
+  });
   $: boardBallSize = innerWidth >= 700 ? 82 : 62;
   $: tabCols = state ? (state.players.length >= 5 ? 3 : 2) : 2;
   // ── Handlers match recap ──────────────────────────────
@@ -251,7 +253,7 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveMatch'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
+      cancelLabel: _t('confirm.continueLabel')
     });
     if (!ok) return;
     showMatchRecap = false;
@@ -290,7 +292,7 @@
     if (!s) return 'muted';
     const c = s.selected.length;
     if (c === 0) return 'muted-zero';
-    if (c < 2)   return 'muted-one';
+    if (c < 2) return 'muted-one';
     if (s.isFirstTurn && !s.selected.includes('red')) return 'engagement';
     if (isBustRemaining(rem)) return 'bust';
     if (rem === 0) return 'win';
@@ -305,14 +307,17 @@
       <img src="{base}/assets/5-ball.png" alt="" class="icon-title" />
       5-Ball
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}
+    </div>
 
     <div class="popup-box setup-box">
       <NumberSelector
         bind:value={count}
         min={FIVE_BALL_MIN_PLAYERS}
         max={FIVE_BALL_MAX_PLAYERS}
-        label={$t('setup.playerCount')} />
+        label={$t('setup.playerCount')}
+      />
 
       <div class="sep"></div>
 
@@ -320,11 +325,14 @@
         bind:value={defaultTarget}
         min={FIVE_BALL_MIN_TARGET}
         step={FIVE_BALL_TARGET_STEP}
-        label={$t('setup.targetScore')} />
+        label={$t('setup.targetScore')}
+      />
       <div class="setup-tip">{$t('fiveball.goalTip')}</div>
 
       <button class="btn-main btn-gold" on:click={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -336,13 +344,17 @@
       <img src="{base}/assets/5-ball.png" alt="" class="icon-title" />
       5-Ball
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}
+    </div>
 
     <div class="popup-box setup-box">
       <PlayerSetupList bind:picks count={setupPlayers.length} />
 
       <button class="btn-main btn-gold" on:click={gotoSetup3}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => phase = 'setup1'}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => (phase = 'setup1')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -354,7 +366,9 @@
       <img src="{base}/assets/5-ball.png" alt="" class="icon-title" />
       5-Ball
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}
+    </div>
 
     <div class="popup-box setup-box">
       <div class="setup-tip" style="margin-bottom:8px;">
@@ -366,15 +380,34 @@
           value={player.target}
           min={FIVE_BALL_MIN_TARGET}
           step={FIVE_BALL_TARGET_STEP}
-          on:change={(e) => updatePlayerTarget(i, e.detail)} />
+          on:change={(e) => updatePlayerTarget(i, e.detail)}
+        />
       </RecapList>
 
-      <MatchSetup bind:randomizeOrder bind:matchMode bind:totalGames={matchTotalGames} bind:breakOrder />
+      <MatchSetup
+        bind:randomizeOrder
+        bind:matchMode
+        bind:totalGames={matchTotalGames}
+        bind:breakOrder
+      />
 
-      <button class="btn-main btn-gold" on:click={() => { if (matchMode) startMatch('fiveball', setupPlayers.map(p => p.name), matchTotalGames); startGame(); }}>
+      <button
+        class="btn-main btn-gold"
+        on:click={() => {
+          if (matchMode)
+            startMatch(
+              'fiveball',
+              setupPlayers.map((p) => p.name),
+              matchTotalGames
+            );
+          startGame();
+        }}
+      >
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => phase = 'setup2'}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => (phase = 'setup2')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -388,20 +421,26 @@
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
-      on:rules={() => rulesOpen = true}>
-
+      on:rules={() => (rulesOpen = true)}
+    >
       <!-- Scoreboard -->
       {#if state.players.length === 2}
         <div class="fb-scores-2p">
           {#each state.players as player, i (i)}
             <div class="fb-card-2p" class:fb-card-active={i === state.currentIndex}>
-              <div class="fb-card-emoji">{['🟡','🔵','🔴','⚪','🟠','🟣'][i % 6]}</div>
+              <div class="fb-card-emoji">{['🟡', '🔵', '🔴', '⚪', '🟠', '🟣'][i % 6]}</div>
               <div class="fb-card-name">{player.name}</div>
               <div class="fb-card-score">
                 {player.score}<span class="fb-card-target"> / {player.target}</span>
               </div>
               <div class="fb-card-bar">
-                <div class="fb-card-fill" style="width: {Math.min(100, Math.round((player.target - player.score) / player.target * 100))}%"></div>
+                <div
+                  class="fb-card-fill"
+                  style="width: {Math.min(
+                    100,
+                    Math.round(((player.target - player.score) / player.target) * 100)
+                  )}%"
+                ></div>
               </div>
             </div>
           {/each}
@@ -411,7 +450,7 @@
           {#each state.players as player, i (i)}
             <div class="fb-player-row" class:active={i === state.currentIndex}>
               <span class="fb-player-emoji">
-                {['🟡','🔵','🔴','⚪','🟠','🟣'][i % 6]}
+                {['🟡', '🔵', '🔴', '⚪', '🟠', '🟣'][i % 6]}
               </span>
               <span class="fb-player-name">{player.name}</span>
               <span class="fb-player-score">
@@ -427,7 +466,9 @@
         <div class="fb-banner">
           <div class="fb-banner-line">
             {$t('fiveball.currentTurn', { values: { name: activePlayer.name } })}
-            <span class="fb-banner-cue">— {$t('fiveball.cueBall', { values: { ball: cueLabel } })}</span>
+            <span class="fb-banner-cue">
+              — {$t('fiveball.cueBall', { values: { ball: cueLabel } })}
+            </span>
           </div>
           {#if state.isFirstTurn}
             <div class="fb-banner-engagement">
@@ -449,7 +490,8 @@
                 disabled={isCue}
                 selected={state.selected.includes(ballId)}
                 hint={!!hintBalls?.has(ballId)}
-                on:click={() => onToggleBall(ballId)} />
+                on:click={() => onToggleBall(ballId)}
+              />
             </div>
           {/each}
         </div>
@@ -462,15 +504,21 @@
           {:else if previewKind === 'engagement'}
             <span class="fb-preview-bust">{$t('fiveball.preview.engagementFail')}</span>
           {:else if previewKind === 'bust'}
-            <span class="fb-preview-bust">{$t('fiveball.preview.bust', { values: { total, remaining } })}</span>
+            <span class="fb-preview-bust">
+              {$t('fiveball.preview.bust', { values: { total, remaining } })}
+            </span>
           {:else if previewKind === 'win'}
             <span class="fb-preview-win">{$t('fiveball.preview.win', { values: { total } })}</span>
           {:else if previewKind === 'ok'}
-            <span class="fb-preview-ok">{$t('fiveball.preview.ok', { values: { total, remaining } })}</span>
+            <span class="fb-preview-ok">
+              {$t('fiveball.preview.ok', { values: { total, remaining } })}
+            </span>
           {/if}
         </div>
 
-        <button class="btn-main btn-gold" on:click={onValidateTurn}>{$t('fiveball.validate')}</button>
+        <button class="btn-main btn-gold" on:click={onValidateTurn}>
+          {$t('fiveball.validate')}
+        </button>
       </svelte:fragment>
     </GameLayout>
   </div>
@@ -485,7 +533,8 @@
   canUndo={state?.history?.length > 0}
   on:undo={onUndoFromWin}
   on:replay={replay}
-  on:newGame={newGame} />
+  on:newGame={newGame}
+/>
 
 <!-- ============== OVERLAY RÉCAP MATCH ============== -->
 {#if showMatchRecap}
@@ -499,7 +548,8 @@
     onUndo={onMatchUndo}
     onNext={onMatchNext}
     onViewFinal={onMatchViewFinal}
-    onAbandon={onMatchAbandon} />
+    onAbandon={onMatchAbandon}
+  />
 {/if}
 
 <!-- ============== OVERLAY RÉCAP FINAL MATCH ============== -->
@@ -510,12 +560,12 @@
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
-    onNewGame={onMatchNewGame} />
+    onNewGame={onMatchNewGame}
+  />
 {/if}
 
 <!-- ============== RULES ============== -->
-<RulesViewer gameId="fiveball" open={rulesOpen} on:close={() => rulesOpen = false} />
-
+<RulesViewer gameId="fiveball" open={rulesOpen} on:close={() => (rulesOpen = false)} />
 
 <style>
   /* ===== Layout général ===== */
@@ -571,7 +621,9 @@
     border-radius: 16px;
     padding: 14px 10px 10px;
     text-align: center;
-    transition: border-color .3s, box-shadow .3s;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
   }
 
   .fb-card-2p.fb-card-active {
@@ -626,9 +678,9 @@
 
   .fb-card-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--color-gold), #FFA500);
+    background: linear-gradient(90deg, var(--color-gold), #ffa500);
     border-radius: 4px;
-    transition: width .4s ease;
+    transition: width 0.4s ease;
   }
 
   /* ===== Scoreboard ===== */
@@ -647,7 +699,9 @@
     border: 1px solid rgba(var(--color-text-rgb), 0.06);
     border-radius: 12px;
     padding: 6px 10px;
-    transition: border-color .2s, box-shadow .2s;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
   }
 
   .fb-player-row.active {
@@ -775,11 +829,26 @@
   }
 
   /* Positionnement de chaque cellule dans le T */
-  .fb-cell-red    { grid-column: 2; grid-row: 1; }
-  .fb-cell-blue   { grid-column: 2; grid-row: 2; }
-  .fb-cell-white  { grid-column: 1; grid-row: 3; }
-  .fb-cell-green  { grid-column: 2; grid-row: 3; }
-  .fb-cell-yellow { grid-column: 3; grid-row: 3; }
+  .fb-cell-red {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .fb-cell-blue {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .fb-cell-white {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .fb-cell-green {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .fb-cell-yellow {
+    grid-column: 3;
+    grid-row: 3;
+  }
 
   /* ===== Action bar (preview) ===== */
   .fb-action-bar {
@@ -791,8 +860,23 @@
     justify-content: center;
   }
 
-  .fb-preview-muted { color: rgba(var(--color-text-rgb), 0.45); font-size: 13px; }
-  .fb-preview-bust  { color: #ff7a7a; font-size: 13px; font-weight: bold; }
-  .fb-preview-ok    { color: var(--color-gold); font-size: 14px; font-weight: bold; }
-  .fb-preview-win   { color: var(--color-gold-light); font-size: 14px; font-weight: bold; }
+  .fb-preview-muted {
+    color: rgba(var(--color-text-rgb), 0.45);
+    font-size: 13px;
+  }
+  .fb-preview-bust {
+    color: #ff7a7a;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .fb-preview-ok {
+    color: var(--color-gold);
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .fb-preview-win {
+    color: var(--color-gold-light);
+    font-size: 14px;
+    font-weight: bold;
+  }
 </style>

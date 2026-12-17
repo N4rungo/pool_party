@@ -1,7 +1,12 @@
 <script>
   import { base } from '$app/paths';
   import { goto } from '$app/navigation';
-  import { profilesStore, createProfile, renameProfile, deleteProfile } from '$lib/stores/profiles.js';
+  import {
+    profilesStore,
+    createProfile,
+    renameProfile,
+    deleteProfile
+  } from '$lib/stores/profiles.js';
   import { historyStore, unlinkProfile } from '$lib/stores/history.js';
   import { askConfirm } from '$lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
@@ -15,38 +20,49 @@
   function addProfile() {
     const name = newProfileName.trim();
     if (!name) return;
-    if ($profilesStore.some(p => p.name.toLowerCase() === name.toLowerCase())) return;
+    if ($profilesStore.some((p) => p.name.toLowerCase() === name.toLowerCase())) return;
     createProfile(name);
     newProfileName = '';
   }
 
   // ── Renommage inline ───────────────────────────────────────────────────
-  let editingId   = null;
+  let editingId = null;
   let editingName = '';
 
   function startEdit(profile) {
-    editingId   = profile.id;
+    editingId = profile.id;
     editingName = profile.name;
   }
 
   function commitEdit() {
     const name = editingName.trim();
-    if (!name) { editingId = null; return; }
-    const duplicate = $profilesStore.some(p => p.id !== editingId && p.name.toLowerCase() === name.toLowerCase());
+    if (!name) {
+      editingId = null;
+      return;
+    }
+    const duplicate = $profilesStore.some(
+      (p) => p.id !== editingId && p.name.toLowerCase() === name.toLowerCase()
+    );
     if (!duplicate) renameProfile(editingId, name);
     editingId = null;
   }
 
-  function cancelEdit() { editingId = null; }
+  function cancelEdit() {
+    editingId = null;
+  }
 
   // ── Suppression ────────────────────────────────────────────────────────
   async function handleDelete(profile) {
-    const hasHistory = $historyStore.some(e => e.players.some(p => p.profileId === profile.id));
+    const hasHistory = $historyStore.some((e) => e.players.some((p) => p.profileId === profile.id));
     const $t = get(t);
     const suffix = hasHistory ? $t('players.deleteHistorySuffix') : '';
-    if (await askConfirm($t('players.deleteConfirm', { values: { name: profile.name } }) + suffix, {
-      icon: '🗑️', confirmLabel: $t('players.delete'), cancelLabel: $t('players.cancel'),
-    })) {
+    if (
+      await askConfirm($t('players.deleteConfirm', { values: { name: profile.name } }) + suffix, {
+        icon: '🗑️',
+        confirmLabel: $t('players.delete'),
+        cancelLabel: $t('players.cancel')
+      })
+    ) {
       unlinkProfile(profile.id);
       deleteProfile(profile.id);
     }
@@ -54,7 +70,6 @@
 </script>
 
 <div class="page">
-
   <!-- Créer un profil -->
   <div class="section-label">{$t('players.newProfile')}</div>
   <div class="create-row">
@@ -64,9 +79,11 @@
       placeholder={$t('setup.playerName')}
       maxlength={MAX_NAME}
       class="text-input"
-      on:keydown={e => e.key === 'Enter' && addProfile()}
+      on:keydown={(e) => e.key === 'Enter' && addProfile()}
     />
-    <button class="btn-add" on:click={addProfile} disabled={!newProfileName.trim()}>{$t('players.create')}</button>
+    <button class="btn-add" on:click={addProfile} disabled={!newProfileName.trim()}>
+      {$t('players.create')}
+    </button>
   </div>
 
   <!-- Liste des profils -->
@@ -85,9 +102,18 @@
               bind:value={editingName}
               maxlength={MAX_NAME}
               class="text-input text-input-inline"
-              on:keydown={e => { if (e.key === 'Enter') commitEdit(); if (e.key === 'Escape') cancelEdit(); }}
+              on:keydown={(e) => {
+                if (e.key === 'Enter') commitEdit();
+                if (e.key === 'Escape') cancelEdit();
+              }}
             />
-            <button class="icon-btn icon-btn-green" on:click={commitEdit} title={$t('players.validate')}>✓</button>
+            <button
+              class="icon-btn icon-btn-green"
+              on:click={commitEdit}
+              title={$t('players.validate')}
+            >
+              ✓
+            </button>
             <button class="icon-btn" on:click={cancelEdit} title={$t('players.cancel')}>✕</button>
           </div>
         {:else}
@@ -95,14 +121,25 @@
             <button class="profile-name-btn" on:click={() => goto(`${base}/stats/${profile.id}`)}>
               {profile.name}
             </button>
-            <button class="icon-btn" on:click={() => startEdit(profile)} title={$t('players.rename')}>✏️</button>
-            <button class="icon-btn icon-btn-red" on:click={() => handleDelete(profile)} title={$t('players.delete')}>🗑️</button>
+            <button
+              class="icon-btn"
+              on:click={() => startEdit(profile)}
+              title={$t('players.rename')}
+            >
+              ✏️
+            </button>
+            <button
+              class="icon-btn icon-btn-red"
+              on:click={() => handleDelete(profile)}
+              title={$t('players.delete')}
+            >
+              🗑️
+            </button>
           </div>
         {/if}
       {/each}
     </div>
   {/if}
-
 </div>
 
 <style>
@@ -141,8 +178,12 @@
     min-width: 0;
   }
 
-  .text-input:focus { border-color: rgba(var(--color-gold-rgb), 0.5); }
-  .text-input-inline { flex: 1; }
+  .text-input:focus {
+    border-color: rgba(var(--color-gold-rgb), 0.5);
+  }
+  .text-input-inline {
+    flex: 1;
+  }
 
   .btn-add {
     background: rgba(var(--color-gold-rgb), 0.2);
@@ -158,7 +199,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .btn-add:disabled { opacity: 0.35; cursor: default; }
+  .btn-add:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
 
   .empty-state {
     text-align: center;
@@ -200,7 +244,9 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .profile-name-btn:hover { text-decoration: underline; }
+  .profile-name-btn:hover {
+    text-decoration: underline;
+  }
 
   .icon-btn {
     background: none;
@@ -215,7 +261,14 @@
     transition: opacity 0.12s;
   }
 
-  .icon-btn:hover, .icon-btn:active { opacity: 1; }
-  .icon-btn-red   { color: #ff6b6b; }
-  .icon-btn-green { color: #69db7c; }
+  .icon-btn:hover,
+  .icon-btn:active {
+    opacity: 1;
+  }
+  .icon-btn-red {
+    color: #ff6b6b;
+  }
+  .icon-btn-green {
+    color: #69db7c;
+  }
 </style>

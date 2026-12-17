@@ -16,34 +16,35 @@
   import { profilesStore, createProfile } from '$lib/stores/profiles.js';
   import { t } from 'svelte-i18n';
 
-  export let value        = { name: '', profileId: null };
-  export let index        = 0;
-  export let exclude      = [];
+  export let value = { name: '', profileId: null };
+  export let index = 0;
+  export let exclude = [];
   export let excludeNames = [];
 
   const MAX_NAME = 16;
 
-  let mode       = 'idle'; // 'idle' | 'picking'
-  let search     = '';
+  let mode = 'idle'; // 'idle' | 'picking'
+  let search = '';
   let searchEl;
 
   // ── Dérivés ─────────────────────────────────────────────
-  $: lowerExcludeNames = excludeNames.map(n => n.toLowerCase());
-  $: trimmed           = search.trim();
-  $: lowerTrimmed      = trimmed.toLowerCase();
+  $: lowerExcludeNames = excludeNames.map((n) => n.toLowerCase());
+  $: trimmed = search.trim();
+  $: lowerTrimmed = trimmed.toLowerCase();
 
-  $: availableProfiles = $profilesStore.filter(p =>
-    !exclude.includes(p.id) &&
-    !lowerExcludeNames.includes(p.name.toLowerCase()) &&
-    p.name.toLowerCase().includes(lowerTrimmed)
+  $: availableProfiles = $profilesStore.filter(
+    (p) =>
+      !exclude.includes(p.id) &&
+      !lowerExcludeNames.includes(p.name.toLowerCase()) &&
+      p.name.toLowerCase().includes(lowerTrimmed)
   );
 
   // Nom déjà pris dans la partie (autre slot)
   $: takenInGame = !!trimmed && lowerExcludeNames.includes(lowerTrimmed);
 
   // Nom correspond à un profil existant dans le store
-  $: matchesProfile = !!trimmed &&
-    $profilesStore.some(p => p.name.toLowerCase() === lowerTrimmed);
+  $: matchesProfile =
+    !!trimmed && $profilesStore.some((p) => p.name.toLowerCase() === lowerTrimmed);
 
   // Bouton Invité : bloqué si vide, pris dans la partie, ou correspond à un profil
   $: guestBlocked = !trimmed || takenInGame || matchesProfile;
@@ -54,7 +55,7 @@
   // Message d'erreur contextuel sous les boutons
   $: hintMsg = (() => {
     if (!trimmed) return '';
-    if (takenInGame)    return $t('picker.nameTaken');
+    if (takenInGame) return $t('picker.nameTaken');
     if (matchesProfile) return $t('picker.nameIsProfile');
     return '';
   })();
@@ -73,30 +74,30 @@
 
   // ── Actions ─────────────────────────────────────────────
   function selectProfile(profile) {
-    value  = { name: profile.name, profileId: profile.id };
-    mode   = 'idle';
+    value = { name: profile.name, profileId: profile.id };
+    mode = 'idle';
     search = '';
   }
 
   function addGuest() {
     if (guestBlocked) return;
-    value  = { name: trimmed, profileId: null };
-    mode   = 'idle';
+    value = { name: trimmed, profileId: null };
+    mode = 'idle';
     search = '';
   }
 
   function addNewProfile() {
     if (createBlocked) return;
     const profile = createProfile(trimmed);
-    value  = { name: profile.name, profileId: profile.id };
-    mode   = 'idle';
+    value = { name: profile.name, profileId: profile.id };
+    mode = 'idle';
     search = '';
   }
 
   async function startEdit() {
     search = value.name;
-    value  = { name: '', profileId: null };
-    mode   = 'idle';
+    value = { name: '', profileId: null };
+    mode = 'idle';
     await tick();
     if (searchEl) {
       searchEl.focus();
@@ -106,7 +107,6 @@
 </script>
 
 <div class="player-picker">
-
   <!-- ── Joueur sélectionné ── -->
   {#if mode === 'idle' && value.name}
     <div class="selected-row">
@@ -122,7 +122,7 @@
       <button class="btn-change" on:click={startEdit}>✎</button>
     </div>
 
-  <!-- ── Recherche / sélection ── -->
+    <!-- ── Recherche / sélection ── -->
   {:else}
     <div class="picker-header">
       <span class="player-num">{$t('picker.playerShort')}{index + 1}</span>
@@ -138,7 +138,9 @@
       bind:this={searchEl}
       on:focus={onSearchFocus}
       on:blur={onSearchBlur}
-      on:keydown={e => { if (e.key === 'Enter' && !guestBlocked) addGuest(); }}
+      on:keydown={(e) => {
+        if (e.key === 'Enter' && !guestBlocked) addGuest();
+      }}
     />
 
     <!-- Liste déroulante — visible seulement quand focused -->
@@ -183,7 +185,6 @@
       <div class="hint">{hintMsg}</div>
     {/if}
   {/if}
-
 </div>
 
 <style>
@@ -295,7 +296,9 @@
     background: rgba(var(--color-text-rgb), 0.08);
   }
 
-  .search-input::placeholder { color: rgba(var(--color-text-rgb), 0.25); }
+  .search-input::placeholder {
+    color: rgba(var(--color-text-rgb), 0.25);
+  }
 
   /* ── Liste déroulante ── */
   .profile-list {
@@ -325,8 +328,13 @@
     border-color: rgba(var(--color-gold-rgb), 0.3);
   }
 
-  .profile-item-name { flex: 1; }
-  .profile-item-badge { font-size: 12px; color: rgba(var(--color-text-rgb), 0.35); }
+  .profile-item-name {
+    flex: 1;
+  }
+  .profile-item-badge {
+    font-size: 12px;
+    color: rgba(var(--color-text-rgb), 0.35);
+  }
 
   .empty-hint {
     font-size: 13px;
@@ -352,7 +360,9 @@
     cursor: pointer;
     text-align: center;
     font-family: inherit;
-    transition: background 0.12s, opacity 0.12s;
+    transition:
+      background 0.12s,
+      opacity 0.12s;
   }
 
   .btn-action:disabled {
@@ -360,7 +370,9 @@
     cursor: default;
   }
 
-  .btn-guest { color: rgba(var(--color-text-rgb), 0.45); }
+  .btn-guest {
+    color: rgba(var(--color-text-rgb), 0.45);
+  }
 
   /* ── Hint contextuel ── */
   .hint {

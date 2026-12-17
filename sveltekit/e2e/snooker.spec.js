@@ -1,8 +1,10 @@
 import { test, expect, history, btn, switchAfter, undoBtn } from './fixtures.js';
 
 const ball = (page, label) => page.getByRole('button', { name: new RegExp(`^${label}\\b`) });
-const pot = async (page, ...labels) => { for (const l of labels) await ball(page, l).click(); };
-const banner = page => page.locator('.snk-active-info');
+const pot = async (page, ...labels) => {
+  for (const l of labels) await ball(page, l).click();
+};
+const banner = (page) => page.locator('.snk-active-info');
 
 async function start(page, { mode = 'simple', short = true } = {}) {
   await page.goto('snooker');
@@ -20,9 +22,12 @@ async function fault(page, { value = null, reds = 0 } = {}) {
   const d = page.getByRole('dialog');
   if (reds) {
     await switchAfter(page, 'Rouges empochées pendant la faute').click();
-    for (let i = 1; i < reds; i++) await d.getByRole('button', { name: '+', exact: true }).nth(1).click();
+    for (let i = 1; i < reds; i++)
+      await d.getByRole('button', { name: '+', exact: true }).nth(1).click();
   }
-  if (value) for (let i = 4; i < value; i++) await d.getByRole('button', { name: '+', exact: true }).first().click();
+  if (value)
+    for (let i = 4; i < value; i++)
+      await d.getByRole('button', { name: '+', exact: true }).first().click();
   await d.getByRole('button', { name: 'Valider' }).click();
 }
 
@@ -44,7 +49,9 @@ async function playToTie(page) {
 }
 
 test.describe('snooker', () => {
-  test('mode simple : break, coup multiple, faute avec rouges tombées, frame complète', async ({ page }) => {
+  test('mode simple : break, coup multiple, faute avec rouges tombées, frame complète', async ({
+    page
+  }) => {
     await start(page);
     await expect(banner(page)).toContainText('Rouges restantes : 6');
     await pot(page, 'Rouge', 'Noire');
@@ -74,7 +81,7 @@ test.describe('snooker', () => {
       gameId: 'snooker',
       winners: ['Joueur 2'],
       scores: { 'Joueur 1': 15, 'Joueur 2': 5 + 16 + 27 },
-      extras: { 'Joueur 1': { breakMax: 15 }, 'Joueur 2': { breakMax: 43 } },
+      extras: { 'Joueur 1': { breakMax: 15 }, 'Joueur 2': { breakMax: 43 } }
     });
   });
 
@@ -86,7 +93,9 @@ test.describe('snooker', () => {
     await expect(banner(page)).toContainText('Max restant sur la table : 27 pts');
   });
 
-  test('mode expert : rejouer depuis la position d’origine ou la nouvelle position', async ({ page }) => {
+  test('mode expert : rejouer depuis la position d’origine ou la nouvelle position', async ({
+    page
+  }) => {
     await start(page, { mode: 'expert' });
     await pot(page, 'Rouge');
     await fault(page);
@@ -99,13 +108,19 @@ test.describe('snooker', () => {
 
     await undoBtn(page).click();
     await fault(page);
-    await page.getByRole('dialog').getByRole('button', { name: /nouvelle position/ }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /nouvelle position/ })
+      .click();
     await expect(banner(page)).toContainText('Jouer une rouge');
     await expect(banner(page)).toContainText('Tour de Joueur 1');
 
     await undoBtn(page).click();
     await fault(page);
-    await page.getByRole('dialog').getByRole('button', { name: /Prendre les points/ }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /Prendre les points/ })
+      .click();
     // en phase couleur, pas de free ball proposée
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(banner(page)).toContainText('Tour de Joueur 2');
@@ -114,7 +129,10 @@ test.describe('snooker', () => {
   test('mode expert : free ball après une faute en phase rouge', async ({ page }) => {
     await start(page, { mode: 'expert' });
     await fault(page);
-    await page.getByRole('dialog').getByRole('button', { name: /Prendre les points/ }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /Prendre les points/ })
+      .click();
     await page.getByRole('button', { name: '✅ Utiliser la free ball' }).click();
     await btn(page, '🎱 Free Ball').click();
     await expect(banner(page)).toContainText('Break : 1');
@@ -131,7 +149,9 @@ test.describe('snooker', () => {
     await expect(banner(page)).toContainText('Noire remise en jeu : Joueur 1 & Joueur 2');
     await expect(banner(page)).toContainText('Max restant sur la table : 7 pts');
 
-    const starter = (await banner(page).innerText()).includes('Tour de Joueur 1') ? 'Joueur 1' : 'Joueur 2';
+    const starter = (await banner(page).innerText()).includes('Tour de Joueur 1')
+      ? 'Joueur 1'
+      : 'Joueur 2';
     const other = starter === 'Joueur 1' ? 'Joueur 2' : 'Joueur 1';
     await btn(page, '⚠️ Faute').click();
     await expect(page.getByRole('dialog')).toContainText('min 7');
@@ -145,12 +165,18 @@ test.describe('snooker', () => {
   test('égalité : match nul, ou annuler le dernier coup', async ({ page }) => {
     await start(page);
     await playToTie(page);
-    await page.getByRole('dialog').getByRole('button', { name: '↩ Annuler le dernier coup' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: '↩ Annuler le dernier coup' })
+      .click();
     await expect(ball(page, 'Noire')).toBeEnabled();
     expect(await history(page)).toEqual([]);
 
     await pot(page, 'Noire');
-    await page.getByRole('dialog').getByRole('button', { name: /match nul/ }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /match nul/ })
+      .click();
     const end = page.getByRole('dialog');
     await expect(end).toContainText('Égalité !');
     await expect(end).toContainText('36 points chacun');

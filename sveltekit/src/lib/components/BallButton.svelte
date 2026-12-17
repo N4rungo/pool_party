@@ -43,7 +43,8 @@
   class:hint
   disabled={isInactive}
   on:click={() => dispatch('click')}
-  aria-label={alt}>
+  aria-label={alt}
+>
   <img {src} {alt} style="width: {size}px; height: {size}px;" />
 </button>
 
@@ -54,7 +55,11 @@
     cursor: pointer;
     padding: 2px;
     border-radius: 50%;
-    transition: transform .15s, opacity .3s, box-shadow .15s, filter .2s;
+    transition:
+      transform 0.15s,
+      opacity 0.3s,
+      box-shadow 0.15s,
+      filter 0.2s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -84,13 +89,20 @@
     transform: scale(1.05);
   }
   .ball.selected img {
-    filter: drop-shadow(0 0 4px var(--color-gold))
-            drop-shadow(0 0 2px var(--color-gold));
+    filter: drop-shadow(0 0 4px var(--color-gold)) drop-shadow(0 0 2px var(--color-gold));
   }
 
   @keyframes hint-pulse {
-    0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.55)); opacity: 1; }
-    50%       { filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 4px rgba(200, 220, 255, 0.6)); opacity: 0.82; }
+    0%,
+    100% {
+      filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.55));
+      opacity: 1;
+    }
+    50% {
+      filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.9))
+        drop-shadow(0 0 4px rgba(200, 220, 255, 0.6));
+      opacity: 0.82;
+    }
   }
 
   .ball.hint:not(.disabled):not(.pocketed) img {

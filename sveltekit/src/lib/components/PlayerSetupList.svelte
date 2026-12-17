@@ -22,16 +22,16 @@
   $: {
     if (picks.length !== count) {
       picks = Array.from({ length: count }, (_, i) => ({
-        name:      picks[i]?.name      ?? '',
-        profileId: picks[i]?.profileId ?? null,
+        name: picks[i]?.name ?? '',
+        profileId: picks[i]?.profileId ?? null
       }));
     }
   }
 
   // profileIds déjà sélectionnés (pour exclure des autres pickers)
-  $: selectedIds   = picks.map(p => p.profileId).filter(Boolean);
+  $: selectedIds = picks.map((p) => p.profileId).filter(Boolean);
   // noms déjà sélectionnés (pour bloquer les doublons nom — profil OU invité)
-  $: selectedNames = picks.map(p => p.name.trim().toLowerCase()).filter(Boolean);
+  $: selectedNames = picks.map((p) => p.name.trim().toLowerCase()).filter(Boolean);
 </script>
 
 <div class="player-setup-list">
@@ -39,8 +39,8 @@
     <PlayerPicker
       bind:value={picks[i]}
       index={i}
-      exclude={selectedIds.filter(id => id !== pick.profileId)}
-      excludeNames={selectedNames.filter(n => n !== pick.name.trim().toLowerCase())}
+      exclude={selectedIds.filter((id) => id !== pick.profileId)}
+      excludeNames={selectedNames.filter((n) => n !== pick.name.trim().toLowerCase())}
     />
   {/each}
 </div>

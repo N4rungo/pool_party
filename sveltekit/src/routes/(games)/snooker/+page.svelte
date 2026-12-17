@@ -64,7 +64,7 @@
   const EMOJIS = ['🟡', '🔵', '🔴', '⚪'];
 
   let phase = 'setup1';
-  $: phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' });
+  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
 
   // ── Mode match ────────────────────────────────────────
   let matchMode = false;
@@ -79,10 +79,10 @@
     if ($matchStore.isActive && $matchStore.gameId === 'snooker') {
       const p = $matchStore.players;
       count = p.length;
-      setupPlayers = p.map(name => ({ name }));
+      setupPlayers = p.map((name) => ({ name }));
       matchMode = true;
       matchTotalGames = $matchStore.totalGames;
-      picks = p.map(name => ({ name, profileId: null }));
+      picks = p.map((name) => ({ name, profileId: null }));
       startGame();
     }
   });
@@ -97,11 +97,11 @@
 
   function gotoSetup2() {
     setupPlayers = Array.from({ length: count }, (_, i) => ({
-      name: setupPlayers[i]?.name ?? '',
+      name: setupPlayers[i]?.name ?? ''
     }));
     picks = Array.from({ length: count }, (_, i) => ({
-      name:      picks[i]?.name      ?? setupPlayers[i]?.name ?? '',
-      profileId: picks[i]?.profileId ?? null,
+      name: picks[i]?.name ?? setupPlayers[i]?.name ?? '',
+      profileId: picks[i]?.profileId ?? null
     }));
     phase = 'setup2';
   }
@@ -110,7 +110,7 @@
     const _t = get(t);
     setupPlayers = setupPlayers.map((p, i) => ({
       ...p,
-      name: picks[i]?.name?.trim() || _t('setup.defaultPlayer', { values: { n: i + 1 } }),
+      name: picks[i]?.name?.trim() || _t('setup.defaultPlayer', { values: { n: i + 1 } })
     }));
     phase = 'setup3';
   }
@@ -130,15 +130,17 @@
     }
     if (breakOrder === 'winner') {
       const lastName = $matchStore.results[$matchStore.results.length - 1]?.winners[0];
-      const idx = setupPlayers.findIndex(p => p.name === lastName);
-      return idx > 0 ? [...setupPlayers.slice(idx), ...setupPlayers.slice(0, idx)] : [...setupPlayers];
+      const idx = setupPlayers.findIndex((p) => p.name === lastName);
+      return idx > 0
+        ? [...setupPlayers.slice(idx), ...setupPlayers.slice(0, idx)]
+        : [...setupPlayers];
     }
     const offset = ($matchStore.currentGame - 1) % setupPlayers.length;
     return [...setupPlayers.slice(offset), ...setupPlayers.slice(0, offset)];
   }
 
   function startGame() {
-    picksMap = Object.fromEntries(picks.map(p => [p.name.trim() || p.name, p.profileId]));
+    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim() || p.name, p.profileId]));
     const players = resolveBreakOrder();
     state = createInitialState(players, mode, shortMode);
     winnerName = null;
@@ -157,7 +159,11 @@
       handleFrameEnd(outcome);
     } else {
       const b = SNOOKER_BALLS[ballId];
-      showToast(get(t)('snooker.toast.ball', { values: { label: get(t)('snooker.balls.' + ballId), points: b.points } }));
+      showToast(
+        get(t)('snooker.toast.ball', {
+          values: { label: get(t)('snooker.balls.' + ballId), points: b.points }
+        })
+      );
     }
   }
 
@@ -184,20 +190,20 @@
     isDraw = true;
     drawScore = tieScore;
     winnerName = get(t)('snooker.drawName');
-    finishFrame(tiePlayers.map(i => state.players[i].name));
+    finishFrame(tiePlayers.map((i) => state.players[i].name));
   }
 
   function finishFrame(winners) {
     finalRanking = rankedPlayers(state);
     recordHistory({
       gameId: 'snooker',
-      players: state.players.map(p => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+      players: state.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
       winners,
-      scores: Object.fromEntries(state.players.map(p => [p.name, p.score])),
-      extras: Object.fromEntries(state.players.map(p => [p.name, { breakMax: p.bestBreak }])),
+      scores: Object.fromEntries(state.players.map((p) => [p.name, p.score])),
+      extras: Object.fromEntries(state.players.map((p) => [p.name, { breakMax: p.bestBreak }]))
     });
     if ($matchStore.isActive) {
-      const allScores = state.players.map(p => ({ name: p.name, score: p.score }));
+      const allScores = state.players.map((p) => ({ name: p.name, score: p.score }));
       recordResult(winners, allScores);
       showMatchRecap = true;
     } else {
@@ -213,7 +219,9 @@
   function onRespotBlack() {
     tieOpen = false;
     state = respotBlack(state, tiePlayers);
-    showToast(get(t)('snooker.toast.respot', { values: { name: state.players[state.currentIndex].name } }));
+    showToast(
+      get(t)('snooker.toast.respot', { values: { name: state.players[state.currentIndex].name } })
+    );
   }
 
   function onUndoFromTie() {
@@ -228,8 +236,8 @@
 
   function openMultiShot() {
     multiShot = {
-      reds:   Math.min(1, state.redsRemaining),
-      colors: Object.fromEntries(SNOOKER_COLORS_ORDER.map(c => [c, false])),
+      reds: Math.min(1, state.redsRemaining),
+      colors: Object.fromEntries(SNOOKER_COLORS_ORDER.map((c) => [c, false]))
     };
     multiShotOpen = true;
   }
@@ -242,7 +250,7 @@
   function multiShotToggleColor(colorId) {
     multiShot = {
       ...multiShot,
-      colors: { ...multiShot.colors, [colorId]: !multiShot.colors[colorId] },
+      colors: { ...multiShot.colors, [colorId]: !multiShot.colors[colorId] }
     };
   }
 
@@ -262,7 +270,7 @@
   let pendingRedsPocketed = 0;
 
   let expertChoiceOpen = false;
-  let freeBallAskOpen  = false;
+  let freeBallAskOpen = false;
 
   function openFault() {
     faultValue = getMinFault(state);
@@ -307,11 +315,21 @@
 
   function expertChoice(choice) {
     expertChoiceOpen = false;
-    const { newState, askFreeBall } = applyFaultExpert(state, pendingFaultValue, choice, pendingRedsPocketed);
+    const { newState, askFreeBall } = applyFaultExpert(
+      state,
+      pendingFaultValue,
+      choice,
+      pendingRedsPocketed
+    );
     state = newState;
     if (choice !== 'take') {
-      const key = choice === 'replayNew' ? 'snooker.toast.faultReplayNew' : 'snooker.toast.faultReplay';
-      showToast(get(t)(key, { values: { value: pendingFaultValue, name: state.players[state.currentIndex].name } }));
+      const key =
+        choice === 'replayNew' ? 'snooker.toast.faultReplayNew' : 'snooker.toast.faultReplay';
+      showToast(
+        get(t)(key, {
+          values: { value: pendingFaultValue, name: state.players[state.currentIndex].name }
+        })
+      );
     } else {
       showToast(get(t)('snooker.toast.faultPass', { values: { value: pendingFaultValue } }));
       if (askFreeBall) {
@@ -324,7 +342,11 @@
     freeBallAskOpen = false;
     state = setFreeBall(state, useFreeBall);
     if (useFreeBall) {
-      showToast(get(t)('snooker.toast.freeball', { values: { name: state.players[state.currentIndex].name } }));
+      showToast(
+        get(t)('snooker.toast.freeball', {
+          values: { name: state.players[state.currentIndex].name }
+        })
+      );
     }
   }
 
@@ -336,7 +358,9 @@
   // ── Suivant volontaire / Annuler ──────────────────────
   function onEndTurn() {
     state = endTurn(state);
-    showToast(get(t)('toast.yourTurn', { values: { name: state.players[state.currentIndex].name } }));
+    showToast(
+      get(t)('toast.yourTurn', { values: { name: state.players[state.currentIndex].name } })
+    );
   }
 
   function onUndo() {
@@ -365,8 +389,8 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveGame'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
-      iconImage:    `${base}/assets/home.png`
+      cancelLabel: _t('confirm.continueLabel'),
+      iconImage: `${base}/assets/home.png`
     });
     if (ok) {
       if (matchMode) endMatch();
@@ -404,7 +428,7 @@
     const _t = get(t);
     const ok = await askConfirm(_t('confirm.leaveMatch'), {
       confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel:  _t('confirm.continueLabel'),
+      cancelLabel: _t('confirm.continueLabel')
     });
     if (!ok) return;
     showMatchRecap = false;
@@ -435,17 +459,24 @@
   $: activePlayer = state ? state.players[state.currentIndex] : null;
   $: phaseInfo = state ? phaseLabel(state) : null;
   $: phaseLabelText = phaseInfo
-    ? $t(phaseInfo.key, { values: phaseInfo.ball ? { ball: $t('snooker.balls.' + phaseInfo.ball), points: phaseInfo.points } : {} })
+    ? $t(phaseInfo.key, {
+        values: phaseInfo.ball
+          ? { ball: $t('snooker.balls.' + phaseInfo.ball), points: phaseInfo.points }
+          : {}
+      })
     : '';
   $: winSubText = isDraw
     ? $t('snooker.drawSub', { values: { score: drawScore } })
     : $t('snooker.winSub', { values: { score: winnerScore, breakMax: winnerBreak } });
-  $: tieNames = tiePlayers.map(i => state?.players[i]?.name).join(' & ');
-  $: respotNames = state?.respotPlayers ? state.respotPlayers.map(i => state.players[i].name).join(' & ') : '';
+  $: tieNames = tiePlayers.map((i) => state?.players[i]?.name).join(' & ');
+  $: respotNames = state?.respotPlayers
+    ? state.respotPlayers.map((i) => state.players[i].name).join(' & ')
+    : '';
   $: msPoints = multiShot ? multiShotPoints(multiShot) : null;
   $: maxRemainingPoints = state ? maxPointsRemaining(state) : 0;
-  $: showMaxRemaining = state
-    && (state.phase === 'endgame' || (state.totalReds - state.redsRemaining) * 2 >= state.totalReds);
+  $: showMaxRemaining =
+    state &&
+    (state.phase === 'endgame' || (state.totalReds - state.redsRemaining) * 2 >= state.totalReds);
   $: tabCols = state ? (state.players.length >= 5 ? 3 : 2) : 1;
   $: matchRecapGameNumber = $matchStore.currentGame - 1;
   $: matchRecapWinners = $matchStore.results?.[$matchStore.results.length - 1]?.winners ?? [];
@@ -458,23 +489,34 @@
       <img src="{base}/assets/3_billes_snooker.png" alt="" class="icon-title" />
       Snooker
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}
+    </div>
 
     <div class="popup-box setup-box">
       <NumberSelector
         bind:value={count}
         min={SNOOKER_MIN_PLAYERS}
         max={SNOOKER_MAX_PLAYERS}
-        label={$t('setup.playerCount')} />
+        label={$t('setup.playerCount')}
+      />
 
       <div class="sep"></div>
 
       <div class="ns-label" style="margin-bottom:10px;">{$t('snooker.gameMode')}</div>
       <div class="toggle-group">
-        <button class="toggle-btn" class:active={mode === 'simple'} on:click={() => mode = 'simple'}>
+        <button
+          class="toggle-btn"
+          class:active={mode === 'simple'}
+          on:click={() => (mode = 'simple')}
+        >
           {$t('snooker.modeSimple')}
         </button>
-        <button class="toggle-btn" class:active={mode === 'expert'} on:click={() => mode = 'expert'}>
+        <button
+          class="toggle-btn"
+          class:active={mode === 'expert'}
+          on:click={() => (mode = 'expert')}
+        >
           {$t('snooker.modeExpert')}
         </button>
       </div>
@@ -487,7 +529,9 @@
       </div>
 
       <button class="btn-main btn-gold" on:click={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -499,13 +543,17 @@
       <img src="{base}/assets/3_billes_snooker.png" alt="" class="icon-title" />
       Snooker
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}
+    </div>
 
     <div class="popup-box setup-box">
       <PlayerSetupList bind:picks count={setupPlayers.length} />
 
       <button class="btn-main btn-gold" on:click={gotoSetup3}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => phase = 'setup1'}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => (phase = 'setup1')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -517,11 +565,14 @@
       <img src="{base}/assets/3_billes_snooker.png" alt="" class="icon-title" />
       Snooker
     </h1>
-    <div class="setup-sub">{$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}</div>
+    <div class="setup-sub">
+      {$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}
+    </div>
 
     <div class="popup-box setup-box">
       <div class="setup-tip" style="margin-bottom:10px;">
-        {$t('snooker.faultRulesLabel')} {mode === 'simple' ? $t('snooker.modeSimple') : $t('snooker.modeExpert')}
+        {$t('snooker.faultRulesLabel')}
+        {mode === 'simple' ? $t('snooker.modeSimple') : $t('snooker.modeExpert')}
       </div>
 
       <div class="recap-list">
@@ -533,13 +584,32 @@
         {/each}
       </div>
 
-      <MatchSetup bind:extraToggle={shortMode} extraToggleLabel={$t('snooker.shortMode')}
-                  bind:randomizeOrder bind:matchMode bind:totalGames={matchTotalGames} bind:breakOrder />
+      <MatchSetup
+        bind:extraToggle={shortMode}
+        extraToggleLabel={$t('snooker.shortMode')}
+        bind:randomizeOrder
+        bind:matchMode
+        bind:totalGames={matchTotalGames}
+        bind:breakOrder
+      />
 
-      <button class="btn-main btn-gold" on:click={() => { if (matchMode) startMatch('snooker', setupPlayers.map(p => p.name), matchTotalGames); startGame(); }}>
+      <button
+        class="btn-main btn-gold"
+        on:click={() => {
+          if (matchMode)
+            startMatch(
+              'snooker',
+              setupPlayers.map((p) => p.name),
+              matchTotalGames
+            );
+          startGame();
+        }}
+      >
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => phase = 'setup2'}>{$t('setup.back')}</button>
+      <button class="btn-main btn-gray" on:click={() => (phase = 'setup2')}>
+        {$t('setup.back')}
+      </button>
     </div>
   </div>
 {/if}
@@ -553,8 +623,8 @@
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
-      on:rules={() => rulesOpen = true}>
-
+      on:rules={() => (rulesOpen = true)}
+    >
       <!-- Scoreboard -->
       {#if state.players.length === 2}
         <div class="snk-scores-2p">
@@ -569,89 +639,98 @@
         </div>
       {:else}
         <div class="snk-scoreboard" style="--tab-cols: {tabCols}">
-        {#each state.players as player, i (i)}
-          <div class="snk-score-card" class:active={i === state.currentIndex}>
-            <span class="snk-score-emoji">{EMOJIS[i % EMOJIS.length]}</span>
-            <span class="snk-score-name">{player.name}</span>
-            <span class="snk-score-pts">{player.score}</span>
-            <span class="snk-best-break" title={$t('snooker.bestBreakTitle')}>🏆 {player.bestBreak}</span>
-          </div>
-        {/each}
-      </div>
+          {#each state.players as player, i (i)}
+            <div class="snk-score-card" class:active={i === state.currentIndex}>
+              <span class="snk-score-emoji">{EMOJIS[i % EMOJIS.length]}</span>
+              <span class="snk-score-name">{player.name}</span>
+              <span class="snk-score-pts">{player.score}</span>
+              <span class="snk-best-break" title={$t('snooker.bestBreakTitle')}>
+                🏆 {player.bestBreak}
+              </span>
+            </div>
+          {/each}
+        </div>
       {/if}
 
-    <!-- Bandeau actif -->
-    <div class="snk-active-info">
-      <div class="snk-active-name">{$t('snooker.currentTurn', { values: { name: activePlayer.name } })}</div>
-      <div class="snk-break-now">
-        {#if state.mustReplay}
-          {$t('snooker.replaying')}
-        {:else}
-          {$t('snooker.currentBreak', { values: { n: activePlayer.currentBreak } })}
+      <!-- Bandeau actif -->
+      <div class="snk-active-info">
+        <div class="snk-active-name">
+          {$t('snooker.currentTurn', { values: { name: activePlayer.name } })}
+        </div>
+        <div class="snk-break-now">
+          {#if state.mustReplay}
+            {$t('snooker.replaying')}
+          {:else}
+            {$t('snooker.currentBreak', { values: { n: activePlayer.currentBreak } })}
+          {/if}
+        </div>
+        <div class="snk-phase-label">
+          {$t('snooker.redsLeft', { values: { n: state.redsRemaining } })}
+          {phaseLabelText}
+        </div>
+        {#if state.respotPlayers}
+          <div class="snk-phase-label snk-max-remaining">
+            {$t('snooker.respotBanner', { values: { names: respotNames } })}
+          </div>
+        {/if}
+        {#if showMaxRemaining}
+          <div class="snk-phase-label snk-max-remaining">
+            {$t('snooker.maxRemaining', { values: { n: maxRemainingPoints } })}
+          </div>
         {/if}
       </div>
-      <div class="snk-phase-label">
-        {$t('snooker.redsLeft', { values: { n: state.redsRemaining } })} {phaseLabelText}
-      </div>
-      {#if state.respotPlayers}
-        <div class="snk-phase-label snk-max-remaining">
-          {$t('snooker.respotBanner', { values: { names: respotNames } })}
-        </div>
-      {/if}
-      {#if showMaxRemaining}
-        <div class="snk-phase-label snk-max-remaining">
-          {$t('snooker.maxRemaining', { values: { n: maxRemainingPoints } })}
-        </div>
-      {/if}
-    </div>
 
-    <!-- Action zone selon la phase -->
-    <div class="snk-action-zone">
-      {#if state.phase === 'red'}
-        <div class="snk-red-wrap">
-          <button class="snk-ball-btn" on:click={() => onPocketBall('red')}>
-            <img src="{base}{SNOOKER_BALLS.red.icon}" alt={$t('snooker.balls.red')} />
-            <span>1 pt</span>
-          </button>
-          <button class="btn-multired" on:click={openMultiShot}
-                  disabled={state.redsRemaining < 1}>
-            {$t('snooker.multiShot')}
-          </button>
-        </div>
-      {:else if state.phase === 'color'}
-        <div class="snk-colors-grid">
-          {#each SNOOKER_COLORS_ORDER as colorId (colorId)}
-            {@const b = SNOOKER_BALLS[colorId]}
-            <button class="snk-ball-btn" on:click={() => onPocketBall(colorId)}>
-              <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
-              <span>{b.points} pts</span>
+      <!-- Action zone selon la phase -->
+      <div class="snk-action-zone">
+        {#if state.phase === 'red'}
+          <div class="snk-red-wrap">
+            <button class="snk-ball-btn" on:click={() => onPocketBall('red')}>
+              <img src="{base}{SNOOKER_BALLS.red.icon}" alt={$t('snooker.balls.red')} />
+              <span>1 pt</span>
             </button>
-          {/each}
-        </div>
-      {:else if state.phase === 'endgame'}
-        <div class="snk-colors-grid">
-          {#each SNOOKER_COLORS_ORDER as colorId, idx (colorId)}
-            {@const b = SNOOKER_BALLS[colorId]}
-            {@const isNext = idx === state.endgameColorIdx}
             <button
-              class="snk-ball-btn"
-              class:snk-btn-inactive={!isNext}
-              class:snk-btn-next={isNext}
-              disabled={!isNext}
-              on:click={() => onPocketBall(colorId)}>
-              <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
-              <span>{b.points} pts</span>
+              class="btn-multired"
+              on:click={openMultiShot}
+              disabled={state.redsRemaining < 1}
+            >
+              {$t('snooker.multiShot')}
             </button>
-          {/each}
-        </div>
-      {/if}
+          </div>
+        {:else if state.phase === 'color'}
+          <div class="snk-colors-grid">
+            {#each SNOOKER_COLORS_ORDER as colorId (colorId)}
+              {@const b = SNOOKER_BALLS[colorId]}
+              <button class="snk-ball-btn" on:click={() => onPocketBall(colorId)}>
+                <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
+                <span>{b.points} pts</span>
+              </button>
+            {/each}
+          </div>
+        {:else if state.phase === 'endgame'}
+          <div class="snk-colors-grid">
+            {#each SNOOKER_COLORS_ORDER as colorId, idx (colorId)}
+              {@const b = SNOOKER_BALLS[colorId]}
+              {@const isNext = idx === state.endgameColorIdx}
+              <button
+                class="snk-ball-btn"
+                class:snk-btn-inactive={!isNext}
+                class:snk-btn-next={isNext}
+                disabled={!isNext}
+                on:click={() => onPocketBall(colorId)}
+              >
+                <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
+                <span>{b.points} pts</span>
+              </button>
+            {/each}
+          </div>
+        {/if}
 
-      {#if state.freeBallActive && state.mode === 'expert'}
-        <button class="btn-main btn-gold snk-freeball-btn" on:click={onPlayFreeBall}>
-          🎱 Free Ball
-        </button>
-      {/if}
-    </div>
+        {#if state.freeBallActive && state.mode === 'expert'}
+          <button class="btn-main btn-gold snk-freeball-btn" on:click={onPlayFreeBall}>
+            🎱 Free Ball
+          </button>
+        {/if}
+      </div>
 
       <svelte:fragment slot="footer">
         <div class="game-bottombar">
@@ -664,7 +743,7 @@
 {/if}
 
 <!-- ============== OVERLAY MULTI-SHOT ============== -->
-<Overlay open={multiShotOpen} on:close={() => multiShotOpen = false}>
+<Overlay open={multiShotOpen} on:close={() => (multiShotOpen = false)}>
   {#if multiShot}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('snooker.multiShotTitle')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:14px;">
@@ -674,11 +753,21 @@
     <div class="snk-multi-section">
       <div class="snk-multi-label">{$t('snooker.redsLabel')}</div>
       <div class="snk-multi-red-stepper">
-        <button class="btn-round-sm" on:click={() => multiShotChangeReds(-1)}
-                disabled={multiShot.reds <= 1}>−</button>
+        <button
+          class="btn-round-sm"
+          on:click={() => multiShotChangeReds(-1)}
+          disabled={multiShot.reds <= 1}
+        >
+          −
+        </button>
         <span class="snk-multi-red-value">{multiShot.reds}</span>
-        <button class="btn-round-sm" on:click={() => multiShotChangeReds(+1)}
-                disabled={multiShot.reds >= state.redsRemaining}>+</button>
+        <button
+          class="btn-round-sm"
+          on:click={() => multiShotChangeReds(+1)}
+          disabled={multiShot.reds >= state.redsRemaining}
+        >
+          +
+        </button>
       </div>
     </div>
 
@@ -690,7 +779,8 @@
           <button
             class="snk-ball-btn"
             class:selected={multiShot.colors[colorId]}
-            on:click={() => multiShotToggleColor(colorId)}>
+            on:click={() => multiShotToggleColor(colorId)}
+          >
             <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
             <span>{b.points} pts</span>
           </button>
@@ -703,23 +793,31 @@
     </div>
 
     <button class="btn-main btn-gold" on:click={confirmMultiShot}>{$t('setup.validate')}</button>
-    <button class="btn-main btn-gray" on:click={() => multiShotOpen = false}>{$t('common.cancel')}</button>
+    <button class="btn-main btn-gray" on:click={() => (multiShotOpen = false)}>
+      {$t('common.cancel')}
+    </button>
   {/if}
 </Overlay>
 
 <!-- ============== OVERLAY FAUTE ============== -->
-<Overlay open={faultOpen} on:close={() => faultOpen = false}>
+<Overlay open={faultOpen} on:close={() => (faultOpen = false)}>
   {#if state}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('snooker.faultTitle')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:14px;">
       {$t('snooker.faultHint', { values: { min: getMinFault(state) } })}
     </div>
     <div class="snk-fault-stepper">
-      <button class="btn-round-sm" on:click={() => changeFaultValue(-1)}
-              disabled={faultValue <= getMinFault(state)}>−</button>
+      <button
+        class="btn-round-sm"
+        on:click={() => changeFaultValue(-1)}
+        disabled={faultValue <= getMinFault(state)}
+      >
+        −
+      </button>
       <span class="snk-fault-value">{faultValue}</span>
-      <button class="btn-round-sm" on:click={() => changeFaultValue(+1)}
-              disabled={faultValue >= 7}>+</button>
+      <button class="btn-round-sm" on:click={() => changeFaultValue(+1)} disabled={faultValue >= 7}>
+        +
+      </button>
     </div>
 
     {#if state.redsRemaining > 0}
@@ -741,23 +839,35 @@
       {#if faultRedPotted}
         <div class="snk-multi-section">
           <div class="snk-multi-red-stepper">
-            <button class="btn-round-sm" on:click={() => changeFaultRedsPocketed(-1)}
-                    disabled={faultRedsPocketed <= 1}>−</button>
+            <button
+              class="btn-round-sm"
+              on:click={() => changeFaultRedsPocketed(-1)}
+              disabled={faultRedsPocketed <= 1}
+            >
+              −
+            </button>
             <span class="snk-multi-red-value">{faultRedsPocketed}</span>
-            <button class="btn-round-sm" on:click={() => changeFaultRedsPocketed(+1)}
-                    disabled={faultRedsPocketed >= state.redsRemaining}>+</button>
+            <button
+              class="btn-round-sm"
+              on:click={() => changeFaultRedsPocketed(+1)}
+              disabled={faultRedsPocketed >= state.redsRemaining}
+            >
+              +
+            </button>
           </div>
         </div>
       {/if}
     {/if}
 
     <button class="btn-main btn-gold" on:click={confirmFault}>{$t('setup.validate')}</button>
-    <button class="btn-main btn-gray" on:click={() => faultOpen = false}>{$t('common.cancel')}</button>
+    <button class="btn-main btn-gray" on:click={() => (faultOpen = false)}>
+      {$t('common.cancel')}
+    </button>
   {/if}
 </Overlay>
 
 <!-- ============== OVERLAY EXPERT — choix après faute ============== -->
-<Overlay open={expertChoiceOpen} on:close={() => expertChoiceOpen = false}>
+<Overlay open={expertChoiceOpen} on:close={() => (expertChoiceOpen = false)}>
   {#if state}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('snooker.expertChoiceTitle')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.65);margin-bottom:14px;">
@@ -778,11 +888,16 @@
 </Overlay>
 
 <!-- ============== OVERLAY FREE BALL ============== -->
-<Overlay open={freeBallAskOpen} on:close={() => freeBallAskOpen = false}
-         dismissOnBackdrop={false}>
+<Overlay
+  open={freeBallAskOpen}
+  on:close={() => (freeBallAskOpen = false)}
+  dismissOnBackdrop={false}
+>
   <h2 style="text-align:center;margin-bottom:6px;">{$t('snooker.freeBallTitle')}</h2>
-  <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.65);
-              line-height:1.6;margin-bottom:14px;">
+  <div
+    style="text-align:center;font-size:13px;color:rgba(255,255,255,0.65);
+              line-height:1.6;margin-bottom:14px;"
+  >
     {$t('snooker.freeBallHint')}
   </div>
   <button class="btn-main btn-gold" on:click={() => freeBallChoice(true)}>
@@ -820,13 +935,16 @@
   canUndo={state?.history?.length > 0}
   on:undo={onUndoFromWin}
   on:replay={replay}
-  on:newGame={newGame}>
+  on:newGame={newGame}
+>
   {#if finalRanking.length > 0}
     <div class="snk-final-ranking">
       {#each finalRanking as p, i (p.name)}
         {@const isTop = i === 0 || (isDraw && p.score === finalRanking[0].score)}
         <div class="snk-ranking-row" class:winner={isTop}>
-          <span>{isTop ? (isDraw ? '🤝' : '🏆') : EMOJIS[state.players.indexOf(p) % EMOJIS.length]}</span>
+          <span>
+            {isTop ? (isDraw ? '🤝' : '🏆') : EMOJIS[state.players.indexOf(p) % EMOJIS.length]}
+          </span>
           <span class="snk-rank-name">{p.name}</span>
           <span class="snk-rank-score">{p.score} pts</span>
           <span class="snk-rank-break">🏅 {p.bestBreak}</span>
@@ -848,7 +966,8 @@
     onUndo={onMatchUndo}
     onNext={onMatchNext}
     onViewFinal={onMatchViewFinal}
-    onAbandon={onMatchAbandon} />
+    onAbandon={onMatchAbandon}
+  />
 {/if}
 
 <!-- ============== OVERLAY RÉCAP FINAL MATCH ============== -->
@@ -859,12 +978,12 @@
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
-    onNewGame={onMatchNewGame} />
+    onNewGame={onMatchNewGame}
+  />
 {/if}
 
 <!-- ============== RULES ============== -->
-<RulesViewer gameId="snooker" open={rulesOpen} on:close={() => rulesOpen = false} />
-
+<RulesViewer gameId="snooker" open={rulesOpen} on:close={() => (rulesOpen = false)} />
 
 <style>
   .snk-choice-btn {
@@ -878,7 +997,8 @@
     font-weight: 400;
     opacity: 0.7;
   }
-  .setup, .game {
+  .setup,
+  .game {
     width: var(--content-w, 92%);
     max-width: var(--content-max, 480px);
     padding-top: 10px;
@@ -941,7 +1061,9 @@
     font-family: inherit;
     font-size: 13px;
     font-weight: bold;
-    transition: background .15s, color .15s;
+    transition:
+      background 0.15s,
+      color 0.15s;
   }
   .toggle-btn.active {
     background: linear-gradient(145deg, var(--color-gold-light), var(--color-gold));
@@ -963,8 +1085,16 @@
     gap: 10px;
     font-size: 14px;
   }
-  .recap-emoji { font-size: 18px; width: 26px; text-align: center; }
-  .recap-name { flex: 1; text-align: left; color: white; }
+  .recap-emoji {
+    font-size: 18px;
+    width: 26px;
+    text-align: center;
+  }
+  .recap-name {
+    flex: 1;
+    text-align: left;
+    color: white;
+  }
 
   /* ── 2 joueurs : cartes style Chicago ── */
   .snk-scores-2p {
@@ -984,7 +1114,9 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    transition: border-color .3s, box-shadow .3s;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
   }
 
   .snk-card-2p.snk-card-active {
@@ -1053,7 +1185,9 @@
     border-radius: 10px;
     padding: 6px 10px;
     font-size: 13px;
-    transition: border-color .2s, box-shadow .2s;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
   }
 
   .snk-score-card.active {
@@ -1161,7 +1295,11 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    transition: transform .1s, border-color .15s, box-shadow .15s, opacity .2s;
+    transition:
+      transform 0.1s,
+      border-color 0.15s,
+      box-shadow 0.15s,
+      opacity 0.2s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -1211,7 +1349,7 @@
     font-family: inherit;
     font-size: 14px;
     cursor: pointer;
-    transition: background .15s;
+    transition: background 0.15s;
   }
   .btn-multired:hover:not(:disabled) {
     background: rgba(var(--color-text-rgb), 0.15);
@@ -1285,7 +1423,9 @@
     position: relative;
     flex-shrink: 0;
     cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
+    transition:
+      background 0.2s,
+      border-color 0.2s;
   }
 
   .snk-toggle-track.on {
@@ -1337,7 +1477,10 @@
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 3px 0 var(--color-gold-dark);
-    transition: transform .1s, box-shadow .1s, opacity .15s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s,
+      opacity 0.15s;
     line-height: 1;
   }
   :global(.btn-round-sm:active:not(:disabled)) {
@@ -1367,7 +1510,9 @@
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 4px 0 #8b0000;
-    transition: transform .1s, box-shadow .1s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
   }
   .btn-fault:active {
     transform: translateY(2px);
@@ -1377,7 +1522,7 @@
   .btn-next {
     flex: 1;
     padding: 14px;
-    background: linear-gradient(145deg, #2196F3, #1565C0);
+    background: linear-gradient(145deg, #2196f3, #1565c0);
     color: white;
     border: none;
     border-radius: 50px;
@@ -1385,8 +1530,10 @@
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 4px 0 #0D47A1;
-    transition: transform .1s, box-shadow .1s;
+    box-shadow: 0 4px 0 #0d47a1;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
   }
   .btn-next:active {
     transform: translateY(2px);

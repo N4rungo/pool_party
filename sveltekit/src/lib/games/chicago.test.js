@@ -7,7 +7,7 @@ import {
   createInitialState,
   pocketBall,
   endTurn,
-  undo,
+  undo
 } from './chicago.js';
 
 const startWith = (first = 0) => {
@@ -18,7 +18,7 @@ const pocket = (s, ...balls) => balls.reduce((st, b) => pocketBall(st, b).newSta
 
 describe('chicago', () => {
   it('se joue à 2 joueurs uniquement (registre aligné sur la page)', () => {
-    expect(GAMES.find(g => g.id === 'chicago')).toMatchObject({ minPlayers: 2, maxPlayers: 2 });
+    expect(GAMES.find((g) => g.id === 'chicago')).toMatchObject({ minPlayers: 2, maxPlayers: 2 });
   });
 
   it('triangle de 15 billes', () => {
@@ -29,14 +29,17 @@ describe('chicago', () => {
     expect(startWith(0).currentIndex).toBe(0);
     expect(startWith(1).currentIndex).toBe(1);
     const s = startWith(0);
-    expect(s.players).toEqual([{ name: 'A', score: 0 }, { name: 'B', score: 0 }]);
+    expect(s.players).toEqual([
+      { name: 'A', score: 0 },
+      { name: 'B', score: 0 }
+    ]);
     expect(s.pocketedBalls).toBeInstanceOf(Set);
     expect(s.pocketedBalls.size).toBe(0);
   });
 
   it('noms par défaut', () => {
     const s = createInitialState('', null);
-    expect(s.players.map(p => p.name)).toEqual(['Joueur 1', 'Joueur 2']);
+    expect(s.players.map((p) => p.name)).toEqual(['Joueur 1', 'Joueur 2']);
   });
 
   it('empocher : la valeur de la bille va au joueur actif, qui garde la main', () => {

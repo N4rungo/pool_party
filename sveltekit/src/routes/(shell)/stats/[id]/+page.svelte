@@ -4,9 +4,7 @@
   import { goto } from '$app/navigation';
   import { profilesStore, renameProfile } from '$lib/stores/profiles.js';
   import { historyStore } from '$lib/stores/history.js';
-  import {
-    globalStats, gameStats, playedGameIds,
-  } from '$lib/utils/stats.js';
+  import { globalStats, gameStats, playedGameIds } from '$lib/utils/stats.js';
   import { GAMES } from '$lib/games.js';
   import { getProgress as getRdsProgress } from '$lib/stores/rds.js';
   import { t } from 'svelte-i18n';
@@ -14,16 +12,16 @@
   const MAX_NAME = 16;
 
   $: profileId = $page.params.id;
-  $: profile   = $profilesStore.find(p => p.id === profileId) ?? null;
+  $: profile = $profilesStore.find((p) => p.id === profileId) ?? null;
 
   // Redirect if profile not found (e.g., deleted)
   $: if (typeof window !== 'undefined' && $profilesStore.length > 0 && !profile) {
     goto(`${base}/stats`);
   }
 
-  $: gStats    = globalStats($historyStore, profileId);
-  $: gameIds   = playedGameIds($historyStore, profileId);
-  $: games     = GAMES.filter(g => gameIds.includes(g.id));
+  $: gStats = globalStats($historyStore, profileId);
+  $: gameIds = playedGameIds($historyStore, profileId);
+  $: games = GAMES.filter((g) => gameIds.includes(g.id));
 
   // RDS best level : simple info supplémentaire, ne compte ni comme partie
   // jouée ni comme victoire (RDS n'est pas suivi via l'historique de match).
@@ -42,23 +40,22 @@
     initialTabSet = true;
   }
 
-  $: currentGameStats = (tab !== 'historique' && gameIds.includes(tab))
-    ? gameStats($historyStore, profileId, tab)
-    : null;
+  $: currentGameStats =
+    tab !== 'historique' && gameIds.includes(tab) ? gameStats($historyStore, profileId, tab) : null;
 
   // History for this profile, newest first
   $: history = $historyStore
-    .filter(e => e.players.some(p => p.profileId === profileId))
+    .filter((e) => e.players.some((p) => p.profileId === profileId))
     .sort((a, b) => b.playedAt - a.playedAt);
 
   // ── Rename ───────────────────────────────────────────────────────────────
-  let editing  = false;
+  let editing = false;
   let editName = '';
 
   function startRename() {
     if (!profile) return;
     editName = profile.name;
-    editing  = true;
+    editing = true;
   }
 
   function commitRename() {
@@ -66,19 +63,27 @@
     editing = false;
   }
 
-  function cancelRename() { editing = false; }
+  function cancelRename() {
+    editing = false;
+  }
 
   // ── Helpers ──────────────────────────────────────────────────────────────
   $: locale = $t('nav.games') === 'Games' ? 'en-GB' : 'fr-FR';
 
   function fmtDate(ts) {
-    return new Date(ts).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: '2-digit' });
+    return new Date(ts).toLocaleDateString(locale, {
+      day: 'numeric',
+      month: 'short',
+      year: '2-digit'
+    });
   }
 
-  function gameName(id) { return GAMES.find(g => g.id === id)?.name ?? id; }
+  function gameName(id) {
+    return GAMES.find((g) => g.id === id)?.name ?? id;
+  }
 
   function playerNameInEntry(entry) {
-    return entry.players.find(p => p.profileId === profileId)?.name ?? null;
+    return entry.players.find((p) => p.profileId === profileId)?.name ?? null;
   }
 
   function isWinner(entry) {
@@ -95,139 +100,156 @@
 </script>
 
 {#if profile}
-<div id="player-detail">
-
-  <!-- Header -->
-  <div class="page-header">
-    <button class="btn-back" on:click={() => goto(`${base}/stats`)}>‹</button>
-    {#if editing}
-      <input
-        type="text"
-        bind:value={editName}
-        maxlength={MAX_NAME}
-        class="name-input"
-        on:keydown={e => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') cancelRename(); }}
-      />
-      <button class="icon-btn icon-btn-green" on:click={commitRename} title={$t('players.validate')}>✓</button>
-      <button class="icon-btn" on:click={cancelRename} title={$t('players.cancel')}>✕</button>
-    {:else}
-      <span class="player-name">{profile.name}</span>
-      <button class="icon-btn" on:click={startRename} title={$t('players.rename')}>✏️</button>
-      {#if rdsProgress}
-        <div class="header-rds-badge">
-          <span class="header-rds-label">{$t('stats.detail.rdsLevel')}</span>
-          <span class="header-rds-value">{rdsProgress.maxLevel}</span>
-        </div>
-      {/if}
-    {/if}
-  </div>
-
-  <!-- Global summary -->
-  <div class="summary-bar">
-    <div class="summary-item">
-      <div class="summary-value">{gStats.played}</div>
-      <div class="summary-label">{$t('stats.detail.games')}</div>
-    </div>
-    <div class="summary-sep"></div>
-    <div class="summary-item">
-      <div class="summary-value">{gStats.won}</div>
-      <div class="summary-label">{$t('stats.detail.wins')}</div>
-    </div>
-    <div class="summary-sep"></div>
-    <div class="summary-item">
-      <div class="summary-value">{gStats.winRate} %</div>
-      <div class="summary-label">{$t('stats.detail.winRateBar')}</div>
-    </div>
-  </div>
-
-  <!-- Tabs: one per game + Historique -->
-  {#if games.length > 0}
-    <div class="tabs-bar">
-      {#each games as g}
-        <button class="tab-btn" class:active={tab === g.id} on:click={() => tab = g.id}>
-          {g.name}
+  <div id="player-detail">
+    <!-- Header -->
+    <div class="page-header">
+      <button class="btn-back" on:click={() => goto(`${base}/stats`)}>‹</button>
+      {#if editing}
+        <input
+          type="text"
+          bind:value={editName}
+          maxlength={MAX_NAME}
+          class="name-input"
+          on:keydown={(e) => {
+            if (e.key === 'Enter') commitRename();
+            if (e.key === 'Escape') cancelRename();
+          }}
+        />
+        <button
+          class="icon-btn icon-btn-green"
+          on:click={commitRename}
+          title={$t('players.validate')}
+        >
+          ✓
         </button>
-      {/each}
-      <button class="tab-btn" class:active={tab === 'historique'} on:click={() => tab = 'historique'}>
-        {$t('stats.detail.historyTab')}
-      </button>
-    </div>
-  {/if}
-
-  <!-- ── Historique ── -->
-  {#if tab === 'historique'}
-    <div class="tab-content">
-      {#if history.length === 0}
-        <div class="empty-state">{$t('stats.detail.noGames')}</div>
+        <button class="icon-btn" on:click={cancelRename} title={$t('players.cancel')}>✕</button>
       {:else}
-        <div class="history-list">
-          {#each history as entry}
-            {@const win = isWinner(entry)}
-            {@const score = entryScore(entry)}
-            <div class="history-row" class:win-row={win}>
-              <span class="history-date">{fmtDate(entry.playedAt)}</span>
-              <span class="history-game">{gameName(entry.gameId)}</span>
-              {#if score !== null}
-                <span class="history-score">{score}</span>
-              {/if}
-              <span class="history-result" class:result-win={win} class:result-loss={!win}>
-                {win ? '✓' : '·'}
-              </span>
-            </div>
-          {/each}
-        </div>
+        <span class="player-name">{profile.name}</span>
+        <button class="icon-btn" on:click={startRename} title={$t('players.rename')}>✏️</button>
+        {#if rdsProgress}
+          <div class="header-rds-badge">
+            <span class="header-rds-label">{$t('stats.detail.rdsLevel')}</span>
+            <span class="header-rds-value">{rdsProgress.maxLevel}</span>
+          </div>
+        {/if}
       {/if}
     </div>
 
-  <!-- ── Stats par jeu ── -->
-  {:else if currentGameStats}
-    <div class="tab-content">
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-value">{currentGameStats.played}</div>
-          <div class="stat-label">{$t('stats.detail.games')}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">{currentGameStats.won}</div>
-          <div class="stat-label">{$t('stats.detail.wins')}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">{currentGameStats.lost}</div>
-          <div class="stat-label">{$t('stats.detail.losses')}</div>
-        </div>
-        <div class="stat-card stat-card-wide">
-          <div class="stat-value">{currentGameStats.winRate} %</div>
-          <div class="stat-label">{$t('stats.detail.winRate')}</div>
-        </div>
-        {#if currentGameStats.maxScore !== null}
-          <div class="stat-card">
-            <div class="stat-value">{currentGameStats.maxScore}</div>
-            <div class="stat-label">{$t('stats.gameScore.' + tab, { default: $t('stats.gameScore.default') })} {$t('stats.detail.max')}</div>
-          </div>
-        {/if}
-        {#if currentGameStats.avgScore !== null}
-          <div class="stat-card">
-            <div class="stat-value">{currentGameStats.avgScore}</div>
-            <div class="stat-label">{$t('stats.gameScore.' + tab, { default: $t('stats.gameScore.default') })} {$t('stats.detail.avg')}</div>
-          </div>
-        {/if}
-        {#if currentGameStats.maxBreak !== null}
-          <div class="stat-card">
-            <div class="stat-value">{currentGameStats.maxBreak}</div>
-            <div class="stat-label">{$t('stats.sort.maxBreak')}</div>
-          </div>
-        {/if}
-        {#if currentGameStats.avgBreak !== null}
-          <div class="stat-card">
-            <div class="stat-value">{currentGameStats.avgBreak}</div>
-            <div class="stat-label">{$t('stats.sort.avgBreak')}</div>
+    <!-- Global summary -->
+    <div class="summary-bar">
+      <div class="summary-item">
+        <div class="summary-value">{gStats.played}</div>
+        <div class="summary-label">{$t('stats.detail.games')}</div>
+      </div>
+      <div class="summary-sep"></div>
+      <div class="summary-item">
+        <div class="summary-value">{gStats.won}</div>
+        <div class="summary-label">{$t('stats.detail.wins')}</div>
+      </div>
+      <div class="summary-sep"></div>
+      <div class="summary-item">
+        <div class="summary-value">{gStats.winRate} %</div>
+        <div class="summary-label">{$t('stats.detail.winRateBar')}</div>
+      </div>
+    </div>
+
+    <!-- Tabs: one per game + Historique -->
+    {#if games.length > 0}
+      <div class="tabs-bar">
+        {#each games as g}
+          <button class="tab-btn" class:active={tab === g.id} on:click={() => (tab = g.id)}>
+            {g.name}
+          </button>
+        {/each}
+        <button
+          class="tab-btn"
+          class:active={tab === 'historique'}
+          on:click={() => (tab = 'historique')}
+        >
+          {$t('stats.detail.historyTab')}
+        </button>
+      </div>
+    {/if}
+
+    <!-- ── Historique ── -->
+    {#if tab === 'historique'}
+      <div class="tab-content">
+        {#if history.length === 0}
+          <div class="empty-state">{$t('stats.detail.noGames')}</div>
+        {:else}
+          <div class="history-list">
+            {#each history as entry}
+              {@const win = isWinner(entry)}
+              {@const score = entryScore(entry)}
+              <div class="history-row" class:win-row={win}>
+                <span class="history-date">{fmtDate(entry.playedAt)}</span>
+                <span class="history-game">{gameName(entry.gameId)}</span>
+                {#if score !== null}
+                  <span class="history-score">{score}</span>
+                {/if}
+                <span class="history-result" class:result-win={win} class:result-loss={!win}>
+                  {win ? '✓' : '·'}
+                </span>
+              </div>
+            {/each}
           </div>
         {/if}
       </div>
-    </div>
-  {/if}
 
-</div>
+      <!-- ── Stats par jeu ── -->
+    {:else if currentGameStats}
+      <div class="tab-content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value">{currentGameStats.played}</div>
+            <div class="stat-label">{$t('stats.detail.games')}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">{currentGameStats.won}</div>
+            <div class="stat-label">{$t('stats.detail.wins')}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">{currentGameStats.lost}</div>
+            <div class="stat-label">{$t('stats.detail.losses')}</div>
+          </div>
+          <div class="stat-card stat-card-wide">
+            <div class="stat-value">{currentGameStats.winRate} %</div>
+            <div class="stat-label">{$t('stats.detail.winRate')}</div>
+          </div>
+          {#if currentGameStats.maxScore !== null}
+            <div class="stat-card">
+              <div class="stat-value">{currentGameStats.maxScore}</div>
+              <div class="stat-label">
+                {$t('stats.gameScore.' + tab, { default: $t('stats.gameScore.default') })}
+                {$t('stats.detail.max')}
+              </div>
+            </div>
+          {/if}
+          {#if currentGameStats.avgScore !== null}
+            <div class="stat-card">
+              <div class="stat-value">{currentGameStats.avgScore}</div>
+              <div class="stat-label">
+                {$t('stats.gameScore.' + tab, { default: $t('stats.gameScore.default') })}
+                {$t('stats.detail.avg')}
+              </div>
+            </div>
+          {/if}
+          {#if currentGameStats.maxBreak !== null}
+            <div class="stat-card">
+              <div class="stat-value">{currentGameStats.maxBreak}</div>
+              <div class="stat-label">{$t('stats.sort.maxBreak')}</div>
+            </div>
+          {/if}
+          {#if currentGameStats.avgBreak !== null}
+            <div class="stat-card">
+              <div class="stat-value">{currentGameStats.avgBreak}</div>
+              <div class="stat-label">{$t('stats.sort.avgBreak')}</div>
+            </div>
+          {/if}
+        </div>
+      </div>
+    {/if}
+  </div>
 {/if}
 
 <style>
@@ -325,8 +347,13 @@
     transition: opacity 0.12s;
   }
 
-  .icon-btn:hover, .icon-btn:active { opacity: 1; }
-  .icon-btn-green { color: #69db7c; }
+  .icon-btn:hover,
+  .icon-btn:active {
+    opacity: 1;
+  }
+  .icon-btn-green {
+    color: #69db7c;
+  }
 
   /* ── Summary bar ── */
   .summary-bar {
@@ -389,7 +416,10 @@
     cursor: pointer;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    transition:
+      background 0.15s,
+      color 0.15s,
+      border-color 0.15s;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -481,8 +511,13 @@
     text-align: center;
   }
 
-  .result-win  { color: var(--color-gold); font-weight: bold; }
-  .result-loss { color: rgba(var(--color-text-rgb), 0.2); }
+  .result-win {
+    color: var(--color-gold);
+    font-weight: bold;
+  }
+  .result-loss {
+    color: rgba(var(--color-text-rgb), 0.2);
+  }
 
   /* ── Empty state ── */
   .empty-state {

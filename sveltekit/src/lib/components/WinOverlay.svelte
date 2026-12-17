@@ -25,11 +25,16 @@
     <button
       class="btn-main btn-gray win-undo"
       disabled={!canUndo}
-      on:click={() => dispatch('undo')}>
+      on:click={() => dispatch('undo')}
+    >
       {$t('win.undo')}
     </button>
-    <button class="btn-main btn-gold" on:click={() => dispatch('replay')}>{$t('win.replay')}</button>
-    <button class="btn-main btn-gray" on:click={() => dispatch('newGame')}>{$t('win.newGame')}</button>
+    <button class="btn-main btn-gold" on:click={() => dispatch('replay')}>
+      {$t('win.replay')}
+    </button>
+    <button class="btn-main btn-gray" on:click={() => dispatch('newGame')}>
+      {$t('win.newGame')}
+    </button>
   </svelte:fragment>
 </Overlay>
 

@@ -20,13 +20,13 @@
 // placer des billes précises (8, 9, 1, catégorie...).
 export const SHAPES = {
   // Triangle de 6 billes (rangées 1-2-3)
-  triangle6:  { slotCount: 6,  frontIndex: 0, centerIndex: 4 },
+  triangle6: { slotCount: 6, frontIndex: 0, centerIndex: 4 },
   // "Flèche" de 7 billes (rangées 1-2-3-1) — niveau 6
-  arrow7:     { slotCount: 7,  frontIndex: 0, centerIndex: 4 },
+  arrow7: { slotCount: 7, frontIndex: 0, centerIndex: 4 },
   // Losange de 9 billes (rangées 1-2-3-2-1)
-  diamond9:   { slotCount: 9,  frontIndex: 0, centerIndex: 4 },
+  diamond9: { slotCount: 9, frontIndex: 0, centerIndex: 4 },
   // Triangle complet de 15 billes (rangées 1-2-3-4-5)
-  triangle15: { slotCount: 15, frontIndex: 0, centerIndex: 4 },
+  triangle15: { slotCount: 15, frontIndex: 0, centerIndex: 4 }
 };
 
 // Billes représentatives utilisées pour illustrer "une pleine" / "une rayée"
@@ -43,22 +43,198 @@ export const STRIPE_SAMPLE = 9;
 //           autres emplacements sont remplis avec une bille grise neutre
 //           (la position exacte n'a pas d'importance pour ces niveaux).
 export const LEVELS = [
-  { level: 1,  ballCount: 6,  shape: 'triangle6',  special: {},                                          bihMode: 'none',     inOrder: false, eightBallRules: false, nineBallRules: false, remainingInOrder: false, noCueBall: true  },
-  { level: 2,  ballCount: 6,  shape: 'triangle6',  special: {},                                          bihMode: 'everyShot', inOrder: false, eightBallRules: false, nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 3,  ballCount: 6,  shape: 'triangle6',  special: {},                                          bihMode: 3,           inOrder: false, eightBallRules: false, nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 4,  ballCount: 6,  shape: 'triangle6',  special: {},                                          bihMode: 2,           inOrder: false, eightBallRules: false, nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 5,  ballCount: 6,  shape: 'triangle6',  special: {},                                          bihMode: 1,           inOrder: false, eightBallRules: false, nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 6,  ballCount: 7,  shape: 'arrow7',     special: { 4: '8', 3: 'stripe', 5: 'solid' },          bihMode: 1,           inOrder: false, eightBallRules: true,  nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 7,  ballCount: 9,  shape: 'diamond9',   special: {},                                          bihMode: 1,           inOrder: false, eightBallRules: false, nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 8,  ballCount: 9,  shape: 'diamond9',   special: { 4: '8', 3: 'stripe', 5: 'solid' },          bihMode: 1,           inOrder: false, eightBallRules: true,  nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 9,  ballCount: 15, shape: 'triangle15', special: {},                                          bihMode: 2,           inOrder: false, eightBallRules: false, nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 10, ballCount: 6,  shape: 'triangle6',  special: { 0: 1, 4: 6 },                               bihMode: 0,           inOrder: true,  eightBallRules: false, nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 11, ballCount: 15, shape: 'triangle15', special: {},                                          bihMode: 0,           inOrder: false, eightBallRules: false, nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 12, ballCount: 15, shape: 'triangle15', special: { 4: '8', 10: 'stripe', 14: 'solid' },        bihMode: 0,           inOrder: false, eightBallRules: true,  nineBallRules: false, remainingInOrder: false, noCueBall: false },
-  { level: 13, ballCount: 9,  shape: 'diamond9',   special: { 4: '8', 3: 'stripe', 5: 'solid' },          bihMode: 0,           inOrder: false, eightBallRules: true,  nineBallRules: false, remainingInOrder: true,  noCueBall: false },
-  { level: 14, ballCount: 9,  shape: 'diamond9',   special: { 0: 1, 4: 9 },                               bihMode: 0,           inOrder: false, eightBallRules: false, nineBallRules: true,  remainingInOrder: false, noCueBall: false },
-  { level: 15, ballCount: 15, shape: 'triangle15', special: { 4: '8', 10: 'stripe', 14: 'solid' },        bihMode: 0,           inOrder: false, eightBallRules: true,  nineBallRules: false, remainingInOrder: true,  noCueBall: false },
-  { level: 16, ballCount: 15, shape: 'triangle15', special: { 0: 1 },                                     bihMode: 0,           inOrder: true,  eightBallRules: false, nineBallRules: false, remainingInOrder: false, noCueBall: false },
+  {
+    level: 1,
+    ballCount: 6,
+    shape: 'triangle6',
+    special: {},
+    bihMode: 'none',
+    inOrder: false,
+    eightBallRules: false,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: true
+  },
+  {
+    level: 2,
+    ballCount: 6,
+    shape: 'triangle6',
+    special: {},
+    bihMode: 'everyShot',
+    inOrder: false,
+    eightBallRules: false,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 3,
+    ballCount: 6,
+    shape: 'triangle6',
+    special: {},
+    bihMode: 3,
+    inOrder: false,
+    eightBallRules: false,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 4,
+    ballCount: 6,
+    shape: 'triangle6',
+    special: {},
+    bihMode: 2,
+    inOrder: false,
+    eightBallRules: false,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 5,
+    ballCount: 6,
+    shape: 'triangle6',
+    special: {},
+    bihMode: 1,
+    inOrder: false,
+    eightBallRules: false,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 6,
+    ballCount: 7,
+    shape: 'arrow7',
+    special: { 4: '8', 3: 'stripe', 5: 'solid' },
+    bihMode: 1,
+    inOrder: false,
+    eightBallRules: true,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 7,
+    ballCount: 9,
+    shape: 'diamond9',
+    special: {},
+    bihMode: 1,
+    inOrder: false,
+    eightBallRules: false,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 8,
+    ballCount: 9,
+    shape: 'diamond9',
+    special: { 4: '8', 3: 'stripe', 5: 'solid' },
+    bihMode: 1,
+    inOrder: false,
+    eightBallRules: true,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 9,
+    ballCount: 15,
+    shape: 'triangle15',
+    special: {},
+    bihMode: 2,
+    inOrder: false,
+    eightBallRules: false,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 10,
+    ballCount: 6,
+    shape: 'triangle6',
+    special: { 0: 1, 4: 6 },
+    bihMode: 0,
+    inOrder: true,
+    eightBallRules: false,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 11,
+    ballCount: 15,
+    shape: 'triangle15',
+    special: {},
+    bihMode: 0,
+    inOrder: false,
+    eightBallRules: false,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 12,
+    ballCount: 15,
+    shape: 'triangle15',
+    special: { 4: '8', 10: 'stripe', 14: 'solid' },
+    bihMode: 0,
+    inOrder: false,
+    eightBallRules: true,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 13,
+    ballCount: 9,
+    shape: 'diamond9',
+    special: { 4: '8', 3: 'stripe', 5: 'solid' },
+    bihMode: 0,
+    inOrder: false,
+    eightBallRules: true,
+    nineBallRules: false,
+    remainingInOrder: true,
+    noCueBall: false
+  },
+  {
+    level: 14,
+    ballCount: 9,
+    shape: 'diamond9',
+    special: { 0: 1, 4: 9 },
+    bihMode: 0,
+    inOrder: false,
+    eightBallRules: false,
+    nineBallRules: true,
+    remainingInOrder: false,
+    noCueBall: false
+  },
+  {
+    level: 15,
+    ballCount: 15,
+    shape: 'triangle15',
+    special: { 4: '8', 10: 'stripe', 14: 'solid' },
+    bihMode: 0,
+    inOrder: false,
+    eightBallRules: true,
+    nineBallRules: false,
+    remainingInOrder: true,
+    noCueBall: false
+  },
+  {
+    level: 16,
+    ballCount: 15,
+    shape: 'triangle15',
+    special: { 0: 1 },
+    bihMode: 0,
+    inOrder: true,
+    eightBallRules: false,
+    nineBallRules: false,
+    remainingInOrder: false,
+    noCueBall: false
+  }
 ];
 
 export const MIN_LEVEL = 1;

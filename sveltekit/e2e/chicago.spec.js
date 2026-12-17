@@ -13,7 +13,9 @@ async function start(page) {
   return [first, first === 'Alice' ? 'Bob' : 'Alice'];
 }
 
-const pocket = async (page, ...balls) => { for (const n of balls) await ball(page, n).click(); };
+const pocket = async (page, ...balls) => {
+  for (const n of balls) await ball(page, n).click();
+};
 
 test('victoire à 61 points', async ({ page }) => {
   const [first, second] = await start(page);
@@ -23,14 +25,18 @@ test('victoire à 61 points', async ({ page }) => {
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText(first);
   const [e] = await history(page);
-  expect(e).toMatchObject({ gameId: 'chicago', winners: [first], scores: { [first]: 61, [second]: 0 } });
+  expect(e).toMatchObject({
+    gameId: 'chicago',
+    winners: [first],
+    scores: { [first]: 61, [second]: 0 }
+  });
 
   // annuler le coup décisif retire la partie de l'historique
   await btn(page, '↩ Annuler le dernier coup').click();
   await expect(dialog).toBeHidden();
   expect(await history(page)).toEqual([]);
   await pocket(page, 8);
-  expect((await history(page)).map(x => x.scores[first])).toEqual([62]);
+  expect((await history(page)).map((x) => x.scores[first])).toEqual([62]);
 });
 
 test('passer la main, annuler', async ({ page }) => {

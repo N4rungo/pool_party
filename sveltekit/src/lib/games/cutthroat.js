@@ -22,11 +22,11 @@
 
 export const CT_TOTAL_BALLS = 15;
 
-export const CT_MIN_PLAYERS     = 2;
-export const CT_MAX_PLAYERS     = 15;
+export const CT_MIN_PLAYERS = 2;
+export const CT_MAX_PLAYERS = 15;
 export const CT_DEFAULT_PLAYERS = 3;
 
-export const CT_HISTORY_MAX     = 10;
+export const CT_HISTORY_MAX = 10;
 
 // Au-delà de ce nombre de joueurs, la désactivation de fin de partie
 // (cf. isFaultDisabled) ne s'applique pas : avec beaucoup de joueurs,
@@ -45,18 +45,17 @@ export function computeDistribution(playerCount) {
   if (playerCount === 2) {
     return {
       perPlayer: 7,
-      removed:   [8],
+      removed: [8],
       groups: [
         [1, 2, 3, 4, 5, 6, 7],
-        [9, 10, 11, 12, 13, 14, 15],
-      ],
+        [9, 10, 11, 12, 13, 14, 15]
+      ]
     };
   }
 
   const perPlayer = Math.floor(CT_TOTAL_BALLS / playerCount);
-  const used      = perPlayer * playerCount;
-  const removed   = Array.from({ length: CT_TOTAL_BALLS - used },
-                               (_, i) => used + i + 1);
+  const used = perPlayer * playerCount;
+  const removed = Array.from({ length: CT_TOTAL_BALLS - used }, (_, i) => used + i + 1);
 
   const groups = Array.from({ length: playerCount }, (_, p) =>
     Array.from({ length: perPlayer }, (_, b) => p * perPlayer + b + 1)
@@ -92,26 +91,28 @@ export function createInitialState(setupPlayers) {
   // Table des billes actives : { 1: 'in', 2: 'in', ... }
   // Les billes 'removed' n'apparaissent pas dans cette table.
   const balls = {};
-  distribution.groups.flat().forEach(b => { balls[b] = 'in'; });
+  distribution.groups.flat().forEach((b) => {
+    balls[b] = 'in';
+  });
 
   return {
-    players: setupPlayers.map(p => ({
+    players: setupPlayers.map((p) => ({
       name: p.name || 'Joueur',
-      eliminated: false,
+      eliminated: false
     })),
     distribution,
     balls,
     currentIndex: 0,
-    history: [],
+    history: []
   };
 }
 
 // ── Snapshot / undo ─────────────────────────────────────
 function snapshot(state) {
   return JSON.stringify({
-    players:      state.players,
-    balls:        state.balls,
-    currentIndex: state.currentIndex,
+    players: state.players,
+    balls: state.balls,
+    currentIndex: state.currentIndex
   });
 }
 
@@ -127,10 +128,10 @@ export function undo(state) {
   const prev = JSON.parse(newHistory.pop());
   return {
     ...state,
-    players:      prev.players,
-    balls:        prev.balls,
+    players: prev.players,
+    balls: prev.balls,
     currentIndex: prev.currentIndex,
-    history:      newHistory,
+    history: newHistory
   };
 }
 
@@ -140,8 +141,7 @@ export function undo(state) {
  */
 function recomputeEliminations(state) {
   return state.players.map((p, i) => {
-    const hasAny = state.distribution.groups[i]
-      .some(b => state.balls[b] === 'in');
+    const hasAny = state.distribution.groups[i].some((b) => state.balls[b] === 'in');
     return { ...p, eliminated: !hasAny };
   });
 }
@@ -163,15 +163,15 @@ export function pocketBall(state, ballNum) {
 
   let newState = {
     ...state,
-    balls:   newBalls,
-    history: newHistory,
+    balls: newBalls,
+    history: newHistory
   };
 
   // Recalcule éliminations
   newState.players = recomputeEliminations(newState);
 
   // Victoire ?
-  const alive = newState.players.filter(p => !p.eliminated);
+  const alive = newState.players.filter((p) => !p.eliminated);
   if (alive.length === 1) {
     return { newState, outcome: { kind: 'win', winner: alive[0] } };
   }
@@ -183,8 +183,7 @@ export function pocketBall(state, ballNum) {
  * Nombre de billes encore en jeu ('in') pour un joueur donné.
  */
 export function remainingCount(state, playerIdx) {
-  return state.distribution.groups[playerIdx]
-    .filter(b => state.balls[b] === 'in').length;
+  return state.distribution.groups[playerIdx].filter((b) => state.balls[b] === 'in').length;
 }
 
 /**
@@ -196,9 +195,7 @@ export function remainingCount(state, playerIdx) {
 export function isFaultDisabled(state) {
   if (state.players.length > CT_FAULT_DISABLE_MAX_PLAYERS) return false;
 
-  const active = state.players
-    .map((p, i) => ({ p, i }))
-    .filter(({ p }) => !p.eliminated);
+  const active = state.players.map((p, i) => ({ p, i })).filter(({ p }) => !p.eliminated);
 
   if (active.length === 0) return false;
   return active.every(({ i }) => remainingCount(state, i) === 1);
@@ -219,8 +216,7 @@ export function faultCandidates(state, faulterIdx) {
 
   for (let offset = 1; offset < n; offset++) {
     const idx = (faulterIdx + offset) % n;
-    const pocketed = state.distribution.groups[idx]
-      .filter(b => state.balls[b] === 'out');
+    const pocketed = state.distribution.groups[idx].filter((b) => state.balls[b] === 'out');
     if (pocketed.length > 0) {
       candidates.push({ playerIdx: idx, pocketed });
     }
@@ -239,15 +235,17 @@ export function faultCandidates(state, faulterIdx) {
  */
 export function applyFault(state, selections) {
   const newHistory = pushHistory(state.history, snapshot(state));
-  const newBalls   = { ...state.balls };
+  const newBalls = { ...state.balls };
 
   const returns = selections.map(({ playerIdx, ball }) => ({ playerIdx, ball }));
-  returns.forEach(({ ball }) => { newBalls[ball] = 'in'; });
+  returns.forEach(({ ball }) => {
+    newBalls[ball] = 'in';
+  });
 
   let newState = {
     ...state,
-    balls:   newBalls,
-    history: newHistory,
+    balls: newBalls,
+    history: newHistory
   };
   newState.players = recomputeEliminations(newState);
 

@@ -9,24 +9,33 @@ import {
   remainingCount,
   isFaultDisabled,
   faultCandidates,
-  applyFault,
+  applyFault
 } from './cutthroat.js';
 
-const setup = n => Array.from({ length: n }, (_, i) => ({ name: 'P' + (i + 1) }));
+const setup = (n) => Array.from({ length: n }, (_, i) => ({ name: 'P' + (i + 1) }));
 const pocket = (s, ...balls) => balls.reduce((st, b) => pocketBall(st, b).newState, s);
 
 describe('cutthroat — répartition des billes', () => {
   it('2 joueurs : la 8 est retirée, 1-7 / 9-15', () => {
     expect(computeDistribution(2)).toEqual({
-      perPlayer: 7, removed: [8],
-      groups: [[1, 2, 3, 4, 5, 6, 7], [9, 10, 11, 12, 13, 14, 15]],
+      perPlayer: 7,
+      removed: [8],
+      groups: [
+        [1, 2, 3, 4, 5, 6, 7],
+        [9, 10, 11, 12, 13, 14, 15]
+      ]
     });
   });
 
   it('3 joueurs : 5 billes chacun, rien de retiré', () => {
     expect(computeDistribution(3)).toEqual({
-      perPlayer: 5, removed: [],
-      groups: [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15]],
+      perPlayer: 5,
+      removed: [],
+      groups: [
+        [1, 2, 3, 4, 5],
+        [6, 7, 8, 9, 10],
+        [11, 12, 13, 14, 15]
+      ]
     });
   });
 
@@ -36,7 +45,7 @@ describe('cutthroat — répartition des billes', () => {
     [6, 2, [13, 14, 15]],
     [7, 2, [15]],
     [8, 1, [9, 10, 11, 12, 13, 14, 15]],
-    [15, 1, []],
+    [15, 1, []]
   ])('%i joueurs : %i billes chacun, retirées %j', (n, per, removed) => {
     const d = computeDistribution(n);
     expect(d.perPlayer).toBe(per);
@@ -59,8 +68,11 @@ describe('cutthroat — partie', () => {
     const s = createInitialState(setup(2));
     expect(Object.keys(s.balls)).toHaveLength(14);
     expect(s.balls[8]).toBeUndefined();
-    expect(Object.values(s.balls).every(v => v === 'in')).toBe(true);
-    expect(s.players).toEqual([{ name: 'P1', eliminated: false }, { name: 'P2', eliminated: false }]);
+    expect(Object.values(s.balls).every((v) => v === 'in')).toBe(true);
+    expect(s.players).toEqual([
+      { name: 'P1', eliminated: false },
+      { name: 'P2', eliminated: false }
+    ]);
     expect(s.currentIndex).toBe(0);
   });
 
@@ -92,7 +104,7 @@ describe('cutthroat — partie', () => {
     const { newState, outcome } = pocketBall(s, 10);
     expect(outcome.kind).toBe('win');
     expect(outcome.winner.name).toBe('P3');
-    expect(newState.players.map(p => p.eliminated)).toEqual([true, true, false]);
+    expect(newState.players.map((p) => p.eliminated)).toEqual([true, true, false]);
   });
 });
 
@@ -102,11 +114,11 @@ describe('cutthroat — fautes', () => {
     s = pocket(s, 1, 2, 8, 11);
     expect(faultCandidates(s, 2)).toEqual([
       { playerIdx: 3, pocketed: [11] },
-      { playerIdx: 0, pocketed: [1, 2] },
+      { playerIdx: 0, pocketed: [1, 2] }
     ]);
     expect(faultCandidates(s, 0)).toEqual([
       { playerIdx: 2, pocketed: [8] },
-      { playerIdx: 3, pocketed: [11] },
+      { playerIdx: 3, pocketed: [11] }
     ]);
   });
 
@@ -114,8 +126,14 @@ describe('cutthroat — fautes', () => {
     let s = createInitialState(setup(3));
     s = pocket(s, 1, 2, 3, 4, 5, 6);
     expect(s.players[0].eliminated).toBe(true);
-    const { newState, returns } = applyFault(s, [{ playerIdx: 0, ball: 4 }, { playerIdx: 1, ball: 6 }]);
-    expect(returns).toEqual([{ playerIdx: 0, ball: 4 }, { playerIdx: 1, ball: 6 }]);
+    const { newState, returns } = applyFault(s, [
+      { playerIdx: 0, ball: 4 },
+      { playerIdx: 1, ball: 6 }
+    ]);
+    expect(returns).toEqual([
+      { playerIdx: 0, ball: 4 },
+      { playerIdx: 1, ball: 6 }
+    ]);
     expect(newState.balls[4]).toBe('in');
     expect(newState.balls[6]).toBe('in');
     expect(newState.players[0].eliminated).toBe(false);

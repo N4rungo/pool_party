@@ -25,29 +25,31 @@
  */
 
 export const SNOOKER_BALLS = {
-  red:    { id: 'red',    points: 1,  icon: '/assets/rouge.png',   label: 'Rouge'  },
-  yellow: { id: 'yellow', points: 2,  icon: '/assets/jaune.png',   label: 'Jaune'  },
-  green:  { id: 'green',  points: 3,  icon: '/assets/verte.png',   label: 'Verte'  },
-  brown:  { id: 'brown',  points: 4,  icon: '/assets/marron.png',  label: 'Marron' },
-  blue:   { id: 'blue',   points: 5,  icon: '/assets/bleue.png',   label: 'Bleue'  },
-  pink:   { id: 'pink',   points: 6,  icon: '/assets/rose.png',    label: 'Rose'   },
-  black:  { id: 'black',  points: 7,  icon: '/assets/noire.png',   label: 'Noire'  },
+  red: { id: 'red', points: 1, icon: '/assets/rouge.png', label: 'Rouge' },
+  yellow: { id: 'yellow', points: 2, icon: '/assets/jaune.png', label: 'Jaune' },
+  green: { id: 'green', points: 3, icon: '/assets/verte.png', label: 'Verte' },
+  brown: { id: 'brown', points: 4, icon: '/assets/marron.png', label: 'Marron' },
+  blue: { id: 'blue', points: 5, icon: '/assets/bleue.png', label: 'Bleue' },
+  pink: { id: 'pink', points: 6, icon: '/assets/rose.png', label: 'Rose' },
+  black: { id: 'black', points: 7, icon: '/assets/noire.png', label: 'Noire' }
 };
 
 export const SNOOKER_COLORS_ORDER = ['yellow', 'green', 'brown', 'blue', 'pink', 'black'];
 
-export const SNOOKER_TOTAL_REDS       = 15;
+export const SNOOKER_TOTAL_REDS = 15;
 export const SNOOKER_TOTAL_REDS_SHORT = 6;
-export const SNOOKER_MIN_PLAYERS   = 2;
-export const SNOOKER_MAX_PLAYERS   = 6;
+export const SNOOKER_MIN_PLAYERS = 2;
+export const SNOOKER_MAX_PLAYERS = 6;
 export const SNOOKER_DEFAULT_PLAYERS = 2;
 
-export const SNOOKER_MIN_FAULT     = 4;
-export const SNOOKER_HISTORY_MAX   = 10;
+export const SNOOKER_MIN_FAULT = 4;
+export const SNOOKER_HISTORY_MAX = 10;
 
 // Somme des points des couleurs (jaune..noire) : 2+3+4+5+6+7
-const SNOOKER_COLORS_POINTS_SUM = SNOOKER_COLORS_ORDER
-  .reduce((sum, c) => sum + SNOOKER_BALLS[c].points, 0);
+const SNOOKER_COLORS_POINTS_SUM = SNOOKER_COLORS_ORDER.reduce(
+  (sum, c) => sum + SNOOKER_BALLS[c].points,
+  0
+);
 
 /**
  * Crée l'état initial à partir des joueurs configurés et du mode.
@@ -56,28 +58,28 @@ const SNOOKER_COLORS_POINTS_SUM = SNOOKER_COLORS_ORDER
 export function createInitialState(setupPlayers, mode, shortMode = false) {
   const totalReds = shortMode ? SNOOKER_TOTAL_REDS_SHORT : SNOOKER_TOTAL_REDS;
   return {
-    players: setupPlayers.map(p => ({
-      name:         p.name || 'Joueur',
-      score:        0,
+    players: setupPlayers.map((p) => ({
+      name: p.name || 'Joueur',
+      score: 0,
       currentBreak: 0,
-      bestBreak:    0,
+      bestBreak: 0
     })),
-    currentIndex:    0,
+    currentIndex: 0,
     totalReds,
-    redsRemaining:   totalReds,
-    phase:           'red',           // 'red' | 'color' | 'endgame'
-    endgameColorIdx: 0,               // 0 → jaune, ..., 5 → noire
-    mode,                             // 'simple' | 'expert'
+    redsRemaining: totalReds,
+    phase: 'red', // 'red' | 'color' | 'endgame'
+    endgameColorIdx: 0, // 0 → jaune, ..., 5 → noire
+    mode, // 'simple' | 'expert'
 
     // États transitoires d'expertise / free ball
-    freeBallActive:  false,           // true = le bouton « Free Ball » est dispo
-    mustReplay:      false,           // true = on affiche « X rejoue (faute) »
+    freeBallActive: false, // true = le bouton « Free Ball » est dispo
+    mustReplay: false, // true = on affiche « X rejoue (faute) »
 
     // Noire remise en jeu après une égalité : indices des joueurs qui la
     // disputent (null = partie normale).
-    respotPlayers:   null,
+    respotPlayers: null,
 
-    history: [],
+    history: []
   };
 }
 
@@ -90,24 +92,28 @@ export function createInitialState(setupPlayers, mode, shortMode = false) {
  */
 export function maxPointsRemaining(state) {
   if (state.phase === 'endgame') {
-    return SNOOKER_COLORS_ORDER.slice(state.endgameColorIdx)
-      .reduce((sum, c) => sum + SNOOKER_BALLS[c].points, 0);
+    return SNOOKER_COLORS_ORDER.slice(state.endgameColorIdx).reduce(
+      (sum, c) => sum + SNOOKER_BALLS[c].points,
+      0
+    );
   }
-  return state.redsRemaining * (SNOOKER_BALLS.red.points + SNOOKER_BALLS.black.points)
-    + SNOOKER_COLORS_POINTS_SUM;
+  return (
+    state.redsRemaining * (SNOOKER_BALLS.red.points + SNOOKER_BALLS.black.points) +
+    SNOOKER_COLORS_POINTS_SUM
+  );
 }
 
 // ── Snapshot / undo ─────────────────────────────────────
 function snapshot(state) {
   return JSON.stringify({
-    players:         state.players,
-    currentIndex:    state.currentIndex,
-    redsRemaining:   state.redsRemaining,
-    phase:           state.phase,
+    players: state.players,
+    currentIndex: state.currentIndex,
+    redsRemaining: state.redsRemaining,
+    phase: state.phase,
     endgameColorIdx: state.endgameColorIdx,
-    freeBallActive:  state.freeBallActive,
-    mustReplay:      state.mustReplay,
-    respotPlayers:   state.respotPlayers ?? null,
+    freeBallActive: state.freeBallActive,
+    mustReplay: state.mustReplay,
+    respotPlayers: state.respotPlayers ?? null
   });
 }
 
@@ -123,15 +129,15 @@ export function undo(state) {
   const prev = JSON.parse(newHistory.pop());
   return {
     ...state,
-    players:         prev.players,
-    currentIndex:    prev.currentIndex,
-    redsRemaining:   prev.redsRemaining,
-    phase:           prev.phase,
+    players: prev.players,
+    currentIndex: prev.currentIndex,
+    redsRemaining: prev.redsRemaining,
+    phase: prev.phase,
     endgameColorIdx: prev.endgameColorIdx,
-    freeBallActive:  prev.freeBallActive,
-    mustReplay:      prev.mustReplay,
-    respotPlayers:   prev.respotPlayers ?? null,
-    history:         newHistory,
+    freeBallActive: prev.freeBallActive,
+    mustReplay: prev.mustReplay,
+    respotPlayers: prev.respotPlayers ?? null,
+    history: newHistory
   };
 }
 
@@ -154,7 +160,7 @@ function endgameLabel(state) {
  * `snooker.balls.<id>`). Renvoie null pour une phase inconnue.
  */
 export function phaseLabel(state) {
-  if (state.phase === 'red')   return { key: 'snooker.phase.red' };
+  if (state.phase === 'red') return { key: 'snooker.phase.red' };
   if (state.phase === 'color') return { key: 'snooker.phase.color' };
   if (state.phase === 'endgame') {
     const b = endgameLabel(state);
@@ -172,7 +178,7 @@ export function rankedPlayers(state) {
  * est seul en tête.
  */
 export function tiedLeaders(state) {
-  const best = Math.max(...state.players.map(p => p.score));
+  const best = Math.max(...state.players.map((p) => p.score));
   const tied = state.players
     .map((p, i) => ({ p, i }))
     .filter(({ p }) => p.score === best)
@@ -224,7 +230,7 @@ export function pocketBall(state, ballId) {
   let phase = state.phase;
   let redsRemaining = state.redsRemaining;
   let endgameColorIdx = state.endgameColorIdx;
-  let freeBallActive = false;  // toute action consomme la free ball
+  let freeBallActive = false; // toute action consomme la free ball
   let mustReplay = false;
 
   if (ballId === 'red') {
@@ -245,7 +251,7 @@ export function pocketBall(state, ballId) {
           players,
           history: newHistory,
           freeBallActive: false,
-          mustReplay: false,
+          mustReplay: false
         };
         return { newState, outcome: frameOutcome(newState) };
       }
@@ -262,9 +268,9 @@ export function pocketBall(state, ballId) {
       redsRemaining,
       endgameColorIdx,
       freeBallActive,
-      mustReplay,
+      mustReplay
     },
-    outcome: { kind: 'continue' },
+    outcome: { kind: 'continue' }
   };
 }
 
@@ -274,9 +280,10 @@ export function pocketBall(state, ballId) {
  */
 export function multiShotPoints(multiShot) {
   const redPts = multiShot.reds * SNOOKER_BALLS.red.points;
-  const colorPts = SNOOKER_COLORS_ORDER
-    .filter(c => multiShot.colors[c])
-    .reduce((sum, c) => sum + SNOOKER_BALLS[c].points, 0);
+  const colorPts = SNOOKER_COLORS_ORDER.filter((c) => multiShot.colors[c]).reduce(
+    (sum, c) => sum + SNOOKER_BALLS[c].points,
+    0
+  );
   return { redPts, colorPts, total: redPts + colorPts };
 }
 
@@ -298,13 +305,13 @@ export function applyMultiShot(state, multiShot) {
     newState: {
       ...state,
       players,
-      history:        newHistory,
-      redsRemaining:  state.redsRemaining - multiShot.reds,
-      phase:          'color',  // après un multi-shot, on est en phase couleur (cf. règle)
+      history: newHistory,
+      redsRemaining: state.redsRemaining - multiShot.reds,
+      phase: 'color', // après un multi-shot, on est en phase couleur (cf. règle)
       freeBallActive: false,
-      mustReplay:     false,
+      mustReplay: false
     },
-    points: total,
+    points: total
   };
 }
 
@@ -350,12 +357,12 @@ export function applyFaultSimple(state, value, redsPocketed = 0) {
     newState: {
       ...state,
       players,
-      history:        newHistory,
+      history: newHistory,
       phase,
       redsRemaining,
-      currentIndex:   nextIndex(state),
-      mustReplay:     false,
-      freeBallActive: false,
+      currentIndex: nextIndex(state),
+      mustReplay: false,
+      freeBallActive: false
     }
   };
 }
@@ -399,9 +406,9 @@ export function applyFaultExpert(state, value, choice, redsPocketed = 0) {
         players,
         history: newHistory,
         mustReplay: true,
-        freeBallActive: false,
+        freeBallActive: false
       },
-      askFreeBall: false,
+      askFreeBall: false
     };
   }
 
@@ -417,9 +424,9 @@ export function applyFaultExpert(state, value, choice, redsPocketed = 0) {
         redsRemaining,
         phase,
         mustReplay: true,
-        freeBallActive: false,
+        freeBallActive: false
       },
-      askFreeBall: false,
+      askFreeBall: false
     };
   }
 
@@ -435,9 +442,9 @@ export function applyFaultExpert(state, value, choice, redsPocketed = 0) {
       phase,
       currentIndex: (faulterIdx + 1) % state.players.length,
       mustReplay: false,
-      freeBallActive: false,
+      freeBallActive: false
     },
-    askFreeBall,
+    askFreeBall
   };
 }
 
@@ -452,13 +459,13 @@ export function respotBlack(state, tiedPlayers, starterIdx = null) {
   const starter = starterIdx ?? tiedPlayers[Math.floor(Math.random() * tiedPlayers.length)];
   return {
     ...state,
-    players:         state.players.map(p => ({ ...p, currentBreak: 0 })),
-    phase:           'endgame',
+    players: state.players.map((p) => ({ ...p, currentBreak: 0 })),
+    phase: 'endgame',
     endgameColorIdx: SNOOKER_COLORS_ORDER.length - 1,
-    respotPlayers:   [...tiedPlayers],
-    currentIndex:    starter,
-    freeBallActive:  false,
-    mustReplay:      false,
+    respotPlayers: [...tiedPlayers],
+    currentIndex: starter,
+    freeBallActive: false,
+    mustReplay: false
   };
 }
 
@@ -476,7 +483,13 @@ export function applyFaultRespot(state, value) {
     if (state.respotPlayers.includes(i)) return { ...p, score: p.score + value };
     return p;
   });
-  const newState = { ...state, players, history: newHistory, mustReplay: false, freeBallActive: false };
+  const newState = {
+    ...state,
+    players,
+    history: newHistory,
+    mustReplay: false,
+    freeBallActive: false
+  };
   return { newState, outcome: frameOutcome(newState) };
 }
 
@@ -499,7 +512,7 @@ export function playFreeBall(state) {
   let phase = state.phase;
   if (state.phase === 'red') {
     pts = 1;
-    phase = 'color';  // après une free ball en phase rouge, on joue une couleur
+    phase = 'color'; // après une free ball en phase rouge, on joue une couleur
   } else if (state.phase === 'endgame') {
     pts = endgameLabel(state).points;
     // phase reste 'endgame', endgameColorIdx ne bouge pas
@@ -514,10 +527,10 @@ export function playFreeBall(state) {
   return {
     ...state,
     players,
-    history:        newHistory,
+    history: newHistory,
     phase,
     freeBallActive: false,
-    mustReplay:     false,
+    mustReplay: false
   };
 }
 
@@ -546,9 +559,9 @@ function nextPlayerInternal(state) {
   return {
     ...state,
     players,
-    currentIndex:   nextIndex(state),
+    currentIndex: nextIndex(state),
     phase,
-    mustReplay:     false,
-    freeBallActive: false,
+    mustReplay: false,
+    freeBallActive: false
   };
 }

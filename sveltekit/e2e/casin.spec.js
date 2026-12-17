@@ -1,6 +1,25 @@
-import { test, expect, history, btn, switchAfter, addGuests, setNumber, undoBtn } from './fixtures.js';
+import {
+  test,
+  expect,
+  history,
+  btn,
+  switchAfter,
+  addGuests,
+  setNumber,
+  undoBtn
+} from './fixtures.js';
 
-const ACTIONS = ['🎯 Direct', '🔓 Libre', '🔴 Rouge', '1️⃣ 1 bande', '2️⃣ 2 bandes', '3️⃣ 3 bandes', '↩️ Bande avant', '✋ Main gauche', '🌀 Casin'];
+const ACTIONS = [
+  '🎯 Direct',
+  '🔓 Libre',
+  '🔴 Rouge',
+  '1️⃣ 1 bande',
+  '2️⃣ 2 bandes',
+  '3️⃣ 3 bandes',
+  '↩️ Bande avant',
+  '✋ Main gauche',
+  '🌀 Casin'
+];
 
 test('répétitions par joueur, blocage, coup libre, victoire', async ({ page }) => {
   await page.goto('casin');

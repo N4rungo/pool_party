@@ -91,7 +91,10 @@
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 3px 0 var(--color-gold-dark);
-    transition: transform .1s, box-shadow .1s, opacity .15s;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s,
+      opacity 0.15s;
     line-height: 1;
   }
 

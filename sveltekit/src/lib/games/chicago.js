@@ -5,16 +5,10 @@
  */
 
 export const CHICAGO_TARGET_SCORE = 61;
-export const CHICAGO_MAX_HISTORY  = 5;
+export const CHICAGO_MAX_HISTORY = 5;
 
 // Triangle : numéros des billes par rangée (1 en haut, 11-15 en bas)
-export const CHICAGO_TRIANGLE = [
-  [1],
-  [2, 3],
-  [4, 5, 6],
-  [7, 8, 9, 10],
-  [11, 12, 13, 14, 15],
-];
+export const CHICAGO_TRIANGLE = [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10], [11, 12, 13, 14, 15]];
 
 /**
  * Crée l'état initial de la partie à partir des noms de joueurs.
@@ -24,11 +18,11 @@ export function createInitialState(player0Name, player1Name) {
   return {
     players: [
       { name: player0Name || 'Joueur 1', score: 0 },
-      { name: player1Name || 'Joueur 2', score: 0 },
+      { name: player1Name || 'Joueur 2', score: 0 }
     ],
     currentIndex: Math.random() < 0.5 ? 0 : 1,
     pocketedBalls: new Set(),
-    history: [],
+    history: []
   };
 }
 
@@ -37,9 +31,9 @@ export function createInitialState(player0Name, player1Name) {
  */
 function snapshot(state) {
   return {
-    players:       state.players.map(p => ({ ...p })),
-    currentIndex:  state.currentIndex,
-    pocketedBalls: [...state.pocketedBalls],
+    players: state.players.map((p) => ({ ...p })),
+    currentIndex: state.currentIndex,
+    pocketedBalls: [...state.pocketedBalls]
   };
 }
 
@@ -67,10 +61,10 @@ export function pocketBall(state, ballNumber) {
   }
 
   const newState = {
-    players:       state.players.map(p => ({ ...p })),
-    currentIndex:  state.currentIndex,
+    players: state.players.map((p) => ({ ...p })),
+    currentIndex: state.currentIndex,
     pocketedBalls: new Set(state.pocketedBalls),
-    history:       pushHistory(state.history, snapshot(state)),
+    history: pushHistory(state.history, snapshot(state))
   };
   newState.pocketedBalls.add(ballNumber);
   newState.players[newState.currentIndex].score += ballNumber;
@@ -99,8 +93,8 @@ export function pocketBall(state, ballNumber) {
 export function endTurn(state) {
   return {
     ...state,
-    history:      pushHistory(state.history, snapshot(state)),
-    currentIndex: state.currentIndex === 0 ? 1 : 0,
+    history: pushHistory(state.history, snapshot(state)),
+    currentIndex: state.currentIndex === 0 ? 1 : 0
   };
 }
 
@@ -112,9 +106,9 @@ export function undo(state) {
   const newHistory = [...state.history];
   const prev = newHistory.pop();
   return {
-    players:       prev.players,
-    currentIndex:  prev.currentIndex,
+    players: prev.players,
+    currentIndex: prev.currentIndex,
     pocketedBalls: new Set(prev.pocketedBalls),
-    history:       newHistory,
+    history: newHistory
   };
 }

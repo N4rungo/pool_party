@@ -22,7 +22,10 @@ export default [
   {
     rules: {
       // `_` en préfixe = paramètre volontairement ignoré.
-      'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],
+      'no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }
+      ],
 
       // {@html} n'affiche que nos propres textes (traductions, règles en markdown),
       // jamais une saisie utilisateur : pas de risque d'injection.

@@ -9,18 +9,24 @@ import {
   isBlocked,
   doAction,
   neutralShot,
-  nextPlayer,
+  nextPlayer
 } from './casin.js';
 
-const setup = (x1 = 1, x2 = 1) => [{ name: 'A', x: x1 }, { name: 'B', x: x2 }];
-const ids = CASIN_ACTIONS.map(a => a.id);
+const setup = (x1 = 1, x2 = 1) => [
+  { name: 'A', x: x1 },
+  { name: 'B', x: x2 }
+];
+const ids = CASIN_ACTIONS.map((a) => a.id);
 
 describe('casin', () => {
   it('9 actions, compteurs à 0', () => {
     expect(ids).toHaveLength(9);
     const s = createInitialState(setup(2, 3));
     expect(s.players[0]).toEqual({
-      name: 'A', x: 2, scores: Object.fromEntries(ids.map(id => [id, 0])), lastAction: null,
+      name: 'A',
+      x: 2,
+      scores: Object.fromEntries(ids.map((id) => [id, 0])),
+      lastAction: null
     });
     expect(s.players[1].x).toBe(3);
     expect(createInitialState([{ name: '', x: 1 }]).players[0].name).toBe('Joueur');

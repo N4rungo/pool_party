@@ -10,7 +10,7 @@ const BUILD_REVISION = Date.now().toString(36);
 /** @type {import('vite').UserConfig} */
 const config = {
   define: {
-    __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0'),
+    __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0')
   },
   plugins: [
     sveltekit(),
@@ -58,13 +58,11 @@ const config = {
         // index.html est généré par adapter-static APRÈS que Vite ait tourné,
         // donc il n'est pas dans .svelte-kit/output/client/ et ne matche pas le glob.
         // BUILD_REVISION change à chaque build → Workbox sait qu'il faut le re-fetcher.
-        additionalManifestEntries: [
-          { url: `${base}/index.html`, revision: BUILD_REVISION }
-        ],
+        additionalManifestEntries: [{ url: `${base}/index.html`, revision: BUILD_REVISION }],
 
         // Sert index.html pour toute navigation vers une route inconnue du cache
         navigateFallback: `${base}/index.html`,
-        navigateFallbackAllowlist: [new RegExp(`^${base}/`)],
+        navigateFallbackAllowlist: [new RegExp(`^${base}/`)]
       },
 
       devOptions: {

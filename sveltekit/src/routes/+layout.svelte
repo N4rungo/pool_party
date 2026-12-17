@@ -39,4 +39,3 @@
   <ConfirmDialog />
   <LangPicker open={langPickerOpen} on:pick={handleLangPick} />
 {/await}
-

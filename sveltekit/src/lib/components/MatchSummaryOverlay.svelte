@@ -16,17 +16,15 @@
   $: gamesPlayed = results.length;
 
   $: maxPts = sortedPlayers.length > 0 ? sortedPlayers[0].pts : 0;
-  $: matchWinners = sortedPlayers.filter(p => p.pts === maxPts).map(p => p.name);
+  $: matchWinners = sortedPlayers.filter((p) => p.pts === maxPts).map((p) => p.name);
   $: isTie = matchWinners.length > 1;
 
-  $: winnerText = isTie
-    ? matchWinners.join(' & ')
-    : matchWinners[0] ?? '—';
+  $: winnerText = isTie ? matchWinners.join(' & ') : (matchWinners[0] ?? '—');
 
-  $: players = sortedPlayers.map(p => p.name);
+  $: players = sortedPlayers.map((p) => p.name);
 
   function wonGame(playerName, gameNumber) {
-    const result = results.find(r => r.gameNumber === gameNumber);
+    const result = results.find((r) => r.gameNumber === gameNumber);
     if (!result) return false;
     return result.winners.includes(playerName);
   }
@@ -34,7 +32,9 @@
 
 <Overlay open={true} dismissOnBackdrop={false} showClose={false}>
   <div class="summary-content">
-    <div class="summary-header">{abandoned ? $t('match.matchAbandoned') : $t('match.matchFinished')}</div>
+    <div class="summary-header">
+      {abandoned ? $t('match.matchAbandoned') : $t('match.matchFinished')}
+    </div>
 
     <div class="summary-trophy">{abandoned ? '🚪' : '🏆'}</div>
     <div class="summary-winner-label">
@@ -45,7 +45,10 @@
     <div class="section-label">{$t('match.finalRanking')}</div>
     <div class="standings-table">
       {#each sortedPlayers as player, i}
-        <div class="standings-row" class:winner={(i === 0 && !isTie) || (isTie && player.pts === maxPts)}>
+        <div
+          class="standings-row"
+          class:winner={(i === 0 && !isTie) || (isTie && player.pts === maxPts)}
+        >
           <span class="standings-rank">{i + 1}</span>
           <span class="standings-name">{player.name}</span>
           <span class="standings-pts">
@@ -56,7 +59,9 @@
     </div>
 
     {#if results.length > 0 && players.length > 0}
-      <div class="section-label">{$t('match.gamesDetail')} <span class="bo-tag">BO {totalGames}</span></div>
+      <div class="section-label">
+        {$t('match.gamesDetail')} <span class="bo-tag">BO {totalGames}</span>
+      </div>
       <div class="game-grid">
         <div class="grid-header">
           <div class="grid-name-cell"></div>
@@ -214,8 +219,12 @@
     border-bottom: 1px solid rgba(var(--color-text-rgb), 0.05);
   }
 
-  .grid-row:last-child { border-bottom: none; }
-  .grid-header { background: rgba(0, 0, 0, 0.15); }
+  .grid-row:last-child {
+    border-bottom: none;
+  }
+  .grid-header {
+    background: rgba(0, 0, 0, 0.15);
+  }
 
   .grid-name-cell {
     flex: 1;

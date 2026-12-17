@@ -33,10 +33,16 @@
 </script>
 
 <div class="game-layout">
-  <GameHeader {title} {icon} {canUndo}
-              showMatchInfo={$matchStore.isActive}
-              on:home on:undo on:rules
-              on:matchInfo={() => (matchInfoOpen = true)} />
+  <GameHeader
+    {title}
+    {icon}
+    {canUndo}
+    showMatchInfo={$matchStore.isActive}
+    on:home
+    on:undo
+    on:rules
+    on:matchInfo={() => (matchInfoOpen = true)}
+  />
 
   <div class="game-layout-body">
     <slot />
@@ -56,14 +62,14 @@
     totalGames={$matchStore.totalGames}
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    on:close={() => (matchInfoOpen = false)} />
+    on:close={() => (matchInfoOpen = false)}
+  />
 {/if}
 
 <style>
   .game-layout {
     width: 100%;
   }
-
 
   .game-layout-footer {
     /* Reste collé au bas du viewport tant qu'on n'est pas tout en bas
@@ -79,7 +85,5 @@
     background: var(--color-pool);
     margin-top: 12px;
     padding: 12px 0 8px;
-
   }
-
 </style>

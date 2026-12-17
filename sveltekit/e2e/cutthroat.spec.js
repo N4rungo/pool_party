@@ -1,7 +1,9 @@
 import { test, expect, history, btn, addGuests, undoBtn } from './fixtures.js';
 
 const ball = (page, n) => btn(page, `Bille ${n}`);
-const pocket = async (page, ...balls) => { for (const n of balls) await ball(page, n).click(); };
+const pocket = async (page, ...balls) => {
+  for (const n of balls) await ball(page, n).click();
+};
 
 test('3 joueurs : faute avec choix des billes, élimination, fin de partie', async ({ page }) => {
   await page.goto('cutthroat');

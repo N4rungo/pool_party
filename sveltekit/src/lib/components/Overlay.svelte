@@ -84,7 +84,9 @@
     line-height: 1;
     z-index: 1;
   }
-  .overlay-close:hover { background: rgba(0, 0, 0, 0.6); }
+  .overlay-close:hover {
+    background: rgba(0, 0, 0, 0.6);
+  }
 
   .popup-footer {
     flex-shrink: 0;

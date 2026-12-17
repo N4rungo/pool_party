@@ -2,22 +2,24 @@ import { browser } from '$app/environment';
 import { init, register, locale } from 'svelte-i18n';
 
 const STORAGE_KEY = 'pool_party_lang';
-const SUPPORTED   = ['fr', 'en'];
-const FALLBACK    = 'fr';
+const SUPPORTED = ['fr', 'en'];
+const FALLBACK = 'fr';
 
 register('fr', () => import('./fr.json'));
 register('en', () => import('./en.json'));
 
 export function setupI18n() {
-  const saved    = browser ? localStorage.getItem(STORAGE_KEY) : null;
+  const saved = browser ? localStorage.getItem(STORAGE_KEY) : null;
   const detected = browser ? (navigator.language || '').slice(0, 2) : null;
-  const initial  = SUPPORTED.includes(saved)
+  const initial = SUPPORTED.includes(saved)
     ? saved
-    : SUPPORTED.includes(detected) ? detected : FALLBACK;
+    : SUPPORTED.includes(detected)
+      ? detected
+      : FALLBACK;
 
   init({
     fallbackLocale: FALLBACK,
-    initialLocale:  initial,
+    initialLocale: initial
   });
 }
 

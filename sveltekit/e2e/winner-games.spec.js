@@ -1,12 +1,22 @@
 // Jeux où l'appli ne compte pas les points : on déclare juste le vainqueur
 // de chaque partie (9 Ball, 10 Ball, Pool, Blackball).
-import { test, expect, history, matchState, btn, switchAfter, addGuests, setNumber, undoBtn } from './fixtures.js';
+import {
+  test,
+  expect,
+  history,
+  matchState,
+  btn,
+  switchAfter,
+  addGuests,
+  setNumber,
+  undoBtn
+} from './fixtures.js';
 
 const GAMES = [
-  { id: 'nineball',  title: '9 BALL',    teamToggle: true },
-  { id: 'tenball',   title: '10 BALL',   teamToggle: true },
-  { id: 'pool',      title: 'POOL',      teamToggle: false },
-  { id: 'blackball', title: 'BLACK BALL', teamToggle: false },
+  { id: 'nineball', title: '9 BALL', teamToggle: true },
+  { id: 'tenball', title: '10 BALL', teamToggle: true },
+  { id: 'pool', title: 'POOL', teamToggle: false },
+  { id: 'blackball', title: 'BLACK BALL', teamToggle: false }
 ];
 
 for (const g of GAMES) {
@@ -31,7 +41,10 @@ for (const g of GAMES) {
       expect(h[0]).toMatchObject({
         gameId: g.id,
         winners: ['Bob'],
-        players: [{ name: 'Alice', profileId: null }, { name: 'Bob', profileId: null }],
+        players: [
+          { name: 'Alice', profileId: null },
+          { name: 'Bob', profileId: null }
+        ]
       });
 
       // Annuler la victoire : retour en jeu, et la partie est retirée de l'historique
@@ -40,7 +53,7 @@ for (const g of GAMES) {
       expect(await history(page)).toEqual([]);
       await btn(page, '🏆 Alice').click();
       h = await history(page);
-      expect(h.map(e => e.winners[0])).toEqual(['Alice']);
+      expect(h.map((e) => e.winners[0])).toEqual(['Alice']);
 
       // Rejouer : nouvelle partie avec les mêmes joueurs
       await btn(page, '🔄 Rejouer').click();
