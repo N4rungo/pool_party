@@ -347,7 +347,6 @@
     <GameLayout
       title="BLACK BALL"
       icon="{base}/assets/3_billes_blackball.png"
-      gameId="blackball"
       canUndo={false}
       on:home={confirmGoHome}
       on:rules={() => (rulesOpen = true)}
@@ -457,7 +456,6 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="blackball"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
@@ -577,43 +575,7 @@
     color: white;
   }
 
-  .team-badge {
-    font-size: 11px;
-    font-weight: bold;
-    border-radius: 6px;
-    padding: 2px 7px;
-    flex-shrink: 0;
-    line-height: 1.6;
-  }
-
-  .team-badge-a {
-    background: rgba(33, 150, 243, 0.15);
-    border: 1px solid rgba(33, 150, 243, 0.45);
-    color: #64b5f6;
-  }
-
-  .team-badge-b {
-    background: rgba(229, 57, 53, 0.15);
-    border: 1px solid rgba(229, 57, 53, 0.45);
-    color: #ef9a9a;
-  }
-
   /* ── Équipes (section header) ── */
-  .section-sep {
-    height: 1px;
-    background: rgba(var(--color-text-rgb), 0.1);
-    margin: 16px 0 12px;
-  }
-
-  .section-label {
-    font-size: 11px;
-    color: rgba(var(--color-text-rgb), 0.4);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 8px;
-    text-align: left;
-  }
-
   /* ── Écran de jeu ── */
   .teams-container {
     display: flex;
@@ -709,10 +671,6 @@
     color: rgba(var(--color-text-rgb), 0.65);
     text-align: left;
     line-height: 1.5;
-  }
-
-  .reminder-item strong {
-    color: rgba(var(--color-text-rgb), 0.9);
   }
 
   .reminder-list {

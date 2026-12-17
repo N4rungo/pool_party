@@ -346,7 +346,6 @@
     <GameLayout
       title="CASIN"
       icon="{base}/assets/3_billes_check.png"
-      gameId="casin"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
@@ -458,7 +457,6 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="casin"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}

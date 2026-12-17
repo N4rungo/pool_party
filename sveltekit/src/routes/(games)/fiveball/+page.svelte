@@ -10,7 +10,7 @@
 
   Stress test des composants partagés de la phase 3.4 :
    - NumberSelector  : nb joueurs + score commun + score individuel
-   - PlayerNameInputs: saisie des noms
+   - PlayerSetupList: saisie des noms
    - RecapList       : recap avec slot NumberSelector
    - askConfirm      : retour accueil
    - WinOverlay      : fin de partie
@@ -385,7 +385,6 @@
     <GameLayout
       title="5-BALL"
       icon="{base}/assets/5-ball.png"
-      gameId="fiveball"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
@@ -508,7 +507,6 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="fiveball"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}

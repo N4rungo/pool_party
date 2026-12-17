@@ -272,7 +272,6 @@
     <GameLayout
       title="CHICAGO"
       icon="{base}/assets/3_billes_americain.png"
-      gameId="chicago"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
@@ -353,7 +352,6 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="chicago"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
@@ -389,45 +387,6 @@
     border-radius: 20px;
     padding: 22px;
     text-align: center;
-  }
-
-  .setup-tip {
-    font-size: 13px;
-    color: rgba(var(--color-gold-rgb), 0.85);
-    margin: 12px 0 4px;
-    font-style: italic;
-  }
-
-  .name-input-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-
-  .name-input-wrap input {
-    flex: 1;
-    background: rgba(var(--color-text-rgb), 0.08);
-    border: 1px solid rgba(var(--color-text-rgb), 0.2);
-    border-radius: 10px;
-    color: #fff;
-    font-family: inherit;
-    font-size: 15px;
-    padding: 10px 14px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .name-input-wrap input:focus {
-    border-color: rgba(var(--color-gold-rgb), 0.6);
-  }
-  .name-input-wrap input::placeholder {
-    color: rgba(var(--color-text-rgb), 0.3);
-  }
-  .player-emoji {
-    font-size: 22px;
-    width: 30px;
-    text-align: center;
-    flex-shrink: 0;
   }
 
   /* ===== Cartes de score ===== */

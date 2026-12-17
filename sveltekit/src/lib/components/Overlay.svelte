@@ -17,8 +17,8 @@
 </script>
 
 {#if open}
-  <div class="overlay" on:click={onBackdropClick} role="dialog" aria-modal="true">
-    <div class="popup-box">
+  <div class="overlay" on:click={onBackdropClick} role="presentation">
+    <div class="popup-box" role="dialog" aria-modal="true">
       <div class="popup-body">
         {#if showClose}
           <button class="overlay-close" on:click={close} aria-label="Fermer">✕</button>

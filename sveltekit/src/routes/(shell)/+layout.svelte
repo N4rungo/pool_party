@@ -352,5 +352,4 @@
     line-height: 1.5;
   }
 
-  .install-instructions strong { color: white; }
 </style>

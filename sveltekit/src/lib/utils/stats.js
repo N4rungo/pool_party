@@ -122,7 +122,7 @@ function emptyGameStats() {
  *
  * @param {object[]} history
  * @param {object[]} profiles   — liste complète des profils
- * @param {'won'|'played'|'winRate'} sortBy
+ * @param {string} sortBy — 'won' | 'played' | 'winRate'
  * @returns {{ profile, stats }[]} trié par sortBy desc
  */
 export function globalLeaderboard(history, profiles, sortBy = 'won') {
@@ -139,7 +139,7 @@ export function globalLeaderboard(history, profiles, sortBy = 'won') {
  * @param {object[]} history
  * @param {object[]} profiles
  * @param {string}   gameId
- * @param {'won'|'played'|'winRate'|'maxScore'|'avgScore'|'maxBreak'|'avgBreak'} sortBy
+ * @param {string} sortBy — 'won' | 'played' | 'winRate' | 'maxScore' | 'avgScore' | 'maxBreak' | 'avgBreak'
  * @returns {{ profile, stats }[]} trié par sortBy desc, uniquement les joueurs actifs
  */
 export function gameLeaderboard(history, profiles, gameId, sortBy = 'won') {

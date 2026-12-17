@@ -54,8 +54,8 @@ let lastRecordedId = null;
  *   gameId   : string,
  *   players  : { name: string, profileId: string|null }[],
  *   winners  : string[],
- *   scores   : { [name]: number|null },
- *   extras?  : { [name]: { breakMax?: number } },
+ *   scores   : Record<string, number|null>,
+ *   extras?  : Record<string, { breakMax?: number }>,
  * }} entry
  */
 export function recordHistory({ gameId, players, winners, scores, extras = {} }) {
@@ -161,7 +161,7 @@ export const PERIODS = [
 /**
  * Filtre un tableau d'entrées selon une période.
  * @param {object[]} entries
- * @param {'7d'|'30d'|'6m'|'all'} periodId
+ * @param {string} periodId — '7d' | '30d' | '6m' | 'all' (id inconnu = pas de filtre)
  */
 export function filterByPeriod(entries, periodId) {
   const period = PERIODS.find(p => p.id === periodId);

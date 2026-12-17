@@ -8,7 +8,6 @@
   Props :
    - title   : nom du jeu (string)
    - icon    : chemin vers l'icône du titre (optionnel)
-   - gameId  : id du jeu (utilisé pour ouvrir les bonnes règles)
    - canUndo : booléen, désactive le bouton Annuler quand l'historique est vide
 
   Événements :
@@ -23,7 +22,6 @@
 
   export let title;
   export let icon = null;
-  export let gameId;
   export let canUndo = false;
   export let showMatchInfo = false;
 

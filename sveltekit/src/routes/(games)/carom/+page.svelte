@@ -343,7 +343,6 @@
     <GameLayout
       title="CARAMBOLE"
       icon="{base}/assets/3_billes.png"
-      gameId="carom"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
@@ -438,7 +437,6 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="carom"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}

@@ -459,7 +459,6 @@
     <GameLayout
       title="10 BALL"
       icon="{base}/assets/bille_10.png"
-      gameId="tenball"
       canUndo={false}
       on:home={confirmGoHome}
       on:rules={() => (rulesOpen = true)}
@@ -631,7 +630,6 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="tenball"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
@@ -765,15 +763,6 @@
   }
 
   /* Aperçu équipes */
-  .section-label {
-    font-size: 11px;
-    color: rgba(var(--color-text-rgb), 0.4);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 8px;
-    text-align: left;
-  }
-
   /* ── Bouton shuffle ── */
   .number-row {
     position: relative;
@@ -808,27 +797,6 @@
     background: rgba(var(--color-text-rgb), 0.15);
     border-color: rgba(var(--color-text-rgb), 0.35);
     color: white;
-  }
-
-  .team-badge {
-    font-size: 11px;
-    font-weight: bold;
-    border-radius: 6px;
-    padding: 2px 7px;
-    flex-shrink: 0;
-    line-height: 1.6;
-  }
-
-  .team-badge-a {
-    background: rgba(33, 150, 243, 0.15);
-    border: 1px solid rgba(33, 150, 243, 0.45);
-    color: #64b5f6;
-  }
-
-  .team-badge-b {
-    background: rgba(229, 57, 53, 0.15);
-    border: 1px solid rgba(229, 57, 53, 0.45);
-    color: #ef9a9a;
   }
 
   /* ── Écran de jeu : mode équipe ── */

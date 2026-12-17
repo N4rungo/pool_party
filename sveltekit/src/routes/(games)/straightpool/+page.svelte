@@ -349,7 +349,6 @@
     <GameLayout
       title="14-1 CONTINU"
       icon="{base}/assets/triangle_14-1.png"
-      gameId="straightpool"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
@@ -445,7 +444,6 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="straightpool"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}

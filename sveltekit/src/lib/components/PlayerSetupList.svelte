@@ -1,5 +1,5 @@
 <!--
-  PlayerSetupList — remplace PlayerNameInputs avec support profils.
+  PlayerSetupList — saisie des noms des joueurs, avec support des profils.
 
   Gère un tableau de picks { name, profileId } pour N joueurs.
   La liste de picks est distincte des données jeu-spécifiques (lives, target, etc.)

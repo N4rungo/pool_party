@@ -400,9 +400,6 @@
     color: var(--color-gold);
   }
 
-  /* ── Tab content ── */
-  .tab-content { }
-
   /* ── Stats grid ── */
   .stats-grid {
     display: grid;

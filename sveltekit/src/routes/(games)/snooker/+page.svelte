@@ -551,7 +551,6 @@
     <GameLayout
       title="SNOOKER"
       icon="{base}/assets/3_billes_snooker.png"
-      gameId="snooker"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
@@ -725,7 +724,7 @@
     </div>
 
     {#if state.redsRemaining > 0}
-      <label class="snk-option-row">
+      <div class="snk-option-row">
         <span class="option-label">{$t('snooker.redsPocketedFault')}</span>
         <div
           class="snk-toggle-track"
@@ -738,7 +737,7 @@
         >
           <div class="snk-toggle-thumb"></div>
         </div>
-      </label>
+      </div>
 
       {#if faultRedPotted}
         <div class="snk-multi-section">
@@ -858,7 +857,6 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="snooker"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}

@@ -387,7 +387,7 @@
             <span class="recap-name">{player.name || $t('setup.defaultPlayer', { values: { n: i + 1 } })}</span>
             <div class="ct-balls-row-recap">
               {#each previewDistribution.groups[i] as b}
-                <img src="{base}/assets/bille_{b}.png" class="ball-player" alt="{b}" />
+                <img src="{base}/assets/bille_{b}.png" class="ball-player" alt={String(b)} />
               {/each}
             </div>
           </div>
@@ -410,7 +410,6 @@
     <GameLayout
       title="CUTTHROAT"
       icon="{base}/assets/bille_1_target.png"
-      gameId="cutthroat"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
@@ -570,7 +569,6 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="cutthroat"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}
@@ -674,15 +672,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .ct-balls-mini {
-    display: flex;
-    gap: 2px;
-    flex-shrink: 0;
-    flex-wrap: wrap;
-    max-width: 50%;
-    justify-content: flex-end;
   }
 
   .ball-mini {

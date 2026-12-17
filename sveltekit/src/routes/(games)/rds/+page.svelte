@@ -229,7 +229,7 @@
 <!-- ===== PHASE GAME ===== -->
 {#if phase === 'game'}
   <div class="game">
-    <GameLayout title="RDS" icon="{base}/assets/rds.png" gameId="rds" canUndo={history.length > 0}
+    <GameLayout title="RDS" icon="{base}/assets/rds.png" canUndo={history.length > 0}
                 on:home={confirmGoHome} on:undo={onUndo} on:rules={() => (rulesOpen = true)}>
 
       <div class="zone player-card">

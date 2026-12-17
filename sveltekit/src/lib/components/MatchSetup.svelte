@@ -32,7 +32,7 @@
   <div class="sep"></div>
 
   {#if extraToggle !== undefined}
-    <label class="option-row">
+    <div class="option-row">
       <span class="option-label">{extraToggleLabel}</span>
       <div
         class="toggle-track"
@@ -45,11 +45,11 @@
       >
         <div class="toggle-thumb"></div>
       </div>
-    </label>
+    </div>
   {/if}
 
   {#if randomizeOrder !== undefined}
-    <label class="option-row">
+    <div class="option-row">
       <span class="option-label">{$t('match.randomOrder')}</span>
       <div
         class="toggle-track"
@@ -62,10 +62,10 @@
       >
         <div class="toggle-thumb"></div>
       </div>
-    </label>
+    </div>
   {/if}
 
-  <label class="option-row">
+  <div class="option-row">
     <span class="option-label">{$t('match.matchMode')}</span>
     <div
       class="toggle-track"
@@ -78,7 +78,7 @@
     >
       <div class="toggle-thumb"></div>
     </div>
-  </label>
+  </div>
 
   {#if matchMode}
     <div class="match-options" class:two-col={breakOrder !== undefined}>

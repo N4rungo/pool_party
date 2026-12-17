@@ -424,7 +424,6 @@
     <GameLayout
       title="KILLER"
       icon="{base}/assets/bille_8_killer.png"
-      gameId="killer"
       canUndo={state.history.length > 0}
       on:home={confirmGoHome}
       on:undo={onUndo}
@@ -601,7 +600,6 @@
   <MatchSummaryOverlay
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    gameId="killer"
     totalGames={$matchStore.totalGames}
     abandoned={matchAbandoned}
     onPlayAgain={onMatchPlayAgain}

@@ -34,7 +34,7 @@
       }
       if (!r.ok) throw new Error(`${r.status}`);
       const md = (await r.text()).replaceAll('{{base}}', base);
-      html = marked.parse(md);
+      html = await marked.parse(md);
     } catch (e) {
       error = e.message;
     } finally {

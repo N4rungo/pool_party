@@ -4,7 +4,6 @@
 
   Props :
     - open       : boolean — contrôle la visibilité
-    - gameId     : string
     - currentGame: numéro de la partie en cours
     - totalGames : nombre total de parties
     - matchScores: { playerName: matchPoints }
@@ -15,7 +14,6 @@
   import { t } from 'svelte-i18n';
 
   export let open = false;
-  export let gameId = '';
   export let currentGame = 1;
   export let totalGames = 3;
   export let matchScores = {};

@@ -4,7 +4,6 @@
 
   export let matchScores = {};
   export let results = [];
-  export let gameId = '';
   export let totalGames = 3;
   export let abandoned = false;
   export let onPlayAgain = () => {};
@@ -189,11 +188,6 @@
 
   .standings-row.winner .standings-pts {
     color: var(--color-gold);
-  }
-
-  .standings-pts-label {
-    font-weight: normal;
-    font-size: 11px;
   }
 
   .bo-tag {
