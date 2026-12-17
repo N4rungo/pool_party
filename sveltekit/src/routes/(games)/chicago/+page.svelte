@@ -1,6 +1,7 @@
 <!--
-  Page complète du jeu Chicago : 3 phases gérées par une variable `phase`.
+  Page complète du jeu Chicago.
 
+  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
   - 'setup' → écran de saisie des 2 noms
   - 'game'  → plateau avec triangle de billes + score
   - 'win'   → overlay de victoire (ou égalité), avec bouton Annuler
@@ -13,20 +14,16 @@
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
   import { onMount } from 'svelte';
-  import GameLayout from '$lib/components/GameLayout.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import WinOverlay from '$lib/components/WinOverlay.svelte';
-  import BallButton from '$lib/components/BallButton.svelte';
-  import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import MatchRecapOverlay from '$lib/components/MatchRecapOverlay.svelte';
-  import MatchSummaryOverlay from '$lib/components/MatchSummaryOverlay.svelte';
-  import { showToast } from '$lib/stores/toast.js';
-  import { askConfirm } from '$lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
-  import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
+  import GameLayout from '$lib/components/GameLayout.svelte';
+  import RulesViewer from '$lib/components/RulesViewer.svelte';
+  import BallButton from '$lib/components/BallButton.svelte';
+  import MatchSetup from '$lib/components/MatchSetup.svelte';
   import PlayerPicker from '$lib/components/PlayerPicker.svelte';
+  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '$lib/session/gameSession.svelte.js';
+  import { showToast } from '$lib/stores/toast.js';
   import {
     CHICAGO_TARGET_SCORE,
     CHICAGO_TRIANGLE,
@@ -36,98 +33,95 @@
     undo
   } from '$lib/games/chicago.js';
 
-  // ── Phase courante ────────────────────────────────────
-  let phase = 'setup'; // 'setup' | 'game' | 'win'
-  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
-
-  // ── État du setup ─────────────────────────────────────
-  let pick1 = { name: '', profileId: null };
-  let pick2 = { name: '', profileId: null };
-  $: name1 = pick1.name;
-  $: name2 = pick2.name;
-
-  // ── Mode match ────────────────────────────────────────
-  let matchMode = false;
-  let matchTotalGames = 3;
-  let breakOrder = 'alternate';
-  let showMatchRecap = false;
-  let showMatchSummary = false;
-  let matchAbandoned = false;
-  let picksMap = {};
-
-  onMount(() => {
-    if ($matchStore.isActive && $matchStore.gameId === 'chicago') {
-      const p = $matchStore.players;
-      pick1 = { name: p[0] ?? '', profileId: null };
-      pick2 = { name: p[1] ?? '', profileId: null };
-      matchMode = true;
-      matchTotalGames = $matchStore.totalGames;
-      startGame();
+  // ── Session (phase, fin de partie, match) ─────────────
+  const session = createGameSession({
+    gameId: 'chicago',
+    startNext: startGame,
+    onUndo: () => {
+      game = undo(game);
+      winOutcome = null;
     }
   });
 
+  $effect(() => {
+    void session.phase;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
+  // ── État du setup ─────────────────────────────────────
+  let pick1 = $state({ name: '', profileId: null });
+  let pick2 = $state({ name: '', profileId: null });
+
+  // ── Mode match ────────────────────────────────────────
+  let matchMode = $state(false);
+  let matchTotalGames = $state(3);
+  let breakOrder = $state('alternate');
+  let picksMap = {};
+
+  // Match resté en cours (page rechargée) : on relance une partie
+  onMount(() => {
+    const pending = session.pendingMatch();
+    if (!pending) return;
+    const p = pending.players;
+    pick1 = { name: p[0] ?? '', profileId: null };
+    pick2 = { name: p[1] ?? '', profileId: null };
+    matchMode = true;
+    matchTotalGames = pending.totalGames;
+    startGame();
+  });
+
   // ── État de la partie (créé par startGame) ────────────
-  let state = null;
-  let winOutcome = null; // { kind: 'win', winner } | { kind: 'draw', score }
+  let game = $state.raw(null);
+  let winOutcome = $state.raw(null); // { kind: 'win', winner } | { kind: 'draw', score }
+  let rulesOpen = $state(false);
+
+  /** Noms des deux joueurs, « Joueur N » si non saisi. */
+  function playerNames() {
+    const _t = get(t);
+    return [
+      pick1.name.trim() || _t('setup.defaultPlayer', { values: { n: 1 } }),
+      pick2.name.trim() || _t('setup.defaultPlayer', { values: { n: 2 } })
+    ];
+  }
 
   // ── Démarrage (random sur qui commence) ───────────────
   function startGame() {
-    const _t = get(t);
-    const d1 = _t('setup.defaultPlayer', { values: { n: 1 } });
-    const d2 = _t('setup.defaultPlayer', { values: { n: 2 } });
-    picksMap = {
-      [pick1.name.trim() || d1]: pick1.profileId,
-      [pick2.name.trim() || d2]: pick2.profileId
-    };
-    state = createInitialState(name1.trim() || d1, name2.trim() || d2);
-    phase = 'game';
+    const [n1, n2] = playerNames();
+    picksMap = { [n1]: pick1.profileId, [n2]: pick2.profileId };
+    game = createInitialState(n1, n2);
+    winOutcome = null;
+    session.phase = 'game';
     showToast(
-      get(t)('chicago.toast.starts', { values: { name: state.players[state.currentIndex].name } })
+      get(t)('chicago.toast.starts', { values: { name: game.players[game.currentIndex].name } })
     );
   }
 
   function handleLaunch() {
-    if (matchMode) {
-      const _t = get(t);
-      const players = [
-        name1.trim() || _t('setup.defaultPlayer', { values: { n: 1 } }),
-        name2.trim() || _t('setup.defaultPlayer', { values: { n: 2 } })
-      ];
-      startMatch('chicago', players, matchTotalGames);
-    }
+    session.beginMatch(matchMode, playerNames(), matchTotalGames);
     startGame();
   }
 
   // ── Empocher une bille ────────────────────────────────
   function onPocketBall(n) {
-    const playerName = state.players[state.currentIndex].name;
-    const { newState, outcome } = pocketBall(state, n);
-    state = newState;
+    const playerName = game.players[game.currentIndex].name;
+    const { newState, outcome } = pocketBall(game, n);
+    game = newState;
 
     if (outcome.kind === 'win' || outcome.kind === 'draw') {
       winOutcome = outcome;
-      {
-        const winners =
-          outcome.kind === 'draw' ? state.players.map((p) => p.name) : [outcome.winner.name];
-        recordHistory({
-          gameId: 'chicago',
-          players: state.players.map((p) => ({
-            name: p.name,
-            profileId: picksMap[p.name] ?? null
-          })),
+      const winners =
+        outcome.kind === 'draw' ? game.players.map((p) => p.name) : [outcome.winner.name];
+      session.finish({
+        history: {
+          players: game.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
           winners,
-          scores: Object.fromEntries(state.players.map((p) => [p.name, p.score]))
-        });
-      }
-      if ($matchStore.isActive) {
-        const winners =
-          outcome.kind === 'draw' ? state.players.map((p) => p.name) : [outcome.winner.name];
-        const allScores = state.players.map((p) => ({ name: p.name, score: p.score }));
-        recordResult(winners, allScores);
-        showMatchRecap = true;
-      } else {
-        phase = 'win';
-      }
+          scores: Object.fromEntries(game.players.map((p) => [p.name, p.score]))
+        },
+        match: {
+          winners,
+          allScores: game.players.map((p) => ({ name: p.name, score: p.score }))
+        }
+      });
     } else if (outcome.kind === 'continue') {
       showToast(get(t)('chicago.toast.points', { values: { n, name: playerName } }));
     }
@@ -135,129 +129,28 @@
 
   // ── Passer la main ────────────────────────────────────
   function onEndTurn() {
-    state = endTurn(state);
-    showToast(
-      get(t)('toast.yourTurn', { values: { name: state.players[state.currentIndex].name } })
-    );
+    game = endTurn(game);
+    showToast(get(t)('toast.yourTurn', { values: { name: game.players[game.currentIndex].name } }));
   }
 
   // ── Annuler (en jeu) ──────────────────────────────────
   function onUndo() {
-    state = undo(state);
+    game = undo(game);
     showToast(get(t)('toast.actionCancelled'));
   }
 
-  // ── Annuler depuis l'overlay de victoire ──────────────
-  function onUndoFromWin() {
-    cancelLastHistory();
-    state = undo(state);
-    winOutcome = null;
-    phase = 'game';
-    showToast(get(t)('toast.finalShotCancelled'));
-  }
+  const progressPct = (p) => Math.min(100, Math.round((p.score / CHICAGO_TARGET_SCORE) * 100));
 
-  // ── Rejouer (mêmes joueurs, scores reset, nouveau tirage) ──
-  function replay() {
-    state = createInitialState(state.players[0].name, state.players[1].name);
-    winOutcome = null;
-    phase = 'game';
-    showToast(
-      get(t)('chicago.toast.starts', { values: { name: state.players[state.currentIndex].name } })
-    );
-  }
-
-  // ── Nouveau jeu (retour launcher) ─────────────────────
-  function newGame() {
-    goto(base || '/');
-  }
-
-  // ── Confirmation retour accueil pendant la partie ─────
-  async function confirmGoHome() {
-    const _t = get(t);
-    const ok = await askConfirm(_t('confirm.leaveGame'), {
-      confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel: _t('confirm.continueLabel'),
-      iconImage: `${base}/assets/home.png`
-    });
-    if (ok) {
-      if (matchMode) endMatch();
-      goto(base || '/');
-    }
-  }
-
-  // ── Handlers match recap ──────────────────────────────
-  function onMatchNext() {
-    showMatchRecap = false;
-    winOutcome = null;
-    startGame();
-  }
-  function onMatchViewFinal() {
-    showMatchRecap = false;
-    showMatchSummary = true;
-  }
-  function onMatchUndo() {
-    cancelLastHistory();
-    undoResult();
-    state = undo(state);
-    winOutcome = null;
-    showMatchRecap = false;
-    showToast(get(t)('toast.finalShotCancelled'));
-  }
-  async function onMatchAbandon() {
-    const _t = get(t);
-    const ok = await askConfirm(_t('confirm.leaveMatch'), {
-      confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel: _t('confirm.continueLabel')
-    });
-    if (!ok) return;
-    showMatchRecap = false;
-    matchAbandoned = true;
-    showMatchSummary = true;
-  }
-  function onMatchPlayAgain() {
-    const savedPlayers = $matchStore.players;
-    const savedTotal = $matchStore.totalGames;
-    endMatch();
-    startMatch('chicago', savedPlayers, savedTotal);
-    matchAbandoned = false;
-    showMatchSummary = false;
-    winOutcome = null;
-    startGame();
-  }
-  function onMatchNewGame() {
-    endMatch();
-    matchAbandoned = false;
-    showMatchSummary = false;
-    goto(base || '/');
-  }
-
-  // ── Overlay règles ────────────────────────────────────
-  let rulesOpen = false;
-
-  // Helper réactif : pourcentage de progression d'un joueur
-  // Fonction recréée quand `state` change, pour que le template se mette à jour.
-  // eslint-disable-next-line svelte/no-reactive-functions -- disparaîtra avec la migration aux runes
-  $: progressPct = (i) => {
-    if (!state) return 0;
-    return Math.min(100, Math.round((state.players[i].score / CHICAGO_TARGET_SCORE) * 100));
-  };
-
-  // Pré-calcul des props du WinOverlay (lisibilité)
-  $: winTrophy = winOutcome?.kind === 'draw' ? '🤝' : '🏆';
-  $: winName =
-    winOutcome?.kind === 'draw' ? $t('chicago.drawName') : (winOutcome?.winner?.name ?? '');
-  $: winSub =
-    winOutcome?.kind === 'draw'
-      ? $t('chicago.drawSub', { values: { score: winOutcome.score } })
-      : $t('chicago.winSub');
-
-  // Pour les overlays match : on lit le store APRÈS recordResult
-  $: matchRecapGameNumber = $matchStore.currentGame - 1;
-  $: matchRecapWinners = $matchStore.results?.[$matchStore.results.length - 1]?.winners ?? [];
+  // Contenu de l'écran de victoire (ou d'égalité)
+  const isDraw = $derived(winOutcome?.kind === 'draw');
+  const winName = $derived(isDraw ? $t('chicago.drawName') : (winOutcome?.winner?.name ?? ''));
+  const winSub = $derived(
+    isDraw ? $t('chicago.drawSub', { values: { score: winOutcome.score } }) : $t('chicago.winSub')
+  );
 </script>
 
 <!-- ===== PHASE SETUP ===== -->
-{#if phase === 'setup'}
+{#if session.phase === 'setup'}
   <div class="setup">
     <h1>
       <img src="{base}/assets/3_billes_americain.png" alt="" class="icon-title" />
@@ -281,10 +174,10 @@
 
       <MatchSetup bind:matchMode bind:totalGames={matchTotalGames} bind:breakOrder />
 
-      <button class="btn-main btn-gold" on:click={handleLaunch}>
+      <button class="btn-main btn-gold" onclick={handleLaunch}>
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -292,30 +185,30 @@
 {/if}
 
 <!-- ===== PHASE GAME ===== -->
-{#if phase === 'game' && state}
+{#if session.phase === 'game' && game}
   <div class="game">
     <GameLayout
       title="CHICAGO"
       icon="{base}/assets/3_billes_americain.png"
-      canUndo={state.history.length > 0}
-      on:home={confirmGoHome}
+      canUndo={game.history.length > 0}
+      on:home={() => session.confirmLeave()}
       on:undo={onUndo}
       on:rules={() => (rulesOpen = true)}
     >
       <!-- Cartes de score -->
       <div class="chicago-scores">
-        {#each state.players as player, i}
-          <div class="chicago-score-card" class:active-card={state.currentIndex === i}>
-            <div class="chicago-player-name" class:chicago-active={state.currentIndex === i}>
+        {#each game.players as player, i (i)}
+          <div class="chicago-score-card" class:active-card={game.currentIndex === i}>
+            <div class="chicago-player-name" class:chicago-active={game.currentIndex === i}>
               {player.name}
             </div>
-            <div class="chicago-score" class:chicago-active={state.currentIndex === i}>
+            <div class="chicago-score" class:chicago-active={game.currentIndex === i}>
               {player.score}
             </div>
             <div class="chicago-progress-bar">
-              <div class="chicago-progress-fill" style="width: {progressPct(i)}%"></div>
+              <div class="chicago-progress-fill" style="width: {progressPct(player)}%"></div>
             </div>
-            <div class="chicago-target">/ 61</div>
+            <div class="chicago-target">/ {CHICAGO_TARGET_SCORE}</div>
           </div>
         {/each}
       </div>
@@ -323,13 +216,13 @@
       <!-- Triangle de billes : utilise le composant BallButton partagé -->
       <div class="chicago-triangle-wrap">
         <div class="chicago-triangle">
-          {#each CHICAGO_TRIANGLE as row}
+          {#each CHICAGO_TRIANGLE as row, r (r)}
             <div class="chicago-row">
-              {#each row as n}
+              {#each row as n (n)}
                 <BallButton
                   src={`${base}/assets/bille_${n}.png`}
                   alt={$t('common.ballN', { values: { n } })}
-                  pocketed={state.pocketedBalls.has(n)}
+                  pocketed={game.pocketedBalls.has(n)}
                   on:click={() => onPocketBall(n)}
                 />
               {/each}
@@ -340,52 +233,21 @@
 
       <svelte:fragment slot="footer">
         <div class="game-bottombar">
-          <button class="btn-next" on:click={onEndTurn}>{$t('setup.next')}</button>
+          <button class="btn-next" onclick={onEndTurn}>{$t('setup.next')}</button>
         </div>
       </svelte:fragment>
     </GameLayout>
   </div>
 {/if}
 
-<!-- ===== OVERLAY VICTOIRE / ÉGALITÉ ===== -->
-<WinOverlay
-  open={phase === 'win' && winOutcome !== null}
-  trophy={winTrophy}
+<!-- ===== VICTOIRE / ÉGALITÉ, RÉCAP DE MATCH, RÉCAP FINAL ===== -->
+<SessionOverlays
+  {session}
+  trophy={isDraw ? '🤝' : '🏆'}
   name={winName}
   sub={winSub}
-  canUndo={state?.history?.length > 0}
-  on:undo={onUndoFromWin}
-  on:replay={replay}
-  on:newGame={newGame}
+  canUndo={game?.history?.length > 0}
 />
-
-<!-- ===== OVERLAY RÉCAP MATCH ===== -->
-{#if showMatchRecap}
-  <MatchRecapOverlay
-    gameNumber={matchRecapGameNumber}
-    totalGames={$matchStore.totalGames}
-    winners={matchRecapWinners}
-    matchScores={$matchStore.matchScores}
-    isLastGame={matchRecapGameNumber === $matchStore.totalGames}
-    canUndo={state?.history?.length > 0}
-    onUndo={onMatchUndo}
-    onNext={onMatchNext}
-    onViewFinal={onMatchViewFinal}
-    onAbandon={onMatchAbandon}
-  />
-{/if}
-
-<!-- ===== OVERLAY RÉCAP FINAL MATCH ===== -->
-{#if showMatchSummary}
-  <MatchSummaryOverlay
-    matchScores={$matchStore.matchScores}
-    results={$matchStore.results}
-    totalGames={$matchStore.totalGames}
-    abandoned={matchAbandoned}
-    onPlayAgain={onMatchPlayAgain}
-    onNewGame={onMatchNewGame}
-  />
-{/if}
 
 <!-- ===== OVERLAY RÈGLES ===== -->
 <RulesViewer gameId="chicago" open={rulesOpen} on:close={() => (rulesOpen = false)} />
