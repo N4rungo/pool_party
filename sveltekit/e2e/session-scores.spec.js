@@ -139,6 +139,33 @@ for (const g of GAMES) {
       expect(await history(page)).toHaveLength(2);
     });
 
+    test('match en cours : un rechargement de page relance une partie du match', async ({
+      page
+    }) => {
+      await start(page, { match: true });
+      await win(page);
+      await btn(page, 'Partie suivante →').click();
+      const before = await matchState(page);
+      await page.reload();
+      await expect(page.getByRole('heading', { name: new RegExp(g.title) })).toBeVisible();
+      const after = await matchState(page);
+      expect(after).toMatchObject({
+        isActive: true,
+        currentGame: 2,
+        matchScores: before.matchScores
+      });
+      // Limite connue : les jeux à breaks reprennent avec la cible par défaut
+      // (la cible personnalisée n'est pas conservée au rechargement).
+      if (g.defaultTarget) {
+        await expect(page.getByText(`0 / ${g.defaultTarget}`).first()).toBeVisible();
+        for (let i = 0; i < g.defaultTarget; i++) await btn(page, '+').click();
+      } else {
+        await win(page);
+      }
+      await expect(page.getByText('Partie 2/3 terminée')).toBeVisible();
+      expect(await history(page)).toHaveLength(2);
+    });
+
     test('match joué jusqu’au bout, puis rejouer un match', async ({ page }) => {
       await start(page, { match: true });
       // Le joueur dont c'est le tour gagne chaque partie, jusqu'à ce qu'un
