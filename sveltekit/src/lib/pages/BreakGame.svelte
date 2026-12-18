@@ -23,8 +23,8 @@
   import MatchSetup from '$lib/components/MatchSetup.svelte';
   import SessionOverlays from '$lib/session/SessionOverlays.svelte';
   import { createGameSession } from '$lib/session/gameSession.svelte.js';
+  import { nameSetup, playOrder, profilesByName, resizeSetup } from '$lib/session/setup.js';
   import { showToast } from '$lib/stores/toast.js';
-  import { shuffle } from '$lib/utils.js';
 
   /** @type {{ config: import('./breakGames.js').BreakGameConfig }} */
   let { config } = $props();
@@ -80,22 +80,14 @@
   });
 
   function gotoSetup2() {
-    setupPlayers = Array.from({ length: count }, (_, i) => ({
-      name: setupPlayers[i]?.name ?? '',
-      target: setupPlayers[i]?.target ?? defaultTarget
-    }));
-    picks = Array.from({ length: count }, (_, i) => ({
-      name: picks[i]?.name ?? setupPlayers[i]?.name ?? '',
-      profileId: picks[i]?.profileId ?? null
-    }));
+    ({ setupPlayers, picks } = resizeSetup(setupPlayers, picks, count, { target: defaultTarget }));
     session.phase = 'setup2';
   }
 
   function gotoSetup3() {
-    setupPlayers = setupPlayers.map((p, i) => ({
-      ...p,
-      name: picks[i]?.name?.trim() || get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
-    }));
+    setupPlayers = nameSetup(setupPlayers, picks, (i) =>
+      get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
+    );
     session.phase = 'setup3';
   }
 
@@ -118,25 +110,14 @@
   let winnerRanking = $state.raw([]);
   let rulesOpen = $state(false);
 
-  /** Ordre de jeu : tirage ou ordre saisi, puis rotation selon les parties du match. */
-  function resolveBreakOrder() {
-    const players = $state.snapshot(setupPlayers);
-    const { match } = session;
-    if (!match.isActive || match.results.length === 0) {
-      return randomizeOrder ? shuffle(players) : players;
-    }
-    if (breakOrder === 'winner') {
-      const lastName = match.results[match.results.length - 1]?.winners[0];
-      const idx = players.findIndex((p) => p.name === lastName);
-      return idx > 0 ? [...players.slice(idx), ...players.slice(0, idx)] : players;
-    }
-    const offset = (match.currentGame - 1) % players.length;
-    return [...players.slice(offset), ...players.slice(0, offset)];
-  }
-
   function startGame() {
-    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim() || p.name, p.profileId]));
-    game = logic.createInitialState(resolveBreakOrder());
+    picksMap = profilesByName(picks);
+    const order = playOrder($state.snapshot(setupPlayers), {
+      match: session.match,
+      randomize: randomizeOrder,
+      breakOrder
+    });
+    game = logic.createInitialState(order);
     winnerName = null;
     winnerRanking = [];
     session.phase = 'game';

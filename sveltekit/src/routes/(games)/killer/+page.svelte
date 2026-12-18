@@ -1,12 +1,12 @@
 <!--
   Page complète du Killer.
 
-  Phases :
+  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
    - 'setup1' → nb joueurs + mode jokers
    - 'setup2' → noms (page unique)
    - 'setup3' → recap avec vies modifiables individuellement (HeartsPicker)
    - 'game'   → scoreboard + actions (Tir réussi/raté/Noire/Joker)
-   - 'win'    → WinOverlay
+   - 'win'    → victoire (SessionOverlays, comme les récaps de match)
 
   Overlays :
    - jokerOpen      : choix du joker (en mode choice) ou tirage (random)
@@ -18,21 +18,18 @@
   import { onMount } from 'svelte';
   import GameLayout from '$lib/components/GameLayout.svelte';
   import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import WinOverlay from '$lib/components/WinOverlay.svelte';
   import Overlay from '$lib/components/Overlay.svelte';
   import NumberSelector from '$lib/components/NumberSelector.svelte';
   import PlayerSetupList from '$lib/components/PlayerSetupList.svelte';
   import RecapList from '$lib/components/RecapList.svelte';
   import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import MatchRecapOverlay from '$lib/components/MatchRecapOverlay.svelte';
-  import MatchSummaryOverlay from '$lib/components/MatchSummaryOverlay.svelte';
+  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '$lib/session/gameSession.svelte.js';
+  import { nameSetup, profilesByName, resizeSetup } from '$lib/session/setup.js';
+  import { shuffle } from '$lib/utils.js';
   import { showToast } from '$lib/stores/toast.js';
-  import { askConfirm } from '$lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import { shuffle } from '$lib/utils.js';
-  import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
-  import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import {
     JOKER_TYPES,
     KILLER_MIN_PLAYERS,
@@ -71,98 +68,112 @@
     '⚫'
   ];
 
-  // ── Phase courante ────────────────────────────────────
-  let phase = 'setup1';
-  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
-
-  // ── Mode match ────────────────────────────────────────
-  let matchMode = false;
-  let matchTotalGames = 3;
-  let showMatchRecap = false;
-  let showMatchSummary = false;
-  let matchAbandoned = false;
-  let picks = [];
-  let picksMap = {};
-
-  onMount(() => {
-    if ($matchStore.isActive && $matchStore.gameId === 'killer') {
-      const p = $matchStore.players;
-      count = p.length;
-      setupPlayers = p.map((name) => ({ name, lives: KILLER_DEFAULT_LIVES }));
-      matchMode = true;
-      matchTotalGames = $matchStore.totalGames;
-      picks = p.map((name) => ({ name, profileId: null }));
-      startGame();
+  // ── Session (phase, fin de partie, match) ──────────────
+  const session = createGameSession({
+    gameId: 'killer',
+    initialPhase: 'setup1',
+    startNext: startGame,
+    onUndo: () => {
+      handActive = false;
+      game = undo(game);
+      winnerName = null;
     }
   });
 
+  $effect(() => {
+    void session.phase;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
+  // ── Mode match ────────────────────────────────────────
+  let matchMode = $state(false);
+  let matchTotalGames = $state(3);
+  let picks = $state([]);
+  let picksMap = {};
+
+  // Match resté en cours (page rechargée) : on relance une partie
+  onMount(() => {
+    const pending = session.pendingMatch();
+    if (!pending) return;
+    const p = pending.players;
+    count = p.length;
+    setupPlayers = p.map((name) => ({ name, lives: KILLER_DEFAULT_LIVES }));
+    matchMode = true;
+    matchTotalGames = pending.totalGames;
+    picks = p.map((name) => ({ name, profileId: null }));
+    startGame();
+  });
+
   // ── Setup ─────────────────────────────────────────────
-  let count = KILLER_DEFAULT_PLAYERS;
-  let jokerMode = 'random';
-  let randomizeOrder = true;
-  let setupPlayers = [];
+  let count = $state(KILLER_DEFAULT_PLAYERS);
+  let jokerMode = $state('random');
+  let randomizeOrder = $state(true);
+  let setupPlayers = $state([]);
 
   function gotoSetup2() {
-    setupPlayers = Array.from({ length: count }, (_, i) => ({
-      name: setupPlayers[i]?.name ?? '',
-      lives: setupPlayers[i]?.lives ?? KILLER_DEFAULT_LIVES
+    ({ setupPlayers, picks } = resizeSetup(setupPlayers, picks, count, {
+      lives: KILLER_DEFAULT_LIVES
     }));
-    picks = Array.from({ length: count }, (_, i) => ({
-      name: picks[i]?.name ?? setupPlayers[i]?.name ?? '',
-      profileId: picks[i]?.profileId ?? null
-    }));
-    phase = 'setup2';
+    session.phase = 'setup2';
   }
 
   function gotoSetup3() {
-    const _t = get(t);
-    setupPlayers = setupPlayers.map((p, i) => ({
-      ...p,
-      name: picks[i]?.name?.trim() || _t('setup.defaultPlayer', { values: { n: i + 1 } })
-    }));
-    phase = 'setup3';
+    setupPlayers = nameSetup(setupPlayers, picks, (i) =>
+      get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
+    );
+    session.phase = 'setup3';
   }
 
   function updatePlayerLives(i, newLives) {
     setupPlayers = setupPlayers.map((p, idx) => (idx === i ? { ...p, lives: newLives } : p));
   }
 
+  function launch() {
+    session.beginMatch(
+      matchMode,
+      setupPlayers.map((p) => p.name),
+      matchTotalGames
+    );
+    startGame();
+  }
+
   // ── État de partie ────────────────────────────────────
-  let state = null;
-  let winnerName = null;
+  let game = $state.raw(null);
+  let winnerName = $state(null);
 
   function startGame() {
-    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim() || p.name, p.profileId]));
-    const players = randomizeOrder ? shuffle(setupPlayers) : setupPlayers;
-    state = createInitialState(players, jokerMode);
+    picksMap = profilesByName(picks);
+    const players = $state.snapshot(setupPlayers);
+    game = createInitialState(randomizeOrder ? shuffle(players) : players, jokerMode);
     winnerName = null;
-    phase = 'game';
-    showToast(get(t)('toast.starts', { values: { name: state.players[0].name } }));
+    handActive = false;
+    jokerOpen = false;
+    targetOpen = false;
+    session.phase = 'game';
+    showToast(get(t)('toast.starts', { values: { name: game.players[0].name } }));
   }
 
   // ── Actions de tir ────────────────────────────────────
-  let handActive = false;
+  let handActive = $state(false);
 
   function onAction(type) {
     handActive = false;
-    const { newState, outcome } = doAction(state, type);
-    state = newState;
+    const { newState, outcome } = doAction(game, type);
+    game = newState;
 
     if (outcome.kind === 'win') {
       winnerName = outcome.winner.name;
-      recordHistory({
-        gameId: 'killer',
-        players: state.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
-        winners: [outcome.winner.name],
-        scores: Object.fromEntries(state.players.map((p) => [p.name, p.lives]))
+      session.finish({
+        history: {
+          players: game.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+          winners: [outcome.winner.name],
+          scores: Object.fromEntries(game.players.map((p) => [p.name, p.lives]))
+        },
+        match: {
+          winners: [outcome.winner.name],
+          allScores: game.players.map((p) => ({ name: p.name, score: p.lives }))
+        }
       });
-      if ($matchStore.isActive) {
-        const allScores = state.players.map((p) => ({ name: p.name, score: p.lives }));
-        recordResult([outcome.winner.name], allScores);
-        showMatchRecap = true;
-      } else {
-        phase = 'win';
-      }
       return;
     }
 
@@ -194,16 +205,16 @@
   }
 
   // ── Jokers ────────────────────────────────────────────
-  let jokerOpen = false;
-  let targetOpen = false;
+  let jokerOpen = $state(false);
+  let targetOpen = $state(false);
 
   function openJokerMenu() {
     jokerOpen = true;
   }
 
   function onDrawRandom() {
-    const { newState, jokerId } = drawAndApplyRandomJoker(state);
-    state = newState;
+    const { newState, jokerId } = drawAndApplyRandomJoker(game);
+    game = newState;
     jokerOpen = false;
     if (jokerId === null) return;
 
@@ -213,7 +224,7 @@
       get(t)('killer.toast.joker', {
         values: {
           icon: j.icon,
-          name: state.players[state.currentIndex].name,
+          name: game.players[game.currentIndex].name,
           label: get(t)('killer.jokers.' + jokerId)
         }
       })
@@ -229,14 +240,14 @@
 
   function applyJokerEffect(jokerId) {
     handActive = false;
-    const { newState, action } = useJoker(state, jokerId);
-    state = newState;
+    const { newState, action } = useJoker(game, jokerId);
+    game = newState;
     const j = JOKER_TYPES.find((j) => j.id === jokerId);
     showToast(
       get(t)('killer.toast.joker', {
         values: {
           icon: j.icon,
-          name: state.players[state.currentIndex].name,
+          name: game.players[game.currentIndex].name,
           label: get(t)('killer.jokers.' + jokerId)
         }
       })
@@ -251,110 +262,31 @@
 
   function onSelectTarget(targetIdx) {
     targetOpen = false;
-    state = applyTarget(state, targetIdx);
+    game = applyTarget(game, targetIdx);
     showToast(
-      get(t)('killer.toast.targetMustPlay', { values: { name: state.players[targetIdx].name } })
+      get(t)('killer.toast.targetMustPlay', { values: { name: game.players[targetIdx].name } })
     );
   }
 
   // ── Annuler ───────────────────────────────────────────
   function onUndo() {
     handActive = false;
-    state = undo(state);
+    game = undo(game);
     showToast(get(t)('toast.actionCancelled'));
   }
 
-  function onUndoFromWin() {
-    cancelLastHistory();
-    handActive = false;
-    state = undo(state);
-    winnerName = null;
-    phase = 'game';
-    showToast(get(t)('toast.finalShotCancelled'));
-  }
-
-  // ── Rejouer / Nouveau jeu / Accueil ───────────────────
-  function replay() {
-    startGame();
-  }
-  function newGame() {
-    goto(base || '/');
-  }
-  async function confirmGoHome() {
-    const _t = get(t);
-    const ok = await askConfirm(_t('confirm.leaveGame'), {
-      confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel: _t('confirm.continueLabel'),
-      iconImage: `${base}/assets/home.png`
-    });
-    if (ok) {
-      if (matchMode) endMatch();
-      goto(base || '/');
-    }
-  }
-
-  let rulesOpen = false;
-
-  // ── Handlers match recap ──────────────────────────────
-  function onMatchNext() {
-    handActive = false;
-    jokerOpen = false;
-    targetOpen = false;
-    showMatchRecap = false;
-    startGame();
-  }
-  function onMatchViewFinal() {
-    showMatchRecap = false;
-    showMatchSummary = true;
-  }
-  function onMatchUndo() {
-    cancelLastHistory();
-    handActive = false;
-    undoResult();
-    state = undo(state);
-    winnerName = null;
-    showMatchRecap = false;
-    showToast(get(t)('toast.finalShotCancelled'));
-  }
-  async function onMatchAbandon() {
-    const _t = get(t);
-    const ok = await askConfirm(_t('confirm.leaveMatch'), {
-      confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel: _t('confirm.continueLabel')
-    });
-    if (!ok) return;
-    showMatchRecap = false;
-    matchAbandoned = true;
-    showMatchSummary = true;
-  }
-  function onMatchPlayAgain() {
-    const savedPlayers = $matchStore.players;
-    const savedTotal = $matchStore.totalGames;
-    endMatch();
-    startMatch('killer', savedPlayers, savedTotal);
-    matchAbandoned = false;
-    showMatchSummary = false;
-    startGame();
-  }
-  function onMatchNewGame() {
-    endMatch();
-    matchAbandoned = false;
-    showMatchSummary = false;
-    goto(base || '/');
-  }
+  let rulesOpen = $state(false);
 
   // Helpers réactifs
-  $: activeIdx = state ? activeIndex(state) : 0;
-  $: activePlayer = state ? state.players[activeIdx] : null;
-  $: isForcedTurn = state ? state.forcedTurnFor !== null : false;
-  $: jokerEnabled = state ? canUseJoker(state) : false;
-  $: tabCols = state ? (state.players.length >= 5 ? 3 : 2) : 2;
-  $: matchRecapGameNumber = $matchStore.currentGame - 1;
-  $: matchRecapWinners = $matchStore.results?.[$matchStore.results.length - 1]?.winners ?? [];
+  const activeIdx = $derived(game ? activeIndex(game) : 0);
+  const activePlayer = $derived(game ? game.players[activeIdx] : null);
+  const isForcedTurn = $derived(game ? game.forcedTurnFor !== null : false);
+  const jokerEnabled = $derived(game ? canUseJoker(game) : false);
+  const tabCols = $derived(game ? (game.players.length >= 5 ? 3 : 2) : 2);
 </script>
 
 <!-- ============== SETUP 1 ============== -->
-{#if phase === 'setup1'}
+{#if session.phase === 'setup1'}
   <div class="setup">
     <h1>
       <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-title" />
@@ -379,14 +311,14 @@
         <button
           class="toggle-btn"
           class:active={jokerMode === 'random'}
-          on:click={() => (jokerMode = 'random')}
+          onclick={() => (jokerMode = 'random')}
         >
           {$t('killer.jokerRandom')}
         </button>
         <button
           class="toggle-btn"
           class:active={jokerMode === 'choice'}
-          on:click={() => (jokerMode = 'choice')}
+          onclick={() => (jokerMode = 'choice')}
         >
           {$t('killer.jokerChoice')}
         </button>
@@ -399,8 +331,8 @@
         {/if}
       </div>
 
-      <button class="btn-main btn-gold" on:click={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+      <button class="btn-main btn-gold" onclick={gotoSetup2}>{$t('setup.next')}</button>
+      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -408,7 +340,7 @@
 {/if}
 
 <!-- ============== SETUP 2 ============== -->
-{#if phase === 'setup2'}
+{#if session.phase === 'setup2'}
   <div class="setup">
     <h1>
       <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-title" />
@@ -421,8 +353,8 @@
     <div class="popup-box setup-box">
       <PlayerSetupList bind:picks count={setupPlayers.length} />
 
-      <button class="btn-main btn-gold" on:click={gotoSetup3}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => (phase = 'setup1')}>
+      <button class="btn-main btn-gold" onclick={gotoSetup3}>{$t('setup.next')}</button>
+      <button class="btn-main btn-gray" onclick={() => (session.phase = 'setup1')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -430,7 +362,7 @@
 {/if}
 
 <!-- ============== SETUP 3 ============== -->
-{#if phase === 'setup3'}
+{#if session.phase === 'setup3'}
   <div class="setup">
     <h1>
       <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-title" />
@@ -454,7 +386,7 @@
             <button
               class="heart-btn"
               class:filled={h < player.lives}
-              on:click={() => updatePlayerLives(i, h + 1)}
+              onclick={() => updatePlayerLives(i, h + 1)}
               aria-label={$t('killer.livesAria', { values: { count: h + 1 } })}
             >
               {h < player.lives ? '❤️' : '🖤'}
@@ -465,21 +397,10 @@
 
       <MatchSetup bind:randomizeOrder bind:matchMode bind:totalGames={matchTotalGames} />
 
-      <button
-        class="btn-main btn-gold"
-        on:click={() => {
-          if (matchMode)
-            startMatch(
-              'killer',
-              setupPlayers.map((p) => p.name),
-              matchTotalGames
-            );
-          startGame();
-        }}
-      >
+      <button class="btn-main btn-gold" onclick={launch}>
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => (phase = 'setup2')}>
+      <button class="btn-main btn-gray" onclick={() => (session.phase = 'setup2')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -487,23 +408,23 @@
 {/if}
 
 <!-- ============== GAME ============== -->
-{#if phase === 'game' && state && activePlayer}
+{#if session.phase === 'game' && game && activePlayer}
   <div class="game">
     <GameLayout
       title="KILLER"
       icon="{base}/assets/bille_8_killer.png"
-      canUndo={state.history.length > 0}
-      on:home={confirmGoHome}
+      canUndo={game.history.length > 0}
+      on:home={() => session.confirmLeave()}
       on:undo={onUndo}
       on:rules={() => (rulesOpen = true)}
     >
       <!-- Liste des joueurs -->
       <div
         class="killer-players"
-        class:two-col={state.players.length >= 5}
+        class:two-col={game.players.length >= 5}
         style="--tab-cols: {tabCols}"
       >
-        {#each state.players as player, i (i)}
+        {#each game.players as player, i (i)}
           <div
             class="killer-player-card"
             class:active={i === activeIdx && !player.eliminated}
@@ -526,7 +447,7 @@
             </div>
 
             <div class="kp-bottom">
-              {#if state.jokerMode === 'choice' && !player.eliminated}
+              {#if game.jokerMode === 'choice' && !player.eliminated}
                 <div class="kp-joker-badges">
                   {#each JOKER_TYPES as j (j.id)}
                     <span class="kp-joker-badge" class:used={player.jokers[j.id] === 0}>
@@ -534,7 +455,7 @@
                     </span>
                   {/each}
                 </div>
-              {:else if !player.eliminated && state.jokerMode === 'random'}
+              {:else if !player.eliminated && game.jokerMode === 'random'}
                 <div class="kp-joker-counter" class:maxed={player.jokersUsed >= KILLER_MAX_JOKERS}>
                   {$t('killer.jokerCounter', {
                     values: { used: player.jokersUsed, max: KILLER_MAX_JOKERS }
@@ -568,17 +489,17 @@
             {/if}
           </div>
           <div class="killer-actions">
-            <button class="btn-action btn-hit" on:click={() => onAction('hit')}>
+            <button class="btn-action btn-hit" onclick={() => onAction('hit')}>
               {$t('killer.actionHit')}
             </button>
-            <button class="btn-action btn-miss" on:click={() => onAction('miss')}>
+            <button class="btn-action btn-miss" onclick={() => onAction('miss')}>
               {$t('killer.actionMiss')}
             </button>
-            <button class="btn-action btn-black" on:click={() => onAction('black')}>
+            <button class="btn-action btn-black" onclick={() => onAction('black')}>
               <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-img" />
               {$t('killer.actionBlack')}
             </button>
-            <button class="btn-action btn-joker" on:click={openJokerMenu} disabled={!jokerEnabled}>
+            <button class="btn-action btn-joker" onclick={openJokerMenu} disabled={!jokerEnabled}>
               {$t('killer.actionJoker')}
               {#if isForcedTurn}
                 {$t('killer.jokerBlocked')}
@@ -595,18 +516,18 @@
 
 <!-- ============== OVERLAY JOKER ============== -->
 <Overlay open={jokerOpen} on:close={() => (jokerOpen = false)}>
-  {#if state && activePlayer}
+  {#if game && activePlayer}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('killer.useJoker')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:14px;">
       {activePlayer.name}
     </div>
-    {#if state.jokerMode === 'random'}
-      <button class="joker-choice-btn" on:click={onDrawRandom}>
+    {#if game.jokerMode === 'random'}
+      <button class="joker-choice-btn" onclick={onDrawRandom}>
         <span class="jc-icon">🎲</span>
         <div>
           <div>{$t('killer.drawRandom')}</div>
           <div class="jc-desc">
-            {$t('killer.poolLeft', { values: { count: state.pool.length } })}
+            {$t('killer.poolLeft', { values: { count: game.pool.length } })}
           </div>
         </div>
       </button>
@@ -615,7 +536,7 @@
         <button
           class="joker-choice-btn"
           disabled={activePlayer.jokers[j.id] === 0}
-          on:click={() => onUseJoker(j.id)}
+          onclick={() => onUseJoker(j.id)}
         >
           <span class="jc-icon">{j.icon}</span>
           <div>
@@ -630,14 +551,14 @@
 
 <!-- ============== OVERLAY CIBLE ============== -->
 <Overlay open={targetOpen} on:close={() => (targetOpen = false)}>
-  {#if state}
+  {#if game}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('killer.chooseTarget')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:14px;">
       {$t('killer.targetHint')}
     </div>
     <div class="target-list">
-      {#each targetCandidates(state) as p (p.index)}
-        <button class="target-btn" on:click={() => onSelectTarget(p.index)}>
+      {#each targetCandidates(game) as p (p.index)}
+        <button class="target-btn" onclick={() => onSelectTarget(p.index)}>
           <span>{EMOJIS[p.index % EMOJIS.length]}</span>
           <span class="target-name">{p.name}</span>
           <span class="target-hearts">
@@ -651,45 +572,14 @@
   {/if}
 </Overlay>
 
-<!-- ============== WIN ============== -->
-<WinOverlay
-  open={phase === 'win'}
+<!-- ============== FIN DE PARTIE / MATCH ============== -->
+<SessionOverlays
+  {session}
   trophy="🏆"
   name={winnerName}
   sub={$t('killer.winSub')}
-  canUndo={state?.history?.length > 0}
-  on:undo={onUndoFromWin}
-  on:replay={replay}
-  on:newGame={newGame}
+  canUndo={game?.history?.length > 0}
 />
-
-<!-- ============== OVERLAY RÉCAP MATCH ============== -->
-{#if showMatchRecap}
-  <MatchRecapOverlay
-    gameNumber={matchRecapGameNumber}
-    totalGames={$matchStore.totalGames}
-    winners={matchRecapWinners}
-    matchScores={$matchStore.matchScores}
-    isLastGame={matchRecapGameNumber === $matchStore.totalGames}
-    canUndo={state?.history?.length > 0}
-    onUndo={onMatchUndo}
-    onNext={onMatchNext}
-    onViewFinal={onMatchViewFinal}
-    onAbandon={onMatchAbandon}
-  />
-{/if}
-
-<!-- ============== OVERLAY RÉCAP FINAL MATCH ============== -->
-{#if showMatchSummary}
-  <MatchSummaryOverlay
-    matchScores={$matchStore.matchScores}
-    results={$matchStore.results}
-    totalGames={$matchStore.totalGames}
-    abandoned={matchAbandoned}
-    onPlayAgain={onMatchPlayAgain}
-    onNewGame={onMatchNewGame}
-  />
-{/if}
 
 <!-- ============== RULES ============== -->
 <RulesViewer gameId="killer" open={rulesOpen} on:close={() => (rulesOpen = false)} />

@@ -1,12 +1,12 @@
 <!--
   Page complète du Cutthroat.
 
-  Phases :
+  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
    - 'setup1'        → nb joueurs
    - 'setup2'        → noms (page unique, ordre du débutant à l'expert)
    - 'setup3'        → recap avec distribution des billes
    - 'game'          → liste joueurs avec billes cliquables + bouton Faute
-   - 'win'           → WinOverlay
+   - 'win'           → victoire (SessionOverlays, comme les récaps de match)
 
   Overlays modaux superposés à 'game' :
    - faultSelectOpen : choisir le fautif
@@ -18,20 +18,17 @@
   import { onMount } from 'svelte';
   import GameLayout from '$lib/components/GameLayout.svelte';
   import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import WinOverlay from '$lib/components/WinOverlay.svelte';
   import Overlay from '$lib/components/Overlay.svelte';
   import BallButton from '$lib/components/BallButton.svelte';
   import NumberSelector from '$lib/components/NumberSelector.svelte';
   import PlayerSetupList from '$lib/components/PlayerSetupList.svelte';
   import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import MatchRecapOverlay from '$lib/components/MatchRecapOverlay.svelte';
-  import MatchSummaryOverlay from '$lib/components/MatchSummaryOverlay.svelte';
+  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '$lib/session/gameSession.svelte.js';
+  import { nameSetup, profilesByName, resizeSetup } from '$lib/session/setup.js';
   import { showToast } from '$lib/stores/toast.js';
-  import { askConfirm } from '$lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
-  import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import {
     CT_MIN_PLAYERS,
     CT_MAX_PLAYERS,
@@ -64,94 +61,103 @@
     '🟫'
   ];
 
-  // ── Phase courante ────────────────────────────────────
-  let phase = 'setup1';
-  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
-
-  // ── Mode match ────────────────────────────────────────
-  let matchMode = false;
-  let matchTotalGames = 3;
-  let showMatchRecap = false;
-  let showMatchSummary = false;
-  let matchAbandoned = false;
-  let picks = [];
-  let picksMap = {};
-
-  onMount(() => {
-    if ($matchStore.isActive && $matchStore.gameId === 'cutthroat') {
-      const p = $matchStore.players;
-      count = p.length;
-      setupPlayers = p.map((name) => ({ name }));
-      matchMode = true;
-      matchTotalGames = $matchStore.totalGames;
-      picks = p.map((name) => ({ name, profileId: null }));
-      startGame();
+  // ── Session (phase, fin de partie, match) ──────────────
+  const session = createGameSession({
+    gameId: 'cutthroat',
+    initialPhase: 'setup1',
+    startNext: startGame,
+    onUndo: () => {
+      game = undo(game);
+      winnerName = null;
     }
   });
 
+  $effect(() => {
+    void session.phase;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
+  // ── Mode match ────────────────────────────────────────
+  let matchMode = $state(false);
+  let matchTotalGames = $state(3);
+  let picks = $state([]);
+  let picksMap = {};
+
+  // Match resté en cours (page rechargée) : on relance une partie
+  onMount(() => {
+    const pending = session.pendingMatch();
+    if (!pending) return;
+    const p = pending.players;
+    count = p.length;
+    setupPlayers = p.map((name) => ({ name }));
+    matchMode = true;
+    matchTotalGames = pending.totalGames;
+    picks = p.map((name) => ({ name, profileId: null }));
+    startGame();
+  });
+
   // ── Setup ─────────────────────────────────────────────
-  let count = CT_DEFAULT_PLAYERS;
-  let setupPlayers = [];
+  let count = $state(CT_DEFAULT_PLAYERS);
+  let setupPlayers = $state([]);
 
   // Distribution prévisionnelle pour le récap (étape 3)
-  $: previewDistribution = computeDistribution(count);
-  $: previewCorners = cornerBalls(previewDistribution);
+  const previewDistribution = $derived(computeDistribution(count));
+  const previewCorners = $derived(cornerBalls(previewDistribution));
 
   function gotoSetup2() {
-    setupPlayers = Array.from({ length: count }, (_, i) => ({
-      name: setupPlayers[i]?.name ?? ''
-    }));
-    picks = Array.from({ length: count }, (_, i) => ({
-      name: picks[i]?.name ?? setupPlayers[i]?.name ?? '',
-      profileId: picks[i]?.profileId ?? null
-    }));
-    phase = 'setup2';
+    ({ setupPlayers, picks } = resizeSetup(setupPlayers, picks, count));
+    session.phase = 'setup2';
   }
 
   function gotoSetup3() {
-    setupPlayers = setupPlayers.map((p, i) => ({
-      ...p,
-      name: picks[i]?.name?.trim() || get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
-    }));
-    phase = 'setup3';
+    setupPlayers = nameSetup(setupPlayers, picks, (i) =>
+      get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
+    );
+    session.phase = 'setup3';
+  }
+
+  function launch() {
+    session.beginMatch(
+      matchMode,
+      setupPlayers.map((p) => p.name),
+      matchTotalGames
+    );
+    startGame();
   }
 
   // ── État de partie ────────────────────────────────────
-  let state = null;
-  let winnerName = null;
+  let game = $state.raw(null);
+  let winnerName = $state(null);
 
   function startGame() {
-    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim() || p.name, p.profileId]));
-    state = createInitialState(setupPlayers);
+    picksMap = profilesByName(picks);
+    game = createInitialState(setupPlayers);
     winnerName = null;
-    phase = 'game';
-    showToast(get(t)('toast.starts', { values: { name: state.players[0].name } }));
+    session.phase = 'game';
+    showToast(get(t)('toast.starts', { values: { name: game.players[0].name } }));
   }
 
   // ── Empocher une bille ────────────────────────────────
   function onPocketBall(n) {
-    const { newState, outcome } = pocketBall(state, n);
-    state = newState;
+    const { newState, outcome } = pocketBall(game, n);
+    game = newState;
     if (outcome.kind === 'win') {
       winnerName = outcome.winner.name;
-      recordHistory({
-        gameId: 'cutthroat',
-        players: state.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
-        winners: [outcome.winner.name],
-        scores: {}
+      session.finish({
+        history: {
+          players: game.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+          winners: [outcome.winner.name],
+          scores: {}
+        },
+        // Classement du match : billes encore sur la table
+        match: {
+          winners: [outcome.winner.name],
+          allScores: game.players.map((p, i) => ({
+            name: p.name,
+            score: game.distribution.groups[i].filter((b) => game.balls[b] !== 'out').length
+          }))
+        }
       });
-      if ($matchStore.isActive) {
-        const allScores = state.players.map((p) => ({
-          name: p.name,
-          score: state.distribution.groups[state.players.indexOf(p)].filter(
-            (b) => state.balls[b] !== 'out'
-          ).length
-        }));
-        recordResult([outcome.winner.name], allScores);
-        showMatchRecap = true;
-      } else {
-        phase = 'win';
-      }
     } else if (outcome.kind === 'continue') {
       // Vérifier si on vient d'éliminer quelqu'un (toast d'info)
       // (sinon le bruit de toast à chaque bille est inutile)
@@ -160,13 +166,13 @@
   }
 
   // ── Faute ─────────────────────────────────────────────
-  let faultSelectOpen = false;
-  let faultPickOpen = false;
-  let faultResultOpen = false;
-  let faultPick = null;
-  let faultResult = null;
+  let faultSelectOpen = $state(false);
+  let faultPickOpen = $state(false);
+  let faultResultOpen = $state(false);
+  let faultPick = $state(null);
+  let faultResult = $state(null);
 
-  $: faultDisabled = state ? isFaultDisabled(state) : false;
+  const faultDisabled = $derived(game ? isFaultDisabled(game) : false);
 
   function openFaultMenu() {
     if (faultDisabled) return;
@@ -175,7 +181,7 @@
 
   function selectFaulter(faulterIdx) {
     faultSelectOpen = false;
-    const candidates = faultCandidates(state, faulterIdx);
+    const candidates = faultCandidates(game, faulterIdx);
 
     // Si aucun adversaire n'a le choix (0 ou 1 bille empochée chacun),
     // rien à faire choisir : on applique directement.
@@ -189,7 +195,7 @@
 
     faultPick = {
       faulterIdx,
-      faulterName: state.players[faulterIdx].name,
+      faulterName: game.players[faulterIdx].name,
       candidates,
       selections: Object.fromEntries(
         candidates.filter((c) => c.pocketed.length === 1).map((c) => [c.playerIdx, c.pocketed[0]])
@@ -205,9 +211,9 @@
     };
   }
 
-  $: faultPickComplete = faultPick
-    ? faultPick.candidates.every((c) => faultPick.selections[c.playerIdx] != null)
-    : false;
+  const faultPickComplete = $derived(
+    faultPick ? faultPick.candidates.every((c) => faultPick.selections[c.playerIdx] != null) : false
+  );
 
   function confirmFaultPick() {
     const selections = faultPick.candidates.map((c) => ({
@@ -226,11 +232,11 @@
   }
 
   function finalizeFault(faulterIdx, selections) {
-    const { newState, returns } = applyFault(state, selections);
-    state = newState;
+    const { newState, returns } = applyFault(game, selections);
+    game = newState;
     faultResult = {
       faulterIdx,
-      faulterName: state.players[faulterIdx].name,
+      faulterName: game.players[faulterIdx].name,
       returns
     };
     faultResultOpen = true;
@@ -243,96 +249,22 @@
 
   // ── Annuler ───────────────────────────────────────────
   function onUndo() {
-    state = undo(state);
+    game = undo(game);
     showToast(get(t)('toast.actionCancelled'));
   }
 
-  function onUndoFromWin() {
-    cancelLastHistory();
-    state = undo(state);
-    winnerName = null;
-    phase = 'game';
-    showToast(get(t)('toast.finalShotCancelled'));
-  }
-
-  // ── Rejouer / Nouveau jeu / Accueil ───────────────────
-  function replay() {
-    startGame();
-  }
-  function newGame() {
-    goto(base || '/');
-  }
-  async function confirmGoHome() {
-    const _t = get(t);
-    const ok = await askConfirm(_t('confirm.leaveGame'), {
-      confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel: _t('confirm.continueLabel'),
-      iconImage: `${base}/assets/home.png`
-    });
-    if (ok) {
-      if (matchMode) endMatch();
-      goto(base || '/');
-    }
-  }
-
   // ── Overlay règles ────────────────────────────────────
-  let rulesOpen = false;
-
-  // ── Handlers match recap ──────────────────────────────
-  function onMatchNext() {
-    showMatchRecap = false;
-    winnerName = null;
-    startGame();
-  }
-  function onMatchViewFinal() {
-    showMatchRecap = false;
-    showMatchSummary = true;
-  }
-  function onMatchUndo() {
-    cancelLastHistory();
-    undoResult();
-    state = undo(state);
-    winnerName = null;
-    showMatchRecap = false;
-    showToast(get(t)('toast.winCancelled'));
-  }
-  async function onMatchAbandon() {
-    const _t = get(t);
-    const ok = await askConfirm(_t('confirm.leaveMatch'), {
-      confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel: _t('confirm.continueLabel')
-    });
-    if (!ok) return;
-    showMatchRecap = false;
-    matchAbandoned = true;
-    showMatchSummary = true;
-  }
-  function onMatchPlayAgain() {
-    const savedPlayers = $matchStore.players;
-    const savedTotal = $matchStore.totalGames;
-    endMatch();
-    startMatch('cutthroat', savedPlayers, savedTotal);
-    matchAbandoned = false;
-    showMatchSummary = false;
-    winnerName = null;
-    startGame();
-  }
-  function onMatchNewGame() {
-    endMatch();
-    matchAbandoned = false;
-    showMatchSummary = false;
-    goto(base || '/');
-  }
+  let rulesOpen = $state(false);
 
   // ── Layout adaptatif ──────────────────────────────────
-  let innerWidth = 480;
+  let innerWidth = $state(480);
   onMount(() => {
     innerWidth = window.innerWidth;
   });
 
-  $: perPlayer = state?.distribution?.perPlayer ?? 0;
-  $: tabCols = state ? (state.players.length >= 5 ? 3 : 2) : 2;
-  $: ballSize =
+  const perPlayer = $derived(game?.distribution?.perPlayer ?? 0);
+  const tabCols = $derived(game ? (game.players.length >= 5 ? 3 : 2) : 2);
+  const ballSize = $derived(
     innerWidth >= 700
       ? perPlayer >= 5
         ? 54
@@ -347,13 +279,12 @@
           ? 36
           : perPlayer === 2
             ? 32
-            : 28;
-  $: matchRecapGameNumber = $matchStore.currentGame - 1;
-  $: matchRecapWinners = $matchStore.results?.[$matchStore.results.length - 1]?.winners ?? [];
+            : 28
+  );
 </script>
 
 <!-- ============== SETUP 1 : nb joueurs ============== -->
-{#if phase === 'setup1'}
+{#if session.phase === 'setup1'}
   <div class="setup">
     <h1>
       <img src="{base}/assets/bille_1_target.png" alt="" class="icon-title" />
@@ -371,8 +302,8 @@
         label={$t('setup.playerCount')}
       />
 
-      <button class="btn-main btn-gold" on:click={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+      <button class="btn-main btn-gold" onclick={gotoSetup2}>{$t('setup.next')}</button>
+      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -380,7 +311,7 @@
 {/if}
 
 <!-- ============== SETUP 2 : noms ============== -->
-{#if phase === 'setup2'}
+{#if session.phase === 'setup2'}
   <div class="setup">
     <h1>
       <img src="{base}/assets/bille_1_target.png" alt="" class="icon-title" />
@@ -397,8 +328,8 @@
 
       <PlayerSetupList bind:picks count={setupPlayers.length} />
 
-      <button class="btn-main btn-gold" on:click={gotoSetup3}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => (phase = 'setup1')}>
+      <button class="btn-main btn-gold" onclick={gotoSetup3}>{$t('setup.next')}</button>
+      <button class="btn-main btn-gray" onclick={() => (session.phase = 'setup1')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -406,7 +337,7 @@
 {/if}
 
 <!-- ============== SETUP 3 : recap distribution ============== -->
-{#if phase === 'setup3'}
+{#if session.phase === 'setup3'}
   <div class="setup">
     <h1>
       <img src="{base}/assets/bille_1_target.png" alt="" class="icon-title" />
@@ -452,21 +383,10 @@
 
       <MatchSetup bind:matchMode bind:totalGames={matchTotalGames} />
 
-      <button
-        class="btn-main btn-gold"
-        on:click={() => {
-          if (matchMode)
-            startMatch(
-              'cutthroat',
-              setupPlayers.map((p) => p.name),
-              matchTotalGames
-            );
-          startGame();
-        }}
-      >
+      <button class="btn-main btn-gold" onclick={launch}>
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => (phase = 'setup2')}>
+      <button class="btn-main btn-gray" onclick={() => (session.phase = 'setup2')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -474,13 +394,13 @@
 {/if}
 
 <!-- ============== GAME ============== -->
-{#if phase === 'game' && state}
+{#if session.phase === 'game' && game}
   <div class="game">
     <GameLayout
       title="CUTTHROAT"
       icon="{base}/assets/bille_1_target.png"
-      canUndo={state.history.length > 0}
-      on:home={confirmGoHome}
+      canUndo={game.history.length > 0}
+      on:home={() => session.confirmLeave()}
       on:undo={onUndo}
       on:rules={() => (rulesOpen = true)}
     >
@@ -491,7 +411,7 @@
         class:two-col={perPlayer <= 2}
         style="--tab-cols: {tabCols}"
       >
-        {#each state.players as player, i (i)}
+        {#each game.players as player, i (i)}
           <div class="ct-player-card" class:eliminated={player.eliminated}>
             <div class="ct-player-name">
               <span class="ct-player-emoji">{EMOJIS[i % EMOJIS.length]}</span>
@@ -501,13 +421,13 @@
               {/if}
             </div>
             <div class="ct-balls-row">
-              {#each state.distribution.groups[i] as b}
-                {#if state.balls[b] !== undefined}
+              {#each game.distribution.groups[i] as b}
+                {#if game.balls[b] !== undefined}
                   <BallButton
                     src={`${base}/assets/bille_${b}.png`}
                     alt={$t('common.ballN', { values: { n: b } })}
                     size={ballSize}
-                    pocketed={state.balls[b] === 'out'}
+                    pocketed={game.balls[b] === 'out'}
                     on:click={() => onPocketBall(b)}
                   />
                 {/if}
@@ -523,7 +443,7 @@
             class="btn-fault"
             disabled={faultDisabled}
             title={faultDisabled ? $t('cutthroat.faultDisabledHint') : ''}
-            on:click={openFaultMenu}
+            onclick={openFaultMenu}
           >
             {$t('cutthroat.faultBtn')}
           </button>
@@ -539,12 +459,12 @@
 <!-- ============== OVERLAYS ============== -->
 <!-- Sélection du fautif -->
 <Overlay open={faultSelectOpen} on:close={() => (faultSelectOpen = false)}>
-  {#if state}
+  {#if game}
     <h2 style="text-align:center;margin-bottom:14px;">{$t('cutthroat.faultWho')}</h2>
     <div class="ct-fault-list">
-      {#each state.players as player, i (i)}
+      {#each game.players as player, i (i)}
         {#if !player.eliminated}
-          <button class="ct-fault-btn" on:click={() => selectFaulter(i)}>
+          <button class="ct-fault-btn" onclick={() => selectFaulter(i)}>
             {EMOJIS[i % EMOJIS.length]}
             {player.name}
           </button>
@@ -568,7 +488,7 @@
         <div class="recap-row ct-fault-pick-row">
           <span class="recap-name">
             <span class="recap-emoji">{EMOJIS[c.playerIdx % EMOJIS.length]}</span>
-            {state.players[c.playerIdx].name}
+            {game.players[c.playerIdx].name}
           </span>
           <div class="ct-balls-row">
             {#each c.pocketed as b (b)}
@@ -584,7 +504,7 @@
         </div>
       {/each}
     </div>
-    <button class="btn-main btn-gold" disabled={!faultPickComplete} on:click={confirmFaultPick}>
+    <button class="btn-main btn-gold" disabled={!faultPickComplete} onclick={confirmFaultPick}>
       {$t('cutthroat.faultConfirm')}
     </button>
   {/if}
@@ -604,7 +524,7 @@
         {#each faultResult.returns as r (r.ball)}
           <div class="recap-row">
             <span class="recap-emoji">{EMOJIS[r.playerIdx % EMOJIS.length]}</span>
-            <span class="recap-name">{state.players[r.playerIdx].name}</span>
+            <span class="recap-name">{game.players[r.playerIdx].name}</span>
             <span style="font-size:13px;color:rgba(255,255,255,0.5);">
               {$t('cutthroat.faultPutsBack')}
             </span>
@@ -617,49 +537,18 @@
         {$t('cutthroat.faultNone')}
       </div>
     {/if}
-    <button class="btn-main btn-gold" on:click={closeFaultResult}>OK</button>
+    <button class="btn-main btn-gold" onclick={closeFaultResult}>OK</button>
   {/if}
 </Overlay>
 
-<!-- ============== WIN ============== -->
-<WinOverlay
-  open={phase === 'win'}
+<!-- ============== FIN DE PARTIE / MATCH ============== -->
+<SessionOverlays
+  {session}
   trophy="🏆"
   name={winnerName}
   sub={$t('cutthroat.winSub')}
-  canUndo={state?.history?.length > 0}
-  on:undo={onUndoFromWin}
-  on:replay={replay}
-  on:newGame={newGame}
+  canUndo={game?.history?.length > 0}
 />
-
-<!-- ============== OVERLAY RÉCAP MATCH ============== -->
-{#if showMatchRecap}
-  <MatchRecapOverlay
-    gameNumber={matchRecapGameNumber}
-    totalGames={$matchStore.totalGames}
-    winners={matchRecapWinners}
-    matchScores={$matchStore.matchScores}
-    isLastGame={matchRecapGameNumber === $matchStore.totalGames}
-    canUndo={state?.history?.length > 0}
-    onUndo={onMatchUndo}
-    onNext={onMatchNext}
-    onViewFinal={onMatchViewFinal}
-    onAbandon={onMatchAbandon}
-  />
-{/if}
-
-<!-- ============== OVERLAY RÉCAP FINAL MATCH ============== -->
-{#if showMatchSummary}
-  <MatchSummaryOverlay
-    matchScores={$matchStore.matchScores}
-    results={$matchStore.results}
-    totalGames={$matchStore.totalGames}
-    abandoned={matchAbandoned}
-    onPlayAgain={onMatchPlayAgain}
-    onNewGame={onMatchNewGame}
-  />
-{/if}
 
 <!-- ============== RULES ============== -->
 <RulesViewer gameId="cutthroat" open={rulesOpen} on:close={() => (rulesOpen = false)} />

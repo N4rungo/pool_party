@@ -1,7 +1,7 @@
 <!--
   Page complète du 5-Ball.
 
-  Phases gérées par la variable `phase` :
+  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
    - 'setup1'   → nb joueurs + score commun
    - 'setup2'   → saisie des noms (page unique)
    - 'setup3'   → recap avec score modifiable par joueur
@@ -12,8 +12,7 @@
    - NumberSelector  : nb joueurs + score commun + score individuel
    - PlayerSetupList: saisie des noms
    - RecapList       : recap avec slot NumberSelector
-   - askConfirm      : retour accueil
-   - WinOverlay      : fin de partie
+   - SessionOverlays : fin de partie et match
    - BallButton      : billes du plateau
    - Toast           : feedbacks
    - GameHeader      : header du jeu
@@ -22,23 +21,19 @@
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
   import { onMount } from 'svelte';
-  import { shuffle } from '$lib/utils.js';
+  import { t } from 'svelte-i18n';
+  import { get } from 'svelte/store';
   import GameLayout from '$lib/components/GameLayout.svelte';
   import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import WinOverlay from '$lib/components/WinOverlay.svelte';
   import BallButton from '$lib/components/BallButton.svelte';
   import NumberSelector from '$lib/components/NumberSelector.svelte';
   import PlayerSetupList from '$lib/components/PlayerSetupList.svelte';
   import RecapList from '$lib/components/RecapList.svelte';
   import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import MatchRecapOverlay from '$lib/components/MatchRecapOverlay.svelte';
-  import MatchSummaryOverlay from '$lib/components/MatchSummaryOverlay.svelte';
+  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '$lib/session/gameSession.svelte.js';
+  import { nameSetup, playOrder, profilesByName, resizeSetup } from '$lib/session/setup.js';
   import { showToast } from '$lib/stores/toast.js';
-  import { askConfirm } from '$lib/stores/confirm.js';
-  import { t } from 'svelte-i18n';
-  import { get } from 'svelte/store';
-  import { matchStore, startMatch, recordResult, endMatch, undoResult } from '$lib/stores/match.js';
-  import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
   import {
     FIVE_BALL_MIN_PLAYERS,
     FIVE_BALL_MAX_PLAYERS,
@@ -58,121 +53,114 @@
     findHintBalls
   } from '$lib/games/fiveball.js';
 
-  // ── Phase courante ────────────────────────────────────
-  let phase = 'setup1';
-  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
-
-  // ── Mode match ────────────────────────────────────────
-  let matchMode = false;
-  let matchTotalGames = 3;
-  let showMatchRecap = false;
-  let showMatchSummary = false;
-  let matchAbandoned = false;
-  let picks = [];
-  let picksMap = {};
-
-  onMount(() => {
-    if ($matchStore.isActive && $matchStore.gameId === 'fiveball') {
-      const p = $matchStore.players;
-      count = p.length;
-      setupPlayers = p.map((name) => ({ name, target: FIVE_BALL_DEFAULT_TARGET }));
-      matchMode = true;
-      matchTotalGames = $matchStore.totalGames;
-      picks = p.map((name) => ({ name, profileId: null }));
-      startGame();
+  // ── Session (phase, fin de partie, match) ──────────────
+  const session = createGameSession({
+    gameId: 'fiveball',
+    initialPhase: 'setup1',
+    startNext: startGame,
+    onUndo: () => {
+      game = undo(game);
+      winnerName = null;
     }
   });
 
+  $effect(() => {
+    void session.phase;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
   // ── Setup ─────────────────────────────────────────────
-  let count = FIVE_BALL_DEFAULT_PLAYERS;
-  let defaultTarget = FIVE_BALL_DEFAULT_TARGET;
-  let randomizeOrder = true;
-  let breakOrder = 'alternate';
-  let setupPlayers = [];
+  let matchMode = $state(false);
+  let matchTotalGames = $state(3);
+  let picks = $state([]);
+  let picksMap = {};
+
+  let count = $state(FIVE_BALL_DEFAULT_PLAYERS);
+  let defaultTarget = $state(FIVE_BALL_DEFAULT_TARGET);
+  let randomizeOrder = $state(true);
+  let breakOrder = $state('alternate');
+  let setupPlayers = $state([]);
+
+  // Match resté en cours (page rechargée) : on relance une partie
+  onMount(() => {
+    const pending = session.pendingMatch();
+    if (!pending) return;
+    count = pending.players.length;
+    setupPlayers = pending.players.map((name) => ({ name, target: FIVE_BALL_DEFAULT_TARGET }));
+    matchMode = true;
+    matchTotalGames = pending.totalGames;
+    picks = pending.players.map((name) => ({ name, profileId: null }));
+    startGame();
+  });
 
   function gotoSetup2() {
-    // Crée le tableau de joueurs avec les valeurs par défaut.
-    // On préserve les noms si on revient en arrière.
-    setupPlayers = Array.from({ length: count }, (_, i) => ({
-      name: setupPlayers[i]?.name ?? '',
-      target: setupPlayers[i]?.target ?? defaultTarget
-    }));
-    picks = Array.from({ length: count }, (_, i) => ({
-      name: picks[i]?.name ?? setupPlayers[i]?.name ?? '',
-      profileId: picks[i]?.profileId ?? null
-    }));
-    phase = 'setup2';
+    // On garde ce qui a été saisi si on revient en arrière
+    ({ setupPlayers, picks } = resizeSetup(setupPlayers, picks, count, { target: defaultTarget }));
+    session.phase = 'setup2';
   }
 
   function gotoSetup3() {
-    // Defaults pour les noms vides
-    setupPlayers = setupPlayers.map((p, i) => ({
-      ...p,
-      name: picks[i]?.name?.trim() || get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
-    }));
-    phase = 'setup3';
+    // Nom par défaut pour les noms vides
+    setupPlayers = nameSetup(setupPlayers, picks, (i) =>
+      get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
+    );
+    session.phase = 'setup3';
   }
 
-  // Mise à jour explicite du target d'un joueur dans le récap.
-  // On réassigne le tableau pour forcer la réactivité Svelte (mutation
-  // d'une propriété profonde n'est pas détectée automatiquement).
   function updatePlayerTarget(i, newTarget) {
-    setupPlayers = setupPlayers.map((p, idx) => (idx === i ? { ...p, target: newTarget } : p));
+    setupPlayers[i] = { ...setupPlayers[i], target: newTarget };
   }
 
-  // ── État de partie ────────────────────────────────────
-  let state = null;
-  let winnerName = null;
-
-  function resolveBreakOrder() {
-    if (!$matchStore.isActive || $matchStore.results.length === 0) {
-      return randomizeOrder ? shuffle([...setupPlayers]) : [...setupPlayers];
-    }
-    if (breakOrder === 'winner') {
-      const lastName = $matchStore.results[$matchStore.results.length - 1]?.winners[0];
-      const idx = setupPlayers.findIndex((p) => p.name === lastName);
-      return idx > 0
-        ? [...setupPlayers.slice(idx), ...setupPlayers.slice(0, idx)]
-        : [...setupPlayers];
-    }
-    const offset = ($matchStore.currentGame - 1) % setupPlayers.length;
-    return [...setupPlayers.slice(offset), ...setupPlayers.slice(0, offset)];
+  function launch() {
+    session.beginMatch(
+      matchMode,
+      setupPlayers.map((p) => p.name),
+      matchTotalGames
+    );
+    startGame();
   }
+
+  // ── Partie ────────────────────────────────────────────
+  let game = $state.raw(null);
+  let winnerName = $state(null);
+  let rulesOpen = $state(false);
 
   function startGame() {
-    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim() || p.name, p.profileId]));
-    const players = resolveBreakOrder();
-    state = createInitialState(players);
+    picksMap = profilesByName(picks);
+    const order = playOrder($state.snapshot(setupPlayers), {
+      match: session.match,
+      randomize: randomizeOrder,
+      breakOrder
+    });
+    game = createInitialState(order);
     winnerName = null;
-    phase = 'game';
-    showToast(get(t)('fiveball.toast.start', { values: { name: state.players[0].name } }));
+    session.phase = 'game';
+    showToast(get(t)('fiveball.toast.start', { values: { name: game.players[0].name } }));
   }
 
   // ── Sélection / validation ────────────────────────────
   function onToggleBall(id) {
-    state = toggleBall(state, id);
+    game = toggleBall(game, id);
   }
 
   function onValidateTurn() {
-    const { newState, outcome } = validateTurn(state);
-    state = newState;
+    const { newState, outcome } = validateTurn(game);
+    game = newState;
 
     if (outcome.kind === 'win') {
       winnerName = outcome.winner.name;
-      recordHistory({
-        gameId: 'fiveball',
-        players: state.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
-        winners: [outcome.winner.name],
-        scores: Object.fromEntries(state.players.map((p) => [p.name, p.score]))
+      session.finish({
+        history: {
+          players: game.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+          winners: [outcome.winner.name],
+          scores: Object.fromEntries(game.players.map((p) => [p.name, p.score]))
+        },
+        // Le score le plus bas gagne (le vainqueur est arrivé à 0) : négatif pour le classement
+        match: {
+          winners: [outcome.winner.name],
+          allScores: game.players.map((p) => ({ name: p.name, score: -p.score }))
+        }
       });
-      if ($matchStore.isActive) {
-        // Lower score = better in fiveball (winner reached 0). Use negative for ranking.
-        const allScores = state.players.map((p) => ({ name: p.name, score: -p.score }));
-        recordResult([outcome.winner.name], allScores);
-        showMatchRecap = true;
-      } else {
-        phase = 'win';
-      }
     } else if (outcome.kind === 'scored') {
       showToast(get(t)('fiveball.toast.scored', { values: { delta: outcome.delta } }));
     } else if (outcome.kind === 'fault') {
@@ -186,109 +174,29 @@
     }
   }
 
-  // ── Annuler (en jeu) ──────────────────────────────────
   function onUndo() {
-    state = undo(state);
+    game = undo(game);
     showToast(get(t)('toast.actionCancelled'));
   }
 
-  // ── Annuler depuis l'overlay de victoire ──────────────
-  function onUndoFromWin() {
-    cancelLastHistory();
-    state = undo(state);
-    winnerName = null;
-    phase = 'game';
-    showToast(get(t)('toast.finalShotCancelled'));
-  }
-
-  // ── Rejouer / Nouveau jeu / Accueil ───────────────────
-  function replay() {
-    startGame();
-  }
-  function newGame() {
-    goto(base || '/');
-  }
-  async function confirmGoHome() {
-    const _t = get(t);
-    const ok = await askConfirm(_t('confirm.leaveGame'), {
-      confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel: _t('confirm.continueLabel'),
-      iconImage: `${base}/assets/home.png`
-    });
-    if (ok) {
-      if (matchMode) endMatch();
-      goto(base || '/');
-    }
-  }
-
-  // ── Overlay règles ────────────────────────────────────
-  let rulesOpen = false;
-
   // ── Taille des billes selon la largeur du viewport ───
-  let innerWidth = 480;
+  let innerWidth = $state(480);
   onMount(() => {
     innerWidth = window.innerWidth;
   });
-  $: boardBallSize = innerWidth >= 700 ? 82 : 62;
-  $: tabCols = state ? (state.players.length >= 5 ? 3 : 2) : 2;
-  // ── Handlers match recap ──────────────────────────────
-  function onMatchNext() {
-    showMatchRecap = false;
-    winnerName = null;
-    startGame();
-  }
-  function onMatchViewFinal() {
-    showMatchRecap = false;
-    showMatchSummary = true;
-  }
-  function onMatchUndo() {
-    cancelLastHistory();
-    undoResult();
-    state = undo(state);
-    winnerName = null;
-    showMatchRecap = false;
-    showToast(get(t)('toast.winCancelled'));
-  }
-  async function onMatchAbandon() {
-    const _t = get(t);
-    const ok = await askConfirm(_t('confirm.leaveMatch'), {
-      confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel: _t('confirm.continueLabel')
-    });
-    if (!ok) return;
-    showMatchRecap = false;
-    matchAbandoned = true;
-    showMatchSummary = true;
-  }
-  function onMatchPlayAgain() {
-    const savedPlayers = $matchStore.players;
-    const savedTotal = $matchStore.totalGames;
-    endMatch();
-    startMatch('fiveball', savedPlayers, savedTotal);
-    matchAbandoned = false;
-    showMatchSummary = false;
-    winnerName = null;
-    startGame();
-  }
-  function onMatchNewGame() {
-    endMatch();
-    matchAbandoned = false;
-    showMatchSummary = false;
-    goto(base || '/');
-  }
+  const boardBallSize = $derived(innerWidth >= 700 ? 82 : 62);
+  const tabCols = $derived(game ? (game.players.length >= 5 ? 3 : 2) : 2);
 
-  // ── Helpers réactifs ──────────────────────────────────
-  $: hintBalls = state ? findHintBalls(state) : null;
-  $: cue = state ? activeCueBall(state) : null;
-  $: cueLabel = cue ? $t('fiveball.balls.' + cue) : '';
-  $: total = state ? selectedTotal(state) : 0;
-  $: activePlayer = state ? state.players[state.currentIndex] : null;
-  $: remaining = activePlayer ? activePlayer.score - total : 0;
-  $: previewKind = computePreviewKind(state, total, remaining);
-  $: matchRecapGameNumber = $matchStore.currentGame - 1;
-  $: matchRecapWinners = $matchStore.results?.[$matchStore.results.length - 1]?.winners ?? [];
+  // ── Aperçu du tour en cours ───────────────────────────
+  const hintBalls = $derived(game ? findHintBalls(game) : null);
+  const cue = $derived(game ? activeCueBall(game) : null);
+  const cueLabel = $derived(cue ? $t('fiveball.balls.' + cue) : '');
+  const total = $derived(game ? selectedTotal(game) : 0);
+  const activePlayer = $derived(game ? game.players[game.currentIndex] : null);
+  const remaining = $derived(activePlayer ? activePlayer.score - total : 0);
+  const previewKind = $derived(computePreviewKind(game, total, remaining));
 
-  function computePreviewKind(s, t, rem) {
+  function computePreviewKind(s, sum, rem) {
     if (!s) return 'muted';
     const c = s.selected.length;
     if (c === 0) return 'muted-zero';
@@ -301,7 +209,7 @@
 </script>
 
 <!-- ============== SETUP 1 : nb joueurs + score commun ============== -->
-{#if phase === 'setup1'}
+{#if session.phase === 'setup1'}
   <div class="setup">
     <h1>
       <img src="{base}/assets/5-ball.png" alt="" class="icon-title" />
@@ -329,8 +237,8 @@
       />
       <div class="setup-tip">{$t('fiveball.goalTip')}</div>
 
-      <button class="btn-main btn-gold" on:click={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+      <button class="btn-main btn-gold" onclick={gotoSetup2}>{$t('setup.next')}</button>
+      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -338,7 +246,7 @@
 {/if}
 
 <!-- ============== SETUP 2 : noms ============== -->
-{#if phase === 'setup2'}
+{#if session.phase === 'setup2'}
   <div class="setup">
     <h1>
       <img src="{base}/assets/5-ball.png" alt="" class="icon-title" />
@@ -351,8 +259,8 @@
     <div class="popup-box setup-box">
       <PlayerSetupList bind:picks count={setupPlayers.length} />
 
-      <button class="btn-main btn-gold" on:click={gotoSetup3}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" on:click={() => (phase = 'setup1')}>
+      <button class="btn-main btn-gold" onclick={gotoSetup3}>{$t('setup.next')}</button>
+      <button class="btn-main btn-gray" onclick={() => (session.phase = 'setup1')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -360,7 +268,7 @@
 {/if}
 
 <!-- ============== SETUP 3 : recap avec score individuel ============== -->
-{#if phase === 'setup3'}
+{#if session.phase === 'setup3'}
   <div class="setup">
     <h1>
       <img src="{base}/assets/5-ball.png" alt="" class="icon-title" />
@@ -391,21 +299,10 @@
         bind:breakOrder
       />
 
-      <button
-        class="btn-main btn-gold"
-        on:click={() => {
-          if (matchMode)
-            startMatch(
-              'fiveball',
-              setupPlayers.map((p) => p.name),
-              matchTotalGames
-            );
-          startGame();
-        }}
-      >
+      <button class="btn-main btn-gold" onclick={launch}>
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" on:click={() => (phase = 'setup2')}>
+      <button class="btn-main btn-gray" onclick={() => (session.phase = 'setup2')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -413,21 +310,21 @@
 {/if}
 
 <!-- ============== GAME ============== -->
-{#if phase === 'game' && state && activePlayer}
+{#if session.phase === 'game' && game && activePlayer}
   <div class="game">
     <GameLayout
       title="5-BALL"
       icon="{base}/assets/5-ball.png"
-      canUndo={state.history.length > 0}
-      on:home={confirmGoHome}
+      canUndo={game.history.length > 0}
+      on:home={() => session.confirmLeave()}
       on:undo={onUndo}
       on:rules={() => (rulesOpen = true)}
     >
       <!-- Scoreboard -->
-      {#if state.players.length === 2}
+      {#if game.players.length === 2}
         <div class="fb-scores-2p">
-          {#each state.players as player, i (i)}
-            <div class="fb-card-2p" class:fb-card-active={i === state.currentIndex}>
+          {#each game.players as player, i (i)}
+            <div class="fb-card-2p" class:fb-card-active={i === game.currentIndex}>
               <div class="fb-card-emoji">{['🟡', '🔵', '🔴', '⚪', '🟠', '🟣'][i % 6]}</div>
               <div class="fb-card-name">{player.name}</div>
               <div class="fb-card-score">
@@ -447,8 +344,8 @@
         </div>
       {:else}
         <div class="fb-scoreboard" style="--tab-cols: {tabCols}">
-          {#each state.players as player, i (i)}
-            <div class="fb-player-row" class:active={i === state.currentIndex}>
+          {#each game.players as player, i (i)}
+            <div class="fb-player-row" class:active={i === game.currentIndex}>
               <span class="fb-player-emoji">
                 {['🟡', '🔵', '🔴', '⚪', '🟠', '🟣'][i % 6]}
               </span>
@@ -470,7 +367,7 @@
               — {$t('fiveball.cueBall', { values: { ball: cueLabel } })}
             </span>
           </div>
-          {#if state.isFirstTurn}
+          {#if game.isFirstTurn}
             <div class="fb-banner-engagement">
               {$t('fiveball.engagement')}
             </div>
@@ -488,7 +385,7 @@
                 alt={`${$t('fiveball.balls.' + ballId)} (${ball.value})`}
                 size={boardBallSize}
                 disabled={isCue}
-                selected={state.selected.includes(ballId)}
+                selected={game.selected.includes(ballId)}
                 hint={!!hintBalls?.has(ballId)}
                 on:click={() => onToggleBall(ballId)}
               />
@@ -516,7 +413,7 @@
           {/if}
         </div>
 
-        <button class="btn-main btn-gold" on:click={onValidateTurn}>
+        <button class="btn-main btn-gold" onclick={onValidateTurn}>
           {$t('fiveball.validate')}
         </button>
       </svelte:fragment>
@@ -524,45 +421,14 @@
   </div>
 {/if}
 
-<!-- ============== WIN ============== -->
-<WinOverlay
-  open={phase === 'win'}
+<!-- ============== FIN DE PARTIE / MATCH ============== -->
+<SessionOverlays
+  {session}
   trophy="🏆"
   name={winnerName}
   sub={$t('fiveball.winSub')}
-  canUndo={state?.history?.length > 0}
-  on:undo={onUndoFromWin}
-  on:replay={replay}
-  on:newGame={newGame}
+  canUndo={game?.history?.length > 0}
 />
-
-<!-- ============== OVERLAY RÉCAP MATCH ============== -->
-{#if showMatchRecap}
-  <MatchRecapOverlay
-    gameNumber={matchRecapGameNumber}
-    totalGames={$matchStore.totalGames}
-    winners={matchRecapWinners}
-    matchScores={$matchStore.matchScores}
-    isLastGame={matchRecapGameNumber === $matchStore.totalGames}
-    canUndo={state?.history?.length > 0}
-    onUndo={onMatchUndo}
-    onNext={onMatchNext}
-    onViewFinal={onMatchViewFinal}
-    onAbandon={onMatchAbandon}
-  />
-{/if}
-
-<!-- ============== OVERLAY RÉCAP FINAL MATCH ============== -->
-{#if showMatchSummary}
-  <MatchSummaryOverlay
-    matchScores={$matchStore.matchScores}
-    results={$matchStore.results}
-    totalGames={$matchStore.totalGames}
-    abandoned={matchAbandoned}
-    onPlayAgain={onMatchPlayAgain}
-    onNewGame={onMatchNewGame}
-  />
-{/if}
 
 <!-- ============== RULES ============== -->
 <RulesViewer gameId="fiveball" open={rulesOpen} on:close={() => (rulesOpen = false)} />

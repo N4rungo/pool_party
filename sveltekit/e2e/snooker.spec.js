@@ -76,6 +76,9 @@ test.describe('snooker', () => {
     await pot(page, 'Jaune', 'Verte', 'Marron', 'Bleue', 'Rose', 'Noire');
     const win = page.getByRole('dialog');
     await expect(win).toContainText('Joueur 2');
+    // classement final : trophée pour le vainqueur, pastille de couleur pour les autres
+    await expect(win.locator('.snk-ranking-row').first()).toContainText('🏆');
+    await expect(win.locator('.snk-ranking-row').nth(1)).toContainText('🟡');
     const [e] = await history(page);
     expect(e).toMatchObject({
       gameId: 'snooker',
