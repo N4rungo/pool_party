@@ -1,6 +1,7 @@
-// Squelette commun d'une partie pour les jeux à score (Chicago, 14-1, carambole) :
-// rejouer, retour à l'accueil, mode match (récap, annulation, partie suivante,
-// abandon). Écrit avant leur passage au contrôleur de partie, pour le protéger.
+// Squelette commun d'une partie pour les jeux à score (Chicago, 14-1, carambole,
+// Killer, Cut Throat, Casin, 5 Ball, Snooker) : rejouer, retour à l'accueil,
+// mode match (récap, annulation, partie suivante, abandon), rechargement.
+// Écrit avant leur passage au contrôleur de partie, pour le protéger.
 import {
   test,
   expect,
@@ -9,8 +10,80 @@ import {
   btn,
   switchAfter,
   addGuests,
-  setNumber
+  setNumber,
+  undoBtn
 } from './fixtures.js';
+
+/** Répète `step` jusqu'à l'ouverture d'une fenêtre (victoire ou récap). */
+async function untilDialog(page, step, max = 60) {
+  const dialog = page.getByRole('dialog');
+  for (let i = 0; i < max && !(await dialog.isVisible()); i++) await step();
+  await expect(dialog).toBeVisible();
+}
+
+/** Setup en 3 écrans (réglage, joueurs, options) : Alice et Bob, ordre saisi. */
+async function setup3(page, { match, configure = async () => {}, ordered = true }) {
+  await configure(page);
+  await btn(page, 'Suivant →').click();
+  await addGuests(page, ['Alice', 'Bob']);
+  await btn(page, 'Suivant →').click();
+  if (ordered) await switchAfter(page, 'Ordre aléatoire').click();
+  if (match) await switchAfter(page, 'Mode match').click();
+  await btn(page, match ? '🏆 Lancer le match !' : '🎱 Lancer la partie !').click();
+  return 'Alice';
+}
+
+const CASIN_ACTIONS = [
+  '🎯 Direct',
+  '🔓 Libre',
+  '🔴 Rouge',
+  '1️⃣ 1 bande',
+  '2️⃣ 2 bandes',
+  '3️⃣ 3 bandes',
+  '↩️ Bande avant',
+  '✋ Main gauche',
+  '🌀 Casin'
+];
+/** Casin : le joueur actif joue la première action encore possible (pas deux fois de suite la même). */
+async function casinAction(page) {
+  for (const a of CASIN_ACTIONS) {
+    const b = btn(page, a);
+    if (await b.isEnabled()) return b.click();
+  }
+  // seule reste l'action qu'on vient de jouer : coup libre pour la débloquer
+  await btn(page, '↺ Coup libre').click();
+}
+
+/** 5 Ball : un tour avec ces billes, puis validation. */
+async function fiveTurn(page, balls) {
+  for (const b of balls) await btn(page, b).click();
+  await btn(page, 'Valider le tour →').click();
+}
+/**
+ * 5 Ball : le joueur actif descend sa cible à 0 pile (tours de 13 max,
+ * toujours avec la rouge), l'adversaire passe ses tours sans marquer.
+ */
+async function fiveWin(page, target) {
+  const full = ['Rouge (2)', 'Bleue (6)', 'Jaune (4)', 'Verte (1)'];
+  const last = { 8: ['Rouge (2)', 'Bleue (6)'], 12: ['Rouge (2)', 'Bleue (6)', 'Jaune (4)'] };
+  let left = target;
+  while (left > 13) {
+    await fiveTurn(page, full);
+    await fiveTurn(page, []);
+    left -= 13;
+  }
+  await fiveTurn(page, last[left]);
+}
+
+/** Snooker : le joueur actif empoche tout (rouge + noire, puis les couleurs). */
+async function snookerClear(page) {
+  const ball = (l) => page.getByRole('button', { name: new RegExp(`^${l}\\b`) });
+  while ((await ball('Rouge').count()) && (await ball('Rouge').isEnabled())) {
+    await ball('Rouge').click();
+    await ball('Noire').click();
+  }
+  for (const c of ['Jaune', 'Verte', 'Marron', 'Bleue', 'Rose', 'Noire']) await ball(c).click();
+}
 
 /**
  * Chaque jeu : comment le lancer (avec ou sans match) et comment faire gagner
@@ -48,6 +121,65 @@ const GAMES = [
     defaultTarget: 20,
     step: 5,
     target: 5
+  },
+  {
+    id: 'killer',
+    title: 'KILLER',
+    // 2 vies (4 par défaut, et après un rechargement)
+    start: (page, { match }) => setup3(page, { match, configure: (p) => setNumber(p, 4, 2) }),
+    // le joueur actif réussit, l'adversaire rate, jusqu'à son élimination
+    win: (page) =>
+      untilDialog(page, async () => {
+        await btn(page, '✅ Tir réussi').click();
+        await btn(page, '❌ Tir raté').click();
+      }),
+    redo: (page) => btn(page, '❌ Tir raté').click()
+  },
+  {
+    id: 'cutthroat',
+    title: 'CUTTHROAT',
+    // 2 joueurs (3 par défaut)
+    start: (page, { match }) =>
+      setup3(page, { match, ordered: false, configure: (p) => setNumber(p, 3, 2) }),
+    // à 2 : 1-7 pour le premier joueur, 9-15 pour le second (la 8 est retirée)
+    win: async (page) => {
+      for (const n of [15, 14, 13, 12, 11, 10, 9]) await btn(page, `Bille ${n}`).click();
+    },
+    redo: (page) => btn(page, 'Bille 9').click()
+  },
+  {
+    id: 'casin',
+    title: 'CASIN',
+    // X = 1 (2 par défaut, et après un rechargement)
+    start: (page, { match }) => setup3(page, { match, configure: (p) => setNumber(p, 2, 1, 1) }),
+    win: (page) => untilDialog(page, () => casinAction(page)),
+    redo: (page) => casinAction(page)
+  },
+  {
+    id: 'fiveball',
+    title: '5-BALL',
+    // cible 21 (51 par défaut, et après un rechargement)
+    start: (page, { match }) =>
+      setup3(page, { match, configure: (p) => setNumber(p, 51, 21, 1, 10) }),
+    win: (page, { reloaded } = {}) => fiveWin(page, reloaded ? 51 : 21),
+    redo: (page) => fiveTurn(page, ['Rouge (2)', 'Bleue (6)'])
+  },
+  {
+    id: 'snooker',
+    title: 'SNOOKER',
+    // mode rapide (6 rouges) ; 15 rouges après un rechargement
+    start: async (page, { match }) => {
+      await btn(page, 'Suivant →').click();
+      await addGuests(page, ['Alice', 'Bob']);
+      await btn(page, 'Suivant →').click();
+      await switchAfter(page, 'Mode rapide').click();
+      await switchAfter(page, 'Ordre aléatoire').click();
+      if (match) await switchAfter(page, 'Mode match').click();
+      await btn(page, match ? '🏆 Lancer le match !' : '🎱 Lancer la partie !').click();
+      return 'Alice';
+    },
+    win: (page) => snookerClear(page),
+    redo: (page) => page.getByRole('button', { name: /^Noire\b/ }).click()
   }
 ];
 
@@ -72,8 +204,12 @@ for (const g of GAMES) {
       for (let i = 0; i < g.target; i++) await btn(page, '+').click();
     });
   const redo = g.redo ?? ((page) => btn(page, '+').click());
-  /** Texte du score à zéro d'un joueur. */
-  const zero = g.zero ?? (() => `0 / ${g.target}`);
+  /** Partie neuve : score à zéro affiché, ou rien à annuler. */
+  const fresh = async (page) => {
+    if (g.zero) return expect(page.getByText(g.zero('Alice')).first()).toBeVisible();
+    if (g.target) return expect(page.getByText(`0 / ${g.target}`).first()).toBeVisible();
+    await expect(undoBtn(page)).toBeDisabled();
+  };
 
   test.describe(`${g.id} — session`, () => {
     test.beforeEach(async ({ page }) => {
@@ -88,7 +224,7 @@ for (const g of GAMES) {
 
       await btn(page, '🔄 Rejouer').click();
       await expect(page.getByRole('dialog')).toBeHidden();
-      await expect(page.getByText(zero('Alice')).first()).toBeVisible();
+      await fresh(page);
       expect(await history(page)).toHaveLength(1);
     });
 
@@ -154,13 +290,13 @@ for (const g of GAMES) {
         currentGame: 2,
         matchScores: before.matchScores
       });
-      // Limite connue : les jeux à breaks reprennent avec la cible par défaut
-      // (la cible personnalisée n'est pas conservée au rechargement).
+      // Limite connue : les réglages du setup (cible, vies, X, nombre de
+      // rouges…) reviennent aux valeurs par défaut au rechargement.
       if (g.defaultTarget) {
         await expect(page.getByText(`0 / ${g.defaultTarget}`).first()).toBeVisible();
         for (let i = 0; i < g.defaultTarget; i++) await btn(page, '+').click();
       } else {
-        await win(page);
+        await win(page, { reloaded: true });
       }
       await expect(page.getByText('Partie 2/3 terminée')).toBeVisible();
       expect(await history(page)).toHaveLength(2);
