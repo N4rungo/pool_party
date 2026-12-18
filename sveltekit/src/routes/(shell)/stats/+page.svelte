@@ -157,12 +157,7 @@
 
 <style>
   .page {
-    width: var(--content-w, 92%);
-    max-width: var(--content-max, 480px);
     padding-top: 16px;
-    padding-bottom: 20px;
-    display: flex;
-    flex-direction: column;
     gap: 10px;
   }
 
@@ -191,49 +186,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .tab-btn.active {
-    background: rgba(var(--color-gold-rgb), 0.15);
-    border-color: rgba(var(--color-gold-rgb), 0.5);
-    color: var(--color-gold);
-  }
-
   .filters-row {
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-
-  .pill-group {
-    display: flex;
-    gap: 6px;
-  }
-
-  .pill-group.wrap {
-    flex-wrap: wrap;
-  }
-
-  .pill {
-    padding: 6px 10px;
-    border-radius: 20px;
-    border: 1px solid rgba(var(--color-text-rgb), 0.15);
-    background: rgba(0, 0, 0, 0.25);
-    color: rgba(var(--color-text-rgb), 0.6);
-    font-family: inherit;
-    font-size: 12px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition:
-      background 0.12s,
-      border-color 0.12s,
-      color 0.12s;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .pill.active {
-    background: rgba(var(--color-gold-rgb), 0.2);
-    border-color: rgba(var(--color-gold-rgb), 0.6);
-    color: var(--color-gold);
-    font-weight: bold;
   }
 
   .leaderboard {
@@ -291,13 +247,5 @@
     font-size: 16px;
     color: rgba(var(--color-text-rgb), 0.25);
     flex-shrink: 0;
-  }
-
-  .empty-state {
-    text-align: center;
-    color: rgba(var(--color-text-rgb), 0.35);
-    font-size: 14px;
-    padding: 32px 0;
-    font-style: italic;
   }
 </style>

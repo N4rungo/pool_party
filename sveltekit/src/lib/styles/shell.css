@@ -1,0 +1,91 @@
+/*
+  Styles partagés des pages de l'appli hors jeu (accueil, joueurs, stats,
+  réglages). Importé par le layout (shell).
+
+  Une page qui veut une variante ne réécrit que ce qui change, dans son propre
+  <style> : le style local (scopé par Svelte, donc plus spécifique) l'emporte.
+*/
+
+/* Colonne de contenu */
+.page {
+  width: var(--content-w, 92%);
+  max-width: var(--content-max, 480px);
+  padding-top: 20px;
+  padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* « Aucun joueur », « Aucune partie »… */
+.empty-state {
+  text-align: center;
+  color: rgba(var(--color-text-rgb), 0.35);
+  font-size: 14px;
+  padding: 32px 0;
+  font-style: italic;
+}
+
+/* Choix en pilules (filtres, préférences) */
+.pill-group {
+  display: flex;
+  gap: 6px;
+}
+
+.pill-group.wrap {
+  flex-wrap: wrap;
+}
+
+.pill {
+  padding: 6px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(var(--color-text-rgb), 0.15);
+  background: rgba(0, 0, 0, 0.25);
+  color: rgba(var(--color-text-rgb), 0.6);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pill.active {
+  background: rgba(var(--color-gold-rgb), 0.2);
+  border-color: rgba(var(--color-gold-rgb), 0.6);
+  color: var(--color-gold);
+  font-weight: bold;
+}
+
+/* Petit bouton icône (éditer, supprimer…) */
+.icon-btn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  opacity: 0.65;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.12s;
+}
+
+.icon-btn:hover,
+.icon-btn:active {
+  opacity: 1;
+}
+
+.icon-btn-green {
+  color: #69db7c;
+}
+
+/* Onglet actif */
+.tab-btn.active {
+  background: rgba(var(--color-gold-rgb), 0.15);
+  border-color: rgba(var(--color-gold-rgb), 0.5);
+  color: var(--color-gold);
+}
