@@ -30,39 +30,44 @@
   import { getProgress, saveProgress, getHideIntro, setHideIntro } from '$lib/stores/rds.js';
 
   // ── Phase courante ─────────────────────────────────────
-  let phase = 'setup';
-  $: (phase, typeof window !== 'undefined' && window.scrollTo({ top: 0, behavior: 'instant' }));
+  let phase = $state('setup');
+  $effect(() => {
+    void phase;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
 
   // ── Setup ──────────────────────────────────────────────
-  let pick = { name: '', profileId: null };
-  let startLevel = MIN_LEVEL;
-  let hasStartLevelChoice = false; // évite d'écraser le choix manuel du joueur
+  let pick = $state({ name: '', profileId: null });
+  let startLevel = $state(MIN_LEVEL);
+  let hasStartLevelChoice = $state(false); // évite d'écraser le choix manuel du joueur
 
-  $: isGuestPick = !!pick.name.trim() && !pick.profileId;
+  const isGuestPick = $derived(!!pick.name.trim() && !pick.profileId);
 
-  $: if (!hasStartLevelChoice && pick.profileId) {
+  // Joueur enregistré : on propose de reprendre à son dernier niveau
+  $effect(() => {
+    if (hasStartLevelChoice || !pick.profileId) return;
     const prog = getProgress(pick.profileId);
     startLevel = prog ? prog.lastLevel : MIN_LEVEL;
-  }
+  });
 
   // ── État de partie ─────────────────────────────────────
-  let playerName = '';
-  let profileId = null;
-  let level = MIN_LEVEL;
-  let maxLevel = MIN_LEVEL;
-  let attempts = [];
+  let playerName = $state('');
+  let profileId = $state(null);
+  let level = $state(MIN_LEVEL);
+  let maxLevel = $state(MIN_LEVEL);
+  let attempts = $state.raw([]);
 
-  $: levelDef = getLevel(level);
-  $: restrictionKeys = buildRestrictionKeys(levelDef);
-  $: ratingLabel = $t('rds.ratings.' + level);
+  const levelDef = $derived(getLevel(level));
+  const restrictionKeys = $derived(buildRestrictionKeys(levelDef));
+  const ratingLabel = $derived($t('rds.ratings.' + level));
 
   // ── Overlays de résultat ────────────────────────────────
-  let outcomeOpen = null; // 'levelUp' | 'stay' | 'levelDown'
-  let canContinue = false;
+  let outcomeOpen = $state(null); // 'levelUp' | 'stay' | 'levelDown'
+  let canContinue = $state(false);
 
   // ── Introduction (règles générales, une fois le setup terminé) ─────────
-  let introOpen = false;
-  let dontShowIntroAgain = false;
+  let introOpen = $state(false);
+  let dontShowIntroAgain = $state(false);
 
   function closeIntro() {
     if (dontShowIntroAgain) setHideIntro(profileId, true);
@@ -71,7 +76,7 @@
 
   // ── Historique (annulation) ─────────────────────────────
   const RDS_MAX_HISTORY = 50;
-  let history = [];
+  let history = $state.raw([]);
 
   function snapshot() {
     return { level, maxLevel, attempts: [...attempts], outcomeOpen, canContinue };
@@ -197,7 +202,7 @@
   }
 
   // ── Règles ─────────────────────────────────────────────
-  let rulesOpen = false;
+  let rulesOpen = $state(false);
 </script>
 
 <!-- ===== PHASE SETUP ===== -->
@@ -225,8 +230,8 @@
         on:change={() => (hasStartLevelChoice = true)}
       />
 
-      <button class="btn-main btn-gold" on:click={handleLaunch}>{$t('setup.launchGame')}</button>
-      <button class="btn-main btn-gray" on:click={() => goto(base || '/')}>
+      <button class="btn-main btn-gold" onclick={handleLaunch}>{$t('setup.launchGame')}</button>
+      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
         {$t('setup.back')}
       </button>
     </div>
@@ -309,10 +314,10 @@
 
       <svelte:fragment slot="footer">
         <div class="victory-buttons">
-          <button class="btn-victory btn-victory-a" on:click={() => recordAttempt(true)}>
+          <button class="btn-victory btn-victory-a" onclick={() => recordAttempt(true)}>
             {$t('rds.validate')}
           </button>
-          <button class="btn-victory btn-victory-b" on:click={() => recordAttempt(false)}>
+          <button class="btn-victory btn-victory-b" onclick={() => recordAttempt(false)}>
             {$t('rds.miss')}
           </button>
         </div>
@@ -334,14 +339,14 @@
   </div>
   <svelte:fragment slot="footer">
     {#if level < MAX_LEVEL}
-      <button class="btn-main btn-gold" on:click={onNextLevel}>{$t('rds.outcome.next')}</button>
+      <button class="btn-main btn-gold" onclick={onNextLevel}>{$t('rds.outcome.next')}</button>
     {/if}
     {#if canContinue}
-      <button class="btn-main btn-gray" on:click={onContinueLevel}>
+      <button class="btn-main btn-gray" onclick={onContinueLevel}>
         {$t('rds.outcome.continueLevel')}
       </button>
     {/if}
-    <button class="btn-main btn-gray" on:click={onReplayLevel}>{$t('rds.outcome.replay')}</button>
+    <button class="btn-main btn-gray" onclick={onReplayLevel}>{$t('rds.outcome.replay')}</button>
   </svelte:fragment>
 </Overlay>
 
@@ -353,7 +358,7 @@
     <div class="outcome-body">{$t('rds.outcome.stayBody')}</div>
   </div>
   <svelte:fragment slot="footer">
-    <button class="btn-main btn-gold" on:click={onAcknowledgeStay}>
+    <button class="btn-main btn-gold" onclick={onAcknowledgeStay}>
       {$t('rds.outcome.acknowledge')}
     </button>
   </svelte:fragment>
@@ -369,10 +374,10 @@
     </div>
   </div>
   <svelte:fragment slot="footer">
-    <button class="btn-main btn-gold" on:click={onAcceptLevelDown}>
+    <button class="btn-main btn-gold" onclick={onAcceptLevelDown}>
       {$t('rds.outcome.acceptDown')}
     </button>
-    <button class="btn-small-link" on:click={onStayAnyway}>{$t('rds.outcome.stayAnyway')}</button>
+    <button class="btn-small-link" onclick={onStayAnyway}>{$t('rds.outcome.stayAnyway')}</button>
   </svelte:fragment>
 </Overlay>
 
@@ -393,7 +398,7 @@
     {/if}
   </div>
   <svelte:fragment slot="footer">
-    <button class="btn-main btn-gold" on:click={closeIntro}>{$t('rds.intro.ok')}</button>
+    <button class="btn-main btn-gold" onclick={closeIntro}>{$t('rds.intro.ok')}</button>
   </svelte:fragment>
 </Overlay>
 
