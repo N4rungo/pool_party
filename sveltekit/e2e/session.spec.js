@@ -1,4 +1,5 @@
-// Squelette commun d'une partie : ordre de jeu, choix du vainqueur à 3+,
+// Squelette commun d'une partie (jeux « on déclare le vainqueur ») : ordre de jeu,
+// choix du vainqueur à 3+,
 // ordre de casse, retour à l'accueil, fin et abandon de match.
 // Écrit avant la refonte du contrôleur de partie, pour la protéger.
 import {
@@ -12,9 +13,19 @@ import {
   setNumber
 } from './fixtures.js';
 
+// rotation : jeux avec un mode « chacun pour soi » à 3+ joueurs (9-Ball, 10-Ball)
 const GAMES = [
-  { id: 'nineball', title: '9 BALL', reminder: 'La 9 gagne' },
-  { id: 'tenball', title: '10 BALL', reminder: 'La 10 gagne', call: 'Annonce obligatoire' }
+  { id: 'nineball', title: '9 BALL', rules: '9-Ball', rotation: true, reminder: 'La 9 gagne' },
+  {
+    id: 'tenball',
+    title: '10 BALL',
+    rules: '10-Ball',
+    rotation: true,
+    reminder: 'La 10 gagne',
+    call: 'Annonce obligatoire'
+  },
+  { id: 'pool', title: 'POOL', rules: 'Billard américain' },
+  { id: 'blackball', title: 'BLACK BALL', rules: 'Billard anglais' }
 ];
 
 /** Noms affichés dans la liste « ordre de jeu », dans l'ordre. */
@@ -29,6 +40,7 @@ for (const g of GAMES) {
     test('3 joueurs chacun pour soi : ordre de jeu, « Qui a gagné ? », casse alternée', async ({
       page
     }) => {
+      test.skip(!g.rotation, 'pas de mode individuel à 3+');
       await setNumber(page, 2, 3);
       await addGuests(page, ['Alice', 'Bob', 'Carl']);
       await switchAfter(page, 'Ordre aléatoire').click();
@@ -64,6 +76,7 @@ for (const g of GAMES) {
     });
 
     test('casse au vainqueur (mode match)', async ({ page }) => {
+      test.skip(!g.rotation, 'pas de mode individuel à 3+');
       await setNumber(page, 2, 3);
       await addGuests(page, ['Alice', 'Bob', 'Carl']);
       await switchAfter(page, 'Ordre aléatoire').click();
@@ -80,6 +93,21 @@ for (const g of GAMES) {
         .click();
       await btn(page, 'Partie suivante →').click();
       expect((await playOrder(page))[0]).toBe(winner);
+    });
+
+    test('rejouer : la casse alterne, quel que soit le vainqueur', async ({ page }) => {
+      await addGuests(page, ['Alice', 'Bob']);
+      await btn(page, '🎱 Lancer la partie !').click();
+      const breaker = page.locator('.team-card-breaker .team-label');
+      // Plusieurs parties de suite : la casse change de côté à chaque fois
+      let prev = await breaker.innerText();
+      for (const winner of ['Alice', 'Alice', 'Bob', 'Alice']) {
+        await btn(page, `🏆 ${winner}`).click();
+        await btn(page, '🔄 Rejouer').click();
+        const now = await breaker.innerText();
+        expect(now).not.toBe(prev);
+        prev = now;
+      }
     });
 
     test('retour à l’accueil : confirmation, puis abandon', async ({ page }) => {
@@ -139,13 +167,7 @@ for (const g of GAMES) {
     test('bouton règles : ouvre les règles du jeu', async ({ page }) => {
       await btn(page, '🎱 Lancer la partie !').click();
       await btn(page, 'Règles').click();
-      await expect(
-        page
-          .getByRole('heading', {
-            name: g.id === 'nineball' ? /9-Ball|9 Ball/i : /10-Ball|10 Ball/i
-          })
-          .first()
-      ).toBeVisible();
+      await expect(page.getByRole('heading', { name: g.rules }).first()).toBeVisible();
     });
   });
 }

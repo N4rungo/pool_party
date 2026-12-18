@@ -95,6 +95,16 @@ export function createGameSession({
       return this.recapGameNumber === match.current.totalGames;
     },
 
+    /**
+     * Match de ce jeu resté en cours (après un rechargement de page) :
+     * `{ players, totalGames }` pour relancer une partie, sinon null.
+     */
+    pendingMatch() {
+      const m = match.current;
+      if (!m.isActive || m.gameId !== gameId) return null;
+      return { players: [...m.players], totalGames: m.totalGames };
+    },
+
     /** Démarre un match si l'option est cochée, avant la première partie. */
     beginMatch(enabled, players, totalGames) {
       if (enabled) startMatch(gameId, players, totalGames);

@@ -213,7 +213,8 @@
   "common": {
     "cancel": "Annuler",
     "delete": "Supprimer",
-    "ballN": "Bille {n}"
+    "ballN": "Bille {n}",
+    "activeBadge": "EN JEU"
   },
   "toast": {
     "actionCancelled": "↩ Action annulée",

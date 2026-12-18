@@ -237,6 +237,19 @@ describe('session — match', () => {
   });
 });
 
+describe('session — match resté en cours', () => {
+  it('pendingMatch : joueurs et format du match de ce jeu', () => {
+    expect(session.pendingMatch()).toBeNull();
+    match.startMatch('nineball', ['Alice', 'Bob'], 5);
+    expect(session.pendingMatch()).toEqual({ players: ['Alice', 'Bob'], totalGames: 5 });
+  });
+
+  it('pendingMatch : ignore le match d’un autre jeu', () => {
+    match.startMatch('killer', ['Alice', 'Bob'], 3);
+    expect(session.pendingMatch()).toBeNull();
+  });
+});
+
 describe('session — startFresh par défaut', () => {
   it('reprend startNext', async () => {
     const { createGameSession } = await import('./gameSession.svelte.js');

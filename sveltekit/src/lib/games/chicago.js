@@ -12,18 +12,38 @@ export const CHICAGO_TRIANGLE = [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10], [11, 12,
 
 /**
  * Crée l'état initial de la partie à partir des noms de joueurs.
- * Tirage au sort de qui commence (currentIndex = 0 ou 1).
+ * starterIndex (0 ou 1) impose qui commence ; sinon tirage au sort.
  */
-export function createInitialState(player0Name, player1Name) {
+export function createInitialState(player0Name, player1Name, starterIndex = null) {
   return {
     players: [
       { name: player0Name || 'Joueur 1', score: 0 },
       { name: player1Name || 'Joueur 2', score: 0 }
     ],
-    currentIndex: Math.random() < 0.5 ? 0 : 1,
+    currentIndex: starterIndex ?? (Math.random() < 0.5 ? 0 : 1),
     pocketedBalls: new Set(),
     history: []
   };
+}
+
+/**
+ * Qui casse la partie suivante d'un match.
+ * - 'alternate' : l'autre joueur que celui qui a cassé la partie précédente ;
+ * - 'winner'    : le gagnant de la partie précédente (égalité : on alterne).
+ * Renvoie null (tirage au sort) quand on ne sait pas : première partie,
+ * ou casseur précédent inconnu (page rechargée) en alternance.
+ *
+ * @param {{ breakOrder: 'alternate'|'winner', previousStarter: number|null,
+ *           lastWinners: string[]|null, names: string[] }} p
+ * @returns {number|null}
+ */
+export function nextStarter({ breakOrder, previousStarter, lastWinners, names }) {
+  if (!lastWinners) return null;
+  if (breakOrder === 'winner' && lastWinners.length === 1) {
+    const idx = names.indexOf(lastWinners[0]);
+    if (idx !== -1) return idx;
+  }
+  return previousStarter === null ? null : 1 - previousStarter;
 }
 
 /**

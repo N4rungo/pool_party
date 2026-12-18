@@ -1,4 +1,4 @@
-import { test, expect, history, btn, addGuests, undoBtn } from './fixtures.js';
+import { test, expect, history, btn, addGuests, undoBtn, switchAfter } from './fixtures.js';
 
 const ball = (page, n) => btn(page, `Bille ${n}`);
 
@@ -65,3 +65,26 @@ test('toutes les billes sans 61 : égalité', async ({ page }) => {
   expect(e.winners.sort()).toEqual([first, second].sort());
   expect(e.scores).toEqual({ [first]: 60, [second]: 60 });
 });
+
+// Mode match : la casse de la partie suivante suit l'option « Ordre de casse ».
+// Le premier joueur gagne la partie 1 : en alternance l'autre casse, sinon lui.
+for (const [chip, sameStarter] of [
+  ['🔄 Alternée', false],
+  ['🏆 Vainqueur', true]
+]) {
+  test(`match, casse « ${chip} » : qui commence la partie 2`, async ({ page }) => {
+    await page.goto('chicago');
+    await addGuests(page, ['Alice', 'Bob']);
+    await switchAfter(page, 'Mode match').click();
+    await btn(page, chip).click();
+    await btn(page, '🏆 Lancer le match !').click();
+    const starts = page.getByText(/commence !/).last();
+    await expect(starts).toBeVisible();
+    const first = (await starts.innerText()).includes('Alice') ? 'Alice' : 'Bob';
+    const second = first === 'Alice' ? 'Bob' : 'Alice';
+
+    await pocket(page, 15, 14, 13, 12, 7);
+    await btn(page, 'Partie suivante →').click();
+    await expect(page.getByText(`${sameStarter ? first : second} commence !`).last()).toBeVisible();
+  });
+}
