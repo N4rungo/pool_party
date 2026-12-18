@@ -406,6 +406,12 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  .tab-btn.active {
+    background: rgba(var(--color-gold-rgb), 0.15);
+    border-color: rgba(var(--color-gold-rgb), 0.5);
+    color: var(--color-gold);
+  }
+
   /* ── Stats grid ── */
   .stats-grid {
     display: grid;
