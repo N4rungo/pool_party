@@ -136,6 +136,7 @@ sveltekit/src/
 │   ├── session/
 │   │   ├── gameSession.svelte.js  # Squelette commun d'une partie : phase, fin, annulation, match
 │   │   ├── teams.js               # Répartition des joueurs en équipes A/B
+│   │   ├── setup.js               # Réglages en 3 écrans et ordre de jeu des parties d'un match
 │   │   └── SessionOverlays.svelte # Écran de victoire, récap de match, récap final
 │   ├── pages/                     # Pages de jeu partagées entre plusieurs routes
 │   │   ├── WinnerGame.svelte      # 9-Ball, 10-Ball, Pool, Blackball (on déclare le vainqueur)
@@ -170,7 +171,7 @@ sveltekit/src/
 
 1. Créer `src/lib/games/mon-jeu.js` avec la logique de partie, et `mon-jeu.test.js` à côté.
 2. Enregistrer le jeu dans `src/lib/games.js` (tableau `GAMES`) avec `id`, `name`, `tagline`, `category`, `minPlayers`, `maxPlayers`, `tableTypes`.
-3. Créer la page `src/routes/(games)/mon-jeu/+page.svelte`. Elle délègue le squelette commun (fin de partie, historique, annulation de la victoire, mode match, retour accueil) à `createGameSession()` de `$lib/session/gameSession.svelte.js` et affiche `SessionOverlays` : voir `src/lib/pages/WinnerGame.svelte` pour un exemple. Les équipes A/B se gèrent avec `$lib/session/teams.js`. Si le nouveau jeu ressemble à un jeu existant, une entrée de config suffit parfois (`winnerGames.js`, `breakGames.js`).
+3. Créer la page `src/routes/(games)/mon-jeu/+page.svelte`. Elle délègue le squelette commun (fin de partie, historique, annulation de la victoire, mode match, retour accueil) à `createGameSession()` de `$lib/session/gameSession.svelte.js` et affiche `SessionOverlays` : voir `src/lib/pages/WinnerGame.svelte` pour un exemple. Les équipes A/B se gèrent avec `$lib/session/teams.js` ; les réglages en 3 écrans (nombre de joueurs, noms, récap) et l'ordre de jeu en match avec `$lib/session/setup.js` (exemple : la page du Casin). Si le nouveau jeu ressemble à un jeu existant, une entrée de config suffit parfois (`winnerGames.js`, `breakGames.js`).
 4. Ajouter les clés i18n dans `fr.json` et `en.json`.
 5. Ajouter les fichiers de règles `static/rules/fr/mon-jeu.md` et `static/rules/en/mon-jeu.md`.
 
