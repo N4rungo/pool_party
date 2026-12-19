@@ -10,20 +10,20 @@
 -->
 <script>
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import GameLayout from '$lib/components/GameLayout.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import NumberSelector from '$lib/components/NumberSelector.svelte';
-  import PlayerSetupList from '$lib/components/PlayerSetupList.svelte';
-  import RecapList from '$lib/components/RecapList.svelte';
-  import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
-  import { createGameSession } from '$lib/session/gameSession.svelte.js';
-  import { nameSetup, playOrder, profilesByName, resizeSetup } from '$lib/session/setup.js';
-  import { showToast } from '$lib/stores/toast.js';
+  import GameLayout from '#lib/components/GameLayout.svelte';
+  import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import NumberSelector from '#lib/components/NumberSelector.svelte';
+  import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
+  import RecapList from '#lib/components/RecapList.svelte';
+  import MatchSetup from '#lib/components/MatchSetup.svelte';
+  import SessionOverlays from '#lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { nameSetup, playOrder, profilesByName, resizeSetup } from '#lib/session/setup.js';
+  import { showToast } from '#lib/stores/toast.js';
   import {
     CASIN_ACTIONS,
     CASIN_MIN_PLAYERS,
@@ -38,7 +38,7 @@
     nextPlayer,
     undo,
     doneCount
-  } from '$lib/games/casin.js';
+  } from '#lib/games/casin.js';
 
   const EMOJIS = ['🟡', '🔵', '🔴', '⚪', '🟠', '🟣', '🟤', '🟢'];
 
@@ -181,7 +181,7 @@
 {#if session.phase === 'setup1'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/3_billes_check.png" alt="" class="icon-title" />
+      <img src={asset('assets/3_billes_check.png')} alt="" class="icon-title" />
       Casin
     </h1>
     <div class="setup-sub">
@@ -209,7 +209,7 @@
       </div>
 
       <button class="btn-main btn-gold" onclick={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
+      <button class="btn-main btn-gray" onclick={() => goto(resolve('/(shell)'))}>
         {$t('setup.back')}
       </button>
     </div>
@@ -220,7 +220,7 @@
 {#if session.phase === 'setup2'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/3_billes_check.png" alt="" class="icon-title" />
+      <img src={asset('assets/3_billes_check.png')} alt="" class="icon-title" />
       Casin
     </h1>
     <div class="setup-sub">
@@ -242,7 +242,7 @@
 {#if session.phase === 'setup3'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/3_billes_check.png" alt="" class="icon-title" />
+      <img src={asset('assets/3_billes_check.png')} alt="" class="icon-title" />
       Casin
     </h1>
     <div class="setup-sub">
@@ -286,7 +286,7 @@
   <div class="game">
     <GameLayout
       title="CASIN"
-      icon="{base}/assets/3_billes_check.png"
+      icon={asset('assets/3_billes_check.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}
       onundo={onUndo}

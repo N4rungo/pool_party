@@ -1,7 +1,7 @@
 <!--
   Page complète du Cutthroat.
 
-  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
+  Phases (portées par la session, voir #lib/session/gameSession.svelte.js) :
    - 'setup1'        → nb joueurs
    - 'setup2'        → noms (page unique, ordre du débutant à l'expert)
    - 'setup3'        → recap avec distribution des billes
@@ -14,19 +14,20 @@
 -->
 <script>
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
+  import { dynamicAsset } from '#lib/paths.js';
   import { onMount } from 'svelte';
-  import GameLayout from '$lib/components/GameLayout.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import Overlay from '$lib/components/Overlay.svelte';
-  import BallButton from '$lib/components/BallButton.svelte';
-  import NumberSelector from '$lib/components/NumberSelector.svelte';
-  import PlayerSetupList from '$lib/components/PlayerSetupList.svelte';
-  import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
-  import { createGameSession } from '$lib/session/gameSession.svelte.js';
-  import { nameSetup, profilesByName, resizeSetup } from '$lib/session/setup.js';
-  import { showToast } from '$lib/stores/toast.js';
+  import GameLayout from '#lib/components/GameLayout.svelte';
+  import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import Overlay from '#lib/components/Overlay.svelte';
+  import BallButton from '#lib/components/BallButton.svelte';
+  import NumberSelector from '#lib/components/NumberSelector.svelte';
+  import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
+  import MatchSetup from '#lib/components/MatchSetup.svelte';
+  import SessionOverlays from '#lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { nameSetup, profilesByName, resizeSetup } from '#lib/session/setup.js';
+  import { showToast } from '#lib/stores/toast.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import {
@@ -41,7 +42,7 @@
     applyFault,
     isFaultDisabled,
     undo
-  } from '$lib/games/cutthroat.js';
+  } from '#lib/games/cutthroat.js';
 
   const EMOJIS = [
     '🟡',
@@ -287,7 +288,7 @@
 {#if session.phase === 'setup1'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/bille_1_target.png" alt="" class="icon-title" />
+      <img src={asset('assets/bille_1_target.png')} alt="" class="icon-title" />
       Cutthroat
     </h1>
     <div class="setup-sub">
@@ -303,7 +304,7 @@
       />
 
       <button class="btn-main btn-gold" onclick={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
+      <button class="btn-main btn-gray" onclick={() => goto(resolve('/(shell)'))}>
         {$t('setup.back')}
       </button>
     </div>
@@ -314,7 +315,7 @@
 {#if session.phase === 'setup2'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/bille_1_target.png" alt="" class="icon-title" />
+      <img src={asset('assets/bille_1_target.png')} alt="" class="icon-title" />
       Cutthroat
     </h1>
     <div class="setup-sub">
@@ -340,7 +341,7 @@
 {#if session.phase === 'setup3'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/bille_1_target.png" alt="" class="icon-title" />
+      <img src={asset('assets/bille_1_target.png')} alt="" class="icon-title" />
       Cutthroat
     </h1>
     <div class="setup-sub">
@@ -356,7 +357,7 @@
         <div class="ct-corners">
           {#each previewCorners as b}
             <img
-              src="{base}/assets/bille_{b}.png"
+              src={dynamicAsset(`assets/bille_${b}.png`)}
               alt={$t('common.ballN', { values: { n: b } })}
               class="ball-corner"
             />
@@ -374,7 +375,11 @@
             </span>
             <div class="ct-balls-row-recap">
               {#each previewDistribution.groups[i] as b}
-                <img src="{base}/assets/bille_{b}.png" class="ball-player" alt={String(b)} />
+                <img
+                  src={dynamicAsset(`assets/bille_${b}.png`)}
+                  class="ball-player"
+                  alt={String(b)}
+                />
               {/each}
             </div>
           </div>
@@ -398,7 +403,7 @@
   <div class="game">
     <GameLayout
       title="CUTTHROAT"
-      icon="{base}/assets/bille_1_target.png"
+      icon={asset('assets/bille_1_target.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}
       onundo={onUndo}
@@ -424,7 +429,7 @@
               {#each game.distribution.groups[i] as b}
                 {#if game.balls[b] !== undefined}
                   <BallButton
-                    src={`${base}/assets/bille_${b}.png`}
+                    src={dynamicAsset(`assets/bille_${b}.png`)}
                     alt={$t('common.ballN', { values: { n: b } })}
                     size={ballSize}
                     pocketed={game.balls[b] === 'out'}
@@ -493,7 +498,7 @@
           <div class="ct-balls-row">
             {#each c.pocketed as b (b)}
               <BallButton
-                src={`${base}/assets/bille_${b}.png`}
+                src={dynamicAsset(`assets/bille_${b}.png`)}
                 alt={$t('common.ballN', { values: { n: b } })}
                 size={36}
                 selected={faultPick.selections[c.playerIdx] === b}
@@ -528,7 +533,11 @@
             <span style="font-size:13px;color:rgba(255,255,255,0.5);">
               {$t('cutthroat.faultPutsBack')}
             </span>
-            <img src="{base}/assets/bille_{r.ball}.png" class="ball-mini" alt={String(r.ball)} />
+            <img
+              src={dynamicAsset(`assets/bille_${r.ball}.png`)}
+              class="ball-mini"
+              alt={String(r.ball)}
+            />
           </div>
         {/each}
       </div>

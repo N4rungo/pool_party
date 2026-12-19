@@ -23,7 +23,7 @@
 <script>
   import GameHeader from './GameHeader.svelte';
   import MatchInfoOverlay from './MatchInfoOverlay.svelte';
-  import { matchStore } from '$lib/stores/match.js';
+  import { matchStore } from '#lib/stores/match.js';
 
   /**
    * @typedef {Object} Props

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { GAMES } from '$lib/games.js';
+import { GAMES } from '#lib/games.js';
 import {
   CHICAGO_TARGET_SCORE,
   CHICAGO_MAX_HISTORY,

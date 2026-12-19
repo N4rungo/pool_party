@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import svelte from 'eslint-plugin-svelte';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
-import svelteConfig from './svelte.config.js';
+import kitConfig from './kit.config.js';
 
 export default [
   { ignores: ['build/', '.svelte-kit/', 'coverage/', 'playwright-report/', 'test-results/'] },
@@ -17,7 +17,9 @@ export default [
   },
   {
     files: ['**/*.svelte', '**/*.svelte.js'],
-    languageOptions: { parserOptions: { svelteConfig } }
+    languageOptions: {
+      parserOptions: { svelteConfig: { compilerOptions: kitConfig.compilerOptions } }
+    }
   },
   {
     rules: {
@@ -31,11 +33,8 @@ export default [
       // jamais une saisie utilisateur : pas de risque d'injection.
       'svelte/no-at-html-tags': 'off',
 
-      // Désactivées le temps de la refonte, à réactiver page par page :
-      // - clés des {#each} : à ajouter lors de la migration aux runes ;
-      // - resolve() pour les liens : à adopter avec la mise à jour de SvelteKit.
-      'svelte/require-each-key': 'off',
-      'svelte/no-navigation-without-resolve': 'off'
+      // Désactivée le temps de la refonte : clés des {#each}, à ajouter page par page.
+      'svelte/require-each-key': 'off'
     }
   }
 ];

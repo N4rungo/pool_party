@@ -4,6 +4,7 @@ import { defineConfig } from '@playwright/test';
 // buildé (comme en production, sous /pool_party/).
 // En CI, le build est déjà fait par l'étape précédente : on ne fait que servir.
 const PORT = 4173;
+const PAGES_PORT = 4180; // e2e/pwa.spec.js
 const serve = `NODE_ENV=production npx vite preview --port ${PORT} --strictPort`;
 
 export default defineConfig({
@@ -21,10 +22,20 @@ export default defineConfig({
       ? { launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH } }
       : {})
   },
-  webServer: {
-    command: process.env.CI ? serve : `NODE_ENV=production npm run build && ${serve}`,
-    url: `http://localhost:${PORT}/pool_party/`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000
-  }
+  webServer: [
+    {
+      command: process.env.CI ? serve : `NODE_ENV=production npm run build && ${serve}`,
+      url: `http://localhost:${PORT}/pool_party/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000
+    },
+    {
+      // Comme GitHub Pages, pour les tests du service worker (e2e/pwa.spec.js).
+      // Il répond 404 tant que le build n'a pas produit build/index.html.
+      command: `node e2e/ghpages-server.js ${PAGES_PORT}`,
+      url: `http://localhost:${PAGES_PORT}/pool_party/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000
+    }
+  ]
 });

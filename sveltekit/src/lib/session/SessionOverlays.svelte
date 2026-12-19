@@ -11,9 +11,9 @@
     - children : contenu en plus sous le nom du vainqueur (classement…)
 -->
 <script>
-  import WinOverlay from '$lib/components/WinOverlay.svelte';
-  import MatchRecapOverlay from '$lib/components/MatchRecapOverlay.svelte';
-  import MatchSummaryOverlay from '$lib/components/MatchSummaryOverlay.svelte';
+  import WinOverlay from '#lib/components/WinOverlay.svelte';
+  import MatchRecapOverlay from '#lib/components/MatchRecapOverlay.svelte';
+  import MatchSummaryOverlay from '#lib/components/MatchSummaryOverlay.svelte';
 
   let {
     session,

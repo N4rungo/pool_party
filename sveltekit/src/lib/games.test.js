@@ -20,7 +20,7 @@ describe('registre des jeux', () => {
       expect(g.minPlayers).toBeGreaterThanOrEqual(1);
       expect(g.maxPlayers).toBeGreaterThanOrEqual(g.minPlayers);
       expect(existsSync(`${root}src/routes/(games)/${id}/+page.svelte`)).toBe(true);
-      expect(existsSync(`${root}static${g.icon}`)).toBe(true);
+      expect(existsSync(`${root}static/${g.icon}`)).toBe(true);
       expect(existsSync(`${root}static/rules/fr/${id}.md`)).toBe(true);
       expect(existsSync(`${root}static/rules/en/${id}.md`)).toBe(true);
     }

@@ -1,23 +1,23 @@
 <script>
-  import { page } from '$app/stores';
-  import { base } from '$app/paths';
+  import { page } from '$app/state';
+  import { resolve } from '$app/paths';
   import { goto } from '$app/navigation';
-  import { profilesStore, renameProfile } from '$lib/stores/profiles.js';
-  import { historyStore } from '$lib/stores/history.js';
-  import { globalStats, gameStats, playedGameIds } from '$lib/utils/stats.js';
-  import { GAMES } from '$lib/games.js';
-  import { getProgress as getRdsProgress } from '$lib/stores/rds.js';
+  import { profilesStore, renameProfile } from '#lib/stores/profiles.js';
+  import { historyStore } from '#lib/stores/history.js';
+  import { globalStats, gameStats, playedGameIds } from '#lib/utils/stats.js';
+  import { GAMES } from '#lib/games.js';
+  import { getProgress as getRdsProgress } from '#lib/stores/rds.js';
   import { t } from 'svelte-i18n';
 
   const MAX_NAME = 16;
 
-  let profileId = $derived($page.params.id);
+  let profileId = $derived(page.params.id);
   let profile = $derived($profilesStore.find((p) => p.id === profileId) ?? null);
 
   // Redirect if profile not found (e.g., deleted)
   $effect(() => {
     if (typeof window !== 'undefined' && $profilesStore.length > 0 && !profile) {
-      goto(`${base}/stats`);
+      goto(resolve('/(shell)/stats'));
     }
   });
 
@@ -106,7 +106,7 @@
   <div id="player-detail">
     <!-- Header -->
     <div class="page-header">
-      <button class="btn-back" onclick={() => goto(`${base}/stats`)}>‹</button>
+      <button class="btn-back" onclick={() => goto(resolve('/(shell)/stats'))}>‹</button>
       {#if editing}
         <input
           type="text"

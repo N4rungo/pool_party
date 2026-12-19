@@ -1,14 +1,14 @@
 <script>
-  import { base } from '$app/paths';
+  import { resolve } from '$app/paths';
   import { goto } from '$app/navigation';
   import {
     profilesStore,
     createProfile,
     renameProfile,
     deleteProfile
-  } from '$lib/stores/profiles.js';
-  import { historyStore, unlinkProfile } from '$lib/stores/history.js';
-  import { askConfirm } from '$lib/stores/confirm.js';
+  } from '#lib/stores/profiles.js';
+  import { historyStore, unlinkProfile } from '#lib/stores/history.js';
+  import { askConfirm } from '#lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
 
   const MAX_NAME = 16;
@@ -116,7 +116,10 @@
           </div>
         {:else}
           <div class="profile-row">
-            <button class="profile-name-btn" onclick={() => goto(`${base}/stats/${profile.id}`)}>
+            <button
+              class="profile-name-btn"
+              onclick={() => goto(resolve('/(shell)/stats/[id]', { id: profile.id }))}
+            >
               {profile.name}
             </button>
             <button

@@ -25,13 +25,13 @@
  */
 
 export const SNOOKER_BALLS = {
-  red: { id: 'red', points: 1, icon: '/assets/rouge.png', label: 'Rouge' },
-  yellow: { id: 'yellow', points: 2, icon: '/assets/jaune.png', label: 'Jaune' },
-  green: { id: 'green', points: 3, icon: '/assets/verte.png', label: 'Verte' },
-  brown: { id: 'brown', points: 4, icon: '/assets/marron.png', label: 'Marron' },
-  blue: { id: 'blue', points: 5, icon: '/assets/bleue.png', label: 'Bleue' },
-  pink: { id: 'pink', points: 6, icon: '/assets/rose.png', label: 'Rose' },
-  black: { id: 'black', points: 7, icon: '/assets/noire.png', label: 'Noire' }
+  red: { id: 'red', points: 1, icon: 'assets/rouge.png', label: 'Rouge' },
+  yellow: { id: 'yellow', points: 2, icon: 'assets/jaune.png', label: 'Jaune' },
+  green: { id: 'green', points: 3, icon: 'assets/verte.png', label: 'Verte' },
+  brown: { id: 'brown', points: 4, icon: 'assets/marron.png', label: 'Marron' },
+  blue: { id: 'blue', points: 5, icon: 'assets/bleue.png', label: 'Bleue' },
+  pink: { id: 'pink', points: 6, icon: 'assets/rose.png', label: 'Rose' },
+  black: { id: 'black', points: 7, icon: 'assets/noire.png', label: 'Noire' }
 };
 
 export const SNOOKER_COLORS_ORDER = ['yellow', 'green', 'brown', 'blue', 'pink', 'black'];

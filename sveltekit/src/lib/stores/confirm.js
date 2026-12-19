@@ -6,7 +6,7 @@
  *
  * Usage depuis n'importe quel composant :
  *
- *   import { askConfirm } from '$lib/stores/confirm.js';
+ *   import { askConfirm } from '#lib/stores/confirm.js';
  *
  *   if (await askConfirm("Abandonner la partie ?")) {
  *     goto('/');

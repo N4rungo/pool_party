@@ -5,19 +5,19 @@
    - 'setup' → nom du joueur (profil ou invité) + niveau de départ
    - 'game'  → rack du niveau courant, tentatives (X/3), validation/échec
 
-  Logique : $lib/games/rds.js (LEVELS, buildRestrictionKeys, evaluateAttempts)
-  Persistance (joueurs enregistrés uniquement) : $lib/stores/rds.js
+  Logique : #lib/games/rds.js (LEVELS, buildRestrictionKeys, evaluateAttempts)
+  Persistance (joueurs enregistrés uniquement) : #lib/stores/rds.js
 -->
 <script>
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
-  import GameLayout from '$lib/components/GameLayout.svelte';
-  import Overlay from '$lib/components/Overlay.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import RackLayout from '$lib/components/RackLayout.svelte';
-  import NumberSelector from '$lib/components/NumberSelector.svelte';
-  import PlayerPicker from '$lib/components/PlayerPicker.svelte';
-  import { askConfirm } from '$lib/stores/confirm.js';
+  import { asset, resolve } from '$app/paths';
+  import GameLayout from '#lib/components/GameLayout.svelte';
+  import Overlay from '#lib/components/Overlay.svelte';
+  import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import RackLayout from '#lib/components/RackLayout.svelte';
+  import NumberSelector from '#lib/components/NumberSelector.svelte';
+  import PlayerPicker from '#lib/components/PlayerPicker.svelte';
+  import { askConfirm } from '#lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import {
@@ -26,8 +26,8 @@
     evaluateAttempts,
     MIN_LEVEL,
     MAX_LEVEL
-  } from '$lib/games/rds.js';
-  import { getProgress, saveProgress, getHideIntro, setHideIntro } from '$lib/stores/rds.js';
+  } from '#lib/games/rds.js';
+  import { getProgress, saveProgress, getHideIntro, setHideIntro } from '#lib/stores/rds.js';
 
   // ── Phase courante ─────────────────────────────────────
   let phase = $state('setup');
@@ -193,11 +193,11 @@
     const ok = await askConfirm(_t('confirm.leaveGame'), {
       confirmLabel: _t('confirm.abandonLabel'),
       cancelLabel: _t('confirm.continueLabel'),
-      iconImage: `${base}/assets/home.png`
+      iconImage: asset('assets/home.png')
     });
     if (ok) {
       persist();
-      goto(base || '/');
+      goto(resolve('/(shell)'));
     }
   }
 
@@ -209,7 +209,7 @@
 {#if phase === 'setup'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/rds.png" alt="" class="icon-title" />
+      <img src={asset('assets/rds.png')} alt="" class="icon-title" />
       RDS
     </h1>
     <div class="setup-sub">{$t('rds.subtitle')}</div>
@@ -231,7 +231,7 @@
       />
 
       <button class="btn-main btn-gold" onclick={handleLaunch}>{$t('setup.launchGame')}</button>
-      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
+      <button class="btn-main btn-gray" onclick={() => goto(resolve('/(shell)'))}>
         {$t('setup.back')}
       </button>
     </div>
@@ -243,7 +243,7 @@
   <div class="game">
     <GameLayout
       title="RDS"
-      icon="{base}/assets/rds.png"
+      icon={asset('assets/rds.png')}
       canUndo={history.length > 0}
       onhome={confirmGoHome}
       onundo={onUndo}
