@@ -13,7 +13,7 @@ const config = {
   // manifeste, service worker Workbox et registerSW.js (branchés dans src/app.html).
   plugins: withPwa(kitConfig, {
     registerType: 'autoUpdate',
-    injectRegister: 'script',
+    injectRegister: false,
     // Chemins absolus : registerSW.js est chargé par toutes les pages, y compris
     // /pool_party/stats/<id>, où un chemin relatif viserait le mauvais dossier.
     base: `${base}/`,
@@ -60,9 +60,10 @@ const config = {
       navigateFallbackAllowlist: [new RegExp(`^${base}/`)]
     },
 
+    // En dev, le SW généré utilise importScripts : il doit être « classic ».
     devOptions: {
       enabled: true,
-      type: 'module'
+      type: 'classic'
     }
   })
 };

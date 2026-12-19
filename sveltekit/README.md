@@ -37,7 +37,7 @@ npm run preview    # sert le build local pour vérification
 ```
 sveltekit/
 ├── package.json              # dépendances + scripts npm
-├── svelte.config.js          # config SvelteKit (adapter-static)
+├── kit.config.js             # config SvelteKit (adapter-static), passée au plugin Vite
 ├── vite.config.js            # serveur de dev
 ├── jsconfig.json             # aide IDE (autocomplétion JS/Svelte)
 ├── src/

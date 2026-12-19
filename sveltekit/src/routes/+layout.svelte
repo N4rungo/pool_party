@@ -29,7 +29,12 @@
 
   afterNavigate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 
-  onMount(() => applyTheme($themeStore));
+  onMount(() => {
+    applyTheme($themeStore);
+    // Service worker (hors-ligne) : module fourni par @vite-pwa/sveltekit,
+    // fonctionne en build comme en dev (contrairement à l'ancien <script> d'app.html).
+    import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
+  });
 
   let langPickerOpen = $state(browser && !hasChosenLang());
 
