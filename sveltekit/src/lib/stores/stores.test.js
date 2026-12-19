@@ -18,6 +18,11 @@ const stored = (key) => JSON.parse(localStorage.getItem(key));
 describe('match', () => {
   const KEY = 'pool_party_match';
 
+  it('winTarget : la majorité des manches (BO3 = 2, BO5 = 3, BO7 = 4, BO9 = 5)', async () => {
+    const { winTarget } = await import('./match.js');
+    expect([3, 5, 7, 9].map(winTarget)).toEqual([2, 3, 4, 5]);
+  });
+
   it('état par défaut, et persistance de chaque changement', async () => {
     const m = await import('./match.js');
     expect(get(m.matchStore)).toEqual({

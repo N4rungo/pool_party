@@ -148,11 +148,17 @@ export function endMatch() {
 export const isLastGame = derived(_store, ($s) => $s.isActive && $s.currentGame === $s.totalGames);
 
 /**
- * Store dérivé : true dès qu'un joueur a atteint la cible de victoires (BO X).
- * winTarget = Math.ceil(totalGames / 2) → ex. BO3 = 2 victoires, BO5 = 3.
+ * Victoires nécessaires pour remporter un match « meilleur sur N » :
+ * la majorité absolue. BO3 = 2, BO5 = 3, BO7 = 4.
+ * @param {number} totalGames
  */
+export function winTarget(totalGames) {
+  return Math.ceil(totalGames / 2);
+}
+
+/** Store dérivé : true dès qu'un joueur a atteint la cible de victoires (BO X). */
 export const isMatchClinched = derived(_store, ($s) => {
   if (!$s.isActive) return false;
-  const target = Math.ceil($s.totalGames / 2);
+  const target = winTarget($s.totalGames);
   return Object.values($s.matchScores).some((pts) => pts >= target);
 });

@@ -12,6 +12,7 @@
 <script>
   import Overlay from './Overlay.svelte';
   import MatchStandings from './MatchStandings.svelte';
+  import { winTarget } from '$lib/stores/match.js';
   import { t } from 'svelte-i18n';
 
   export let open = false;
@@ -45,7 +46,7 @@
       marginBottom={20}
       rows={sortedPlayers.map((player) => ({
         name: player.name,
-        pts: `${player.pts} / ${totalGames - 1}`,
+        pts: `${player.pts} / ${winTarget(totalGames)}`,
         highlight: player.pts === maxPts && player.pts > 0
       }))}
     />
