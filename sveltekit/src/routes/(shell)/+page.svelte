@@ -4,16 +4,17 @@
   import { GAMES, CATEGORIES, TABLE_TYPES } from '$lib/games.js';
   import { favorites } from '$lib/stores/favorites.js';
   import { t } from 'svelte-i18n';
+  import { SvelteSet } from 'svelte/reactivity';
 
-  let rulesOpen = false;
-  let rulesGameId = null;
+  let rulesOpen = $state(false);
+  let rulesGameId = $state(null);
 
   // ── Filtres ───────────────────────────────────────────
-  let playerFilter = 0; // 0 = tous
-  let tableFilters = new Set(); // vide = tous
-  let filterOpen = false;
+  let playerFilter = $state(0); // 0 = tous
+  const tableFilters = new SvelteSet(); // vide = tous
+  let filterOpen = $state(false);
 
-  $: isFilterActive = playerFilter > 0 || tableFilters.size > 0;
+  let isFilterActive = $derived(playerFilter > 0 || tableFilters.size > 0);
 
   function openFilter() {
     filterOpen = true;
@@ -25,15 +26,13 @@
 
   function resetFilter() {
     playerFilter = 0;
-    tableFilters = new Set();
+    tableFilters.clear();
     filterOpen = false;
   }
 
   function toggleTableFilter(id) {
-    const next = new Set(tableFilters);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    tableFilters = next;
+    if (tableFilters.has(id)) tableFilters.delete(id);
+    else tableFilters.add(id);
   }
 
   function decFilter() {
@@ -45,29 +44,33 @@
   }
 
   // ── Jeux filtrés & sections ───────────────────────────
-  $: favIds = $favorites;
+  let favIds = $derived($favorites);
 
-  $: visibleGames = GAMES.filter((g) => {
-    if (playerFilter > 0 && (g.minPlayers > playerFilter || g.maxPlayers < playerFilter))
-      return false;
-    if (tableFilters.size > 0 && !g.tableTypes.some((t) => tableFilters.has(t))) return false;
-    return true;
-  });
+  let visibleGames = $derived(
+    GAMES.filter((g) => {
+      if (playerFilter > 0 && (g.minPlayers > playerFilter || g.maxPlayers < playerFilter))
+        return false;
+      if (tableFilters.size > 0 && !g.tableTypes.some((t) => tableFilters.has(t))) return false;
+      return true;
+    })
+  );
 
-  $: favGames = visibleGames.filter((g) => favIds.includes(g.id));
+  let favGames = $derived(visibleGames.filter((g) => favIds.includes(g.id)));
 
-  $: sections = CATEGORIES.map((cat) => ({
-    ...cat,
-    games: visibleGames.filter((g) => g.category === cat.id && !favIds.includes(g.id))
-  })).filter((s) => s.games.length > 0);
+  let sections = $derived(
+    CATEGORIES.map((cat) => ({
+      ...cat,
+      games: visibleGames.filter((g) => g.category === cat.id && !favIds.includes(g.id))
+    })).filter((s) => s.games.length > 0)
+  );
 
-  function showRules(event) {
-    rulesGameId = event.detail;
+  function showRules(gameId) {
+    rulesGameId = gameId;
     rulesOpen = true;
   }
 
-  function onFavorite(event) {
-    favorites.toggle(event.detail);
+  function onFavorite(gameId) {
+    favorites.toggle(gameId);
   }
 </script>
 
@@ -77,7 +80,7 @@
     <button
       class="filter-chip"
       class:active={isFilterActive}
-      on:click={openFilter}
+      onclick={openFilter}
       aria-label="Filtres"
     >
       <!-- Icône sliders -->
@@ -112,7 +115,7 @@
     </div>
     <div class="games-list">
       {#each favGames as game (game.id)}
-        <GameCard {game} isFavorite={true} on:rules={showRules} on:favorite={onFavorite} />
+        <GameCard {game} isFavorite={true} onrules={showRules} onfavorite={onFavorite} />
       {/each}
     </div>
   {/if}
@@ -127,8 +130,8 @@
         <GameCard
           {game}
           isFavorite={favIds.includes(game.id)}
-          on:rules={showRules}
-          on:favorite={onFavorite}
+          onrules={showRules}
+          onfavorite={onFavorite}
         />
       {/each}
     </div>
@@ -149,18 +152,18 @@
 
 <!-- ── Overlay filtres ── -->
 {#if filterOpen}
-  <!-- svelte-ignore a11y-click-events-have-key-events -->
-  <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div class="filter-overlay" on:click|self={closeFilter}>
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="filter-overlay" onclick={(e) => e.target === e.currentTarget && closeFilter()}>
     <div class="filter-panel">
       <!-- Nombre de joueurs -->
       <div class="fp-section-title">{$t('setup.playerCount')}</div>
       <div class="fp-control">
-        <button class="fp-btn" on:click={decFilter} disabled={playerFilter === 0}>−</button>
+        <button class="fp-btn" onclick={decFilter} disabled={playerFilter === 0}>−</button>
         <span class="fp-value" class:muted={playerFilter === 0}>
           {playerFilter === 0 ? '—' : playerFilter}
         </span>
-        <button class="fp-btn" on:click={incFilter} disabled={playerFilter >= 15}>+</button>
+        <button class="fp-btn" onclick={incFilter} disabled={playerFilter >= 15}>+</button>
       </div>
 
       <div class="fp-divider"></div>
@@ -172,20 +175,20 @@
           <button
             class="fp-type-chip"
             class:active={tableFilters.has(tt.id)}
-            on:click={() => toggleTableFilter(tt.id)}
+            onclick={() => toggleTableFilter(tt.id)}
           >
             {$t('games.tableTypes.' + tt.id)}
           </button>
         {/each}
       </div>
 
-      <button class="fp-reset" on:click={resetFilter}>{$t('home.resetFilter')}</button>
-      <button class="fp-confirm" on:click={closeFilter}>{$t('home.viewGames')}</button>
+      <button class="fp-reset" onclick={resetFilter}>{$t('home.resetFilter')}</button>
+      <button class="fp-confirm" onclick={closeFilter}>{$t('home.viewGames')}</button>
     </div>
   </div>
 {/if}
 
-<RulesViewer gameId={rulesGameId} open={rulesOpen} on:close={() => (rulesOpen = false)} />
+<RulesViewer gameId={rulesGameId} open={rulesOpen} onclose={() => (rulesOpen = false)} />
 
 <style>
   #launcher {

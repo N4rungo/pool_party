@@ -10,10 +10,10 @@
   du viewport tant qu'il y a du contenu à scroller au-dessus ; sinon il
   est simplement à la fin de la page (comportement naturel).
 
-  Usage : passer le contenu principal dans le slot par défaut, et les
-  actions à fixer en bas dans le slot nommé `footer`.
+  Usage : passer le contenu principal en enfant, et les actions à fixer
+  en bas dans un snippet `footer` ({#snippet footer()}…{/snippet}).
 
-  Le slot 'footer' est optionnel : sans lui, le layout se comporte
+  Le snippet `footer` est optionnel : sans lui, le layout se comporte
   comme un simple wrapper avec GameHeader.
 
   Le bouton 🏆 (infos match) apparaît automatiquement dans l'en-tête
@@ -25,11 +25,22 @@
   import MatchInfoOverlay from './MatchInfoOverlay.svelte';
   import { matchStore } from '$lib/stores/match.js';
 
-  export let title;
-  export let icon = null;
-  export let canUndo = false;
+  /**
+   * @typedef {Object} Props
+   * @property {any} title
+   * @property {any} [icon]
+   * @property {boolean} [canUndo]
+   * @property {import('svelte').Snippet} [children]
+   * @property {import('svelte').Snippet} [footer]
+   * @property {() => void} [onhome]
+   * @property {() => void} [onundo]
+   * @property {() => void} [onrules]
+   */
 
-  let matchInfoOpen = false;
+  /** @type {Props} */
+  let { title, icon = null, canUndo = false, children, footer, onhome, onundo, onrules } = $props();
+
+  let matchInfoOpen = $state(false);
 </script>
 
 <div class="game-layout">
@@ -38,19 +49,19 @@
     {icon}
     {canUndo}
     showMatchInfo={$matchStore.isActive}
-    on:home
-    on:undo
-    on:rules
-    on:matchInfo={() => (matchInfoOpen = true)}
+    {onhome}
+    {onundo}
+    {onrules}
+    onmatchinfo={() => (matchInfoOpen = true)}
   />
 
   <div class="game-layout-body">
-    <slot />
+    {@render children?.()}
   </div>
 
-  {#if $$slots.footer}
+  {#if footer}
     <div class="game-layout-footer">
-      <slot name="footer" />
+      {@render footer?.()}
     </div>
   {/if}
 </div>
@@ -62,7 +73,7 @@
     totalGames={$matchStore.totalGames}
     matchScores={$matchStore.matchScores}
     results={$matchStore.results}
-    on:close={() => (matchInfoOpen = false)}
+    onclose={() => (matchInfoOpen = false)}
   />
 {/if}
 

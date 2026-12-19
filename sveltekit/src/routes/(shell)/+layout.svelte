@@ -9,10 +9,17 @@
   import NavIconPlayers from '$lib/components/icons/NavIconPlayers.svelte';
   import NavIconStats from '$lib/components/icons/NavIconStats.svelte';
   import NavIconSettings from '$lib/components/icons/NavIconSettings.svelte';
+  /**
+   * @typedef {Object} Props
+   * @property {import('svelte').Snippet} [children]
+   */
+
+  /** @type {Props} */
+  let { children } = $props();
 
   const version = __APP_VERSION__;
 
-  $: NAV = [
+  let NAV = $derived([
     { id: 'jeux', path: '/', label: $t('nav.games'), title: $t('nav.games'), icon: NavIconGames },
     {
       id: 'joueurs',
@@ -35,25 +42,27 @@
       title: $t('nav.settings'),
       icon: NavIconSettings
     }
-  ];
+  ]);
 
-  $: rawPath = $page.url.pathname.replace(base, '') || '/';
+  let rawPath = $derived($page.url.pathname.replace(base, '') || '/');
 
-  $: activeId = (() => {
-    if (rawPath === '/' || rawPath === '') return 'jeux';
-    if (rawPath.startsWith('/players')) return 'joueurs';
-    if (rawPath.startsWith('/stats')) return 'stats';
-    if (rawPath.startsWith('/settings')) return 'reglages';
-    return 'jeux';
-  })();
+  let activeId = $derived(
+    (() => {
+      if (rawPath === '/' || rawPath === '') return 'jeux';
+      if (rawPath.startsWith('/players')) return 'joueurs';
+      if (rawPath.startsWith('/stats')) return 'stats';
+      if (rawPath.startsWith('/settings')) return 'reglages';
+      return 'jeux';
+    })()
+  );
 
-  $: isHome = activeId === 'jeux';
+  let isHome = $derived(activeId === 'jeux');
 
   // ── Info overlay ────────────────────────────────────────────────────────
-  let infoOpen = false;
+  let infoOpen = $state(false);
 
   // Hauteur du header : 80px sur l'accueil, 52px sur les autres sections
-  $: headerH = isHome ? 80 : 52;
+  let headerH = $derived(isHome ? 80 : 52);
 </script>
 
 <!-- ══ HEADER ══ -->
@@ -65,7 +74,7 @@
       <span class="header-pool-party">
         POOL PARTY<button
           class="header-info-btn"
-          on:click={() => (infoOpen = true)}
+          onclick={() => (infoOpen = true)}
           aria-label="Infos & installation"
         >
           i
@@ -85,7 +94,7 @@
 
 <!-- ══ CONTENT ══ -->
 <div class="shell-content" style="padding-top: {headerH}px">
-  <slot />
+  {@render children?.()}
 </div>
 
 <!-- ══ BOTTOM NAV ══ -->
@@ -94,11 +103,11 @@
     <button
       class="nav-item"
       class:active={activeId === item.id}
-      on:click={() => goto(`${base}${item.path}`)}
+      onclick={() => goto(`${base}${item.path}`)}
       aria-label={item.label}
     >
       <span class="nav-icon">
-        <svelte:component this={item.icon} width="24" height="24" />
+        <item.icon width="24" height="24" />
       </span>
       <span class="nav-label">{item.label}</span>
     </button>
@@ -106,7 +115,7 @@
 </nav>
 
 <!-- ══ INFO OVERLAY (Pool Party) ══ -->
-<Overlay open={infoOpen} on:close={() => (infoOpen = false)}>
+<Overlay open={infoOpen} onclose={() => (infoOpen = false)}>
   <div class="info-content">
     <h2>
       <img src="{base}/assets/pool_party.png" alt="" class="info-logo" />

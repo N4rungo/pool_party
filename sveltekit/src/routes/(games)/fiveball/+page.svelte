@@ -11,7 +11,7 @@
   Stress test des composants partagés de la phase 3.4 :
    - NumberSelector  : nb joueurs + score commun + score individuel
    - PlayerSetupList: saisie des noms
-   - RecapList       : recap avec slot NumberSelector
+   - RecapList       : recap avec un NumberSelector (snippet extra)
    - SessionOverlays : fin de partie et match
    - BallButton      : billes du plateau
    - Toast           : feedbacks
@@ -283,13 +283,15 @@
         {$t('fiveball.targetPerPlayer')}
       </div>
 
-      <RecapList players={setupPlayers} let:player let:i>
-        <NumberSelector
-          value={player.target}
-          min={FIVE_BALL_MIN_TARGET}
-          step={FIVE_BALL_TARGET_STEP}
-          on:change={(e) => updatePlayerTarget(i, e.detail)}
-        />
+      <RecapList players={setupPlayers}>
+        {#snippet extra(player, i)}
+          <NumberSelector
+            value={player.target}
+            min={FIVE_BALL_MIN_TARGET}
+            step={FIVE_BALL_TARGET_STEP}
+            onchange={(v) => updatePlayerTarget(i, v)}
+          />
+        {/snippet}
       </RecapList>
 
       <MatchSetup
@@ -316,9 +318,9 @@
       title="5-BALL"
       icon="{base}/assets/5-ball.png"
       canUndo={game.history.length > 0}
-      on:home={() => session.confirmLeave()}
-      on:undo={onUndo}
-      on:rules={() => (rulesOpen = true)}
+      onhome={() => session.confirmLeave()}
+      onundo={onUndo}
+      onrules={() => (rulesOpen = true)}
     >
       <!-- Scoreboard -->
       {#if game.players.length === 2}
@@ -358,7 +360,7 @@
         </div>
       {/if}
 
-      <svelte:fragment slot="footer">
+      {#snippet footer()}
         <!-- Bandeau d'info — toujours visible avec le plateau -->
         <div class="fb-banner">
           <div class="fb-banner-line">
@@ -387,7 +389,7 @@
                 disabled={isCue}
                 selected={game.selected.includes(ballId)}
                 hint={!!hintBalls?.has(ballId)}
-                on:click={() => onToggleBall(ballId)}
+                onclick={() => onToggleBall(ballId)}
               />
             </div>
           {/each}
@@ -416,7 +418,7 @@
         <button class="btn-main btn-gold" onclick={onValidateTurn}>
           {$t('fiveball.validate')}
         </button>
-      </svelte:fragment>
+      {/snippet}
     </GameLayout>
   </div>
 {/if}
@@ -431,7 +433,7 @@
 />
 
 <!-- ============== RULES ============== -->
-<RulesViewer gameId="fiveball" open={rulesOpen} on:close={() => (rulesOpen = false)} />
+<RulesViewer gameId="fiveball" open={rulesOpen} onclose={() => (rulesOpen = false)} />
 
 <style>
   /* ===== Layout général ===== */

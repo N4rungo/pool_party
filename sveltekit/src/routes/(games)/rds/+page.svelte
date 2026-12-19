@@ -227,7 +227,7 @@
         max={MAX_LEVEL}
         step={1}
         label={$t('rds.levelSelect')}
-        on:change={() => (hasStartLevelChoice = true)}
+        onchange={() => (hasStartLevelChoice = true)}
       />
 
       <button class="btn-main btn-gold" onclick={handleLaunch}>{$t('setup.launchGame')}</button>
@@ -245,9 +245,9 @@
       title="RDS"
       icon="{base}/assets/rds.png"
       canUndo={history.length > 0}
-      on:home={confirmGoHome}
-      on:undo={onUndo}
-      on:rules={() => (rulesOpen = true)}
+      onhome={confirmGoHome}
+      onundo={onUndo}
+      onrules={() => (rulesOpen = true)}
     >
       <div class="zone player-card">
         <div class="player-card-col">
@@ -312,7 +312,7 @@
         <RackLayout shape={levelDef.shape} special={levelDef.special} />
       </div>
 
-      <svelte:fragment slot="footer">
+      {#snippet footer()}
         <div class="victory-buttons">
           <button class="btn-victory btn-victory-a" onclick={() => recordAttempt(true)}>
             {$t('rds.validate')}
@@ -321,7 +321,7 @@
             {$t('rds.miss')}
           </button>
         </div>
-      </svelte:fragment>
+      {/snippet}
     </GameLayout>
   </div>
 {/if}
@@ -337,7 +337,7 @@
       </div>
     {/if}
   </div>
-  <svelte:fragment slot="footer">
+  {#snippet footer()}
     {#if level < MAX_LEVEL}
       <button class="btn-main btn-gold" onclick={onNextLevel}>{$t('rds.outcome.next')}</button>
     {/if}
@@ -347,7 +347,7 @@
       </button>
     {/if}
     <button class="btn-main btn-gray" onclick={onReplayLevel}>{$t('rds.outcome.replay')}</button>
-  </svelte:fragment>
+  {/snippet}
 </Overlay>
 
 <!-- ===== OVERLAY : reste au niveau (1 sur 3) ===== -->
@@ -357,11 +357,11 @@
     <div class="outcome-title">{$t('rds.outcome.stayTitle')}</div>
     <div class="outcome-body">{$t('rds.outcome.stayBody')}</div>
   </div>
-  <svelte:fragment slot="footer">
+  {#snippet footer()}
     <button class="btn-main btn-gold" onclick={onAcknowledgeStay}>
       {$t('rds.outcome.acknowledge')}
     </button>
-  </svelte:fragment>
+  {/snippet}
 </Overlay>
 
 <!-- ===== OVERLAY : descend d'un niveau (0 sur 3) ===== -->
@@ -373,12 +373,12 @@
       {$t('rds.outcome.downBody', { values: { level: Math.max(MIN_LEVEL, level - 1) } })}
     </div>
   </div>
-  <svelte:fragment slot="footer">
+  {#snippet footer()}
     <button class="btn-main btn-gold" onclick={onAcceptLevelDown}>
       {$t('rds.outcome.acceptDown')}
     </button>
     <button class="btn-small-link" onclick={onStayAnyway}>{$t('rds.outcome.stayAnyway')}</button>
-  </svelte:fragment>
+  {/snippet}
 </Overlay>
 
 <!-- ===== OVERLAY : introduction (règles générales) ===== -->
@@ -397,13 +397,13 @@
       </label>
     {/if}
   </div>
-  <svelte:fragment slot="footer">
+  {#snippet footer()}
     <button class="btn-main btn-gold" onclick={closeIntro}>{$t('rds.intro.ok')}</button>
-  </svelte:fragment>
+  {/snippet}
 </Overlay>
 
 <!-- ===== OVERLAY RÈGLES ===== -->
-<RulesViewer gameId="rds" open={rulesOpen} on:close={() => (rulesOpen = false)} />
+<RulesViewer gameId="rds" open={rulesOpen} onclose={() => (rulesOpen = false)} />
 
 <style>
   .setup-box {

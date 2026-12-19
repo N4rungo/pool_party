@@ -12,34 +12,35 @@
   // joueur, donc on l'exclut du filtre "Par jeu".
   const LEADERBOARD_GAMES = GAMES.filter((g) => g.id !== 'rds');
 
-  let tab = 'global';
+  let tab = $state('global');
 
   // ── Global ──────────────────────────────────────────────────────────────
-  let globalPeriodId = 'all';
-  let globalSortBy = 'won';
+  let globalPeriodId = $state('all');
+  let globalSortBy = $state('won');
 
-  $: globalHistory = filterByPeriod($historyStore, globalPeriodId);
-  $: globalBoard = globalLeaderboard(globalHistory, $profilesStore, globalSortBy);
+  let globalHistory = $derived(filterByPeriod($historyStore, globalPeriodId));
+  let globalBoard = $derived(globalLeaderboard(globalHistory, $profilesStore, globalSortBy));
 
   // ── Par jeu ─────────────────────────────────────────────────────────────
-  let jeuPeriodId = 'all';
-  let selectedGameId = GAMES[0].id;
-  let gameSortBy = 'won';
+  let jeuPeriodId = $state('all');
+  let selectedGameId = $state(GAMES[0].id);
+  let gameSortBy = $state('won');
 
-  $: jeuHistory = filterByPeriod($historyStore, jeuPeriodId);
-  $: gameBoard = gameLeaderboard(jeuHistory, $profilesStore, selectedGameId, gameSortBy);
-  $: gameSortOptions = GAME_SORT_OPTIONS[selectedGameId] ?? ['won', 'played', 'winRate'];
-  $: {
+  let jeuHistory = $derived(filterByPeriod($historyStore, jeuPeriodId));
+  let gameBoard = $derived(gameLeaderboard(jeuHistory, $profilesStore, selectedGameId, gameSortBy));
+  let gameSortOptions = $derived(GAME_SORT_OPTIONS[selectedGameId] ?? ['won', 'played', 'winRate']);
+  // Le tri choisi n'existe pas pour tous les jeux : on revient au premier.
+  $effect.pre(() => {
     if (!gameSortOptions.includes(gameSortBy)) gameSortBy = gameSortOptions[0];
-  }
+  });
 
   // ── Helpers ─────────────────────────────────────────────────────────────
-  $: PERIOD_SHORT = {
+  let PERIOD_SHORT = $derived({
     '7d': $t('stats.periods.7d'),
     '30d': $t('stats.periods.30d'),
     '6m': $t('stats.periods.6m'),
     all: $t('stats.periods.all')
-  };
+  });
 
   function statLabel(sortBy, stats) {
     if (sortBy === 'winRate')
@@ -54,10 +55,10 @@
 
 <div class="page">
   <div class="tabs-bar">
-    <button class="tab-btn" class:active={tab === 'global'} on:click={() => (tab = 'global')}>
+    <button class="tab-btn" class:active={tab === 'global'} onclick={() => (tab = 'global')}>
       {$t('stats.global')}
     </button>
-    <button class="tab-btn" class:active={tab === 'jeux'} on:click={() => (tab = 'jeux')}>
+    <button class="tab-btn" class:active={tab === 'jeux'} onclick={() => (tab = 'jeux')}>
       {$t('stats.byGame')}
     </button>
   </div>
@@ -70,7 +71,7 @@
           <button
             class="pill"
             class:active={globalPeriodId === p.id}
-            on:click={() => (globalPeriodId = p.id)}
+            onclick={() => (globalPeriodId = p.id)}
           >
             {PERIOD_SHORT[p.id]}
           </button>
@@ -78,11 +79,7 @@
       </div>
       <div class="pill-group">
         {#each ['won', 'played', 'winRate'] as s}
-          <button
-            class="pill"
-            class:active={globalSortBy === s}
-            on:click={() => (globalSortBy = s)}
-          >
+          <button class="pill" class:active={globalSortBy === s} onclick={() => (globalSortBy = s)}>
             {$t('stats.sort.' + s)}
           </button>
         {/each}
@@ -94,7 +91,7 @@
     {:else}
       <div class="leaderboard">
         {#each globalBoard as row, i}
-          <button class="lb-row" on:click={() => goto(`${base}/stats/${row.profile.id}`)}>
+          <button class="lb-row" onclick={() => goto(`${base}/stats/${row.profile.id}`)}>
             <span class="lb-rank" class:lb-rank-top={i < 3}>{i + 1}</span>
             <span class="lb-name">{row.profile.name}</span>
             <span class="lb-stat">{statLabel(globalSortBy, row.stats)}</span>
@@ -112,7 +109,7 @@
           <button
             class="pill"
             class:active={selectedGameId === g.id}
-            on:click={() => (selectedGameId = g.id)}
+            onclick={() => (selectedGameId = g.id)}
           >
             {g.name}
           </button>
@@ -123,7 +120,7 @@
           <button
             class="pill"
             class:active={jeuPeriodId === p.id}
-            on:click={() => (jeuPeriodId = p.id)}
+            onclick={() => (jeuPeriodId = p.id)}
           >
             {PERIOD_SHORT[p.id]}
           </button>
@@ -131,7 +128,7 @@
       </div>
       <div class="pill-group wrap">
         {#each gameSortOptions as s}
-          <button class="pill" class:active={gameSortBy === s} on:click={() => (gameSortBy = s)}>
+          <button class="pill" class:active={gameSortBy === s} onclick={() => (gameSortBy = s)}>
             {$t('stats.sort.' + s)}
           </button>
         {/each}
@@ -143,7 +140,7 @@
     {:else}
       <div class="leaderboard">
         {#each gameBoard as row, i}
-          <button class="lb-row" on:click={() => goto(`${base}/stats/${row.profile.id}`)}>
+          <button class="lb-row" onclick={() => goto(`${base}/stats/${row.profile.id}`)}>
             <span class="lb-rank" class:lb-rank-top={i < 3}>{i + 1}</span>
             <span class="lb-name">{row.profile.name}</span>
             <span class="lb-stat">{statLabel(gameSortBy, row.stats)}</span>

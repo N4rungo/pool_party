@@ -1,5 +1,11 @@
 <script>
-  export let size = 20;
+  /**
+   * @typedef {Object} Props
+   * @property {number} [size]
+   */
+
+  /** @type {Props} */
+  let { size = 20 } = $props();
 </script>
 
 <svg

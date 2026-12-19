@@ -19,20 +19,32 @@
    - click
 -->
 <script>
-  import { createEventDispatcher } from 'svelte';
+  /**
+   * @typedef {Object} Props
+   * @property {any} src
+   * @property {string} [alt]
+   * @property {number} [size]
+   * @property {boolean} [pocketed]
+   * @property {boolean} [selected]
+   * @property {boolean} [disabled]
+   * @property {boolean} [hint]
+   * @property {() => void} [onclick]
+   */
 
-  export let src;
-  export let alt = '';
-  export let size = 52;
-  export let pocketed = false;
-  export let selected = false;
-  export let disabled = false;
-  export let hint = false;
-
-  const dispatch = createEventDispatcher();
+  /** @type {Props} */
+  let {
+    src,
+    alt = '',
+    size = 52,
+    pocketed = false,
+    selected = false,
+    disabled = false,
+    hint = false,
+    onclick
+  } = $props();
 
   // L'image est inactive si elle est empochée OU désactivée explicitement
-  $: isInactive = pocketed || disabled;
+  let isInactive = $derived(pocketed || disabled);
 </script>
 
 <button
@@ -42,7 +54,7 @@
   class:disabled
   class:hint
   disabled={isInactive}
-  on:click={() => dispatch('click')}
+  onclick={() => onclick?.()}
   aria-label={alt}
 >
   <img {src} {alt} style="width: {size}px; height: {size}px;" />

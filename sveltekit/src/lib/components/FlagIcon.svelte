@@ -1,6 +1,12 @@
 <script>
-  export let lang; // 'fr' | 'en'
-  export let size = 48; // largeur en px (hauteur = size * 2/3)
+  /**
+   * @typedef {Object} Props
+   * @property {any} lang - 'fr' | 'en'
+   * @property {number} [size] - largeur en px (hauteur = size * 2/3)
+   */
+
+  /** @type {Props} */
+  let { lang, size = 48 } = $props();
 </script>
 
 {#if lang === 'fr'}

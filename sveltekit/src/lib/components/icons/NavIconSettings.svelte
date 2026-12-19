@@ -1,9 +1,14 @@
+<script>
+  /** @type {{ [key: string]: any }} */
+  let { ...rest } = $props();
+</script>
+
 <svg
   viewBox="0 0 24 24"
   fill="currentColor"
   fill-rule="evenodd"
   xmlns="http://www.w3.org/2000/svg"
-  {...$$restProps}
+  {...rest}
 >
   <!--
     Gear outline (6-tooth) + center-circle cutout via evenodd fill rule.

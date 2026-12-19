@@ -253,13 +253,15 @@
       <div class="casin-target-title">{$t('casin.targetPerPlayer')}</div>
       <div class="casin-target-sub">{$t('casin.targetPerPlayerSub')}</div>
 
-      <RecapList players={setupPlayers} let:player let:i>
-        <NumberSelector
-          value={player.x}
-          min={CASIN_MIN_X}
-          max={CASIN_MAX_X}
-          on:change={(e) => updatePlayerX(i, e.detail)}
-        />
+      <RecapList players={setupPlayers}>
+        {#snippet extra(player, i)}
+          <NumberSelector
+            value={player.x}
+            min={CASIN_MIN_X}
+            max={CASIN_MAX_X}
+            onchange={(v) => updatePlayerX(i, v)}
+          />
+        {/snippet}
       </RecapList>
 
       <MatchSetup
@@ -286,9 +288,9 @@
       title="CASIN"
       icon="{base}/assets/3_billes_check.png"
       canUndo={game.history.length > 0}
-      on:home={() => session.confirmLeave()}
-      on:undo={onUndo}
-      on:rules={() => (rulesOpen = true)}
+      onhome={() => session.confirmLeave()}
+      onundo={onUndo}
+      onrules={() => (rulesOpen = true)}
     >
       <!-- Scoreboard compact -->
       {#if game.players.length === 2}
@@ -366,12 +368,12 @@
         {/each}
       </div>
 
-      <svelte:fragment slot="footer">
+      {#snippet footer()}
         <div class="game-bottombar">
           <button class="btn-neutral" onclick={onNeutralShot}>{$t('casin.neutralShot')}</button>
           <button class="btn-next" onclick={onNextPlayer}>{$t('setup.next')}</button>
         </div>
-      </svelte:fragment>
+      {/snippet}
     </GameLayout>
   </div>
 {/if}
@@ -386,7 +388,7 @@
 />
 
 <!-- ============== RULES ============== -->
-<RulesViewer gameId="casin" open={rulesOpen} on:close={() => (rulesOpen = false)} />
+<RulesViewer gameId="casin" open={rulesOpen} onclose={() => (rulesOpen = false)} />
 
 <style>
   .casin-target-title {

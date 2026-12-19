@@ -208,9 +208,9 @@
       title="CHICAGO"
       icon="{base}/assets/3_billes_americain.png"
       canUndo={game.history.length > 0}
-      on:home={() => session.confirmLeave()}
-      on:undo={onUndo}
-      on:rules={() => (rulesOpen = true)}
+      onhome={() => session.confirmLeave()}
+      onundo={onUndo}
+      onrules={() => (rulesOpen = true)}
     >
       <!-- Cartes de score -->
       <div class="chicago-scores">
@@ -240,7 +240,7 @@
                   src={`${base}/assets/bille_${n}.png`}
                   alt={$t('common.ballN', { values: { n } })}
                   pocketed={game.pocketedBalls.has(n)}
-                  on:click={() => onPocketBall(n)}
+                  onclick={() => onPocketBall(n)}
                 />
               {/each}
             </div>
@@ -248,11 +248,11 @@
         </div>
       </div>
 
-      <svelte:fragment slot="footer">
+      {#snippet footer()}
         <div class="game-bottombar">
           <button class="btn-next" onclick={onEndTurn}>{$t('setup.next')}</button>
         </div>
-      </svelte:fragment>
+      {/snippet}
     </GameLayout>
   </div>
 {/if}
@@ -267,7 +267,7 @@
 />
 
 <!-- ===== OVERLAY RÈGLES ===== -->
-<RulesViewer gameId="chicago" open={rulesOpen} on:close={() => (rulesOpen = false)} />
+<RulesViewer gameId="chicago" open={rulesOpen} onclose={() => (rulesOpen = false)} />
 
 <style>
   /* ===== Layout général ===== */

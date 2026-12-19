@@ -367,8 +367,8 @@
       title={config.gameTitle}
       {icon}
       canUndo={false}
-      on:home={() => session.confirmLeave()}
-      on:rules={() => (rulesOpen = true)}
+      onhome={() => session.confirmLeave()}
+      onrules={() => (rulesOpen = true)}
     >
       {#if teamMode}
         <!-- ── Mode équipe : cartes ── -->
@@ -449,7 +449,7 @@
       {/if}
 
       <!-- Boutons victoire dans le footer -->
-      <svelte:fragment slot="footer">
+      {#snippet footer()}
         {#if teamMode}
           <!-- 2 boutons colorés équipe -->
           <div class="victory-buttons">
@@ -479,13 +479,13 @@
             {$t(k('declareWinner'))}
           </button>
         {/if}
-      </svelte:fragment>
+      {/snippet}
     </GameLayout>
   </div>
 {/if}
 
 <!-- ===== OVERLAY SÉLECTION VAINQUEUR (mode individuel 3+) ===== -->
-<Overlay open={winnerPickOpen && !teamMode} on:close={() => (winnerPickOpen = false)}>
+<Overlay open={winnerPickOpen && !teamMode} onclose={() => (winnerPickOpen = false)}>
   {#if game}
     <h2 style="text-align:center;margin-bottom:14px;">{$t(k('chooseWinner'))}</h2>
     <div class="pick-list">
@@ -503,7 +503,7 @@
 <SessionOverlays {session} name={winName} sub={winSub} canUndo={canUndoWin} {winOpen} />
 
 <!-- ===== OVERLAY RÈGLES ===== -->
-<RulesViewer gameId={config.id} open={rulesOpen} on:close={() => (rulesOpen = false)} />
+<RulesViewer gameId={config.id} open={rulesOpen} onclose={() => (rulesOpen = false)} />
 
 <style>
   /* ── Setup ── */

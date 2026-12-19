@@ -400,9 +400,9 @@
       title="CUTTHROAT"
       icon="{base}/assets/bille_1_target.png"
       canUndo={game.history.length > 0}
-      on:home={() => session.confirmLeave()}
-      on:undo={onUndo}
-      on:rules={() => (rulesOpen = true)}
+      onhome={() => session.confirmLeave()}
+      onundo={onUndo}
+      onrules={() => (rulesOpen = true)}
     >
       <!-- Liste des joueurs avec leurs billes -->
       <div
@@ -428,7 +428,7 @@
                     alt={$t('common.ballN', { values: { n: b } })}
                     size={ballSize}
                     pocketed={game.balls[b] === 'out'}
-                    on:click={() => onPocketBall(b)}
+                    onclick={() => onPocketBall(b)}
                   />
                 {/if}
               {/each}
@@ -437,7 +437,7 @@
         {/each}
       </div>
 
-      <svelte:fragment slot="footer">
+      {#snippet footer()}
         <div class="game-bottombar">
           <button
             class="btn-fault"
@@ -451,14 +451,14 @@
         {#if faultDisabled}
           <div class="fault-disabled-hint">{$t('cutthroat.faultDisabledHint')}</div>
         {/if}
-      </svelte:fragment>
+      {/snippet}
     </GameLayout>
   </div>
 {/if}
 
 <!-- ============== OVERLAYS ============== -->
 <!-- Sélection du fautif -->
-<Overlay open={faultSelectOpen} on:close={() => (faultSelectOpen = false)}>
+<Overlay open={faultSelectOpen} onclose={() => (faultSelectOpen = false)}>
   {#if game}
     <h2 style="text-align:center;margin-bottom:14px;">{$t('cutthroat.faultWho')}</h2>
     <div class="ct-fault-list">
@@ -475,7 +475,7 @@
 </Overlay>
 
 <!-- Choix des billes à remettre en jeu -->
-<Overlay open={faultPickOpen} on:close={closeFaultPick}>
+<Overlay open={faultPickOpen} onclose={closeFaultPick}>
   {#if faultPick}
     <h2 style="text-align:center;margin-bottom:6px;">
       {$t('cutthroat.faultOf', { values: { name: faultPick.faulterName } })}
@@ -497,7 +497,7 @@
                 alt={$t('common.ballN', { values: { n: b } })}
                 size={36}
                 selected={faultPick.selections[c.playerIdx] === b}
-                on:click={() => pickFaultBall(c.playerIdx, b)}
+                onclick={() => pickFaultBall(c.playerIdx, b)}
               />
             {/each}
           </div>
@@ -511,7 +511,7 @@
 </Overlay>
 
 <!-- Résultat de la faute -->
-<Overlay open={faultResultOpen} on:close={closeFaultResult}>
+<Overlay open={faultResultOpen} onclose={closeFaultResult}>
   {#if faultResult}
     <h2 style="text-align:center;margin-bottom:6px;">
       {$t('cutthroat.faultOf', { values: { name: faultResult.faulterName } })}
@@ -551,7 +551,7 @@
 />
 
 <!-- ============== RULES ============== -->
-<RulesViewer gameId="cutthroat" open={rulesOpen} on:close={() => (rulesOpen = false)} />
+<RulesViewer gameId="cutthroat" open={rulesOpen} onclose={() => (rulesOpen = false)} />
 
 <style>
   /* ===== Layout général ===== */

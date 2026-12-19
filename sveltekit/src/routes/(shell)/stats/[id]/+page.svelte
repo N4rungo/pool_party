@@ -11,46 +11,49 @@
 
   const MAX_NAME = 16;
 
-  $: profileId = $page.params.id;
-  $: profile = $profilesStore.find((p) => p.id === profileId) ?? null;
+  let profileId = $derived($page.params.id);
+  let profile = $derived($profilesStore.find((p) => p.id === profileId) ?? null);
 
   // Redirect if profile not found (e.g., deleted)
-  $: if (typeof window !== 'undefined' && $profilesStore.length > 0 && !profile) {
-    goto(`${base}/stats`);
-  }
+  $effect(() => {
+    if (typeof window !== 'undefined' && $profilesStore.length > 0 && !profile) {
+      goto(`${base}/stats`);
+    }
+  });
 
-  $: gStats = globalStats($historyStore, profileId);
-  $: gameIds = playedGameIds($historyStore, profileId);
-  $: games = GAMES.filter((g) => gameIds.includes(g.id));
+  let gStats = $derived(globalStats($historyStore, profileId));
+  let gameIds = $derived(playedGameIds($historyStore, profileId));
+  let games = $derived(GAMES.filter((g) => gameIds.includes(g.id)));
 
   // RDS best level : simple info supplémentaire, ne compte ni comme partie
   // jouée ni comme victoire (RDS n'est pas suivi via l'historique de match).
-  $: rdsProgress = getRdsProgress(profileId);
+  let rdsProgress = $derived(getRdsProgress(profileId));
 
   // Default tab: first game played, or 'historique'
-  let tab = 'historique';
-  $: if (games.length > 0 && tab === 'historique' && gameIds.length > 0) {
-    // keep tab as-is after first assignment so user can navigate freely
-  }
-
-  // Set initial tab once games are known
+  let tab = $state('historique');
+  // Set initial tab once games are known (then the user navigates freely)
   let initialTabSet = false;
-  $: if (!initialTabSet && games.length > 0) {
-    tab = games[0].id;
-    initialTabSet = true;
-  }
+  $effect.pre(() => {
+    if (!initialTabSet && games.length > 0) {
+      tab = games[0].id;
+      initialTabSet = true;
+    }
+  });
 
-  $: currentGameStats =
-    tab !== 'historique' && gameIds.includes(tab) ? gameStats($historyStore, profileId, tab) : null;
+  let currentGameStats = $derived(
+    tab !== 'historique' && gameIds.includes(tab) ? gameStats($historyStore, profileId, tab) : null
+  );
 
   // History for this profile, newest first
-  $: history = $historyStore
-    .filter((e) => e.players.some((p) => p.profileId === profileId))
-    .sort((a, b) => b.playedAt - a.playedAt);
+  let history = $derived(
+    $historyStore
+      .filter((e) => e.players.some((p) => p.profileId === profileId))
+      .sort((a, b) => b.playedAt - a.playedAt)
+  );
 
   // ── Rename ───────────────────────────────────────────────────────────────
-  let editing = false;
-  let editName = '';
+  let editing = $state(false);
+  let editName = $state('');
 
   function startRename() {
     if (!profile) return;
@@ -68,7 +71,7 @@
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────
-  $: locale = $t('nav.games') === 'Games' ? 'en-GB' : 'fr-FR';
+  let locale = $derived($t('nav.games') === 'Games' ? 'en-GB' : 'fr-FR');
 
   function fmtDate(ts) {
     return new Date(ts).toLocaleDateString(locale, {
@@ -103,29 +106,29 @@
   <div id="player-detail">
     <!-- Header -->
     <div class="page-header">
-      <button class="btn-back" on:click={() => goto(`${base}/stats`)}>‹</button>
+      <button class="btn-back" onclick={() => goto(`${base}/stats`)}>‹</button>
       {#if editing}
         <input
           type="text"
           bind:value={editName}
           maxlength={MAX_NAME}
           class="name-input"
-          on:keydown={(e) => {
+          onkeydown={(e) => {
             if (e.key === 'Enter') commitRename();
             if (e.key === 'Escape') cancelRename();
           }}
         />
         <button
           class="icon-btn icon-btn-green"
-          on:click={commitRename}
+          onclick={commitRename}
           title={$t('players.validate')}
         >
           ✓
         </button>
-        <button class="icon-btn" on:click={cancelRename} title={$t('players.cancel')}>✕</button>
+        <button class="icon-btn" onclick={cancelRename} title={$t('players.cancel')}>✕</button>
       {:else}
         <span class="player-name">{profile.name}</span>
-        <button class="icon-btn" on:click={startRename} title={$t('players.rename')}>✏️</button>
+        <button class="icon-btn" onclick={startRename} title={$t('players.rename')}>✏️</button>
         {#if rdsProgress}
           <div class="header-rds-badge">
             <span class="header-rds-label">{$t('stats.detail.rdsLevel')}</span>
@@ -157,14 +160,14 @@
     {#if games.length > 0}
       <div class="tabs-bar">
         {#each games as g}
-          <button class="tab-btn" class:active={tab === g.id} on:click={() => (tab = g.id)}>
+          <button class="tab-btn" class:active={tab === g.id} onclick={() => (tab = g.id)}>
             {g.name}
           </button>
         {/each}
         <button
           class="tab-btn"
           class:active={tab === 'historique'}
-          on:click={() => (tab = 'historique')}
+          onclick={() => (tab = 'historique')}
         >
           {$t('stats.detail.historyTab')}
         </button>

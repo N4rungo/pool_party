@@ -1,14 +1,26 @@
 <script>
-  import { createEventDispatcher } from 'svelte';
+  /**
+   * @typedef {Object} Props
+   * @property {boolean} [open]
+   * @property {boolean} [dismissOnBackdrop]
+   * @property {boolean} [showClose]
+   * @property {import('svelte').Snippet} [children]
+   * @property {import('svelte').Snippet} [footer]
+   * @property {() => void} [onclose]
+   */
 
-  export let open = false;
-  export let dismissOnBackdrop = true;
-  export let showClose = true;
-
-  const dispatch = createEventDispatcher();
+  /** @type {Props} */
+  let {
+    open = false,
+    dismissOnBackdrop = true,
+    showClose = true,
+    children,
+    footer,
+    onclose
+  } = $props();
 
   function close() {
-    dispatch('close');
+    onclose?.();
   }
 
   function onBackdropClick(e) {
@@ -17,17 +29,17 @@
 </script>
 
 {#if open}
-  <div class="overlay" on:click={onBackdropClick} role="presentation">
+  <div class="overlay" onclick={onBackdropClick} role="presentation">
     <div class="popup-box" role="dialog" aria-modal="true">
       <div class="popup-body">
         {#if showClose}
-          <button class="overlay-close" on:click={close} aria-label="Fermer">✕</button>
+          <button class="overlay-close" onclick={close} aria-label="Fermer">✕</button>
         {/if}
-        <slot />
+        {@render children?.()}
       </div>
-      {#if $$slots.footer}
+      {#if footer}
         <div class="popup-footer">
-          <slot name="footer" />
+          {@render footer?.()}
         </div>
       {/if}
     </div>

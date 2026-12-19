@@ -380,19 +380,21 @@
         {$t('killer.adjustLivesTip')}
       </div>
 
-      <RecapList players={setupPlayers} let:player let:i>
-        <div class="hearts-row">
-          {#each Array(KILLER_MAX_LIVES) as _, h}
-            <button
-              class="heart-btn"
-              class:filled={h < player.lives}
-              onclick={() => updatePlayerLives(i, h + 1)}
-              aria-label={$t('killer.livesAria', { values: { count: h + 1 } })}
-            >
-              {h < player.lives ? '❤️' : '🖤'}
-            </button>
-          {/each}
-        </div>
+      <RecapList players={setupPlayers}>
+        {#snippet extra(player, i)}
+          <div class="hearts-row">
+            {#each Array(KILLER_MAX_LIVES) as _, h}
+              <button
+                class="heart-btn"
+                class:filled={h < player.lives}
+                onclick={() => updatePlayerLives(i, h + 1)}
+                aria-label={$t('killer.livesAria', { values: { count: h + 1 } })}
+              >
+                {h < player.lives ? '❤️' : '🖤'}
+              </button>
+            {/each}
+          </div>
+        {/snippet}
       </RecapList>
 
       <MatchSetup bind:randomizeOrder bind:matchMode bind:totalGames={matchTotalGames} />
@@ -414,9 +416,9 @@
       title="KILLER"
       icon="{base}/assets/bille_8_killer.png"
       canUndo={game.history.length > 0}
-      on:home={() => session.confirmLeave()}
-      on:undo={onUndo}
-      on:rules={() => (rulesOpen = true)}
+      onhome={() => session.confirmLeave()}
+      onundo={onUndo}
+      onrules={() => (rulesOpen = true)}
     >
       <!-- Liste des joueurs -->
       <div
@@ -478,7 +480,7 @@
         {/each}
       </div>
 
-      <svelte:fragment slot="footer">
+      {#snippet footer()}
         <div class="killer-action-section">
           <div class="killer-action-title">
             {$t('killer.currentTurn', { values: { name: activePlayer.name } })}
@@ -509,13 +511,13 @@
             </button>
           </div>
         </div>
-      </svelte:fragment>
+      {/snippet}
     </GameLayout>
   </div>
 {/if}
 
 <!-- ============== OVERLAY JOKER ============== -->
-<Overlay open={jokerOpen} on:close={() => (jokerOpen = false)}>
+<Overlay open={jokerOpen} onclose={() => (jokerOpen = false)}>
   {#if game && activePlayer}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('killer.useJoker')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:14px;">
@@ -550,7 +552,7 @@
 </Overlay>
 
 <!-- ============== OVERLAY CIBLE ============== -->
-<Overlay open={targetOpen} on:close={() => (targetOpen = false)}>
+<Overlay open={targetOpen} onclose={() => (targetOpen = false)}>
   {#if game}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('killer.chooseTarget')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:14px;">
@@ -582,7 +584,7 @@
 />
 
 <!-- ============== RULES ============== -->
-<RulesViewer gameId="killer" open={rulesOpen} on:close={() => (rulesOpen = false)} />
+<RulesViewer gameId="killer" open={rulesOpen} onclose={() => (rulesOpen = false)} />
 
 <style>
   /* Toggle mode jokers */

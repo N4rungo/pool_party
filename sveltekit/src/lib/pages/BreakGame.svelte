@@ -7,7 +7,7 @@
    - 'setup2' → noms
    - 'setup3' → recap avec score modifiable individuellement
    - 'game'   → scoreboard + sélecteur de break + boutons Faute (14-1) / Suivant
-   - 'win'    → WinOverlay avec ranking final dans le slot
+   - 'win'    → WinOverlay avec ranking final en contenu
 -->
 <script>
   import { goto } from '$app/navigation';
@@ -241,14 +241,16 @@
       <div class="sp-target-title">{$t(k('targetPerPlayer'))}</div>
       <div class="sp-target-sub">{$t(k('targetPerPlayerSub'))}</div>
 
-      <RecapList players={setupPlayers} let:player let:i>
-        <NumberSelector
-          value={player.target}
-          min={limits.minTarget}
-          max={limits.maxTarget}
-          step={limits.targetStep}
-          on:change={(e) => updatePlayerTarget(i, e.detail)}
-        />
+      <RecapList players={setupPlayers}>
+        {#snippet extra(player, i)}
+          <NumberSelector
+            value={player.target}
+            min={limits.minTarget}
+            max={limits.maxTarget}
+            step={limits.targetStep}
+            onchange={(v) => updatePlayerTarget(i, v)}
+          />
+        {/snippet}
       </RecapList>
 
       <MatchSetup
@@ -275,9 +277,9 @@
       title={config.gameTitle}
       {icon}
       canUndo={game.history.length > 0}
-      on:home={() => session.confirmLeave()}
-      on:undo={onUndo}
-      on:rules={() => (rulesOpen = true)}
+      onhome={() => session.confirmLeave()}
+      onundo={onUndo}
+      onrules={() => (rulesOpen = true)}
     >
       <!-- Liste des joueurs -->
       <div class="sp-players" style="--tab-cols: {tabCols}">
@@ -305,7 +307,7 @@
         {/each}
       </div>
 
-      <svelte:fragment slot="footer">
+      {#snippet footer()}
         <div class="sp-action-title">
           {$t(k('currentTurn'), { values: { name: activePlayer.name } })}
         </div>
@@ -327,7 +329,7 @@
           {/if}
           <button class="btn-next" onclick={onPassTurn}>{$t(config.nextKey)}</button>
         </div>
-      </svelte:fragment>
+      {/snippet}
     </GameLayout>
   </div>
 {/if}
@@ -356,7 +358,7 @@
 </SessionOverlays>
 
 <!-- ============== RÈGLES ============== -->
-<RulesViewer gameId={config.id} open={rulesOpen} on:close={() => (rulesOpen = false)} />
+<RulesViewer gameId={config.id} open={rulesOpen} onclose={() => (rulesOpen = false)} />
 
 <style>
   .sp-target-title {

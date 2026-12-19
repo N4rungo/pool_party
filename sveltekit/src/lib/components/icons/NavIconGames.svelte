@@ -1,4 +1,9 @@
-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...$$restProps}>
+<script>
+  /** @type {{ [key: string]: any }} */
+  let { ...rest } = $props();
+</script>
+
+<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...rest}>
   <!-- Triangle rack -->
   <path
     d="M12 2.5 L22 20.5 L2 20.5 Z"

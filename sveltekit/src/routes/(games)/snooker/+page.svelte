@@ -522,9 +522,9 @@
       title="SNOOKER"
       icon="{base}/assets/3_billes_snooker.png"
       canUndo={game.history.length > 0}
-      on:home={() => session.confirmLeave()}
-      on:undo={onUndo}
-      on:rules={() => (rulesOpen = true)}
+      onhome={() => session.confirmLeave()}
+      onundo={onUndo}
+      onrules={() => (rulesOpen = true)}
     >
       <!-- Scoreboard -->
       {#if game.players.length === 2}
@@ -629,18 +629,18 @@
         {/if}
       </div>
 
-      <svelte:fragment slot="footer">
+      {#snippet footer()}
         <div class="game-bottombar">
           <button class="btn-fault" onclick={openFault}>{$t('snooker.faultTitle')}</button>
           <button class="btn-next" onclick={onEndTurn}>{$t('setup.next')}</button>
         </div>
-      </svelte:fragment>
+      {/snippet}
     </GameLayout>
   </div>
 {/if}
 
 <!-- ============== OVERLAY MULTI-SHOT ============== -->
-<Overlay open={multiShotOpen} on:close={() => (multiShotOpen = false)}>
+<Overlay open={multiShotOpen} onclose={() => (multiShotOpen = false)}>
   {#if multiShot}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('snooker.multiShotTitle')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:14px;">
@@ -697,7 +697,7 @@
 </Overlay>
 
 <!-- ============== OVERLAY FAUTE ============== -->
-<Overlay open={faultOpen} on:close={() => (faultOpen = false)}>
+<Overlay open={faultOpen} onclose={() => (faultOpen = false)}>
   {#if game}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('snooker.faultTitle')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:14px;">
@@ -764,7 +764,7 @@
 </Overlay>
 
 <!-- ============== OVERLAY EXPERT — choix après faute ============== -->
-<Overlay open={expertChoiceOpen} on:close={() => (expertChoiceOpen = false)}>
+<Overlay open={expertChoiceOpen} onclose={() => (expertChoiceOpen = false)}>
   {#if game}
     <h2 style="text-align:center;margin-bottom:6px;">{$t('snooker.expertChoiceTitle')}</h2>
     <div style="text-align:center;font-size:13px;color:rgba(255,255,255,0.65);margin-bottom:14px;">
@@ -785,11 +785,7 @@
 </Overlay>
 
 <!-- ============== OVERLAY FREE BALL ============== -->
-<Overlay
-  open={freeBallAskOpen}
-  on:close={() => (freeBallAskOpen = false)}
-  dismissOnBackdrop={false}
->
+<Overlay open={freeBallAskOpen} onclose={() => (freeBallAskOpen = false)} dismissOnBackdrop={false}>
   <h2 style="text-align:center;margin-bottom:6px;">{$t('snooker.freeBallTitle')}</h2>
   <div
     style="text-align:center;font-size:13px;color:rgba(255,255,255,0.65);
@@ -849,7 +845,7 @@
 </SessionOverlays>
 
 <!-- ============== RULES ============== -->
-<RulesViewer gameId="snooker" open={rulesOpen} on:close={() => (rulesOpen = false)} />
+<RulesViewer gameId="snooker" open={rulesOpen} onclose={() => (rulesOpen = false)} />
 
 <style>
   .snk-choice-btn {

@@ -20,12 +20,25 @@
 <script>
   import { t } from 'svelte-i18n';
 
-  export let extraToggle = undefined;
-  export let extraToggleLabel = '';
-  export let randomizeOrder = undefined;
-  export let matchMode = false;
-  export let totalGames = 3;
-  export let breakOrder = undefined;
+  /**
+   * @typedef {Object} Props
+   * @property {any} [extraToggle]
+   * @property {string} [extraToggleLabel]
+   * @property {any} [randomizeOrder]
+   * @property {boolean} [matchMode]
+   * @property {number} [totalGames]
+   * @property {any} [breakOrder]
+   */
+
+  /** @type {Props} */
+  let {
+    extraToggle = $bindable(undefined),
+    extraToggleLabel = '',
+    randomizeOrder = $bindable(undefined),
+    matchMode = $bindable(false),
+    totalGames = $bindable(3),
+    breakOrder = $bindable(undefined)
+  } = $props();
 </script>
 
 <div class="match-setup-section">
@@ -37,11 +50,11 @@
       <div
         class="toggle-track"
         class:on={extraToggle}
-        on:click={() => (extraToggle = !extraToggle)}
+        onclick={() => (extraToggle = !extraToggle)}
         role="switch"
         aria-checked={extraToggle}
         tabindex="0"
-        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && (extraToggle = !extraToggle)}
+        onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (extraToggle = !extraToggle)}
       >
         <div class="toggle-thumb"></div>
       </div>
@@ -54,11 +67,11 @@
       <div
         class="toggle-track"
         class:on={randomizeOrder}
-        on:click={() => (randomizeOrder = !randomizeOrder)}
+        onclick={() => (randomizeOrder = !randomizeOrder)}
         role="switch"
         aria-checked={randomizeOrder}
         tabindex="0"
-        on:keydown={(e) =>
+        onkeydown={(e) =>
           (e.key === 'Enter' || e.key === ' ') && (randomizeOrder = !randomizeOrder)}
       >
         <div class="toggle-thumb"></div>
@@ -71,11 +84,11 @@
     <div
       class="toggle-track"
       class:on={matchMode}
-      on:click={() => (matchMode = !matchMode)}
+      onclick={() => (matchMode = !matchMode)}
       role="switch"
       aria-checked={matchMode}
       tabindex="0"
-      on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && (matchMode = !matchMode)}
+      onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (matchMode = !matchMode)}
     >
       <div class="toggle-thumb"></div>
     </div>
@@ -86,11 +99,11 @@
       <div class="match-col">
         <div class="match-col-label">{$t('match.boFormat')}</div>
         <div class="match-stepper">
-          <button class="stepper-btn" on:click={() => (totalGames = Math.max(3, totalGames - 2))}>
+          <button class="stepper-btn" onclick={() => (totalGames = Math.max(3, totalGames - 2))}>
             −
           </button>
           <span class="stepper-val">{totalGames} {$t('match.boUnit')}</span>
-          <button class="stepper-btn" on:click={() => (totalGames = Math.min(9, totalGames + 2))}>
+          <button class="stepper-btn" onclick={() => (totalGames = Math.min(9, totalGames + 2))}>
             +
           </button>
         </div>
@@ -104,14 +117,14 @@
             <button
               class="break-chip"
               class:active={breakOrder === 'alternate'}
-              on:click={() => (breakOrder = 'alternate')}
+              onclick={() => (breakOrder = 'alternate')}
             >
               {$t('match.breakAlternate')}
             </button>
             <button
               class="break-chip"
               class:active={breakOrder === 'winner'}
-              on:click={() => (breakOrder = 'winner')}
+              onclick={() => (breakOrder = 'winner')}
             >
               {$t('match.breakWinner')}
             </button>

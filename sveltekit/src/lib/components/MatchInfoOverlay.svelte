@@ -15,17 +15,33 @@
   import { winTarget } from '$lib/stores/match.js';
   import { t } from 'svelte-i18n';
 
-  export let open = false;
-  export let currentGame = 1;
-  export let totalGames = 3;
-  export let matchScores = {};
-  export let results = [];
+  /**
+   * @typedef {Object} Props
+   * @property {boolean} [open]
+   * @property {number} [currentGame]
+   * @property {number} [totalGames]
+   * @property {any} [matchScores]
+   * @property {any} [results]
+   * @property {() => void} [onclose]
+   */
 
-  $: sortedPlayers = Object.entries(matchScores)
-    .map(([name, pts]) => ({ name, pts }))
-    .sort((a, b) => b.pts - a.pts);
+  /** @type {Props} */
+  let {
+    open = false,
+    currentGame = 1,
+    totalGames = 3,
+    matchScores = {},
+    results = [],
+    onclose
+  } = $props();
 
-  $: maxPts = sortedPlayers.length > 0 ? sortedPlayers[0].pts : 0;
+  let sortedPlayers = $derived(
+    Object.entries(matchScores)
+      .map(([name, pts]) => ({ name, pts }))
+      .sort((a, b) => b.pts - a.pts)
+  );
+
+  let maxPts = $derived(sortedPlayers.length > 0 ? sortedPlayers[0].pts : 0);
 
   function wonGame(playerName, gameNumber) {
     const result = results.find((r) => r.gameNumber === gameNumber);
@@ -33,7 +49,7 @@
   }
 </script>
 
-<Overlay {open} on:close>
+<Overlay {open} {onclose}>
   <div class="info-content">
     <div class="info-header">{$t('match.inProgress')}</div>
     <div class="info-progress">

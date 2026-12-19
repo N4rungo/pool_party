@@ -15,23 +15,29 @@
 <script>
   import PlayerPicker from './PlayerPicker.svelte';
 
-  export let picks = [];
-  export let count = 2;
+  /**
+   * @typedef {Object} Props
+   * @property {any} [picks]
+   * @property {number} [count]
+   */
+
+  /** @type {Props} */
+  let { picks = $bindable([]), count = 2 } = $props();
 
   // Synchronise la longueur de picks avec count
-  $: {
+  $effect.pre(() => {
     if (picks.length !== count) {
       picks = Array.from({ length: count }, (_, i) => ({
         name: picks[i]?.name ?? '',
         profileId: picks[i]?.profileId ?? null
       }));
     }
-  }
+  });
 
   // profileIds déjà sélectionnés (pour exclure des autres pickers)
-  $: selectedIds = picks.map((p) => p.profileId).filter(Boolean);
+  let selectedIds = $derived(picks.map((p) => p.profileId).filter(Boolean));
   // noms déjà sélectionnés (pour bloquer les doublons nom — profil OU invité)
-  $: selectedNames = picks.map((p) => p.name.trim().toLowerCase()).filter(Boolean);
+  let selectedNames = $derived(picks.map((p) => p.name.trim().toLowerCase()).filter(Boolean));
 </script>
 
 <div class="player-setup-list">

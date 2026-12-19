@@ -1,13 +1,17 @@
 <script>
-  import { createEventDispatcher } from 'svelte';
   import FlagIcon from './FlagIcon.svelte';
 
-  export let open = false;
+  /**
+   * @typedef {Object} Props
+   * @property {boolean} [open]
+   * @property {(lang: 'fr' | 'en') => void} [onpick]
+   */
 
-  const dispatch = createEventDispatcher();
+  /** @type {Props} */
+  let { open = false, onpick } = $props();
 
   function pick(lang) {
-    dispatch('pick', lang);
+    onpick?.(lang);
   }
 </script>
 
@@ -20,12 +24,12 @@
       </div>
 
       <div class="flags-row">
-        <button class="flag-btn" on:click={() => pick('fr')} aria-label="Français">
+        <button class="flag-btn" onclick={() => pick('fr')} aria-label="Français">
           <FlagIcon lang="fr" size={72} />
           <span class="flag-label">Français</span>
         </button>
 
-        <button class="flag-btn" on:click={() => pick('en')} aria-label="English">
+        <button class="flag-btn" onclick={() => pick('en')} aria-label="English">
           <FlagIcon lang="en" size={72} />
           <span class="flag-label">English</span>
         </button>

@@ -18,8 +18,7 @@
   import { base } from '$app/paths';
   import { SOLID_SAMPLE, STRIPE_SAMPLE } from '$lib/games/rds.js';
 
-  export let shape;
-  export let special = {};
+  let { shape, special = {} } = $props();
 
   // widthPx/heightPx : dimensions naturelles du rack (billes qui se
   // touchent, à la taille cible ballPx). positions : [x%, y%] de chaque
@@ -107,13 +106,15 @@
     return `${base}/assets/grise.png`;
   }
 
-  $: shapeDef = SHAPES[shape] ?? {
-    widthPx: 150,
-    heightPx: 150,
-    dPctX: 20,
-    dPctY: 20,
-    positions: []
-  };
+  let shapeDef = $derived(
+    SHAPES[shape] ?? {
+      widthPx: 150,
+      heightPx: 150,
+      dPctX: 20,
+      dPctY: 20,
+      positions: []
+    }
+  );
 </script>
 
 <div

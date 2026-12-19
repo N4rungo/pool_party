@@ -5,6 +5,13 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 const config = {
   preprocess: vitePreprocess(),
 
+  compilerOptions: {
+    // Tout le projet est en runes (Svelte 5) : un fichier en ancienne syntaxe
+    // (export let, $:, on:click…) est refusé à la compilation. Les librairies
+    // de node_modules gardent leur propre mode.
+    runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
+  },
+
   kit: {
     // adapter-static : génère un site statique pur (pas besoin de Node sur le serveur).
     // Compatible GitHub Pages, Netlify, Vercel statique, Capacitor, etc.
