@@ -211,7 +211,8 @@
     "confirmDeleteAll": "Clear all history ({count} game{s})?",
     "confirmDeleteAllBtn": "Clear all",
     "changeTheme": "Change theme",
-    "changeLanguage": "Change language"
+    "changeLanguage": "Change language",
+    "about": "About"
   },
   "common": {
     "cancel": "Cancel",
@@ -628,5 +629,70 @@
     "notFound": "This page doesn't exist.",
     "generic": "Something went wrong.",
     "backHome": "← Back to home"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "updated": "Last updated: {date}",
+    "intro": "Pool Party is a free score-keeping app for pool and billiards, published by N4rungo. It is available as a web app (n4rungo.github.io/pool_party) and as an Android app. This page explains what data the app uses and where it goes.",
+    "summary": "In short: your data stays on your device. Pool Party collects nothing, sends nothing and shares nothing.",
+    "sections": [
+      {
+        "title": "Data stored",
+        "paragraphs": [
+          "To work, the app stores the following on your device, and only on your device:"
+        ],
+        "items": [
+          "the player profiles you create (a name);",
+          "the history and statistics of your games;",
+          "the game in progress, so you can resume it;",
+          "your settings (language, theme, favourites, vibration, keep screen on)."
+        ]
+      },
+      {
+        "title": "No collection, no sharing",
+        "paragraphs": [
+          "This data never leaves your device. The app has no user account and no server. It contains no ads, no analytics and no trackers, and sends no data to N4rungo or to any third party."
+        ],
+        "items": []
+      },
+      {
+        "title": "Hosting and distribution",
+        "paragraphs": [
+          "The web version is hosted by GitHub Pages. Like any host, GitHub may log technical connection information (such as your IP address), under its own privacy statement. The Android app is distributed through Google Play, which applies its own privacy rules. Once installed, the app works entirely offline."
+        ],
+        "items": []
+      },
+      {
+        "title": "Permissions (Android)",
+        "paragraphs": [
+          "The Android app only uses vibration and keeping the screen on during a game. Both can be turned off in Settings. It does not access your contacts, location, photos or any other personal data."
+        ],
+        "items": []
+      },
+      {
+        "title": "Deleting your data",
+        "paragraphs": [
+          "You can clear the history from Settings. Uninstalling the app, or clearing the site's data in your browser, permanently deletes all Pool Party data."
+        ],
+        "items": []
+      },
+      {
+        "title": "Children",
+        "paragraphs": [
+          "The app is not specifically aimed at children under 13 and collects no data about them."
+        ],
+        "items": []
+      },
+      {
+        "title": "Changes and contact",
+        "paragraphs": [
+          "Any change to this policy will be published on this page, with its update date. For any question, you can open an issue on the project's repository: github.com/N4rungo/pool_party/issues."
+        ],
+        "items": []
+      }
+    ],
+    "link": "Privacy policy",
+    "back": "← Settings",
+    "navTitle": "Privacy"
   }
 }
