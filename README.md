@@ -62,6 +62,8 @@ Installable comme PWA sur Android et iOS — fonctionne hors ligne.
 
 ## 🚀 Développement
 
+Prérequis : **Node 24** (LTS ; Node 22.22 minimum).
+
 ```bash
 cd sveltekit
 npm install
