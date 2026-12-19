@@ -1,8 +1,8 @@
 <script>
-  import GameCard from '$lib/components/GameCard.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import { GAMES, CATEGORIES, TABLE_TYPES } from '$lib/games.js';
-  import { favorites } from '$lib/stores/favorites.js';
+  import GameCard from '#lib/components/GameCard.svelte';
+  import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import { GAMES, CATEGORIES, TABLE_TYPES } from '#lib/games.js';
+  import { favorites } from '#lib/stores/favorites.js';
   import { t } from 'svelte-i18n';
   import { SvelteSet } from 'svelte/reactivity';
 

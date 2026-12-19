@@ -5,13 +5,13 @@
     deleteHistoryBefore,
     deleteHistoryForGame,
     clearAllHistory
-  } from '$lib/stores/history.js';
-  import { GAMES } from '$lib/games.js';
-  import { askConfirm } from '$lib/stores/confirm.js';
-  import FlagIcon from '$lib/components/FlagIcon.svelte';
+  } from '#lib/stores/history.js';
+  import { GAMES } from '#lib/games.js';
+  import { askConfirm } from '#lib/stores/confirm.js';
+  import FlagIcon from '#lib/components/FlagIcon.svelte';
   import { t, locale } from 'svelte-i18n';
-  import { setLang } from '$lib/i18n/index.js';
-  import { themeStore, THEMES } from '$lib/stores/theme.js';
+  import { setLang } from '#lib/i18n/index.js';
+  import { themeStore, THEMES } from '#lib/stores/theme.js';
 
   const LANGS = [
     { id: 'fr', label: 'Français' },

@@ -1,7 +1,7 @@
 <!--
   Page complète du 5-Ball.
 
-  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
+  Phases (portées par la session, voir #lib/session/gameSession.svelte.js) :
    - 'setup1'   → nb joueurs + score commun
    - 'setup2'   → saisie des noms (page unique)
    - 'setup3'   → recap avec score modifiable par joueur
@@ -19,21 +19,22 @@
 -->
 <script>
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
+  import { dynamicAsset } from '#lib/paths.js';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import GameLayout from '$lib/components/GameLayout.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import BallButton from '$lib/components/BallButton.svelte';
-  import NumberSelector from '$lib/components/NumberSelector.svelte';
-  import PlayerSetupList from '$lib/components/PlayerSetupList.svelte';
-  import RecapList from '$lib/components/RecapList.svelte';
-  import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
-  import { createGameSession } from '$lib/session/gameSession.svelte.js';
-  import { nameSetup, playOrder, profilesByName, resizeSetup } from '$lib/session/setup.js';
-  import { showToast } from '$lib/stores/toast.js';
+  import GameLayout from '#lib/components/GameLayout.svelte';
+  import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import BallButton from '#lib/components/BallButton.svelte';
+  import NumberSelector from '#lib/components/NumberSelector.svelte';
+  import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
+  import RecapList from '#lib/components/RecapList.svelte';
+  import MatchSetup from '#lib/components/MatchSetup.svelte';
+  import SessionOverlays from '#lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { nameSetup, playOrder, profilesByName, resizeSetup } from '#lib/session/setup.js';
+  import { showToast } from '#lib/stores/toast.js';
   import {
     FIVE_BALL_MIN_PLAYERS,
     FIVE_BALL_MAX_PLAYERS,
@@ -51,7 +52,7 @@
     validateTurn,
     undo,
     findHintBalls
-  } from '$lib/games/fiveball.js';
+  } from '#lib/games/fiveball.js';
 
   // ── Session (phase, fin de partie, match) ──────────────
   const session = createGameSession({
@@ -212,7 +213,7 @@
 {#if session.phase === 'setup1'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/5-ball.png" alt="" class="icon-title" />
+      <img src={asset('assets/5-ball.png')} alt="" class="icon-title" />
       5-Ball
     </h1>
     <div class="setup-sub">
@@ -238,7 +239,7 @@
       <div class="setup-tip">{$t('fiveball.goalTip')}</div>
 
       <button class="btn-main btn-gold" onclick={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
+      <button class="btn-main btn-gray" onclick={() => goto(resolve('/(shell)'))}>
         {$t('setup.back')}
       </button>
     </div>
@@ -249,7 +250,7 @@
 {#if session.phase === 'setup2'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/5-ball.png" alt="" class="icon-title" />
+      <img src={asset('assets/5-ball.png')} alt="" class="icon-title" />
       5-Ball
     </h1>
     <div class="setup-sub">
@@ -271,7 +272,7 @@
 {#if session.phase === 'setup3'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/5-ball.png" alt="" class="icon-title" />
+      <img src={asset('assets/5-ball.png')} alt="" class="icon-title" />
       5-Ball
     </h1>
     <div class="setup-sub">
@@ -316,7 +317,7 @@
   <div class="game">
     <GameLayout
       title="5-BALL"
-      icon="{base}/assets/5-ball.png"
+      icon={asset('assets/5-ball.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}
       onundo={onUndo}
@@ -383,7 +384,7 @@
             {@const isCue = ballId === cue}
             <div class="fb-cell fb-cell-{ballId}">
               <BallButton
-                src={`${base}/assets/${ball.asset}`}
+                src={dynamicAsset(`assets/${ball.asset}`)}
                 alt={`${$t('fiveball.balls.' + ballId)} (${ball.value})`}
                 size={boardBallSize}
                 disabled={isCue}

@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { init, register, locale } from 'svelte-i18n';
 
 const STORAGE_KEY = 'pool_party_lang';

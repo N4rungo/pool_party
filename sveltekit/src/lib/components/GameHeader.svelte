@@ -16,7 +16,7 @@
    - home  : émis quand on clique sur 🏠 (le parent gère la confirmation)
 -->
 <script>
-  import { base } from '$app/paths';
+  import { asset } from '$app/paths';
   import { t } from 'svelte-i18n';
 
   /**
@@ -46,7 +46,7 @@
 
 <div class="game-header">
   <button class="btn-home" onclick={() => onhome?.()} aria-label={$t('header.home')}>
-    <img src="{base}/assets/home.png" alt="" class="icon-img" />
+    <img src={asset('assets/home.png')} alt="" class="icon-img" />
   </button>
   <h1>
     {#if icon}<img src={icon} alt="" class="icon-title" />{/if}

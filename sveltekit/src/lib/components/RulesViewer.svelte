@@ -7,7 +7,7 @@
 -->
 <script>
   import { marked } from 'marked';
-  import { base } from '$app/paths';
+  import { dynamicAsset } from '#lib/paths.js';
   import { locale } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import Overlay from './Overlay.svelte';
@@ -32,12 +32,15 @@
     html = '';
     try {
       const lang = get(locale) ?? 'fr';
-      let r = await fetch(`${base}/rules/${lang}/${id}.md`);
+      let r = await fetch(dynamicAsset(`rules/${lang}/${id}.md`));
       if (!r.ok && lang !== 'fr') {
-        r = await fetch(`${base}/rules/fr/${id}.md`);
+        r = await fetch(dynamicAsset(`rules/fr/${id}.md`));
       }
       if (!r.ok) throw new Error(`${r.status}`);
-      const md = (await r.text()).replaceAll('{{base}}', base);
+      // Les images des règles s'écrivent {{base}}/assets/… dans le markdown.
+      const md = (await r.text()).replace(/\{\{base\}\}\/([^\s)"']+)/g, (_, file) =>
+        dynamicAsset(file)
+      );
       html = await marked.parse(md);
     } catch (e) {
       error = e.message;

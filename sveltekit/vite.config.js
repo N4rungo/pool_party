@@ -1,76 +1,70 @@
-import { sveltekit } from '@sveltejs/kit/vite';
-import { VitePWA } from 'vite-plugin-pwa';
+import { withPwa } from '@vite-pwa/sveltekit';
+import kitConfig from './kit.config.js';
 
 const isProd = process.env.NODE_ENV === 'production';
 const base = isProd ? '/pool_party' : '';
-
-// Revision unique à chaque build pour forcer le rechargement de index.html par le SW.
-const BUILD_REVISION = Date.now().toString(36);
 
 /** @type {import('vite').UserConfig} */
 const config = {
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0')
   },
-  plugins: [
-    sveltekit(),
-    VitePWA({
-      registerType: 'autoUpdate',
+  // withPwa() ajoute le plugin SvelteKit (avec kit.config.js) et ceux de la PWA :
+  // manifeste, service worker Workbox et registerSW.js (branchés dans src/app.html).
+  plugins: withPwa(kitConfig, {
+    registerType: 'autoUpdate',
+    injectRegister: 'script',
+    // Chemins absolus : registerSW.js est chargé par toutes les pages, y compris
+    // /pool_party/stats/<id>, où un chemin relatif viserait le mauvais dossier.
+    base: `${base}/`,
+    scope: `${base}/`,
 
-      manifest: {
-        name: 'Pool Party',
-        short_name: 'Pool Party',
-        description: 'Scores de billard pour soirées',
-        theme_color: '#1a472a',
-        background_color: '#1a472a',
-        display: 'standalone',
-        orientation: 'portrait',
-        scope: '/pool_party/',
-        start_url: '/pool_party/',
-        icons: [
-          {
-            src: '/pool_party/assets/icons/icon-192.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: '/pool_party/assets/icons/icon-512.png',
-            sizes: '512x512',
-            type: 'image/png'
-          },
-          {
-            src: '/pool_party/assets/icons/icon-512-maskable.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable'
-          }
-        ]
-      },
+    manifest: {
+      name: 'Pool Party',
+      short_name: 'Pool Party',
+      description: 'Scores de billard pour soirées',
+      theme_color: '#1a472a',
+      background_color: '#1a472a',
+      display: 'standalone',
+      orientation: 'portrait',
+      scope: `${base}/`,
+      start_url: `${base}/`,
+      icons: [
+        { src: `${base}/assets/icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
+        { src: `${base}/assets/icons/icon-512.png`, sizes: '512x512', type: 'image/png' },
+        {
+          src: `${base}/assets/icons/icon-512-maskable.png`,
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable'
+        }
+      ]
+    },
 
-      workbox: {
-        // Nouveau SW prend le contrôle immédiatement (y compris les onglets déjà ouverts).
-        skipWaiting: true,
-        clientsClaim: true,
+    // L'appli est une SPA statique (fallback index.html d'adapter-static) : le
+    // service worker met index.html en cache, avec une révision qui change à
+    // chaque build, et le sert pour toute navigation hors ligne.
+    kit: { adapterFallback: 'index.html', spa: true },
 
-        // Tous les assets statiques
-        globPatterns: ['**/*.{js,css,html,png,webmanifest,svg,ico,md}'],
+    generateSW: {
+      // Nouveau SW prend le contrôle immédiatement (y compris les onglets déjà ouverts).
+      skipWaiting: true,
+      clientsClaim: true,
 
-        // index.html est généré par adapter-static APRÈS que Vite ait tourné,
-        // donc il n'est pas dans .svelte-kit/output/client/ et ne matche pas le glob.
-        // BUILD_REVISION change à chaque build → Workbox sait qu'il faut le re-fetcher.
-        additionalManifestEntries: [{ url: `${base}/index.html`, revision: BUILD_REVISION }],
+      // Tous les fichiers de l'appli : code, styles, images, règles en markdown,
+      // et les pages prérendues.
+      globPatterns: [
+        'client/**/*.{js,css,png,svg,ico,md,webmanifest}',
+        'prerendered/**/*.{html,json}'
+      ],
+      navigateFallbackAllowlist: [new RegExp(`^${base}/`)]
+    },
 
-        // Sert index.html pour toute navigation vers une route inconnue du cache
-        navigateFallback: `${base}/index.html`,
-        navigateFallbackAllowlist: [new RegExp(`^${base}/`)]
-      },
-
-      devOptions: {
-        enabled: true,
-        type: 'module'
-      }
-    })
-  ]
+    devOptions: {
+      enabled: true,
+      type: 'module'
+    }
+  })
 };
 
 export default config;

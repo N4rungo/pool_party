@@ -6,7 +6,7 @@
  * `setupPlayers` : joueurs du récap `{ name, ...réglages du jeu }`
  * `picks`        : emplacements saisis `{ name, profileId }`
  */
-import { shuffle } from '$lib/utils.js';
+import { shuffle } from '#lib/utils.js';
 
 /**
  * Écran 1 → 2 : ajuste le nombre de joueurs. On garde ce qui a déjà été saisi

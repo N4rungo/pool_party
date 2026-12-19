@@ -1,20 +1,20 @@
 <script>
-  import { page } from '$app/stores';
-  import { base } from '$app/paths';
+  import { page } from '$app/state';
+  import { resolve } from '$app/paths';
 </script>
 
 <div class="error-page">
   <div class="error-box">
     <div class="error-icon">🎱</div>
-    <h1 class="error-code">{$page.status}</h1>
+    <h1 class="error-code">{page.status}</h1>
     <p class="error-message">
-      {#if $page.status === 404}
+      {#if page.status === 404}
         Cette page n'existe pas.
       {:else}
         Une erreur est survenue.
       {/if}
     </p>
-    <a href="{base}/" class="btn-home">← Retour à l'accueil</a>
+    <a href={resolve('/(shell)')} class="btn-home">← Retour à l'accueil</a>
   </div>
 </div>
 

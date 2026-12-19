@@ -10,7 +10,7 @@
 -->
 <script>
   import Overlay from './Overlay.svelte';
-  import { confirmState, _resolveConfirm } from '$lib/stores/confirm.js';
+  import { confirmState, _resolveConfirm } from '#lib/stores/confirm.js';
 
   function confirm() {
     _resolveConfirm(true);

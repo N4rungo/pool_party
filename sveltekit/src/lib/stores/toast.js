@@ -2,7 +2,7 @@
  * Store des toasts éphémères.
  *
  * Usage :
- *   import { showToast } from '$lib/stores/toast.js';
+ *   import { showToast } from '#lib/stores/toast.js';
  *   showToast('🎱 +5 pts pour Léa !');
  *
  * Le composant Toast.svelte (monté dans le layout) écoute ce store

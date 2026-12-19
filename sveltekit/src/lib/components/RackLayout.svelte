@@ -5,7 +5,7 @@
   Props :
    - shape   : 'triangle6' | 'arrow7' | 'diamond9' | 'triangle15'
    - special : { [slotIndex]: '8' | 'solid' | 'stripe' | number }
-               billes imposées par les règles (voir $lib/games/rds.js).
+               billes imposées par les règles (voir #lib/games/rds.js).
                Tous les autres emplacements affichent une bille grise neutre.
 
   Chaque forme a une taille de bille "naturelle" (en px, plus grosse pour un
@@ -15,8 +15,9 @@
   rétrécit proportionnellement pour ne jamais déborder ni forcer de scroll.
 -->
 <script>
-  import { base } from '$app/paths';
-  import { SOLID_SAMPLE, STRIPE_SAMPLE } from '$lib/games/rds.js';
+  import { asset } from '$app/paths';
+  import { dynamicAsset } from '#lib/paths.js';
+  import { SOLID_SAMPLE, STRIPE_SAMPLE } from '#lib/games/rds.js';
 
   let { shape, special = {} } = $props();
 
@@ -99,11 +100,11 @@
   };
 
   function assetFor(value) {
-    if (value === '8') return `${base}/assets/bille_8.png`;
-    if (value === 'solid') return `${base}/assets/bille_${SOLID_SAMPLE}.png`;
-    if (value === 'stripe') return `${base}/assets/bille_${STRIPE_SAMPLE}.png`;
-    if (typeof value === 'number') return `${base}/assets/bille_${value}.png`;
-    return `${base}/assets/grise.png`;
+    if (value === '8') return asset('assets/bille_8.png');
+    if (value === 'solid') return dynamicAsset(`assets/bille_${SOLID_SAMPLE}.png`);
+    if (value === 'stripe') return dynamicAsset(`assets/bille_${STRIPE_SAMPLE}.png`);
+    if (typeof value === 'number') return dynamicAsset(`assets/bille_${value}.png`);
+    return asset('assets/grise.png');
   }
 
   let shapeDef = $derived(

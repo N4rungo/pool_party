@@ -12,7 +12,8 @@
   - Le bouton ▶ a été supprimé
 -->
 <script>
-  import { base } from '$app/paths';
+  import { resolve } from '$app/paths';
+  import { dynamicAsset } from '#lib/paths.js';
   import { t } from 'svelte-i18n';
 
   /**
@@ -51,14 +52,14 @@
   <!-- Zone cliquable gauche → lance le jeu -->
   <a
     class="card-play-area"
-    href="{base}/{game.id}"
+    href={resolve(/** @type {import('$app/types').Path} */ (game.id))}
     aria-label={$t('games.card.play', { values: { name: game.name } })}
     ontouchstart={() => (pressing = true)}
     ontouchend={() => (pressing = false)}
     ontouchcancel={() => (pressing = false)}
   >
     <div class="game-icon">
-      <img src="{base}{game.icon}" alt={game.name} />
+      <img src={dynamicAsset(game.icon)} alt={game.name} />
     </div>
     <div class="game-info">
       <div class="game-name">{game.name}</div>

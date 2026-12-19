@@ -1,14 +1,14 @@
 <script>
-  import '$lib/styles/shell.css';
-  import { page } from '$app/stores';
-  import { base } from '$app/paths';
+  import '#lib/styles/shell.css';
+  import { page } from '$app/state';
+  import { asset, resolve } from '$app/paths';
   import { goto } from '$app/navigation';
-  import Overlay from '$lib/components/Overlay.svelte';
+  import Overlay from '#lib/components/Overlay.svelte';
   import { t } from 'svelte-i18n';
-  import NavIconGames from '$lib/components/icons/NavIconGames.svelte';
-  import NavIconPlayers from '$lib/components/icons/NavIconPlayers.svelte';
-  import NavIconStats from '$lib/components/icons/NavIconStats.svelte';
-  import NavIconSettings from '$lib/components/icons/NavIconSettings.svelte';
+  import NavIconGames from '#lib/components/icons/NavIconGames.svelte';
+  import NavIconPlayers from '#lib/components/icons/NavIconPlayers.svelte';
+  import NavIconStats from '#lib/components/icons/NavIconStats.svelte';
+  import NavIconSettings from '#lib/components/icons/NavIconSettings.svelte';
   /**
    * @typedef {Object} Props
    * @property {import('svelte').Snippet} [children]
@@ -20,40 +20,39 @@
   const version = __APP_VERSION__;
 
   let NAV = $derived([
-    { id: 'jeux', path: '/', label: $t('nav.games'), title: $t('nav.games'), icon: NavIconGames },
+    {
+      id: 'jeux',
+      route: /** @type {const} */ ('/(shell)'),
+      label: $t('nav.games'),
+      title: $t('nav.games'),
+      icon: NavIconGames
+    },
     {
       id: 'joueurs',
-      path: '/players',
+      route: /** @type {const} */ ('/(shell)/players'),
       label: $t('nav.players'),
       title: $t('nav.players'),
       icon: NavIconPlayers
     },
     {
       id: 'stats',
-      path: '/stats',
+      route: /** @type {const} */ ('/(shell)/stats'),
       label: $t('nav.stats'),
       title: $t('nav.statsTitle'),
       icon: NavIconStats
     },
     {
       id: 'reglages',
-      path: '/settings',
+      route: /** @type {const} */ ('/(shell)/settings'),
       label: $t('nav.settings'),
       title: $t('nav.settings'),
       icon: NavIconSettings
     }
   ]);
 
-  let rawPath = $derived($page.url.pathname.replace(base, '') || '/');
-
+  // Onglet actif d'après la route courante (la fiche d'un joueur reste sous « Stats »).
   let activeId = $derived(
-    (() => {
-      if (rawPath === '/' || rawPath === '') return 'jeux';
-      if (rawPath.startsWith('/players')) return 'joueurs';
-      if (rawPath.startsWith('/stats')) return 'stats';
-      if (rawPath.startsWith('/settings')) return 'reglages';
-      return 'jeux';
-    })()
+    NAV.slice(1).find((item) => page.route.id?.startsWith(item.route))?.id ?? 'jeux'
   );
 
   let isHome = $derived(activeId === 'jeux');
@@ -70,7 +69,7 @@
   {#if isHome}
     <!-- Section Jeux : branding complet -->
     <div class="header-home">
-      <img src="{base}/assets/pool_party.png" alt="" class="header-logo" />
+      <img src={asset('assets/pool_party.png')} alt="" class="header-logo" />
       <span class="header-pool-party">
         POOL PARTY<button
           class="header-info-btn"
@@ -84,7 +83,7 @@
   {:else}
     <!-- Autres sections : nom de la section -->
     <div class="header-section">
-      <img src="{base}/assets/pool_party.png" alt="" class="header-icon-sm" />
+      <img src={asset('assets/pool_party.png')} alt="" class="header-icon-sm" />
       <span class="header-section-title">
         {NAV.find((n) => n.id === activeId)?.title ?? ''}
       </span>
@@ -103,7 +102,7 @@
     <button
       class="nav-item"
       class:active={activeId === item.id}
-      onclick={() => goto(`${base}${item.path}`)}
+      onclick={() => goto(resolve(item.route))}
       aria-label={item.label}
     >
       <span class="nav-icon">
@@ -118,7 +117,7 @@
 <Overlay open={infoOpen} onclose={() => (infoOpen = false)}>
   <div class="info-content">
     <h2>
-      <img src="{base}/assets/pool_party.png" alt="" class="info-logo" />
+      <img src={asset('assets/pool_party.png')} alt="" class="info-logo" />
       Pool Party
       <span class="info-version">v{version}</span>
     </h2>

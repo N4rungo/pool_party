@@ -8,14 +8,14 @@
  * @property {string} name       titre de l'écran de réglages
  * @property {string} gameTitle  titre pendant la partie
  * @property {string} icon       image dans static/assets/
- * @property {object} logic      module de logique du jeu ($lib/games/<id>.js)
+ * @property {object} logic      module de logique du jeu (#lib/games/<id>.js)
  * @property {{ minPlayers: number, maxPlayers: number, defaultTarget: number,
  *   minTarget: number, maxTarget: number, targetStep: number }} limits
  * @property {boolean} fault     bouton « Faute » (pénalité, 14-1)
  * @property {string} nextKey    clé i18n du bouton « Suivant »
  */
-import * as straightpool from '$lib/games/straightpool.js';
-import * as carom from '$lib/games/carom.js';
+import * as straightpool from '#lib/games/straightpool.js';
+import * as carom from '#lib/games/carom.js';
 
 /** @type {Record<string, BreakGameConfig>} */
 export const BREAK_GAMES = {

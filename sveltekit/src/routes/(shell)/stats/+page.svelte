@@ -1,10 +1,10 @@
 <script>
-  import { base } from '$app/paths';
+  import { resolve } from '$app/paths';
   import { goto } from '$app/navigation';
-  import { profilesStore } from '$lib/stores/profiles.js';
-  import { historyStore, PERIODS, filterByPeriod } from '$lib/stores/history.js';
-  import { globalLeaderboard, gameLeaderboard, GAME_SORT_OPTIONS } from '$lib/utils/stats.js';
-  import { GAMES } from '$lib/games.js';
+  import { profilesStore } from '#lib/stores/profiles.js';
+  import { historyStore, PERIODS, filterByPeriod } from '#lib/stores/history.js';
+  import { globalLeaderboard, gameLeaderboard, GAME_SORT_OPTIONS } from '#lib/utils/stats.js';
+  import { GAMES } from '#lib/games.js';
   import { t } from 'svelte-i18n';
 
   // RDS n'a pas d'historique de partie (pas de victoires/défaites) — son
@@ -91,7 +91,10 @@
     {:else}
       <div class="leaderboard">
         {#each globalBoard as row, i}
-          <button class="lb-row" onclick={() => goto(`${base}/stats/${row.profile.id}`)}>
+          <button
+            class="lb-row"
+            onclick={() => goto(resolve('/(shell)/stats/[id]', { id: row.profile.id }))}
+          >
             <span class="lb-rank" class:lb-rank-top={i < 3}>{i + 1}</span>
             <span class="lb-name">{row.profile.name}</span>
             <span class="lb-stat">{statLabel(globalSortBy, row.stats)}</span>
@@ -140,7 +143,10 @@
     {:else}
       <div class="leaderboard">
         {#each gameBoard as row, i}
-          <button class="lb-row" onclick={() => goto(`${base}/stats/${row.profile.id}`)}>
+          <button
+            class="lb-row"
+            onclick={() => goto(resolve('/(shell)/stats/[id]', { id: row.profile.id }))}
+          >
             <span class="lb-rank" class:lb-rank-top={i < 3}>{i + 1}</span>
             <span class="lb-name">{row.profile.name}</span>
             <span class="lb-stat">{statLabel(gameSortBy, row.stats)}</span>

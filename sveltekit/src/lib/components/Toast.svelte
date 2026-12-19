@@ -10,7 +10,7 @@
   arrive).
 -->
 <script>
-  import { toasts } from '$lib/stores/toast.js';
+  import { toasts } from '#lib/stores/toast.js';
   import { fade, fly } from 'svelte/transition';
 </script>
 

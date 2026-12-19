@@ -1,29 +1,30 @@
 <!--
   Page complète du jeu Chicago.
 
-  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
+  Phases (portées par la session, voir #lib/session/gameSession.svelte.js) :
   - 'setup' → écran de saisie des 2 noms
   - 'game'  → plateau avec triangle de billes + score
   - 'win'   → overlay de victoire (ou égalité), avec bouton Annuler
               pour revenir en jeu si le coup décisif était une erreur.
 
-  Toute la logique métier vit dans $lib/games/chicago.js (testable, pure).
+  Toute la logique métier vit dans #lib/games/chicago.js (testable, pure).
   Ce composant n'est que de l'orchestration UI + état réactif local.
 -->
 <script>
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
+  import { dynamicAsset } from '#lib/paths.js';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import GameLayout from '$lib/components/GameLayout.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import BallButton from '$lib/components/BallButton.svelte';
-  import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import PlayerPicker from '$lib/components/PlayerPicker.svelte';
-  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
-  import { createGameSession } from '$lib/session/gameSession.svelte.js';
-  import { showToast } from '$lib/stores/toast.js';
+  import GameLayout from '#lib/components/GameLayout.svelte';
+  import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import BallButton from '#lib/components/BallButton.svelte';
+  import MatchSetup from '#lib/components/MatchSetup.svelte';
+  import PlayerPicker from '#lib/components/PlayerPicker.svelte';
+  import SessionOverlays from '#lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { showToast } from '#lib/stores/toast.js';
   import {
     CHICAGO_TARGET_SCORE,
     CHICAGO_TRIANGLE,
@@ -32,7 +33,7 @@
     pocketBall,
     endTurn,
     undo
-  } from '$lib/games/chicago.js';
+  } from '#lib/games/chicago.js';
 
   // ── Session (phase, fin de partie, match) ─────────────
   const session = createGameSession({
@@ -170,7 +171,7 @@
 {#if session.phase === 'setup'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/3_billes_americain.png" alt="" class="icon-title" />
+      <img src={asset('assets/3_billes_americain.png')} alt="" class="icon-title" />
       Chicago
     </h1>
     <div class="setup-sub">{$t('setup.configuration')}</div>
@@ -194,7 +195,7 @@
       <button class="btn-main btn-gold" onclick={handleLaunch}>
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
+      <button class="btn-main btn-gray" onclick={() => goto(resolve('/(shell)'))}>
         {$t('setup.back')}
       </button>
     </div>
@@ -206,7 +207,7 @@
   <div class="game">
     <GameLayout
       title="CHICAGO"
-      icon="{base}/assets/3_billes_americain.png"
+      icon={asset('assets/3_billes_americain.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}
       onundo={onUndo}
@@ -237,7 +238,7 @@
             <div class="chicago-row">
               {#each row as n (n)}
                 <BallButton
-                  src={`${base}/assets/bille_${n}.png`}
+                  src={dynamicAsset(`assets/bille_${n}.png`)}
                   alt={$t('common.ballN', { values: { n } })}
                   pocketed={game.pocketedBalls.has(n)}
                   onclick={() => onPocketBall(n)}
