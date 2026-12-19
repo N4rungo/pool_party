@@ -1,0 +1,3 @@
+# Fins de ligne LF partout, y compris sur une copie Windows (core.autocrlf=true
+# convertirait sinon en CRLF, et Prettier signalerait tous les fichiers).
+* text=auto eol=lf
