@@ -48,6 +48,16 @@
       game = logic.undo(game);
       winnerName = null;
       winnerRanking = [];
+    },
+    persist: {
+      snapshot: () => ({ game, picks, setupPlayers, randomizeOrder, breakOrder, picksMap }),
+      restore: (d) => {
+        ({ game, picks, setupPlayers, randomizeOrder, breakOrder, picksMap } = d);
+        count = setupPlayers.length;
+        winnerName = null;
+        winnerRanking = [];
+      },
+      players: () => game.players.map((p) => p.name)
     }
   });
 
@@ -70,6 +80,7 @@
 
   // Match resté en cours (page rechargée) : on relance une partie
   onMount(() => {
+    if (session.resume()) return;
     const pending = session.pendingMatch();
     if (!pending) return;
     count = pending.players.length;

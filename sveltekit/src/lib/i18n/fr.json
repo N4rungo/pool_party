@@ -23,7 +23,10 @@
     "comingSoonSub": "Soyez patient...",
     "tableType": "Type de table",
     "resetFilter": "Tout afficher",
-    "viewGames": "Voir les jeux"
+    "viewGames": "Voir les jeux",
+    "savedTitle": "Partie en cours",
+    "savedResume": "Reprendre",
+    "savedDiscard": "Abandonner la partie en cours"
   },
   "games": {
     "categories": {
@@ -222,13 +225,15 @@
     "winCancelled": "↩ Victoire annulée — on continue !",
     "yourTurn": "👤 Tour de {name}",
     "starts": "🎯 {name} commence !",
-    "fault": "⚠️ Faute ! −1 point"
+    "fault": "⚠️ Faute ! −1 point",
+    "gameResumed": "▶ Partie reprise là où vous l'aviez laissée"
   },
   "confirm": {
     "leaveGame": "Abandonner la partie et revenir à l'accueil ?",
     "leaveMatch": "Abandonner le match en cours ?",
     "abandonLabel": "Abandonner",
-    "continueLabel": "Continuer"
+    "continueLabel": "Continuer",
+    "discardSaved": "Abandonner la partie de {game} ?"
   },
   "killer": {
     "winSub": "Dernier survivant !",
@@ -618,5 +623,10 @@
       "15": "semi-pro / pro (A+/AA)",
       "16": "pro classe mondiale (A++/AAA)"
     }
+  },
+  "error": {
+    "notFound": "Cette page n'existe pas.",
+    "generic": "Une erreur est survenue.",
+    "backHome": "← Retour à l'accueil"
   }
 }

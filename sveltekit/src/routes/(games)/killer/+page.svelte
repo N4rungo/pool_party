@@ -77,6 +77,33 @@
       handActive = false;
       game = undo(game);
       winnerName = null;
+    },
+    persist: {
+      snapshot: () => ({
+        game,
+        picks,
+        setupPlayers,
+        randomizeOrder,
+        jokerMode,
+        picksMap,
+        handActive,
+        targetOpen
+      }),
+      restore: (d) => {
+        ({
+          game,
+          picks,
+          setupPlayers,
+          randomizeOrder,
+          jokerMode,
+          picksMap,
+          handActive,
+          targetOpen
+        } = d);
+        count = setupPlayers.length;
+        winnerName = null;
+      },
+      players: () => game.players.map((p) => p.name)
     }
   });
 
@@ -93,6 +120,7 @@
 
   // Match resté en cours (page rechargée) : on relance une partie
   onMount(() => {
+    if (session.resume()) return;
     const pending = session.pendingMatch();
     if (!pending) return;
     const p = pending.players;

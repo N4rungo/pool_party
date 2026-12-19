@@ -72,6 +72,51 @@
       winnerScore = 0;
       winnerBreak = 0;
       finalRanking = [];
+    },
+    persist: {
+      // Décisions en attente incluses : égalité de fin de frame, choix après
+      // une faute (mode expert), bille libre.
+      snapshot: () => ({
+        game,
+        picks,
+        setupPlayers,
+        randomizeOrder,
+        breakOrder,
+        mode,
+        shortMode,
+        picksMap,
+        tieOpen,
+        tiePlayers,
+        tieScore,
+        expertChoiceOpen,
+        pendingFaultValue,
+        pendingRedsPocketed,
+        freeBallAskOpen
+      }),
+      restore: (d) => {
+        ({
+          game,
+          picks,
+          setupPlayers,
+          randomizeOrder,
+          breakOrder,
+          mode,
+          shortMode,
+          picksMap,
+          tieOpen,
+          tiePlayers,
+          tieScore,
+          expertChoiceOpen,
+          pendingFaultValue,
+          pendingRedsPocketed,
+          freeBallAskOpen
+        } = d);
+        count = setupPlayers.length;
+        winnerName = null;
+        isDraw = false;
+        finalRanking = [];
+      },
+      players: () => game.players.map((p) => p.name)
     }
   });
 
@@ -88,6 +133,7 @@
 
   // Match resté en cours (page rechargée) : on relance une partie
   onMount(() => {
+    if (session.resume()) return;
     const pending = session.pendingMatch();
     if (!pending) return;
     const p = pending.players;

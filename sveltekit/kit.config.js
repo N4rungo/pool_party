@@ -21,7 +21,10 @@ const config = {
   adapter: adapter({
     pages: 'build',
     assets: 'build',
-    fallback: 'index.html', // SPA-like : toute route inconnue retombe sur index.html
+    // Page de secours de la SPA. GitHub Pages sert 404.html pour toute URL
+    // inconnue : un lien profond (ex. /stats/<id>, jamais prérendu) ouvert
+    // sans service worker démarre donc quand même l'appli.
+    fallback: '404.html',
     precompress: false,
     strict: true
   }),

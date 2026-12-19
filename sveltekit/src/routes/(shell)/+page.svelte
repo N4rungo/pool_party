@@ -1,5 +1,6 @@
 <script>
   import GameCard from '#lib/components/GameCard.svelte';
+  import SavedGameBanner from '#lib/components/SavedGameBanner.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
   import { GAMES, CATEGORIES, TABLE_TYPES } from '#lib/games.js';
   import { favorites } from '#lib/stores/favorites.js';
@@ -75,6 +76,8 @@
 </script>
 
 <div id="launcher">
+  <SavedGameBanner />
+
   <!-- Bouton filtre -->
   <div class="filter-row">
     <button
