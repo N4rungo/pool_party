@@ -1,6 +1,7 @@
 <script>
   import Overlay from './Overlay.svelte';
   import MatchStandings from './MatchStandings.svelte';
+  import { winTarget } from '$lib/stores/match.js';
   import { t } from 'svelte-i18n';
 
   export let gameNumber = 1;
@@ -20,8 +21,8 @@
 
   $: winnerText = winners.length === 1 ? winners[0] : winners.join(' & ');
 
-  $: winTarget = Math.ceil(totalGames / 2);
-  $: matchWinner = sortedPlayers.find((p) => p.pts >= winTarget)?.name ?? null;
+  $: target = winTarget(totalGames);
+  $: matchWinner = sortedPlayers.find((p) => p.pts >= target)?.name ?? null;
   $: isMatchClinched = matchWinner !== null;
 </script>
 

@@ -88,3 +88,22 @@ for (const [chip, sameStarter] of [
     await expect(page.getByText(`${sameStarter ? first : second} commence !`).last()).toBeVisible();
   });
 }
+
+// « Infos match » : le compteur de chaque joueur vise la majorité des manches.
+for (const [bo, target] of [
+  [3, 2],
+  [5, 3],
+  [7, 4]
+]) {
+  test(`infos match en BO${bo} : objectif ${target} victoires`, async ({ page }) => {
+    await page.goto('chicago');
+    await addGuests(page, ['Alice', 'Bob']);
+    await switchAfter(page, 'Mode match').click();
+    const plus = page.locator('.stepper-btn').last();
+    for (let n = 3; n < bo; n += 2) await plus.click();
+    await expect(page.getByText(`${bo} manches`)).toBeVisible();
+    await btn(page, '🏆 Lancer le match !').click();
+    await page.getByRole('button', { name: 'Infos match' }).click();
+    await expect(page.getByText(`0 / ${target}`)).toHaveCount(2);
+  });
+}
