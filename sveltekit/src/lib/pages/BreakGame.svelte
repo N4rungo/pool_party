@@ -2,7 +2,7 @@
   Page des jeux comptés par séries jusqu'à un score cible : 14-1 continu et
   carambole (config dans breakGames.js).
 
-  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
+  Phases (portées par la session, voir #lib/session/gameSession.svelte.js) :
    - 'setup1' → nb joueurs + score commun
    - 'setup2' → noms
    - 'setup3' → recap avec score modifiable individuellement
@@ -11,20 +11,21 @@
 -->
 <script>
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
+  import { resolve } from '$app/paths';
+  import { dynamicAsset } from '#lib/paths.js';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import GameLayout from '$lib/components/GameLayout.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import NumberSelector from '$lib/components/NumberSelector.svelte';
-  import PlayerSetupList from '$lib/components/PlayerSetupList.svelte';
-  import RecapList from '$lib/components/RecapList.svelte';
-  import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
-  import { createGameSession } from '$lib/session/gameSession.svelte.js';
-  import { nameSetup, playOrder, profilesByName, resizeSetup } from '$lib/session/setup.js';
-  import { showToast } from '$lib/stores/toast.js';
+  import GameLayout from '#lib/components/GameLayout.svelte';
+  import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import NumberSelector from '#lib/components/NumberSelector.svelte';
+  import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
+  import RecapList from '#lib/components/RecapList.svelte';
+  import MatchSetup from '#lib/components/MatchSetup.svelte';
+  import SessionOverlays from '#lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { nameSetup, playOrder, profilesByName, resizeSetup } from '#lib/session/setup.js';
+  import { showToast } from '#lib/stores/toast.js';
 
   /** @type {{ config: import('./breakGames.js').BreakGameConfig }} */
   let { config } = $props();
@@ -32,7 +33,7 @@
   const EMOJIS = ['🟡', '🔵', '🔴', '⚪', '🟠', '🟣', '🟤', '🟢'];
   /** Clé i18n propre au jeu : `straightpool.winSub`, `carom.winSub`… */
   const k = (key) => `${config.id}.${key}`;
-  const icon = $derived(`${base}/assets/${config.icon}`);
+  const icon = $derived(dynamicAsset(`assets/${config.icon}`));
   // La config ne change pas pendant la vie de la page.
   // svelte-ignore state_referenced_locally
   const { logic, limits } = config;
@@ -203,7 +204,7 @@
       <div class="setup-tip">{$t(k('setupTip'))}</div>
 
       <button class="btn-main btn-gold" onclick={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
+      <button class="btn-main btn-gray" onclick={() => goto(resolve('/(shell)'))}>
         {$t('setup.back')}
       </button>
     </div>

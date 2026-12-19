@@ -12,7 +12,7 @@
 <script>
   import Overlay from './Overlay.svelte';
   import MatchStandings from './MatchStandings.svelte';
-  import { winTarget } from '$lib/stores/match.js';
+  import { winTarget } from '#lib/stores/match.js';
   import { t } from 'svelte-i18n';
 
   /**

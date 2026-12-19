@@ -1,7 +1,7 @@
 <!--
   Page complète du Snooker.
 
-  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
+  Phases (portées par la session, voir #lib/session/gameSession.svelte.js) :
    - 'setup1' → nb joueurs + mode (simple / expert)
    - 'setup2' → noms
    - 'setup3' → recap
@@ -18,18 +18,19 @@
 -->
 <script>
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
+  import { dynamicAsset } from '#lib/paths.js';
   import { onMount } from 'svelte';
-  import GameLayout from '$lib/components/GameLayout.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import Overlay from '$lib/components/Overlay.svelte';
-  import NumberSelector from '$lib/components/NumberSelector.svelte';
-  import PlayerSetupList from '$lib/components/PlayerSetupList.svelte';
-  import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
-  import { createGameSession } from '$lib/session/gameSession.svelte.js';
-  import { nameSetup, playOrder, profilesByName, resizeSetup } from '$lib/session/setup.js';
-  import { showToast } from '$lib/stores/toast.js';
+  import GameLayout from '#lib/components/GameLayout.svelte';
+  import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import Overlay from '#lib/components/Overlay.svelte';
+  import NumberSelector from '#lib/components/NumberSelector.svelte';
+  import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
+  import MatchSetup from '#lib/components/MatchSetup.svelte';
+  import SessionOverlays from '#lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { nameSetup, playOrder, profilesByName, resizeSetup } from '#lib/session/setup.js';
+  import { showToast } from '#lib/stores/toast.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import {
@@ -55,7 +56,7 @@
     phaseLabel,
     rankedPlayers,
     undo
-  } from '$lib/games/snooker.js';
+  } from '#lib/games/snooker.js';
 
   const EMOJIS = ['🟡', '🔵', '🔴', '⚪'];
 
@@ -398,7 +399,7 @@
 {#if session.phase === 'setup1'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/3_billes_snooker.png" alt="" class="icon-title" />
+      <img src={asset('assets/3_billes_snooker.png')} alt="" class="icon-title" />
       Snooker
     </h1>
     <div class="setup-sub">
@@ -441,7 +442,7 @@
       </div>
 
       <button class="btn-main btn-gold" onclick={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
+      <button class="btn-main btn-gray" onclick={() => goto(resolve('/(shell)'))}>
         {$t('setup.back')}
       </button>
     </div>
@@ -452,7 +453,7 @@
 {#if session.phase === 'setup2'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/3_billes_snooker.png" alt="" class="icon-title" />
+      <img src={asset('assets/3_billes_snooker.png')} alt="" class="icon-title" />
       Snooker
     </h1>
     <div class="setup-sub">
@@ -474,7 +475,7 @@
 {#if session.phase === 'setup3'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/3_billes_snooker.png" alt="" class="icon-title" />
+      <img src={asset('assets/3_billes_snooker.png')} alt="" class="icon-title" />
       Snooker
     </h1>
     <div class="setup-sub">
@@ -520,7 +521,7 @@
   <div class="game">
     <GameLayout
       title="SNOOKER"
-      icon="{base}/assets/3_billes_snooker.png"
+      icon={asset('assets/3_billes_snooker.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}
       onundo={onUndo}
@@ -586,7 +587,7 @@
         {#if game.phase === 'red'}
           <div class="snk-red-wrap">
             <button class="snk-ball-btn" onclick={() => onPocketBall('red')}>
-              <img src="{base}{SNOOKER_BALLS.red.icon}" alt={$t('snooker.balls.red')} />
+              <img src={dynamicAsset(SNOOKER_BALLS.red.icon)} alt={$t('snooker.balls.red')} />
               <span>1 pt</span>
             </button>
             <button class="btn-multired" onclick={openMultiShot} disabled={game.redsRemaining < 1}>
@@ -598,7 +599,7 @@
             {#each SNOOKER_COLORS_ORDER as colorId (colorId)}
               {@const b = SNOOKER_BALLS[colorId]}
               <button class="snk-ball-btn" onclick={() => onPocketBall(colorId)}>
-                <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
+                <img src={dynamicAsset(b.icon)} alt={$t('snooker.balls.' + b.id)} />
                 <span>{b.points} pts</span>
               </button>
             {/each}
@@ -615,7 +616,7 @@
                 disabled={!isNext}
                 onclick={() => onPocketBall(colorId)}
               >
-                <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
+                <img src={dynamicAsset(b.icon)} alt={$t('snooker.balls.' + b.id)} />
                 <span>{b.points} pts</span>
               </button>
             {/each}
@@ -678,7 +679,7 @@
             class:selected={multiShot.colors[colorId]}
             onclick={() => multiShotToggleColor(colorId)}
           >
-            <img src="{base}{b.icon}" alt={$t('snooker.balls.' + b.id)} />
+            <img src={dynamicAsset(b.icon)} alt={$t('snooker.balls.' + b.id)} />
             <span>{b.points} pts</span>
           </button>
         {/each}

@@ -2,7 +2,7 @@
   Page des jeux où l'on déclare simplement le vainqueur de chaque partie :
   9-Ball, 10-Ball, Pool, Blackball (config dans winnerGames.js).
 
-  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
+  Phases (portées par la session, voir #lib/session/gameSession.svelte.js) :
    - 'setup' → joueurs, équipes, ordre de casse, mode match
    - 'game'  → ordre de jeu (mode individuel) ou cartes équipes (mode équipe)
    - 'win'   → overlay de victoire
@@ -14,24 +14,25 @@
       ON  → équipes A/B, 2 boutons colorés + rappel de passage de main
   Autres jeux (Pool, Blackball) : toujours en équipes A/B (un joueur = une équipe).
 
-  Logique individuelle : $lib/games/nineball.js  (game.players / game.breakerIndex)
-  Logique équipes      : $lib/games/pool.js       (game.teams / game.breakerTeamIndex)
+  Logique individuelle : #lib/games/nineball.js  (game.players / game.breakerIndex)
+  Logique équipes      : #lib/games/pool.js       (game.teams / game.breakerTeamIndex)
 -->
 <script>
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
+  import { resolve } from '$app/paths';
+  import { dynamicAsset } from '#lib/paths.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
-  import GameLayout from '$lib/components/GameLayout.svelte';
-  import Overlay from '$lib/components/Overlay.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import NumberSelector from '$lib/components/NumberSelector.svelte';
-  import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import PlayerPicker from '$lib/components/PlayerPicker.svelte';
-  import ShuffleIcon from '$lib/components/ShuffleIcon.svelte';
-  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
-  import { createGameSession } from '$lib/session/gameSession.svelte.js';
-  import { showToast } from '$lib/stores/toast.js';
+  import GameLayout from '#lib/components/GameLayout.svelte';
+  import Overlay from '#lib/components/Overlay.svelte';
+  import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import NumberSelector from '#lib/components/NumberSelector.svelte';
+  import MatchSetup from '#lib/components/MatchSetup.svelte';
+  import PlayerPicker from '#lib/components/PlayerPicker.svelte';
+  import ShuffleIcon from '#lib/components/ShuffleIcon.svelte';
+  import SessionOverlays from '#lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { showToast } from '#lib/stores/toast.js';
   import {
     resizeSlots,
     toggleTeam as toggledTeam,
@@ -39,17 +40,17 @@
     fillUnnamed,
     hasEmptyTeam,
     buildTeams
-  } from '$lib/session/teams.js';
+  } from '#lib/session/teams.js';
   import {
     createInitialState as createIndividualState,
     declareWinner as declareIndividualWinner,
     undo as undoIndividual
-  } from '$lib/games/nineball.js';
+  } from '#lib/games/nineball.js';
   import {
     createInitialState as createTeamState,
     declareWinner as declareTeamWinner,
     undo as undoTeam
-  } from '$lib/games/pool.js';
+  } from '#lib/games/pool.js';
 
   /** @type {{ config: import('./winnerGames.js').WinnerGameConfig }} */
   let { config } = $props();
@@ -59,7 +60,7 @@
   const k = (key) => `${config.id}.${key}`;
   /** Clé i18n du mode équipe : `pool.teamA`, `blackball.teamA`… */
   const kt = (key) => `${config.teamKeys}.${key}`;
-  const icon = $derived(`${base}/assets/${config.icon}`);
+  const icon = $derived(dynamicAsset(`assets/${config.icon}`));
 
   // ── Session (phase, fin de partie, match) ──────────────
   // La config ne change pas pendant la vie de la page.
@@ -353,7 +354,7 @@
       <button class="btn-main btn-gold" onclick={handleLaunch}>
         {matchMode ? $t('setup.launchMatch') : $t('setup.launchGame')}
       </button>
-      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
+      <button class="btn-main btn-gray" onclick={() => goto(resolve('/(shell)'))}>
         {$t('setup.back')}
       </button>
     </div>

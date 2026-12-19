@@ -1,7 +1,7 @@
 <!--
   Page complète du Killer.
 
-  Phases (portées par la session, voir $lib/session/gameSession.svelte.js) :
+  Phases (portées par la session, voir #lib/session/gameSession.svelte.js) :
    - 'setup1' → nb joueurs + mode jokers
    - 'setup2' → noms (page unique)
    - 'setup3' → recap avec vies modifiables individuellement (HeartsPicker)
@@ -14,20 +14,20 @@
 -->
 <script>
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
   import { onMount } from 'svelte';
-  import GameLayout from '$lib/components/GameLayout.svelte';
-  import RulesViewer from '$lib/components/RulesViewer.svelte';
-  import Overlay from '$lib/components/Overlay.svelte';
-  import NumberSelector from '$lib/components/NumberSelector.svelte';
-  import PlayerSetupList from '$lib/components/PlayerSetupList.svelte';
-  import RecapList from '$lib/components/RecapList.svelte';
-  import MatchSetup from '$lib/components/MatchSetup.svelte';
-  import SessionOverlays from '$lib/session/SessionOverlays.svelte';
-  import { createGameSession } from '$lib/session/gameSession.svelte.js';
-  import { nameSetup, profilesByName, resizeSetup } from '$lib/session/setup.js';
-  import { shuffle } from '$lib/utils.js';
-  import { showToast } from '$lib/stores/toast.js';
+  import GameLayout from '#lib/components/GameLayout.svelte';
+  import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import Overlay from '#lib/components/Overlay.svelte';
+  import NumberSelector from '#lib/components/NumberSelector.svelte';
+  import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
+  import RecapList from '#lib/components/RecapList.svelte';
+  import MatchSetup from '#lib/components/MatchSetup.svelte';
+  import SessionOverlays from '#lib/session/SessionOverlays.svelte';
+  import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { nameSetup, profilesByName, resizeSetup } from '#lib/session/setup.js';
+  import { shuffle } from '#lib/utils.js';
+  import { showToast } from '#lib/stores/toast.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import {
@@ -47,7 +47,7 @@
     applyTarget,
     targetCandidates,
     undo
-  } from '$lib/games/killer.js';
+  } from '#lib/games/killer.js';
 
   const EMOJIS = [
     '🟡',
@@ -289,7 +289,7 @@
 {#if session.phase === 'setup1'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-title" />
+      <img src={asset('assets/bille_8_killer.png')} alt="" class="icon-title" />
       Killer
     </h1>
     <div class="setup-sub">
@@ -332,7 +332,7 @@
       </div>
 
       <button class="btn-main btn-gold" onclick={gotoSetup2}>{$t('setup.next')}</button>
-      <button class="btn-main btn-gray" onclick={() => goto(base || '/')}>
+      <button class="btn-main btn-gray" onclick={() => goto(resolve('/(shell)'))}>
         {$t('setup.back')}
       </button>
     </div>
@@ -343,7 +343,7 @@
 {#if session.phase === 'setup2'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-title" />
+      <img src={asset('assets/bille_8_killer.png')} alt="" class="icon-title" />
       Killer
     </h1>
     <div class="setup-sub">
@@ -365,7 +365,7 @@
 {#if session.phase === 'setup3'}
   <div class="setup">
     <h1>
-      <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-title" />
+      <img src={asset('assets/bille_8_killer.png')} alt="" class="icon-title" />
       Killer
     </h1>
     <div class="setup-sub">
@@ -414,7 +414,7 @@
   <div class="game">
     <GameLayout
       title="KILLER"
-      icon="{base}/assets/bille_8_killer.png"
+      icon={asset('assets/bille_8_killer.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}
       onundo={onUndo}
@@ -498,7 +498,7 @@
               {$t('killer.actionMiss')}
             </button>
             <button class="btn-action btn-black" onclick={() => onAction('black')}>
-              <img src="{base}/assets/bille_8_killer.png" alt="" class="icon-img" />
+              <img src={asset('assets/bille_8_killer.png')} alt="" class="icon-img" />
               {$t('killer.actionBlack')}
             </button>
             <button class="btn-action btn-joker" onclick={openJokerMenu} disabled={!jokerEnabled}>

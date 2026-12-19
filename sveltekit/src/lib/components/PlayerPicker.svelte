@@ -13,7 +13,7 @@
 -->
 <script>
   import { tick } from 'svelte';
-  import { profilesStore, createProfile } from '$lib/stores/profiles.js';
+  import { profilesStore, createProfile } from '#lib/stores/profiles.js';
   import { t } from 'svelte-i18n';
 
   /**

@@ -18,13 +18,13 @@
  *   });
  */
 import { goto } from '$app/navigation';
-import { base } from '$app/paths';
+import { asset, resolve } from '$app/paths';
 import { get, fromStore } from 'svelte/store';
 import { t } from 'svelte-i18n';
-import { showToast } from '$lib/stores/toast.js';
-import { askConfirm } from '$lib/stores/confirm.js';
-import { recordHistory, cancelLastHistory } from '$lib/stores/history.js';
-import { matchStore, startMatch, recordResult, undoResult, endMatch } from '$lib/stores/match.js';
+import { showToast } from '#lib/stores/toast.js';
+import { askConfirm } from '#lib/stores/confirm.js';
+import { recordHistory, cancelLastHistory } from '#lib/stores/history.js';
+import { matchStore, startMatch, recordResult, undoResult, endMatch } from '#lib/stores/match.js';
 
 /**
  * @param {{
@@ -52,7 +52,7 @@ export function createGameSession({
 }) {
   const match = fromStore(matchStore);
   const _t = () => get(t);
-  const goHome = () => goto(base || '/');
+  const goHome = () => goto(resolve('/(shell)'));
 
   let phase = $state(initialPhase);
   let showMatchRecap = $state(false);
@@ -159,7 +159,7 @@ export function createGameSession({
       const ok = await askConfirm(tr('confirm.leaveGame'), {
         confirmLabel: tr('confirm.abandonLabel'),
         cancelLabel: tr('confirm.continueLabel'),
-        iconImage: `${base}/assets/home.png`
+        iconImage: asset('assets/home.png')
       });
       if (!ok) return;
       if (match.current.isActive) endMatch();

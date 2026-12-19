@@ -3,7 +3,11 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { get, readable } from 'svelte/store';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
-vi.mock('$app/paths', () => ({ base: '/pool_party' }));
+vi.mock('$app/paths', () => ({
+  asset: (file) => `/pool_party/${file}`,
+  // Comme le vrai resolve() : les groupes de routes « (shell) » disparaissent de l'URL.
+  resolve: (route) => `/pool_party${route.replace(/\/\([^)]+\)/g, '') || '/'}`
+}));
 vi.mock('svelte-i18n', () => ({ t: readable((key) => key) }));
 
 let goto, session, history, match, confirm, toasts, startNext, startFresh, onUndo;
@@ -34,10 +38,10 @@ beforeEach(async () => {
   vi.resetModules();
   ({ goto } = await import('$app/navigation'));
   vi.mocked(goto).mockClear();
-  history = await import('$lib/stores/history.js');
-  match = await import('$lib/stores/match.js');
-  confirm = await import('$lib/stores/confirm.js');
-  toasts = (await import('$lib/stores/toast.js')).toasts;
+  history = await import('#lib/stores/history.js');
+  match = await import('#lib/stores/match.js');
+  confirm = await import('#lib/stores/confirm.js');
+  toasts = (await import('#lib/stores/toast.js')).toasts;
   const { createGameSession } = await import('./gameSession.svelte.js');
   startNext = vi.fn();
   startFresh = vi.fn();
@@ -95,7 +99,7 @@ describe('session — partie simple', () => {
 
   it('newGame revient à l’accueil', () => {
     session.newGame();
-    expect(goto).toHaveBeenCalledWith('/pool_party');
+    expect(goto).toHaveBeenCalledWith('/pool_party/');
   });
 });
 
@@ -112,7 +116,7 @@ describe('session — retour à l’accueil', () => {
     answer(true);
     await p;
     expect(get(match.matchStore).isActive).toBe(false);
-    expect(goto).toHaveBeenCalledWith('/pool_party');
+    expect(goto).toHaveBeenCalledWith('/pool_party/');
   });
 
   it('refusé : on reste, le match continue', async () => {
@@ -228,7 +232,7 @@ describe('session — match', () => {
     session.matchQuit();
     expect(session.showMatchSummary).toBe(false);
     expect(get(match.matchStore).isActive).toBe(false);
-    expect(goto).toHaveBeenCalledWith('/pool_party');
+    expect(goto).toHaveBeenCalledWith('/pool_party/');
   });
 
   it('newGame termine le match en cours', () => {
