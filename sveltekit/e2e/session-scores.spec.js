@@ -125,7 +125,7 @@ const GAMES = [
   {
     id: 'killer',
     title: 'KILLER',
-    // 2 vies (4 par défaut, et après un rechargement)
+    // 2 vies (4 par défaut)
     start: (page, { match }) => setup3(page, { match, configure: (p) => setNumber(p, 4, 2) }),
     // le joueur actif réussit, l'adversaire rate, jusqu'à son élimination
     win: (page) =>
@@ -150,7 +150,7 @@ const GAMES = [
   {
     id: 'casin',
     title: 'CASIN',
-    // X = 1 (2 par défaut, et après un rechargement)
+    // X = 1 (2 par défaut)
     start: (page, { match }) => setup3(page, { match, configure: (p) => setNumber(p, 2, 1, 1) }),
     win: (page) => untilDialog(page, () => casinAction(page)),
     redo: (page) => casinAction(page)
@@ -161,7 +161,7 @@ const GAMES = [
     // cible 21 (51 par défaut, et après un rechargement)
     start: (page, { match }) =>
       setup3(page, { match, configure: (p) => setNumber(p, 51, 21, 1, 10) }),
-    win: (page, { reloaded } = {}) => fiveWin(page, reloaded ? 51 : 21),
+    win: (page) => fiveWin(page, 21),
     redo: (page) => fiveTurn(page, ['Rouge (2)', 'Bleue (6)'])
   },
   {
@@ -275,7 +275,7 @@ for (const g of GAMES) {
       expect(await history(page)).toHaveLength(2);
     });
 
-    test('match en cours : un rechargement de page relance une partie du match', async ({
+    test('match en cours : un rechargement de page reprend la partie du match', async ({
       page
     }) => {
       await start(page, { match: true });
@@ -283,6 +283,7 @@ for (const g of GAMES) {
       await btn(page, 'Partie suivante →').click();
       const before = await matchState(page);
       await page.reload();
+      await expect(page.getByText('▶ Partie reprise')).toBeVisible();
       await expect(page.getByRole('heading', { name: new RegExp(g.title) })).toBeVisible();
       const after = await matchState(page);
       expect(after).toMatchObject({
@@ -290,14 +291,8 @@ for (const g of GAMES) {
         currentGame: 2,
         matchScores: before.matchScores
       });
-      // Limite connue : les réglages du setup (cible, vies, X, nombre de
-      // rouges…) reviennent aux valeurs par défaut au rechargement.
-      if (g.defaultTarget) {
-        await expect(page.getByText(`0 / ${g.defaultTarget}`).first()).toBeVisible();
-        for (let i = 0; i < g.defaultTarget; i++) await btn(page, '+').click();
-      } else {
-        await win(page, { reloaded: true });
-      }
+      // La partie reprend avec ses réglages (cible, vies, X, nombre de rouges…).
+      await win(page);
       await expect(page.getByText('Partie 2/3 terminée')).toBeVisible();
       expect(await history(page)).toHaveLength(2);
     });

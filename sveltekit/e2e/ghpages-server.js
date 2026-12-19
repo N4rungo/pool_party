@@ -1,6 +1,6 @@
 // Serveur statique qui imite GitHub Pages pour les tests de la PWA : il sert
 // build/ sous /pool_party/ (fichier, puis .html, puis dossier/index.html),
-// sinon une 404. `vite preview` rend les pages à la volée, ce que GitHub Pages
+// sinon la page 404.html du site, avec le code 404, comme GitHub Pages. `vite preview` rend les pages à la volée, ce que GitHub Pages
 // ne fait pas : le service worker doit être testé dans les conditions réelles.
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -33,5 +33,7 @@ createServer((req, res) => {
     }
   }
   res.writeHead(404, { 'content-type': 'text/html' });
-  res.end('<h1>404</h1>');
+  const notFound = join(root, '404.html');
+  if (existsSync(notFound)) createReadStream(notFound).pipe(res);
+  else res.end('<h1>404</h1>');
 }).listen(port);

@@ -42,6 +42,14 @@
     onUndo: () => {
       game = undo(game);
       winOutcome = null;
+    },
+    persist: {
+      snapshot: () => ({ game, pick1, pick2, breakOrder, picksMap, previousStarter }),
+      restore: (d) => {
+        ({ game, pick1, pick2, breakOrder, picksMap, previousStarter } = d);
+        winOutcome = null;
+      },
+      players: () => game.players.map((p) => p.name)
     }
   });
 
@@ -65,6 +73,7 @@
 
   // Match resté en cours (page rechargée) : on relance une partie
   onMount(() => {
+    if (session.resume()) return;
     const pending = session.pendingMatch();
     if (!pending) return;
     const p = pending.players;

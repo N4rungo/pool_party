@@ -59,3 +59,30 @@ test('fiche d’un joueur : rechargement et hors ligne (page non prérendue)', a
   await page.goto(url);
   await expect(page.getByText('Aucune partie enregistrée')).toBeVisible();
 });
+
+test.describe('sans service worker (première visite)', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('lien direct vers la fiche d’un joueur : l’appli démarre', async ({ page }) => {
+    await page.goto('players');
+    await page.getByPlaceholder(/nom/i).fill('Alice');
+    await page.getByRole('button', { name: 'Créer' }).click();
+    await page.getByRole('button', { name: 'Alice' }).click();
+    await expect(page).toHaveURL(/\/stats\/.+/);
+
+    // Rechargement direct : GitHub Pages répond par 404.html, qui est l'appli.
+    const response = await page.reload();
+    expect(response?.status()).toBe(404);
+    await expect(page.getByText('Aucune partie enregistrée')).toBeVisible();
+  });
+
+  test('page inconnue : page d’erreur traduite', async ({ page }) => {
+    await page.goto('nimporte-quoi');
+    await expect(page.getByText("Cette page n'existe pas.")).toBeVisible();
+    await page.addInitScript(() => localStorage.setItem('pool_party_lang', 'en'));
+    await page.reload();
+    await expect(page.getByText("This page doesn't exist.")).toBeVisible();
+    await page.getByRole('link', { name: '← Back to home' }).click();
+    await expect(page.getByRole('link', { name: /Chicago/ })).toBeVisible();
+  });
+});

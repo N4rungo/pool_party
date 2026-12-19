@@ -6,6 +6,9 @@ import kitConfig from './kit.config.js';
 // la même config que vite.config.js), pas le plugin PWA de vite.config.js qui n'a rien à faire ici.
 export default defineConfig({
   plugins: [sveltekit(kitConfig)],
+  // Version navigateur de Svelte : sans elle, les tests chargent la version
+  // serveur, où les $effect ne s'exécutent jamais (persist.svelte.test.js).
+  resolve: { conditions: ['browser'] },
   test: {
     include: ['src/**/*.test.js'],
     environment: 'node',

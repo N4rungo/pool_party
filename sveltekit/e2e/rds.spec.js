@@ -62,7 +62,9 @@ test('profil : progression sauvegardée, intro masquable, montée et descente de
   await btn(page, 'Rester à ce niveau').click();
   await level(page, 3);
 
-  // relancer avec le même profil : on reprend au dernier niveau, sans l'intro
+  // quitter, puis relancer avec le même profil : on reprend au dernier niveau, sans l'intro
+  await page.locator('.btn-home').click();
+  await btn(page, 'Abandonner').click();
   await launchWithProfile(page, 'Alice');
   await btn(page, '🎱 Lancer la partie !').click();
   await level(page, 3);
