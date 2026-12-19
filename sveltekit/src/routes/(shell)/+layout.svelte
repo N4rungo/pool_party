@@ -1,4 +1,5 @@
 <script>
+  import '$lib/styles/shell.css';
   import { page } from '$app/stores';
   import { base } from '$app/paths';
   import { goto } from '$app/navigation';

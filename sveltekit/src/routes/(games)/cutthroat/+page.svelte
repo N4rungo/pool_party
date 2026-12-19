@@ -555,37 +555,8 @@
 
 <style>
   /* ===== Layout général ===== */
-  .setup,
-  .game {
-    width: var(--content-w, 92%);
-    max-width: var(--content-max, 480px);
-    padding-top: 10px;
-  }
 
   /* ===== Setup ===== */
-  .setup-sub {
-    text-align: center;
-    font-size: 12px;
-    color: rgba(var(--color-text-rgb), 0.4);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-  }
-
-  .setup-box {
-    background: linear-gradient(160deg, var(--color-pool-mid), var(--color-pool-dark));
-    border: 2px solid var(--color-gold);
-    border-radius: 20px;
-    padding: 22px;
-    text-align: center;
-  }
-
-  .setup-tip {
-    font-size: 12px;
-    color: rgba(var(--color-gold-rgb), 0.85);
-    margin: 6px 0 4px;
-    font-style: italic;
-  }
 
   /* ===== Setup3 : récap ===== */
   .ct-triangle-title {
@@ -828,29 +799,11 @@
 
   /* ===== Bouton Faute ===== */
   .game-bottombar {
-    display: flex;
+    gap: 0;
   }
 
   .btn-fault {
-    flex: 1;
     width: 100%;
-    padding: 14px;
-    background: linear-gradient(145deg, #f44336, #c62828);
-    color: white;
-    border: none;
-    border-radius: 50px;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 0 #8b0000;
-    transition:
-      transform 0.1s,
-      box-shadow 0.1s;
-  }
-  .btn-fault:active {
-    transform: translateY(2px);
-    box-shadow: none;
   }
   .btn-fault:disabled {
     background: rgba(var(--color-text-rgb), 0.15);

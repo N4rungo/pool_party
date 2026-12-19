@@ -1,5 +1,6 @@
 <script>
   import Overlay from './Overlay.svelte';
+  import MatchStandings from './MatchStandings.svelte';
   import { t } from 'svelte-i18n';
 
   export let matchScores = {};
@@ -43,20 +44,15 @@
     <div class="summary-winner-name">{winnerText}</div>
 
     <div class="section-label">{$t('match.finalRanking')}</div>
-    <div class="standings-table">
-      {#each sortedPlayers as player, i}
-        <div
-          class="standings-row"
-          class:winner={(i === 0 && !isTie) || (isTie && player.pts === maxPts)}
-        >
-          <span class="standings-rank">{i + 1}</span>
-          <span class="standings-name">{player.name}</span>
-          <span class="standings-pts">
-            {player.pts} / {gamesPlayed}
-          </span>
-        </div>
-      {/each}
-    </div>
+    <MatchStandings
+      marginBottom={14}
+      boldPts
+      rows={sortedPlayers.map((player, i) => ({
+        name: player.name,
+        pts: `${player.pts} / ${gamesPlayed}`,
+        highlight: (i === 0 && !isTie) || (isTie && player.pts === maxPts)
+      }))}
+    />
 
     {#if results.length > 0 && players.length > 0}
       <div class="section-label">
@@ -137,62 +133,6 @@
     letter-spacing: 1px;
     margin-bottom: 8px;
     text-align: left;
-  }
-
-  .standings-table {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin-bottom: 14px;
-  }
-
-  .standings-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(var(--color-text-rgb), 0.06);
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 14px;
-  }
-
-  .standings-row.winner {
-    background: rgba(var(--color-gold-rgb), 0.1);
-    border-color: rgba(var(--color-gold-rgb), 0.4);
-  }
-
-  .standings-rank {
-    font-size: 12px;
-    color: rgba(var(--color-text-rgb), 0.4);
-    width: 18px;
-    text-align: center;
-    flex-shrink: 0;
-  }
-
-  .standings-name {
-    flex: 1;
-    text-align: left;
-    color: white;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .standings-row.winner .standings-name {
-    color: var(--color-gold);
-    font-weight: bold;
-  }
-
-  .standings-pts {
-    font-size: 13px;
-    color: rgba(var(--color-text-rgb), 0.7);
-    white-space: nowrap;
-    font-weight: bold;
-  }
-
-  .standings-row.winner .standings-pts {
-    color: var(--color-gold);
   }
 
   .bo-tag {

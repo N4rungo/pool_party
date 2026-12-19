@@ -271,30 +271,8 @@
 
 <style>
   /* ===== Layout général ===== */
-  .setup,
-  .game {
-    width: var(--content-w, 92%);
-    max-width: var(--content-max, 480px);
-    padding-top: 10px;
-  }
 
   /* ===== Setup ===== */
-  .setup-sub {
-    text-align: center;
-    font-size: 12px;
-    color: rgba(var(--color-text-rgb), 0.4);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-  }
-
-  .setup-box {
-    background: linear-gradient(160deg, var(--color-pool-mid), var(--color-pool-dark));
-    border: 2px solid var(--color-gold);
-    border-radius: 20px;
-    padding: 22px;
-    text-align: center;
-  }
 
   /* ===== Cartes de score ===== */
   .chicago-scores {
@@ -381,30 +359,10 @@
   }
 
   /* ===== Barre du bas ===== */
-  .game-bottombar {
-    display: flex;
-    gap: 10px;
-  }
 
   .btn-next {
-    flex: 1;
     width: 100%;
     padding: 15px;
-    background: linear-gradient(145deg, #2196f3, #1565c0);
-    color: white;
-    border: none;
-    border-radius: 50px;
-    font-family: inherit;
     font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 0 #0d47a1;
-    transition:
-      transform 0.1s,
-      box-shadow 0.1s;
-  }
-  .btn-next:active {
-    transform: translateY(2px);
-    box-shadow: none;
   }
 </style>

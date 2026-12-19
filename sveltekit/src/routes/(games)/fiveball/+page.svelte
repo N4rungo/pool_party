@@ -435,42 +435,11 @@
 
 <style>
   /* ===== Layout général ===== */
-  .setup,
-  .game {
-    width: var(--content-w, 92%);
-    max-width: var(--content-max, 480px);
-    padding-top: 10px;
-  }
 
   /* ===== Setup ===== */
-  .setup-sub {
-    text-align: center;
-    font-size: 12px;
-    color: rgba(var(--color-text-rgb), 0.4);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-  }
-
-  .setup-box {
-    background: linear-gradient(160deg, var(--color-pool-mid), var(--color-pool-dark));
-    border: 2px solid var(--color-gold);
-    border-radius: 20px;
-    padding: 22px;
-    text-align: center;
-  }
 
   .setup-tip {
-    font-size: 12px;
     color: rgba(var(--color-text-rgb), 0.5);
-    margin: 6px 0 4px;
-    font-style: italic;
-  }
-
-  .sep {
-    height: 1px;
-    background: rgba(var(--color-text-rgb), 0.1);
-    margin: 16px 0;
   }
 
   /* ── 2 joueurs : cartes style Chicago ── */

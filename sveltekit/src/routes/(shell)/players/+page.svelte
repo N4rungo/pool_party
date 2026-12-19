@@ -143,16 +143,6 @@
 </div>
 
 <style>
-  .page {
-    width: var(--content-w, 92%);
-    max-width: var(--content-max, 480px);
-    padding-top: 20px;
-    padding-bottom: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
   .section-label {
     font-size: 11px;
     color: rgba(var(--color-text-rgb), 0.4);
@@ -204,14 +194,6 @@
     cursor: default;
   }
 
-  .empty-state {
-    text-align: center;
-    color: rgba(var(--color-text-rgb), 0.35);
-    font-size: 14px;
-    padding: 32px 0;
-    font-style: italic;
-  }
-
   .profile-list {
     display: flex;
     flex-direction: column;
@@ -248,27 +230,7 @@
     text-decoration: underline;
   }
 
-  .icon-btn {
-    background: none;
-    border: none;
-    font-size: 16px;
-    cursor: pointer;
-    padding: 4px;
-    border-radius: 6px;
-    opacity: 0.65;
-    flex-shrink: 0;
-    -webkit-tap-highlight-color: transparent;
-    transition: opacity 0.12s;
-  }
-
-  .icon-btn:hover,
-  .icon-btn:active {
-    opacity: 1;
-  }
   .icon-btn-red {
     color: #ff6b6b;
-  }
-  .icon-btn-green {
-    color: #69db7c;
   }
 </style>

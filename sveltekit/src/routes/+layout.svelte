@@ -4,11 +4,12 @@
   Tout ce qu'on met ici entoure CHAQUE page (launcher, jeux, etc.).
   Le <slot /> est l'emplacement où SvelteKit injecte la page courante.
 
-  C'est ici qu'on importe le CSS global (app.css) avec ses design tokens
-  et qu'on monte les composants globaux (Toast, ConfirmDialog).
+  C'est ici qu'on importe le CSS global (app.css) avec ses design tokens,
+  puis les styles partagés des pages de jeu ($lib/styles/game.css), et qu'on monte les composants globaux (Toast, ConfirmDialog).
 -->
 <script>
   import '../app.css';
+  import '$lib/styles/game.css';
   import { afterNavigate } from '$app/navigation';
   import { onMount } from 'svelte';
   import Toast from '$lib/components/Toast.svelte';

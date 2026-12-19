@@ -335,24 +335,7 @@
   }
 
   .icon-btn {
-    background: none;
-    border: none;
     font-size: 18px;
-    cursor: pointer;
-    padding: 4px;
-    border-radius: 6px;
-    opacity: 0.65;
-    flex-shrink: 0;
-    -webkit-tap-highlight-color: transparent;
-    transition: opacity 0.12s;
-  }
-
-  .icon-btn:hover,
-  .icon-btn:active {
-    opacity: 1;
-  }
-  .icon-btn-green {
-    color: #69db7c;
   }
 
   /* ── Summary bar ── */
@@ -520,11 +503,4 @@
   }
 
   /* ── Empty state ── */
-  .empty-state {
-    text-align: center;
-    color: rgba(var(--color-text-rgb), 0.35);
-    font-size: 14px;
-    padding: 32px 0;
-    font-style: italic;
-  }
 </style>

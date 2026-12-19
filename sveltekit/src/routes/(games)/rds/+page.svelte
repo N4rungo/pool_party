@@ -406,28 +406,7 @@
 <RulesViewer gameId="rds" open={rulesOpen} on:close={() => (rulesOpen = false)} />
 
 <style>
-  .setup,
-  .game {
-    width: var(--content-w, 92%);
-    max-width: var(--content-max, 480px);
-    padding-top: 10px;
-  }
-
-  .setup-sub {
-    text-align: center;
-    font-size: 12px;
-    color: rgba(var(--color-text-rgb), 0.4);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-  }
-
   .setup-box {
-    background: linear-gradient(160deg, var(--color-pool-mid), var(--color-pool-dark));
-    border: 2px solid var(--color-gold);
-    border-radius: 20px;
-    padding: 22px;
-    text-align: center;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -581,44 +560,11 @@
   }
 
   /* ── Boutons victoire (réutilise le style commun) ── */
-  .victory-buttons {
-    display: flex;
-    gap: 10px;
-  }
-
-  .btn-victory {
-    flex: 1;
-    padding: 15px 8px;
-    border: none;
-    border-radius: 50px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition:
-      transform 0.1s,
-      box-shadow 0.1s;
-    -webkit-tap-highlight-color: transparent;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .btn-victory:active {
-    transform: translateY(2px);
-    box-shadow: none;
-  }
 
   .btn-victory-a {
     background: linear-gradient(145deg, #43a047, #2e7d32);
     color: white;
     box-shadow: 0 4px 0 #1b5e20;
-  }
-
-  .btn-victory-b {
-    background: linear-gradient(145deg, #e53935, #b71c1c);
-    color: white;
-    box-shadow: 0 4px 0 #7f0000;
   }
 
   /* ── Overlays de résultat ── */
