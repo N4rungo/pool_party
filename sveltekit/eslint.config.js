@@ -22,6 +22,11 @@ export default [
     }
   },
   {
+    // Tests compilés avec les runes (le plugin ne les reconnaît pas à ce nom).
+    files: ['**/*.svelte.test.js'],
+    languageOptions: { globals: { $state: 'readonly', $effect: 'readonly' } }
+  },
+  {
     rules: {
       // `_` en préfixe = paramètre volontairement ignoré.
       'no-unused-vars': [

@@ -6,7 +6,8 @@
  *   - la phase affichée (réglages, partie, victoire) ;
  *   - la fin de partie : enregistrement dans l'historique et dans le match ;
  *   - l'annulation de la victoire (depuis l'écran de victoire ou le récap de match) ;
- *   - rejouer, partie suivante, abandon, fin de match, retour à l'accueil.
+ *   - rejouer, partie suivante, abandon, fin de match, retour à l'accueil ;
+ *   - la sauvegarde de la partie en cours et sa reprise (option `persist`).
  *
  * L'affichage des overlays correspondants est fait par SessionOverlays.svelte.
  *
@@ -15,7 +16,13 @@
  *     gameId: 'nineball',
  *     startNext: () => …,  // partie suivante avec les mêmes joueurs
  *     onUndo:    () => …,  // remettre l'état du jeu avant la victoire
+ *     persist: {             // facultatif : sauvegarde de la partie en cours
+ *       snapshot: () => ({ game, … }),  // tout ce qu'il faut pour la reprendre
+ *       restore:  (data) => { game = data.game; … },
+ *       players:  () => […noms],        // affichés sur l'accueil
+ *     },
  *   });
+ *   onMount(() => { if (session.resume()) return; … });
  */
 import { goto } from '$app/navigation';
 import { asset, resolve } from '$app/paths';
@@ -25,6 +32,7 @@ import { showToast } from '#lib/stores/toast.js';
 import { askConfirm } from '#lib/stores/confirm.js';
 import { recordHistory, cancelLastHistory } from '#lib/stores/history.js';
 import { matchStore, startMatch, recordResult, undoResult, endMatch } from '#lib/stores/match.js';
+import { saveGame, getSavedGame, clearSavedGame } from '#lib/stores/savedGame.js';
 
 /**
  * @param {{
@@ -34,6 +42,7 @@ import { matchStore, startMatch, recordResult, undoResult, endMatch } from '#lib
  *   startFresh?: () => void,
  *   onUndo: () => void,
  *   undoToast?: string,
+ *   persist?: { snapshot: () => object, restore: (data: any) => void, players: () => string[] },
  * }} options
  *   - startNext  : lance la partie suivante (« Rejouer », « Partie suivante »),
  *                  en gardant ce qui doit l'être (ex. qui casse).
@@ -41,6 +50,9 @@ import { matchStore, startMatch, recordResult, undoResult, endMatch } from '#lib
  *                  (« Rejouer un match »). Par défaut : startNext.
  *   - onUndo     : restaure l'état du jeu d'avant la victoire.
  *   - undoToast  : clé i18n du message affiché après l'annulation.
+ *   - persist    : sauvegarde automatique pendant la partie. `snapshot` est
+ *                  relu à chaque changement de l'état qu'il lit ; `restore`
+ *                  remet la page dans cet état (appelé par `resume`).
  */
 export function createGameSession({
   gameId,
@@ -48,7 +60,8 @@ export function createGameSession({
   startNext,
   startFresh = startNext,
   onUndo,
-  undoToast = 'toast.finalShotCancelled'
+  undoToast = 'toast.finalShotCancelled',
+  persist
 }) {
   const match = fromStore(matchStore);
   const _t = () => get(t);
@@ -58,6 +71,29 @@ export function createGameSession({
   let showMatchRecap = $state(false);
   let showMatchSummary = $state(false);
   let matchAbandoned = $state(false);
+
+  // Sauvegarde : seulement pendant le jeu. Une partie terminée est déjà dans
+  // l'historique, et le récap de match sait relancer la partie suivante.
+  if (persist) {
+    $effect(() => {
+      if (phase !== 'game' || showMatchRecap || showMatchSummary) return;
+      const data = persist.snapshot();
+      const m = match.current;
+      saveGame(gameId, data, {
+        matchGame: m.isActive && m.gameId === gameId ? m.currentGame : null,
+        players: persist.players()
+      });
+    });
+  }
+
+  /** La sauvegarde correspond-elle toujours au match en cours (ou à son absence) ? */
+  function matchesCurrentMatch(saved) {
+    const m = match.current;
+    const inThisMatch = m.isActive && m.gameId === gameId;
+    return saved.matchGame === null
+      ? !inThisMatch
+      : inThisMatch && m.currentGame === saved.matchGame;
+  }
 
   return {
     get phase() {
@@ -105,6 +141,30 @@ export function createGameSession({
       return { players: [...m.players], totalGames: m.totalGames };
     },
 
+    /**
+     * Reprend la partie sauvegardée de ce jeu, s'il y en a une (à appeler au
+     * montage de la page, avant toute autre initialisation).
+     * @returns {boolean} true si la partie a été reprise.
+     */
+    resume() {
+      const saved = persist && getSavedGame(gameId);
+      if (!saved) return false;
+      if (!matchesCurrentMatch(saved)) {
+        clearSavedGame();
+        return false;
+      }
+      try {
+        persist.restore(saved.data);
+      } catch {
+        // Sauvegarde illisible (format d'une autre version…) : on repart du setup.
+        clearSavedGame();
+        return false;
+      }
+      phase = 'game';
+      showToast(_t()('toast.gameResumed'));
+      return true;
+    },
+
     /** Démarre un match si l'option est cochée, avant la première partie. */
     beginMatch(enabled, players, totalGames) {
       if (enabled) startMatch(gameId, players, totalGames);
@@ -120,6 +180,7 @@ export function createGameSession({
      * }} result
      */
     finish(result) {
+      clearSavedGame();
       recordHistory({ gameId, ...result.history });
       if (match.current.isActive) {
         recordResult(result.match.winners, result.match.allScores);
@@ -162,6 +223,7 @@ export function createGameSession({
         iconImage: asset('assets/home.png')
       });
       if (!ok) return;
+      clearSavedGame();
       if (match.current.isActive) endMatch();
       goHome();
     },

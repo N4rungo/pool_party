@@ -31,6 +31,7 @@
   import PlayerPicker from '#lib/components/PlayerPicker.svelte';
   import ShuffleIcon from '#lib/components/ShuffleIcon.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
+  import { onMount } from 'svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
   import { showToast } from '#lib/stores/toast.js';
   import {
@@ -79,8 +80,23 @@
         game = undoIndividual(game);
         winnerIndex = null;
       }
+    },
+    persist: {
+      snapshot: () => ({ game, teamMode, gamePlayers, gameTeams, gameBreakOrder, picksMap }),
+      restore: (d) => {
+        ({ game, teamMode, gamePlayers, gameTeams, gameBreakOrder, picksMap } = d);
+        winnerIndex = null;
+        winnerPickOpen = false;
+        winTeamIndex = null;
+      },
+      players: () =>
+        teamMode
+          ? game.teams.flatMap((tm) => tm.players.map((p) => p.name))
+          : game.players.map((p) => p.name)
     }
   });
+
+  onMount(() => session.resume());
 
   $effect(() => {
     void session.phase;

@@ -7,6 +7,7 @@
 
   Logique : #lib/games/rds.js (LEVELS, buildRestrictionKeys, evaluateAttempts)
   Persistance (joueurs enregistrés uniquement) : #lib/stores/rds.js
+  Séance en cours (reprise après fermeture de l'app) : #lib/stores/savedGame.js
 -->
 <script>
   import { goto } from '$app/navigation';
@@ -17,7 +18,10 @@
   import RackLayout from '#lib/components/RackLayout.svelte';
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import PlayerPicker from '#lib/components/PlayerPicker.svelte';
+  import { onMount } from 'svelte';
   import { askConfirm } from '#lib/stores/confirm.js';
+  import { showToast } from '#lib/stores/toast.js';
+  import { saveGame, getSavedGame, clearSavedGame } from '#lib/stores/savedGame.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import {
@@ -187,6 +191,31 @@
     persist();
   }
 
+  // ── Séance en cours : sauvegarde et reprise ─────────────
+  // Même principe que les autres jeux (voir createGameSession, option persist).
+  $effect(() => {
+    if (phase !== 'game') return;
+    saveGame(
+      'rds',
+      { playerName, profileId, level, maxLevel, attempts, outcomeOpen, canContinue, history },
+      { players: [playerName] }
+    );
+  });
+
+  onMount(() => {
+    const saved = getSavedGame('rds');
+    if (!saved) return;
+    try {
+      ({ playerName, profileId, level, maxLevel, attempts, outcomeOpen, canContinue, history } =
+        saved.data);
+    } catch {
+      clearSavedGame();
+      return;
+    }
+    phase = 'game';
+    showToast(get(t)('toast.gameResumed'));
+  });
+
   // ── Confirmation retour accueil ────────────────────────
   async function confirmGoHome() {
     const _t = get(t);
@@ -197,6 +226,7 @@
     });
     if (ok) {
       persist();
+      clearSavedGame();
       goto(resolve('/(shell)'));
     }
   }

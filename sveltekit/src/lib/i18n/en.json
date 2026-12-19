@@ -23,7 +23,10 @@
     "comingSoonSub": "Stay tuned...",
     "tableType": "Table type",
     "resetFilter": "Reset",
-    "viewGames": "Show games"
+    "viewGames": "Show games",
+    "savedTitle": "Game in progress",
+    "savedResume": "Resume",
+    "savedDiscard": "Abandon the game in progress"
   },
   "games": {
     "categories": {
@@ -222,13 +225,15 @@
     "winCancelled": "↩ Win undone — game on!",
     "yourTurn": "👤 {name}'s turn",
     "starts": "🎯 {name} starts!",
-    "fault": "⚠️ Foul! −1 point"
+    "fault": "⚠️ Foul! −1 point",
+    "gameResumed": "▶ Game resumed where you left off"
   },
   "confirm": {
     "leaveGame": "Quit and go back home?",
     "leaveMatch": "Abandon the current match?",
     "abandonLabel": "Abandon",
-    "continueLabel": "Continue"
+    "continueLabel": "Continue",
+    "discardSaved": "Abandon the {game} game?"
   },
   "killer": {
     "winSub": "Last one standing!",
