@@ -10,7 +10,6 @@
   import { askConfirm } from '$lib/stores/confirm.js';
   import FlagIcon from '$lib/components/FlagIcon.svelte';
   import { t, locale } from 'svelte-i18n';
-  import { get } from 'svelte/store';
   import { setLang } from '$lib/i18n/index.js';
   import { themeStore, THEMES } from '$lib/stores/theme.js';
 
@@ -20,10 +19,9 @@
   ];
 
   // ── Nettoyage par ancienneté ─────────────────────────────────────────
-  let cleanPeriodId = '30d';
+  let cleanPeriodId = $state('30d');
 
   async function handleClearBefore() {
-    const $t = get(t);
     const period = PERIODS.find((p) => p.id === cleanPeriodId);
     if (!period?.days) return;
     const cutoff = Date.now() - period.days * 24 * 60 * 60 * 1000;
@@ -46,10 +44,9 @@
   }
 
   // ── Nettoyage par jeu ────────────────────────────────────────────────
-  let cleanGameId = GAMES[0].id;
+  let cleanGameId = $state(GAMES[0].id);
 
   async function handleClearGame() {
-    const $t = get(t);
     const game = GAMES.find((g) => g.id === cleanGameId);
     const count = $historyStore.filter((e) => e.gameId === cleanGameId).length;
     if (!count) return;
@@ -66,7 +63,6 @@
 
   // ── Tout effacer ─────────────────────────────────────────────────────
   async function handleClearAll() {
-    const $t = get(t);
     const count = $historyStore.length;
     if (!count) return;
     if (
@@ -84,8 +80,8 @@
   }
 
   // ── Accordéons ───────────────────────────────────────────────────────
-  let themeOpen = false;
-  let langOpen = false;
+  let themeOpen = $state(false);
+  let langOpen = $state(false);
 
   function selectTheme(id) {
     themeStore.set(id);
@@ -97,15 +93,15 @@
     langOpen = false;
   }
 
-  $: currentTheme = THEMES.find((t) => t.id === $themeStore) ?? THEMES[0];
-  $: currentLang = LANGS.find((l) => l.id === $locale) ?? LANGS[0];
+  let currentTheme = $derived(THEMES.find((t) => t.id === $themeStore) ?? THEMES[0]);
+  let currentLang = $derived(LANGS.find((l) => l.id === $locale) ?? LANGS[0]);
 
-  $: PERIOD_SHORT = {
+  let PERIOD_SHORT = $derived({
     '7d': $t('stats.periods.7d'),
     '30d': $t('stats.periods.30d'),
     '6m': $t('stats.periods.6m'),
     all: $t('stats.periods.all')
-  };
+  });
 </script>
 
 <div class="page">
@@ -119,13 +115,13 @@
         <button
           class="pill"
           class:active={cleanPeriodId === p.id}
-          on:click={() => (cleanPeriodId = p.id)}
+          onclick={() => (cleanPeriodId = p.id)}
         >
           {PERIOD_SHORT[p.id]}
         </button>
       {/each}
     </div>
-    <button class="btn-action" on:click={handleClearBefore}>{$t('settings.delete')}</button>
+    <button class="btn-action" onclick={handleClearBefore}>{$t('settings.delete')}</button>
   </div>
 
   <div class="setting-block">
@@ -135,17 +131,17 @@
         <button
           class="pill"
           class:active={cleanGameId === g.id}
-          on:click={() => (cleanGameId = g.id)}
+          onclick={() => (cleanGameId = g.id)}
         >
           {g.name}
         </button>
       {/each}
     </div>
-    <button class="btn-action" on:click={handleClearGame}>{$t('settings.delete')}</button>
+    <button class="btn-action" onclick={handleClearGame}>{$t('settings.delete')}</button>
   </div>
 
   <div class="setting-block setting-block-danger">
-    <button class="btn-danger" on:click={handleClearAll}>{$t('settings.deleteAll')}</button>
+    <button class="btn-danger" onclick={handleClearAll}>{$t('settings.deleteAll')}</button>
   </div>
 
   <!-- ── Thèmes ── -->
@@ -156,7 +152,7 @@
       <!-- Thème actif — clic pour ouvrir -->
       <button
         class="picker-current"
-        on:click={() => (themeOpen = true)}
+        onclick={() => (themeOpen = true)}
         aria-label={$t('settings.changeTheme')}
       >
         <span class="color-rect" style="background:{currentTheme.pool}"></span>
@@ -170,7 +166,7 @@
           <button
             class="color-tile"
             class:selected={theme.id === $themeStore}
-            on:click={() => selectTheme(theme.id)}
+            onclick={() => selectTheme(theme.id)}
             aria-label={$t(`settings.themeNames.${theme.id}`)}
             style="background:{theme.pool}"
           >
@@ -181,7 +177,7 @@
           </button>
         {/each}
       </div>
-      <button class="btn-action close-btn" on:click={() => (themeOpen = false)}>✕</button>
+      <button class="btn-action close-btn" onclick={() => (themeOpen = false)}>✕</button>
     {/if}
   </div>
 
@@ -193,7 +189,7 @@
       <!-- Langue active — clic pour ouvrir -->
       <button
         class="picker-current"
-        on:click={() => (langOpen = true)}
+        onclick={() => (langOpen = true)}
         aria-label={$t('settings.changeLanguage')}
       >
         <FlagIcon lang={currentLang.id} size={32} />
@@ -207,7 +203,7 @@
           <button
             class="lang-row"
             class:active={$locale === lang.id}
-            on:click={() => selectLang(lang.id)}
+            onclick={() => selectLang(lang.id)}
             aria-pressed={$locale === lang.id}
           >
             <FlagIcon lang={lang.id} size={36} />
@@ -218,7 +214,7 @@
           </button>
         {/each}
       </div>
-      <button class="btn-action close-btn" on:click={() => (langOpen = false)}>✕</button>
+      <button class="btn-action close-btn" onclick={() => (langOpen = false)}>✕</button>
     {/if}
   </div>
 </div>

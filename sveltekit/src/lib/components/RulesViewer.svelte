@@ -3,7 +3,7 @@
   en chargeant le fichier markdown correspondant et en le rendant via marked.
 
   Usage :
-    <RulesViewer gameId="killer" open={showRules} on:close={() => showRules = false} />
+    <RulesViewer gameId="killer" open={showRules} onclose={() => (showRules = false)} />
 -->
 <script>
   import { marked } from 'marked';
@@ -12,14 +12,19 @@
   import { get } from 'svelte/store';
   import Overlay from './Overlay.svelte';
 
-  export let gameId = null;
-  export let open = false;
+  /**
+   * @typedef {Object} Props
+   * @property {any} [gameId]
+   * @property {boolean} [open]
+   * @property {() => void} [onclose]
+   */
 
-  let html = '';
-  let loading = false;
-  let error = null;
+  /** @type {Props} */
+  let { gameId = null, open = false, onclose } = $props();
 
-  $: if (open && gameId) loadRules(gameId);
+  let html = $state('');
+  let loading = $state(false);
+  let error = $state(null);
 
   async function loadRules(id) {
     loading = true;
@@ -40,9 +45,12 @@
       loading = false;
     }
   }
+  $effect(() => {
+    if (open && gameId) loadRules(gameId);
+  });
 </script>
 
-<Overlay {open} on:close>
+<Overlay {open} {onclose}>
   <div class="rules-content">
     {#if loading}
       <div class="rules-loading">⏳ Chargement…</div>

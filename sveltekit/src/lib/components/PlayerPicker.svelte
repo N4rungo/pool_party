@@ -16,49 +16,65 @@
   import { profilesStore, createProfile } from '$lib/stores/profiles.js';
   import { t } from 'svelte-i18n';
 
-  export let value = { name: '', profileId: null };
-  export let index = 0;
-  export let exclude = [];
-  export let excludeNames = [];
+  /**
+   * @typedef {Object} Props
+   * @property {any} [value]
+   * @property {number} [index]
+   * @property {any} [exclude]
+   * @property {any} [excludeNames]
+   */
+
+  /** @type {Props} */
+  let {
+    value = $bindable({ name: '', profileId: null }),
+    index = 0,
+    exclude = [],
+    excludeNames = []
+  } = $props();
 
   const MAX_NAME = 16;
 
-  let mode = 'idle'; // 'idle' | 'picking'
-  let search = '';
-  let searchEl;
+  let mode = $state('idle'); // 'idle' | 'picking'
+  let search = $state('');
+  let searchEl = $state();
 
   // ── Dérivés ─────────────────────────────────────────────
-  $: lowerExcludeNames = excludeNames.map((n) => n.toLowerCase());
-  $: trimmed = search.trim();
-  $: lowerTrimmed = trimmed.toLowerCase();
+  let lowerExcludeNames = $derived(excludeNames.map((n) => n.toLowerCase()));
+  let trimmed = $derived(search.trim());
+  let lowerTrimmed = $derived(trimmed.toLowerCase());
 
-  $: availableProfiles = $profilesStore.filter(
-    (p) =>
-      !exclude.includes(p.id) &&
-      !lowerExcludeNames.includes(p.name.toLowerCase()) &&
-      p.name.toLowerCase().includes(lowerTrimmed)
+  let availableProfiles = $derived(
+    $profilesStore.filter(
+      (p) =>
+        !exclude.includes(p.id) &&
+        !lowerExcludeNames.includes(p.name.toLowerCase()) &&
+        p.name.toLowerCase().includes(lowerTrimmed)
+    )
   );
 
   // Nom déjà pris dans la partie (autre slot)
-  $: takenInGame = !!trimmed && lowerExcludeNames.includes(lowerTrimmed);
+  let takenInGame = $derived(!!trimmed && lowerExcludeNames.includes(lowerTrimmed));
 
   // Nom correspond à un profil existant dans le store
-  $: matchesProfile =
-    !!trimmed && $profilesStore.some((p) => p.name.toLowerCase() === lowerTrimmed);
+  let matchesProfile = $derived(
+    !!trimmed && $profilesStore.some((p) => p.name.toLowerCase() === lowerTrimmed)
+  );
 
   // Bouton Invité : bloqué si vide, pris dans la partie, ou correspond à un profil
-  $: guestBlocked = !trimmed || takenInGame || matchesProfile;
+  let guestBlocked = $derived(!trimmed || takenInGame || matchesProfile);
 
   // Bouton Créer profil : bloqué si vide, pris dans la partie, ou profil déjà existant
-  $: createBlocked = !trimmed || takenInGame || matchesProfile;
+  let createBlocked = $derived(!trimmed || takenInGame || matchesProfile);
 
   // Message d'erreur contextuel sous les boutons
-  $: hintMsg = (() => {
-    if (!trimmed) return '';
-    if (takenInGame) return $t('picker.nameTaken');
-    if (matchesProfile) return $t('picker.nameIsProfile');
-    return '';
-  })();
+  let hintMsg = $derived(
+    (() => {
+      if (!trimmed) return '';
+      if (takenInGame) return $t('picker.nameTaken');
+      if (matchesProfile) return $t('picker.nameIsProfile');
+      return '';
+    })()
+  );
 
   // ── Blur avec délai pour laisser les clics sur la liste se déclencher
   let blurTimer;
@@ -119,7 +135,7 @@
           <span class="badge-guest">{$t('picker.guest')}</span>
         {/if}
       </div>
-      <button class="btn-change" on:click={startEdit}>✎</button>
+      <button class="btn-change" onclick={startEdit}>✎</button>
     </div>
 
     <!-- ── Recherche / sélection ── -->
@@ -136,9 +152,9 @@
       maxlength={MAX_NAME}
       bind:value={search}
       bind:this={searchEl}
-      on:focus={onSearchFocus}
-      on:blur={onSearchBlur}
-      on:keydown={(e) => {
+      onfocus={onSearchFocus}
+      onblur={onSearchBlur}
+      onkeydown={(e) => {
         if (e.key === 'Enter' && !guestBlocked) addGuest();
       }}
     />
@@ -148,7 +164,10 @@
       <div class="profile-list">
         {#if availableProfiles.length > 0}
           {#each availableProfiles as profile}
-            <button class="profile-item" on:mousedown|preventDefault={() => selectProfile(profile)}>
+            <button
+              class="profile-item"
+              onmousedown={(e) => (e.preventDefault(), selectProfile(profile))}
+            >
               <span class="profile-item-name">{profile.name}</span>
               <span class="profile-item-badge">💾</span>
             </button>
@@ -168,14 +187,14 @@
       <button
         class="btn-action"
         disabled={createBlocked}
-        on:mousedown|preventDefault={addNewProfile}
+        onmousedown={(e) => (e.preventDefault(), addNewProfile())}
       >
         {$t('picker.createProfile')}
       </button>
       <button
         class="btn-action btn-guest"
         disabled={guestBlocked}
-        on:mousedown|preventDefault={addGuest}
+        onmousedown={(e) => (e.preventDefault(), addGuest())}
       >
         {$t('picker.guest')}
       </button>

@@ -53,7 +53,7 @@ Installable comme PWA sur Android et iOS — fonctionne hors ligne.
 
 ## 🛠️ Stack technique
 
-- **SvelteKit** (Svelte 5) — framework front-end
+- **SvelteKit** (Svelte 5, en runes : `$props`, `$state`, `$derived`, callbacks `onxxx` et snippets ; l'ancienne syntaxe est refusée à la compilation) — framework front-end
 - **svelte-i18n** — internationalisation (fichiers `src/lib/i18n/fr.json` / `en.json`)
 - **localStorage** — persistance des joueurs, historique, favoris, thème et langue
 - **Vite** + `@sveltejs/adapter-static` — build en site statique

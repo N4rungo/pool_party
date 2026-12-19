@@ -3,26 +3,41 @@
   import MatchStandings from './MatchStandings.svelte';
   import { t } from 'svelte-i18n';
 
-  export let matchScores = {};
-  export let results = [];
-  export let totalGames = 3;
-  export let abandoned = false;
-  export let onPlayAgain = () => {};
-  export let onNewGame = () => {};
+  /**
+   * @typedef {Object} Props
+   * @property {any} [matchScores]
+   * @property {any} [results]
+   * @property {number} [totalGames]
+   * @property {boolean} [abandoned]
+   * @property {any} [onPlayAgain]
+   * @property {any} [onNewGame]
+   */
 
-  $: sortedPlayers = Object.entries(matchScores)
-    .map(([name, pts]) => ({ name, pts }))
-    .sort((a, b) => b.pts - a.pts);
+  /** @type {Props} */
+  let {
+    matchScores = {},
+    results = [],
+    totalGames = 3,
+    abandoned = false,
+    onPlayAgain = () => {},
+    onNewGame = () => {}
+  } = $props();
 
-  $: gamesPlayed = results.length;
+  let sortedPlayers = $derived(
+    Object.entries(matchScores)
+      .map(([name, pts]) => ({ name, pts }))
+      .sort((a, b) => b.pts - a.pts)
+  );
 
-  $: maxPts = sortedPlayers.length > 0 ? sortedPlayers[0].pts : 0;
-  $: matchWinners = sortedPlayers.filter((p) => p.pts === maxPts).map((p) => p.name);
-  $: isTie = matchWinners.length > 1;
+  let gamesPlayed = $derived(results.length);
 
-  $: winnerText = isTie ? matchWinners.join(' & ') : (matchWinners[0] ?? '—');
+  let maxPts = $derived(sortedPlayers.length > 0 ? sortedPlayers[0].pts : 0);
+  let matchWinners = $derived(sortedPlayers.filter((p) => p.pts === maxPts).map((p) => p.name));
+  let isTie = $derived(matchWinners.length > 1);
 
-  $: players = sortedPlayers.map((p) => p.name);
+  let winnerText = $derived(isTie ? matchWinners.join(' & ') : (matchWinners[0] ?? '—'));
+
+  let players = $derived(sortedPlayers.map((p) => p.name));
 
   function wonGame(playerName, gameNumber) {
     const result = results.find((r) => r.gameNumber === gameNumber);
@@ -79,16 +94,16 @@
     {/if}
   </div>
 
-  <svelte:fragment slot="footer">
+  {#snippet footer()}
     {#if !abandoned}
-      <button class="btn-main btn-gold" on:click={onPlayAgain}>
+      <button class="btn-main btn-gold" onclick={onPlayAgain}>
         {$t('match.playAgain')}
       </button>
     {/if}
-    <button class="btn-main btn-gray" on:click={onNewGame}>
+    <button class="btn-main btn-gray" onclick={onNewGame}>
       {abandoned ? $t('match.quit') : $t('match.newGameBtn')}
     </button>
-  </svelte:fragment>
+  {/snippet}
 </Overlay>
 
 <style>

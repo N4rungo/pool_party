@@ -1,32 +1,35 @@
 <!--
-  Liste « récap joueurs » avec slot pour cellule custom à droite.
+  Liste « récap joueurs » avec une cellule custom à droite (snippet `extra`).
 
   Utilisé en step3 récap (5-Ball, Casin, 14-1) et potentiellement
   pour des scoreboards (Killer, 5-Ball en jeu).
 
-  Pour chaque joueur, affiche : emoji + nom + (slot extra à droite).
-  Le slot reçoit `player` et `index` pour personnaliser le contenu
+  Pour chaque joueur, affiche : emoji + nom + (extra à droite).
+  Le snippet `extra` reçoit `player` et `i` pour personnaliser le contenu
   (ex. afficher des cœurs, un compteur, un sélecteur de target...).
 
   Usage simple (juste nom + emoji) :
     <RecapList {players} />
 
   Usage avec colonne extra (ex. score modifiable) :
-    <RecapList {players} let:player let:i>
-      <NumberSelector bind:value={player.target} min={21} step={10} />
+    <RecapList {players}>
+      {#snippet extra(player, i)}
+        <NumberSelector bind:value={player.target} min={21} step={10} />
+      {/snippet}
     </RecapList>
 
   Props :
    - players : tableau [{ name, ... }]
    - emojis  : tableau d'emojis (par défaut, on utilise la liste EMOJIS standard)
+   - extra   : snippet (player, i) affiché à droite de chaque ligne
 -->
 <script>
   import { t } from 'svelte-i18n';
 
   const DEFAULT_EMOJIS = ['🟡', '🔵', '🔴', '⚪', '🟠', '🟣', '🟤', '🟢'];
 
-  export let players = [];
-  export let emojis = DEFAULT_EMOJIS;
+  /** @type {{ players?: any[], emojis?: string[], extra?: import('svelte').Snippet<[any, number]> }} */
+  let { players = [], emojis = DEFAULT_EMOJIS, extra } = $props();
 </script>
 
 <div class="recap-list">
@@ -37,9 +40,7 @@
         {player.name || $t('setup.defaultPlayer', { values: { n: i + 1 } })}
       </span>
       <div class="recap-extra">
-        <slot {player} {i}>
-          <!-- Slot par défaut : rien -->
-        </slot>
+        {@render extra?.(player, i)}
       </div>
     </div>
   {/each}

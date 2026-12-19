@@ -34,9 +34,9 @@
   {name}
   {sub}
   {canUndo}
-  on:undo={() => session.undoFinish()}
-  on:replay={() => session.replay()}
-  on:newGame={() => session.newGame()}
+  onundo={() => session.undoFinish()}
+  onreplay={() => session.replay()}
+  onnewgame={() => session.newGame()}
 >
   {@render children?.()}
 </WinOverlay>

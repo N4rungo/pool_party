@@ -21,7 +21,7 @@
   }
 </script>
 
-<Overlay open={$confirmState !== null} on:close={cancel}>
+<Overlay open={$confirmState !== null} onclose={cancel}>
   {#if $confirmState}
     <div class="confirm-content">
       <div class="confirm-icon">
@@ -32,10 +32,10 @@
         {/if}
       </div>
       <div class="confirm-message">{$confirmState.message}</div>
-      <button class="btn-main btn-gold" on:click={confirm}>
+      <button class="btn-main btn-gold" onclick={confirm}>
         {$confirmState.confirmLabel}
       </button>
-      <button class="btn-main btn-gray" on:click={cancel}>
+      <button class="btn-main btn-gray" onclick={cancel}>
         {$confirmState.cancelLabel}
       </button>
     </div>

@@ -2,7 +2,7 @@
   Layout racine de l'application.
 
   Tout ce qu'on met ici entoure CHAQUE page (launcher, jeux, etc.).
-  Le <slot /> est l'emplacement où SvelteKit injecte la page courante.
+  Le {@render children()} est l'emplacement où SvelteKit injecte la page courante.
 
   C'est ici qu'on importe le CSS global (app.css) avec ses design tokens,
   puis les styles partagés des pages de jeu ($lib/styles/game.css), et qu'on monte les composants globaux (Toast, ConfirmDialog).
@@ -19,15 +19,22 @@
   import { setLang, hasChosenLang } from '$lib/i18n/index.js';
   import { browser } from '$app/environment';
   import { themeStore, applyTheme } from '$lib/stores/theme.js';
+  /**
+   * @typedef {Object} Props
+   * @property {import('svelte').Snippet} [children]
+   */
+
+  /** @type {Props} */
+  let { children } = $props();
 
   afterNavigate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 
   onMount(() => applyTheme($themeStore));
 
-  let langPickerOpen = browser && !hasChosenLang();
+  let langPickerOpen = $state(browser && !hasChosenLang());
 
-  function handleLangPick(e) {
-    setLang(e.detail);
+  function handleLangPick(lang) {
+    setLang(lang);
     langPickerOpen = false;
   }
 </script>
@@ -35,8 +42,8 @@
 {#await waitLocale()}
   <!-- traductions en cours de chargement -->
 {:then}
-  <slot />
+  {@render children?.()}
   <Toast />
   <ConfirmDialog />
-  <LangPicker open={langPickerOpen} on:pick={handleLangPick} />
+  <LangPicker open={langPickerOpen} onpick={handleLangPick} />
 {/await}

@@ -1,4 +1,9 @@
-<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...$$restProps}>
+<script>
+  /** @type {{ [key: string]: any }} */
+  let { ...rest } = $props();
+</script>
+
+<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...rest}>
   <!-- 3 bars (short → tall, left → right) -->
   <rect x="1" y="15" width="5" height="7" rx="1" />
   <rect x="9" y="10" width="5" height="12" rx="1" />

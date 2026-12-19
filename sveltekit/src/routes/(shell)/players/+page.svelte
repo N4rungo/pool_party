@@ -10,12 +10,11 @@
   import { historyStore, unlinkProfile } from '$lib/stores/history.js';
   import { askConfirm } from '$lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
-  import { get } from 'svelte/store';
 
   const MAX_NAME = 16;
 
   // ── Création ───────────────────────────────────────────────────────────
-  let newProfileName = '';
+  let newProfileName = $state('');
 
   function addProfile() {
     const name = newProfileName.trim();
@@ -26,8 +25,8 @@
   }
 
   // ── Renommage inline ───────────────────────────────────────────────────
-  let editingId = null;
-  let editingName = '';
+  let editingId = $state(null);
+  let editingName = $state('');
 
   function startEdit(profile) {
     editingId = profile.id;
@@ -54,7 +53,6 @@
   // ── Suppression ────────────────────────────────────────────────────────
   async function handleDelete(profile) {
     const hasHistory = $historyStore.some((e) => e.players.some((p) => p.profileId === profile.id));
-    const $t = get(t);
     const suffix = hasHistory ? $t('players.deleteHistorySuffix') : '';
     if (
       await askConfirm($t('players.deleteConfirm', { values: { name: profile.name } }) + suffix, {
@@ -79,9 +77,9 @@
       placeholder={$t('setup.playerName')}
       maxlength={MAX_NAME}
       class="text-input"
-      on:keydown={(e) => e.key === 'Enter' && addProfile()}
+      onkeydown={(e) => e.key === 'Enter' && addProfile()}
     />
-    <button class="btn-add" on:click={addProfile} disabled={!newProfileName.trim()}>
+    <button class="btn-add" onclick={addProfile} disabled={!newProfileName.trim()}>
       {$t('players.create')}
     </button>
   </div>
@@ -102,35 +100,35 @@
               bind:value={editingName}
               maxlength={MAX_NAME}
               class="text-input text-input-inline"
-              on:keydown={(e) => {
+              onkeydown={(e) => {
                 if (e.key === 'Enter') commitEdit();
                 if (e.key === 'Escape') cancelEdit();
               }}
             />
             <button
               class="icon-btn icon-btn-green"
-              on:click={commitEdit}
+              onclick={commitEdit}
               title={$t('players.validate')}
             >
               ✓
             </button>
-            <button class="icon-btn" on:click={cancelEdit} title={$t('players.cancel')}>✕</button>
+            <button class="icon-btn" onclick={cancelEdit} title={$t('players.cancel')}>✕</button>
           </div>
         {:else}
           <div class="profile-row">
-            <button class="profile-name-btn" on:click={() => goto(`${base}/stats/${profile.id}`)}>
+            <button class="profile-name-btn" onclick={() => goto(`${base}/stats/${profile.id}`)}>
               {profile.name}
             </button>
             <button
               class="icon-btn"
-              on:click={() => startEdit(profile)}
+              onclick={() => startEdit(profile)}
               title={$t('players.rename')}
             >
               ✏️
             </button>
             <button
               class="icon-btn icon-btn-red"
-              on:click={() => handleDelete(profile)}
+              onclick={() => handleDelete(profile)}
               title={$t('players.delete')}
             >
               🗑️

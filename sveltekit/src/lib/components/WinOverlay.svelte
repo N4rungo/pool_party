@@ -1,15 +1,32 @@
 <script>
-  import { createEventDispatcher } from 'svelte';
   import Overlay from './Overlay.svelte';
   import { t } from 'svelte-i18n';
 
-  export let open = false;
-  export let trophy = '🏆';
-  export let name = '';
-  export let sub = '';
-  export let canUndo = true;
+  /**
+   * @typedef {Object} Props
+   * @property {boolean} [open]
+   * @property {string} [trophy]
+   * @property {string} [name]
+   * @property {string} [sub]
+   * @property {boolean} [canUndo]
+   * @property {import('svelte').Snippet} [children]
+   * @property {() => void} [onundo]
+   * @property {() => void} [onreplay]
+   * @property {() => void} [onnewgame]
+   */
 
-  const dispatch = createEventDispatcher();
+  /** @type {Props} */
+  let {
+    open = false,
+    trophy = '🏆',
+    name = '',
+    sub = '',
+    canUndo = true,
+    children,
+    onundo,
+    onreplay,
+    onnewgame
+  } = $props();
 </script>
 
 <Overlay {open} dismissOnBackdrop={false} showClose={false}>
@@ -18,24 +35,20 @@
     <div class="win-name">{name}</div>
     {#if sub}<div class="win-sub">{sub}</div>{/if}
 
-    <slot />
+    {@render children?.()}
   </div>
 
-  <svelte:fragment slot="footer">
-    <button
-      class="btn-main btn-gray win-undo"
-      disabled={!canUndo}
-      on:click={() => dispatch('undo')}
-    >
+  {#snippet footer()}
+    <button class="btn-main btn-gray win-undo" disabled={!canUndo} onclick={() => onundo?.()}>
       {$t('win.undo')}
     </button>
-    <button class="btn-main btn-gold" on:click={() => dispatch('replay')}>
+    <button class="btn-main btn-gold" onclick={() => onreplay?.()}>
       {$t('win.replay')}
     </button>
-    <button class="btn-main btn-gray" on:click={() => dispatch('newGame')}>
+    <button class="btn-main btn-gray" onclick={() => onnewgame?.()}>
       {$t('win.newGame')}
     </button>
-  </svelte:fragment>
+  {/snippet}
 </Overlay>
 
 <style>

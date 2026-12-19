@@ -2,7 +2,7 @@
   Composant GameCard : carte de jeu sur le launcher.
 
   Usage :
-    <GameCard {game} isFavorite={bool} on:rules={(e) => openRules(e.detail)} on:favorite={(e) => toggle(e.detail)} />
+    <GameCard {game} isFavorite={bool} onrules={openRules} onfavorite={toggle} />
 
   - prop `game`       : objet { id, name, tagline, icon, ... } provenant de games.js
   - prop `isFavorite` : si le jeu est dans les favoris
@@ -13,22 +13,27 @@
 -->
 <script>
   import { base } from '$app/paths';
-  import { createEventDispatcher } from 'svelte';
   import { t } from 'svelte-i18n';
 
-  export let game;
-  export let isFavorite = false;
+  /**
+   * @typedef {Object} Props
+   * @property {any} game
+   * @property {boolean} [isFavorite]
+   * @property {(gameId: string) => void} [onrules]
+   * @property {(gameId: string) => void} [onfavorite]
+   */
 
-  const dispatch = createEventDispatcher();
+  /** @type {Props} */
+  let { game, isFavorite = false, onrules, onfavorite } = $props();
 
-  let pressing = false;
+  let pressing = $state(false);
 
   function openRules() {
-    dispatch('rules', game.id);
+    onrules?.(game.id);
   }
 
   function toggleFavorite() {
-    dispatch('favorite', game.id);
+    onfavorite?.(game.id);
   }
 </script>
 
@@ -37,7 +42,7 @@
   <button
     class="star-btn"
     class:is-favorite={isFavorite}
-    on:click={toggleFavorite}
+    onclick={toggleFavorite}
     aria-label={isFavorite ? $t('games.card.removeFavorite') : $t('games.card.addFavorite')}
   >
     {isFavorite ? '★' : '☆'}
@@ -48,9 +53,9 @@
     class="card-play-area"
     href="{base}/{game.id}"
     aria-label={$t('games.card.play', { values: { name: game.name } })}
-    on:touchstart={() => (pressing = true)}
-    on:touchend={() => (pressing = false)}
-    on:touchcancel={() => (pressing = false)}
+    ontouchstart={() => (pressing = true)}
+    ontouchend={() => (pressing = false)}
+    ontouchcancel={() => (pressing = false)}
   >
     <div class="game-icon">
       <img src="{base}{game.icon}" alt={game.name} />
@@ -63,7 +68,7 @@
 
   <!-- Bouton règles -->
   <div class="game-card-actions">
-    <button class="btn-card-rules" on:click={openRules} aria-label={$t('games.card.rules')}>
+    <button class="btn-card-rules" onclick={openRules} aria-label={$t('games.card.rules')}>
       📖
     </button>
   </div>

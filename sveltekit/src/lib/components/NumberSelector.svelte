@@ -23,21 +23,24 @@
     <NumberSelector bind:value={target} min={21} max={300} step={10} />
 -->
 <script>
-  import { createEventDispatcher } from 'svelte';
+  /**
+   * @typedef {Object} Props
+   * @property {any} value
+   * @property {number} [min]
+   * @property {any} [max]
+   * @property {number} [step]
+   * @property {any} [label]
+   * @property {(value: number) => void} [onchange]
+   */
 
-  export let value;
-  export let min = 0;
-  export let max = Infinity;
-  export let step = 1;
-  export let label = null;
-
-  const dispatch = createEventDispatcher();
+  /** @type {Props} */
+  let { value = $bindable(), min = 0, max = Infinity, step = 1, label = null, onchange } = $props();
 
   function change(delta) {
     const next = Math.min(max, Math.max(min, value + delta * step));
     if (next !== value) {
       value = next;
-      dispatch('change', next);
+      onchange?.(next);
     }
   }
 </script>
@@ -45,9 +48,9 @@
 <div class="number-selector-wrap">
   {#if label}<div class="ns-label">{label}</div>{/if}
   <div class="number-selector">
-    <button class="btn-round" on:click={() => change(-1)} disabled={value <= min}>−</button>
+    <button class="btn-round" onclick={() => change(-1)} disabled={value <= min}>−</button>
     <span class="ns-value">{value}</span>
-    <button class="btn-round" on:click={() => change(+1)} disabled={value >= max}>+</button>
+    <button class="btn-round" onclick={() => change(+1)} disabled={value >= max}>+</button>
   </div>
 </div>
 

@@ -17,37 +17,45 @@
 -->
 <script>
   import { base } from '$app/paths';
-  import { createEventDispatcher } from 'svelte';
   import { t } from 'svelte-i18n';
 
-  export let title;
-  export let icon = null;
-  export let canUndo = false;
-  export let showMatchInfo = false;
+  /**
+   * @typedef {Object} Props
+   * @property {any} title
+   * @property {any} [icon]
+   * @property {boolean} [canUndo]
+   * @property {boolean} [showMatchInfo]
+   * @property {() => void} [onhome]
+   * @property {() => void} [onrules]
+   * @property {() => void} [onmatchinfo]
+   * @property {() => void} [onundo]
+   */
 
-  const dispatch = createEventDispatcher();
+  /** @type {Props} */
+  let {
+    title,
+    icon = null,
+    canUndo = false,
+    showMatchInfo = false,
+    onhome,
+    onrules,
+    onmatchinfo,
+    onundo
+  } = $props();
 </script>
 
 <div class="game-header">
-  <button class="btn-home" on:click={() => dispatch('home')} aria-label={$t('header.home')}>
+  <button class="btn-home" onclick={() => onhome?.()} aria-label={$t('header.home')}>
     <img src="{base}/assets/home.png" alt="" class="icon-img" />
   </button>
   <h1>
     {#if icon}<img src={icon} alt="" class="icon-title" />{/if}
-    {title}<button
-      class="rules-mark"
-      on:click={() => dispatch('rules')}
-      aria-label={$t('header.rules')}
-    >
+    {title}<button class="rules-mark" onclick={() => onrules?.()} aria-label={$t('header.rules')}>
       i
     </button>
   </h1>
   {#if showMatchInfo}
-    <button
-      class="btn-match"
-      on:click={() => dispatch('matchInfo')}
-      aria-label={$t('header.matchInfo')}
-    >
+    <button class="btn-match" onclick={() => onmatchinfo?.()} aria-label={$t('header.matchInfo')}>
       🏆
     </button>
   {:else}
@@ -56,7 +64,7 @@
 </div>
 
 <div class="game-actionbar">
-  <button class="btn-undo" disabled={!canUndo} on:click={() => dispatch('undo')}>
+  <button class="btn-undo" disabled={!canUndo} onclick={() => onundo?.()}>
     {$t('header.cancelUndo')}
   </button>
 </div>

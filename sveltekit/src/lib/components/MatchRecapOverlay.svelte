@@ -4,26 +4,45 @@
   import { winTarget } from '$lib/stores/match.js';
   import { t } from 'svelte-i18n';
 
-  export let gameNumber = 1;
-  export let totalGames = 3;
-  export let winners = [];
-  export let matchScores = {};
-  export let isLastGame = false;
-  export let onNext = () => {};
-  export let onViewFinal = () => {};
-  export let onAbandon = () => {};
-  export let onUndo = null;
-  export let canUndo = false;
+  /**
+   * @typedef {Object} Props
+   * @property {number} [gameNumber]
+   * @property {number} [totalGames]
+   * @property {any} [winners]
+   * @property {any} [matchScores]
+   * @property {boolean} [isLastGame]
+   * @property {any} [onNext]
+   * @property {any} [onViewFinal]
+   * @property {any} [onAbandon]
+   * @property {any} [onUndo]
+   * @property {boolean} [canUndo]
+   */
 
-  $: sortedPlayers = Object.entries(matchScores)
-    .map(([name, pts]) => ({ name, pts }))
-    .sort((a, b) => b.pts - a.pts);
+  /** @type {Props} */
+  let {
+    gameNumber = 1,
+    totalGames = 3,
+    winners = [],
+    matchScores = {},
+    isLastGame = false,
+    onNext = () => {},
+    onViewFinal = () => {},
+    onAbandon = () => {},
+    onUndo = null,
+    canUndo = false
+  } = $props();
 
-  $: winnerText = winners.length === 1 ? winners[0] : winners.join(' & ');
+  let sortedPlayers = $derived(
+    Object.entries(matchScores)
+      .map(([name, pts]) => ({ name, pts }))
+      .sort((a, b) => b.pts - a.pts)
+  );
 
-  $: target = winTarget(totalGames);
-  $: matchWinner = sortedPlayers.find((p) => p.pts >= target)?.name ?? null;
-  $: isMatchClinched = matchWinner !== null;
+  let winnerText = $derived(winners.length === 1 ? winners[0] : winners.join(' & '));
+
+  let target = $derived(winTarget(totalGames));
+  let matchWinner = $derived(sortedPlayers.find((p) => p.pts >= target)?.name ?? null);
+  let isMatchClinched = $derived(matchWinner !== null);
 </script>
 
 <Overlay open={true} dismissOnBackdrop={false} showClose={false}>
@@ -52,34 +71,34 @@
     />
   </div>
 
-  <svelte:fragment slot="footer">
+  {#snippet footer()}
     {#if onUndo && canUndo}
-      <button class="btn-undo" on:click={onUndo}>
+      <button class="btn-undo" onclick={onUndo}>
         {$t('win.undo')}
       </button>
     {/if}
 
     {#if isLastGame}
-      <button class="btn-main btn-gold" on:click={onViewFinal}>
+      <button class="btn-main btn-gold" onclick={onViewFinal}>
         {$t('match.viewFinal')}
       </button>
     {:else if isMatchClinched}
-      <button class="btn-main btn-gold" on:click={onViewFinal}>
+      <button class="btn-main btn-gold" onclick={onViewFinal}>
         {$t('match.endMatch')}
       </button>
-      <button class="btn-main btn-gray" on:click={onNext}>
+      <button class="btn-main btn-gray" onclick={onNext}>
         {$t('match.continueForFun')}
       </button>
     {:else}
-      <button class="btn-main btn-gold" on:click={onNext}>
+      <button class="btn-main btn-gold" onclick={onNext}>
         {$t('match.nextGame')}
       </button>
     {/if}
 
-    <button class="btn-abandon" on:click={onAbandon}>
+    <button class="btn-abandon" onclick={onAbandon}>
       {$t('match.abandon')}
     </button>
-  </svelte:fragment>
+  {/snippet}
 </Overlay>
 
 <style>
