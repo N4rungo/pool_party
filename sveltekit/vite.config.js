@@ -41,10 +41,10 @@ const config = {
       ]
     },
 
-    // L'appli est une SPA statique (fallback index.html d'adapter-static) : le
-    // service worker met index.html en cache, avec une révision qui change à
-    // chaque build, et le sert pour toute navigation hors ligne.
-    kit: { adapterFallback: 'index.html', spa: true },
+    // L'appli est une SPA statique (fallback 404.html d'adapter-static) : le
+    // service worker met 404.html en cache, avec une révision qui change à
+    // chaque build, et le sert pour toute navigation hors ligne non prérendue.
+    kit: { adapterFallback: '404.html', spa: true },
 
     generateSW: {
       // Nouveau SW prend le contrôle immédiatement (y compris les onglets déjà ouverts).

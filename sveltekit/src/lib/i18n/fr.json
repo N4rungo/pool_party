@@ -623,5 +623,10 @@
       "15": "semi-pro / pro (A+/AA)",
       "16": "pro classe mondiale (A++/AAA)"
     }
+  },
+  "error": {
+    "notFound": "Cette page n'existe pas.",
+    "generic": "Une erreur est survenue.",
+    "backHome": "← Retour à l'accueil"
   }
 }

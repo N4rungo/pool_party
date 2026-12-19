@@ -623,5 +623,10 @@
       "15": "semipro / pro (A+/AA)",
       "16": "world class pro (A++/AAA)"
     }
+  },
+  "error": {
+    "notFound": "This page doesn't exist.",
+    "generic": "Something went wrong.",
+    "backHome": "← Back to home"
   }
 }

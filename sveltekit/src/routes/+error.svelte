@@ -1,6 +1,7 @@
 <script>
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
+  import { t } from 'svelte-i18n';
 </script>
 
 <div class="error-page">
@@ -8,13 +9,9 @@
     <div class="error-icon">🎱</div>
     <h1 class="error-code">{page.status}</h1>
     <p class="error-message">
-      {#if page.status === 404}
-        Cette page n'existe pas.
-      {:else}
-        Une erreur est survenue.
-      {/if}
+      {page.status === 404 ? $t('error.notFound') : $t('error.generic')}
     </p>
-    <a href={resolve('/(shell)')} class="btn-home">← Retour à l'accueil</a>
+    <a href={resolve('/(shell)')} class="btn-home">{$t('error.backHome')}</a>
   </div>
 </div>
 
