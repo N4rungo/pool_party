@@ -50,9 +50,14 @@
     }
   ]);
 
+  // La politique de confidentialité s'ouvre depuis les Réglages : même onglet.
+  let isPrivacy = $derived(page.route.id === '/(shell)/privacy');
+
   // Onglet actif d'après la route courante (la fiche d'un joueur reste sous « Stats »).
   let activeId = $derived(
-    NAV.slice(1).find((item) => page.route.id?.startsWith(item.route))?.id ?? 'jeux'
+    isPrivacy
+      ? 'reglages'
+      : (NAV.slice(1).find((item) => page.route.id?.startsWith(item.route))?.id ?? 'jeux')
   );
 
   let isHome = $derived(activeId === 'jeux');
@@ -85,7 +90,7 @@
     <div class="header-section">
       <img src={asset('assets/pool_party.png')} alt="" class="header-icon-sm" />
       <span class="header-section-title">
-        {NAV.find((n) => n.id === activeId)?.title ?? ''}
+        {isPrivacy ? $t('privacy.navTitle') : (NAV.find((n) => n.id === activeId)?.title ?? '')}
       </span>
     </div>
   {/if}

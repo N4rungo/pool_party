@@ -211,7 +211,8 @@
     "confirmDeleteAll": "Effacer tout l'historique ({count} partie{s}) ?",
     "confirmDeleteAllBtn": "Tout effacer",
     "changeTheme": "Changer de thème",
-    "changeLanguage": "Changer de langue"
+    "changeLanguage": "Changer de langue",
+    "about": "À propos"
   },
   "common": {
     "cancel": "Annuler",
@@ -628,5 +629,70 @@
     "notFound": "Cette page n'existe pas.",
     "generic": "Une erreur est survenue.",
     "backHome": "← Retour à l'accueil"
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "updated": "Dernière mise à jour : {date}",
+    "intro": "Pool Party est une application gratuite de comptage de scores pour le billard, éditée par N4rungo. Elle est disponible en version web (n4rungo.github.io/pool_party) et en application Android. Cette page explique quelles données l'application utilise et où elles vont.",
+    "summary": "En bref : vos données restent sur votre appareil. Pool Party ne collecte rien, n'envoie rien et ne partage rien.",
+    "sections": [
+      {
+        "title": "Données enregistrées",
+        "paragraphs": [
+          "Pour fonctionner, l'application enregistre sur votre appareil, et uniquement sur votre appareil :"
+        ],
+        "items": [
+          "les profils de joueurs que vous créez (un nom) ;",
+          "l'historique et les statistiques de vos parties ;",
+          "la partie en cours, pour pouvoir la reprendre ;",
+          "vos réglages (langue, thème, favoris, vibration, écran allumé)."
+        ]
+      },
+      {
+        "title": "Aucune collecte, aucun partage",
+        "paragraphs": [
+          "Ces données ne quittent jamais votre appareil. L'application n'a ni compte utilisateur ni serveur. Elle ne contient ni publicité, ni outil de mesure d'audience, ni traceur, et ne transmet aucune donnée à N4rungo ni à un tiers."
+        ],
+        "items": []
+      },
+      {
+        "title": "Hébergement et distribution",
+        "paragraphs": [
+          "La version web est hébergée par GitHub Pages. Comme tout hébergeur, GitHub peut enregistrer des informations techniques de connexion (comme l'adresse IP), selon sa propre déclaration de confidentialité. L'application Android est distribuée par Google Play, qui applique ses propres règles de confidentialité. Une fois installée, l'application fonctionne entièrement hors ligne."
+        ],
+        "items": []
+      },
+      {
+        "title": "Autorisations (Android)",
+        "paragraphs": [
+          "L'application Android utilise seulement la vibration et le maintien de l'écran allumé pendant une partie. Les deux se désactivent dans les Réglages. Elle n'accède ni à vos contacts, ni à votre position, ni à vos photos, ni à aucune autre donnée personnelle."
+        ],
+        "items": []
+      },
+      {
+        "title": "Supprimer vos données",
+        "paragraphs": [
+          "Vous pouvez effacer l'historique depuis les Réglages. Désinstaller l'application, ou effacer les données du site dans votre navigateur, supprime définitivement toutes les données de Pool Party."
+        ],
+        "items": []
+      },
+      {
+        "title": "Enfants",
+        "paragraphs": [
+          "L'application ne s'adresse pas spécifiquement aux enfants de moins de 13 ans et ne collecte aucune donnée à leur sujet."
+        ],
+        "items": []
+      },
+      {
+        "title": "Modifications et contact",
+        "paragraphs": [
+          "Toute modification de cette politique sera publiée sur cette page, avec sa date de mise à jour. Pour toute question, vous pouvez ouvrir un ticket sur le dépôt du projet : github.com/N4rungo/pool_party/issues."
+        ],
+        "items": []
+      }
+    ],
+    "link": "Politique de confidentialité",
+    "back": "← Réglages",
+    "navTitle": "Confidentialité"
   }
 }

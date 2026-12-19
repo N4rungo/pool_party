@@ -11,6 +11,7 @@
   import '../app.css';
   import '#lib/styles/game.css';
   import { afterNavigate } from '$app/navigation';
+  import { page } from '$app/state';
   import { onMount } from 'svelte';
   import Toast from '#lib/components/Toast.svelte';
   import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
@@ -36,7 +37,9 @@
     import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
   });
 
-  let langPickerOpen = $state(browser && !hasChosenLang());
+  // Pas de choix de langue imposé sur la politique de confidentialité : on y
+  // arrive souvent depuis le Play Store, et elle a son propre sélecteur FR / EN.
+  let langPickerOpen = $state(browser && !hasChosenLang() && page.route.id !== '/(shell)/privacy');
 
   function handleLangPick(lang) {
     setLang(lang);
