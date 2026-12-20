@@ -6,3 +6,5 @@ test-results/
 node_modules/
 package-lock.json
 static/
+build-app/
+android/

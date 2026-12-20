@@ -1,14 +1,37 @@
 import { withPwa } from '@vite-pwa/sveltekit';
-import kitConfig from './kit.config.js';
+import { sveltekit } from '@sveltejs/kit/vite';
+import kitConfig, { IS_APP } from './kit.config.js';
 
 const isProd = process.env.NODE_ENV === 'production';
 const base = isProd ? '/pool_party' : '';
 
+const define = {
+  __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0'),
+  // true dans l'appli Android : le code propre au web (service worker) ou à
+  // l'appli (bouton retour…) disparaît du build de l'autre cible.
+  __NATIVE_APP__: JSON.stringify(IS_APP)
+};
+
+/**
+ * Appli Android : pas de service worker (les fichiers sont déjà dans l'APK).
+ * Le module `virtual:pwa-register`, importé par le layout, devient vide.
+ * @type {import('vite').UserConfig}
+ */
+const appConfig = {
+  define,
+  plugins: [
+    sveltekit(kitConfig),
+    {
+      name: 'no-pwa',
+      resolveId: (id) => (id === 'virtual:pwa-register' ? '\0no-pwa' : undefined),
+      load: (id) => (id === '\0no-pwa' ? 'export function registerSW() {}' : undefined)
+    }
+  ]
+};
+
 /** @type {import('vite').UserConfig} */
-const config = {
-  define: {
-    __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0')
-  },
+const webConfig = {
+  define,
   // withPwa() ajoute le plugin SvelteKit (avec kit.config.js) et ceux de la PWA :
   // manifeste, service worker Workbox et registerSW.js (branchés dans src/app.html).
   plugins: withPwa(kitConfig, {
@@ -68,4 +91,4 @@ const config = {
   })
 };
 
-export default config;
+export default IS_APP ? appConfig : webConfig;

@@ -35,6 +35,16 @@
   }
 }
 
+/* Marges des barres système. Dans l'appli Android (affichage bord à bord),
+   Capacitor fournit --safe-area-inset-* ; dans la PWA, elles n'existent pas :
+   en haut rien ne change, en bas on garde env() pour l'iPhone. */
+:root {
+  --inset-top: var(--safe-area-inset-top, 0px);
+  --inset-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --inset-left: var(--safe-area-inset-left, 0px);
+  --inset-right: var(--safe-area-inset-right, 0px);
+}
+
 /* ===== RESET & BODY ===== */
 * {
   box-sizing: border-box;
@@ -57,8 +67,11 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* safe-area-inset-bottom pour iPhone en mode standalone PWA */
-  padding-bottom: max(40px, env(safe-area-inset-bottom));
+  /* sous la barre d'état et la barre de navigation (appli, iPhone en PWA) */
+  padding-top: var(--inset-top);
+  padding-left: var(--inset-left);
+  padding-right: var(--inset-right);
+  padding-bottom: max(40px, var(--inset-bottom));
 }
 
 h1 {

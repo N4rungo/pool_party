@@ -1,4 +1,5 @@
 <script>
+  import { onBack } from '#lib/back.js';
   /**
    * @typedef {Object} Props
    * @property {boolean} [open]
@@ -22,6 +23,11 @@
   function close() {
     onclose?.();
   }
+
+  // Bouton retour d'Android : ferme la fenêtre, si elle peut l'être.
+  $effect(() => {
+    if (open && onclose && (showClose || dismissOnBackdrop)) return onBack(close);
+  });
 
   function onBackdropClick(e) {
     if (dismissOnBackdrop && e.target === e.currentTarget) close();

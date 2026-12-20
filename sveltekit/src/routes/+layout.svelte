@@ -34,7 +34,10 @@
     applyTheme($themeStore);
     // Service worker (hors-ligne) : module fourni par @vite-pwa/sveltekit,
     // fonctionne en build comme en dev (contrairement à l'ancien <script> d'app.html).
-    import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
+    // Pas dans l'appli Android : ses fichiers sont déjà sur le téléphone.
+    if (!__NATIVE_APP__)
+      import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
+    else import('#lib/app/android.js').then(({ setupAndroid }) => setupAndroid());
   });
 
   // Pas de choix de langue imposé sur la politique de confidentialité : on y

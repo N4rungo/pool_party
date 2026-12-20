@@ -166,13 +166,14 @@
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(var(--color-text-rgb), 0.07);
     overflow: hidden;
+    padding-top: var(--inset-top);
   }
 
   .shell-header.expanded {
-    height: 80px;
+    height: calc(80px + var(--inset-top));
   }
   .shell-header.compact {
-    height: 52px;
+    height: calc(52px + var(--inset-top));
   }
 
   /* ── Jeux (home) ── */
@@ -273,7 +274,7 @@
 
   /* ══ CONTENT ══ */
   .shell-content {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(64px + var(--inset-bottom));
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -288,8 +289,8 @@
     left: 0;
     right: 0;
     z-index: 200;
-    height: calc(60px + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: calc(60px + var(--inset-bottom));
+    padding-bottom: var(--inset-bottom);
     display: flex;
     align-items: stretch;
     background: rgba(var(--color-pool-dark-rgb), 0.96);

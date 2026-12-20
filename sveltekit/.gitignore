@@ -10,3 +10,6 @@ Thumbs.db
 coverage/
 test-results/
 playwright-report/
+
+# Appli Android : build web embarqué (régénéré par npm run build:app)
+build-app/
