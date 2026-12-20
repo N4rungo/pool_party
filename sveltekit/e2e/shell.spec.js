@@ -184,6 +184,33 @@ test.describe('réglages', () => {
     expect(await page.evaluate(() => localStorage.getItem('pool_party_lang'))).toBe('en');
   });
 
+  test('supprimer les parties de plus de 24h', async ({ page }) => {
+    await page.goto('settings');
+    await page.evaluate(() => {
+      const day = 24 * 60 * 60 * 1000;
+      const entry = (id, playedAt) => ({
+        id,
+        gameId: 'pool',
+        playedAt,
+        players: [],
+        winners: [],
+        scores: {}
+      });
+      localStorage.setItem(
+        'pool_party_history',
+        JSON.stringify([entry('old', Date.now() - 2 * day), entry('new', Date.now() - 60000)])
+      );
+    });
+    await page.reload();
+    await page.getByRole('button', { name: /Gérer l'historique/ }).click();
+    await btn(page, '24h').click();
+    await btn(page, 'Supprimer').first().click();
+    const confirm = page.getByRole('dialog');
+    await expect(confirm).toContainText('Supprimer 1 partie(s) datant de plus de 24 heures ?');
+    await confirm.getByRole('button', { name: 'Supprimer' }).click();
+    await expect.poll(async () => (await history(page)).map((e) => e.id)).toEqual(['new']);
+  });
+
   test('effacer l’historique d’un jeu, puis tout l’historique', async ({ page }) => {
     await page.goto('settings');
     await page.evaluate(() =>
@@ -196,17 +223,25 @@ test.describe('réglages', () => {
       )
     );
     await page.reload();
+    // section repliée par défaut : seul le résumé est visible
+    const toggle = page.getByRole('button', { name: /Gérer l'historique/ });
+    await expect(toggle).toContainText('2 parties enregistrées');
+    await expect(btn(page, 'Pool')).toHaveCount(0);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await btn(page, 'Pool').click();
     await btn(page, 'Supprimer').nth(1).click();
     const confirm = page.getByRole('dialog');
     if (await confirm.isVisible())
       await confirm.getByRole('button').filter({ hasNotText: 'Annuler' }).last().click();
     await expect.poll(async () => (await history(page)).map((e) => e.id)).toEqual(['2']);
+    await expect(toggle).toContainText('1 partie enregistrée');
 
     await btn(page, "💥 Effacer tout l'historique").click();
     const confirm2 = page.getByRole('dialog');
     if (await confirm2.isVisible())
       await confirm2.getByRole('button').filter({ hasNotText: 'Annuler' }).last().click();
     await expect.poll(() => history(page)).toEqual([]);
+    await expect(toggle).toContainText('Aucune partie enregistrée');
   });
 });

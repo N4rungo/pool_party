@@ -33,6 +33,7 @@ import { askConfirm } from '#lib/stores/confirm.js';
 import { recordHistory, cancelLastHistory } from '#lib/stores/history.js';
 import { matchStore, startMatch, recordResult, undoResult, endMatch } from '#lib/stores/match.js';
 import { saveGame, getSavedGame, clearSavedGame } from '#lib/stores/savedGame.js';
+import { vibrate, VIBRATION } from '#lib/native.js';
 
 /**
  * @param {{
@@ -180,6 +181,7 @@ export function createGameSession({
      * }} result
      */
     finish(result) {
+      vibrate(VIBRATION.win);
       clearSavedGame();
       recordHistory({ gameId, ...result.history });
       if (match.current.isActive) {

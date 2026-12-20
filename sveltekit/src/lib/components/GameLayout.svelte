@@ -19,11 +19,16 @@
   Le bouton 🏆 (infos match) apparaît automatiquement dans l'en-tête
   lorsqu'un match est actif, sans nécessiter de props supplémentaires
   dans les pages de jeu.
+
+  Tant que le plateau est affiché, l'écran reste allumé, et chaque bouton
+  touché vibre brièvement (selon les Réglages, voir #lib/native.js).
 -->
 <script>
   import GameHeader from './GameHeader.svelte';
   import MatchInfoOverlay from './MatchInfoOverlay.svelte';
   import { matchStore } from '#lib/stores/match.js';
+  import { deviceSettings } from '#lib/stores/deviceSettings.js';
+  import { keepScreenOn, vibrate } from '#lib/native.js';
 
   /**
    * @typedef {Object} Props
@@ -41,9 +46,31 @@
   let { title, icon = null, canUndo = false, children, footer, onhome, onundo, onrules } = $props();
 
   let matchInfoOpen = $state(false);
+
+  // Écran allumé pendant la partie (relu si le réglage change).
+  $effect(() => {
+    void $deviceSettings.keepAwake;
+    keepScreenOn(true);
+    return () => keepScreenOn(false);
+  });
+
+  /** @type {HTMLDivElement|undefined} */
+  let layoutEl = $state();
+
+  // Vibration à chaque bouton actif touché, pour tous les jeux d'un coup.
+  $effect(() => {
+    if (!layoutEl) return;
+    /** @param {MouseEvent} e */
+    const onClick = (e) => {
+      const target = /** @type {Element} */ (e.target);
+      if (target.closest?.('button:not(:disabled)')) vibrate();
+    };
+    layoutEl.addEventListener('click', onClick);
+    return () => layoutEl?.removeEventListener('click', onClick);
+  });
 </script>
 
-<div class="game-layout">
+<div class="game-layout" bind:this={layoutEl}>
   <GameHeader
     {title}
     {icon}
