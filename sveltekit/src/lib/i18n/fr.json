@@ -212,7 +212,12 @@
     "confirmDeleteAllBtn": "Tout effacer",
     "changeTheme": "Changer de thème",
     "changeLanguage": "Changer de langue",
-    "about": "À propos"
+    "about": "À propos",
+    "duringGames": "Pendant les parties",
+    "keepAwake": "Écran toujours allumé",
+    "keepAwakeDesc": "L'écran ne se met pas en veille pendant une partie.",
+    "vibration": "Vibration",
+    "vibrationDesc": "Petite vibration à chaque bouton touché (pas disponible sur iPhone)."
   },
   "common": {
     "cancel": "Annuler",

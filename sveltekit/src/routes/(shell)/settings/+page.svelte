@@ -13,6 +13,8 @@
   import { t, locale } from 'svelte-i18n';
   import { setLang } from '#lib/i18n/index.js';
   import { themeStore, THEMES } from '#lib/stores/theme.js';
+  import { deviceSettings } from '#lib/stores/deviceSettings.js';
+  import Switch from '#lib/components/Switch.svelte';
 
   const LANGS = [
     { id: 'fr', label: 'Français' },
@@ -106,8 +108,26 @@
 </script>
 
 <div class="page">
+  <!-- ── Pendant les parties ── -->
+  <div class="section-label">{$t('settings.duringGames')}</div>
+
+  <div class="setting-block">
+    <Switch
+      checked={$deviceSettings.keepAwake}
+      label={$t('settings.keepAwake')}
+      description={$t('settings.keepAwakeDesc')}
+      onchange={(v) => deviceSettings.set('keepAwake', v)}
+    />
+    <Switch
+      checked={$deviceSettings.vibration}
+      label={$t('settings.vibration')}
+      description={$t('settings.vibrationDesc')}
+      onchange={(v) => deviceSettings.set('vibration', v)}
+    />
+  </div>
+
   <!-- ── Historique ── -->
-  <div class="section-label">{$t('settings.history')}</div>
+  <div class="section-label" style="margin-top: 12px">{$t('settings.history')}</div>
 
   <div class="setting-block">
     <div class="setting-desc">{$t('settings.deleteOlderThan')}</div>

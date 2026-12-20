@@ -212,7 +212,12 @@
     "confirmDeleteAllBtn": "Clear all",
     "changeTheme": "Change theme",
     "changeLanguage": "Change language",
-    "about": "About"
+    "about": "About",
+    "duringGames": "During games",
+    "keepAwake": "Keep screen on",
+    "keepAwakeDesc": "The screen doesn't go to sleep during a game.",
+    "vibration": "Vibration",
+    "vibrationDesc": "A short vibration on every button tap (not available on iPhone)."
   },
   "common": {
     "cancel": "Cancel",
