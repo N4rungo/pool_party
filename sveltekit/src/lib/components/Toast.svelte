@@ -25,7 +25,7 @@
 <style>
   .toast-container {
     position: fixed;
-    bottom: 30px;
+    bottom: calc(30px + var(--inset-bottom));
     left: 50%;
     transform: translateX(-50%);
     z-index: 999;

@@ -5,14 +5,29 @@ import globals from 'globals';
 import kitConfig from './kit.config.js';
 
 export default [
-  { ignores: ['build/', '.svelte-kit/', 'coverage/', 'playwright-report/', 'test-results/'] },
+  {
+    ignores: [
+      'build/',
+      'build-app/',
+      'android/',
+      '.svelte-kit/',
+      'coverage/',
+      'playwright-report/',
+      'test-results/'
+    ]
+  },
   js.configs.recommended,
   ...svelte.configs.recommended,
   prettier,
   ...svelte.configs.prettier,
   {
     languageOptions: {
-      globals: { ...globals.browser, ...globals.node, __APP_VERSION__: 'readonly' }
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        __APP_VERSION__: 'readonly',
+        __NATIVE_APP__: 'readonly'
+      }
     }
   },
   {

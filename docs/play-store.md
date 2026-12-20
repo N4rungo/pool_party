@@ -7,7 +7,7 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 
 | Sujet                          | Décision                                                                                                                                                                                                       |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Technique                      | **Capacitor 8** : l'appli Android embarque tout le site (pas de TWA : le site est sur un sous-chemin de GitHub Pages, qui ne peut pas servir `/.well-known/assetlinks.json` à la racine)                       |
+| Technique                      | **Capacitor 9** : l'appli Android embarque tout le site (pas de TWA : le site est sur un sous-chemin de GitHub Pages, qui ne peut pas servir `/.well-known/assetlinks.json` à la racine)                       |
 | Nom sur le Play Store          | **Pool Party – Scores billard** (nom sous l'icône : « Pool Party »)                                                                                                                                            |
 | Identifiant du paquet          | **`io.github.n4rungo.poolparty`** ⚠️ définitif une fois envoyé                                                                                                                                                 |
 | Version de sortie              | **2.0.0** ; étapes intermédiaires en 1.6.x                                                                                                                                                                     |
@@ -39,13 +39,13 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 ### Phase 1 : appli web (code)
 
 - [x] **1.6.1** : page « Confidentialité » (`/privacy`, fr + en), lien depuis Réglages
-- [ ] **1.6.2** : réglages « Écran toujours allumé » et « Vibration », qui marchent déjà dans la PWA (API Screen Wake Lock et Vibration du navigateur ; pas de vibration sur iPhone)
+- [x] **1.6.2** : réglages « Écran toujours allumé » et « Vibration », qui marchent déjà dans la PWA (API Screen Wake Lock et Vibration du navigateur ; pas de vibration sur iPhone)
 
 ### Phase 2 : appli Android (code)
 
-- [ ] **1.6.3** : intégration de Capacitor 8 (build « appli » sans le préfixe `/pool_party` ni service worker, projet `android/`, icônes, écran de démarrage, barre d'état, bouton retour, orientation)
+- [ ] **1.6.3** : intégration de Capacitor 9 (build « appli » sans le préfixe `/pool_party` ni service worker, projet `android/`, icônes, écran de démarrage, affichage bord à bord, bouton retour, orientation) ; numéro de version Android calculé depuis la version (1.6.3 → 10603) ; CI qui fabrique l'APK de test
 - [ ] **1.6.4** : écran allumé et vibrations via les plugins Capacitor, branchés dans `#lib/native.js`
-- [ ] **1.6.5** : CI qui fabrique l'APK de test et l'AAB signé ; numéro de version Android calculé depuis la version (1.6.5 → 10605)
+- [ ] **1.6.5** : CI qui fabrique l'AAB signé pour le Play Store
 - [ ] Propriétaire : créer la clé d'envoi et la déposer dans les secrets GitHub (instructions fournies au moment voulu)
 
 ### Phase 3 : fiche du Play Store
@@ -96,3 +96,16 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 - Sur GitHub Pages, chaque repo a sa propre adresse (`n4rungo.github.io/<repo>/`) : d'autres projets peuvent cohabiter avec Pool Party.
 - La clé d'envoi perdue peut être réinitialisée par Google (Play App Signing), mais c'est long : en garder une copie de sauvegarde.
 - Le stockage de l'appli Android est séparé de celui de la PWA : profils et historique ne sont pas partagés entre les deux.
+
+## L'appli Android dans le code
+
+- `sveltekit/capacitor.config.json` : identifiant, nom, couleurs, affichage bord à bord (`SystemBars`), écran de démarrage.
+- `sveltekit/android/` : projet Android généré par Capacitor, versionné. Modifications à la main :
+  - `MainActivity.java` : portrait sur téléphone, orientation libre sur tablette ;
+  - `AndroidManifest.xml` : permission de vibrer ;
+  - `app/build.gradle` : version lue dans `package.json` (1.6.3 → code 10603) ;
+  - icônes et écran de démarrage, générés par `scripts/android-assets.py` depuis les icônes de la PWA.
+- `npm run build:app` fabrique `build-app/` (racine `/`, sans service worker), et `npm run android:sync` le copie dans `android/`.
+- `src/lib/app/android.js` n'est chargé que dans l'appli (`__NATIVE_APP__`). Bouton retour : `src/lib/back.js`.
+- CI : `.github/workflows/android.yml` fabrique l'APK de test à chaque PR et sur main (onglet Actions → le run → _Artifacts_).
+- Compiler sur son PC (facultatif) : installer Android Studio, puis `npm run android:sync` et ouvrir `sveltekit/android/` dans Android Studio.

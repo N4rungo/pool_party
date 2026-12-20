@@ -1,6 +1,6 @@
 {
   "name": "pool-party-sveltekit",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,9 +13,12 @@
     "test:e2e": "playwright test",
     "check": "svelte-kit sync && svelte-check --fail-on-warnings",
     "lint": "prettier --check . && eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build:app": "vite build --mode app",
+    "android:sync": "npm run build:app && cap sync android"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@sveltejs/adapter-static": "^4.0.1",
@@ -38,6 +41,10 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/splash-screen": "^9.0.2",
     "marked": "^18.4.2",
     "svelte-i18n": "^4.0.1"
   },

@@ -29,6 +29,7 @@
   import { matchStore } from '#lib/stores/match.js';
   import { deviceSettings } from '#lib/stores/deviceSettings.js';
   import { keepScreenOn, vibrate } from '#lib/native.js';
+  import { onBack, BACK_LEVEL } from '#lib/back.js';
 
   /**
    * @typedef {Object} Props
@@ -52,6 +53,11 @@
     void $deviceSettings.keepAwake;
     keepScreenOn(true);
     return () => keepScreenOn(false);
+  });
+
+  // Bouton retour d'Android pendant la partie : comme le bouton Accueil.
+  $effect(() => {
+    if (onhome) return onBack(() => onhome(), BACK_LEVEL.page);
   });
 
   /** @type {HTMLDivElement|undefined} */
@@ -122,6 +128,6 @@
        pour adoucir la transition visuelle. */
     background: var(--color-pool);
     margin-top: 12px;
-    padding: 12px 0 8px;
+    padding: 12px 0 calc(8px + var(--inset-bottom));
   }
 </style>

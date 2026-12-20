@@ -6,6 +6,7 @@
   import { favorites } from '#lib/stores/favorites.js';
   import { t } from 'svelte-i18n';
   import { SvelteSet } from 'svelte/reactivity';
+  import { onBack } from '#lib/back.js';
 
   let rulesOpen = $state(false);
   let rulesGameId = $state(null);
@@ -20,6 +21,11 @@
   function openFilter() {
     filterOpen = true;
   }
+
+  // Bouton retour d'Android : ferme le panneau des filtres.
+  $effect(() => {
+    if (filterOpen) return onBack(closeFilter);
+  });
 
   function closeFilter() {
     filterOpen = false;

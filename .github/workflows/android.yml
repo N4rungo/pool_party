@@ -1,0 +1,56 @@
+name: Android
+
+# Fabrique l'APK de test de l'appli Android (Capacitor) à chaque pull request
+# et sur main. On le récupère dans l'onglet Actions : run → Artifacts.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sveltekit/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: sveltekit
+
+      # build-app/ (sans /pool_party ni service worker), copié dans android/
+      - name: Build web app and copy it into the Android project
+        run: npm run android:sync
+        working-directory: sveltekit
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+        working-directory: sveltekit/android
+
+      - name: Name the APK after the version
+        id: apk
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          mv android/app/build/outputs/apk/debug/app-debug.apk "pool-party-$version-debug.apk"
+          echo "name=pool-party-$version-debug" >> "$GITHUB_OUTPUT"
+        working-directory: sveltekit
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: sveltekit/${{ steps.apk.outputs.name }}.apk
+          retention-days: 30
