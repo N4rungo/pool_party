@@ -1,4 +1,5 @@
 <script>
+  import { resolve } from '$app/paths';
   import {
     historyStore,
     PERIODS,
@@ -217,6 +218,13 @@
       <button class="btn-action close-btn" onclick={() => (langOpen = false)}>✕</button>
     {/if}
   </div>
+
+  <!-- ── À propos ── -->
+  <div class="section-label" style="margin-top: 12px">{$t('settings.about')}</div>
+  <a class="setting-block setting-link" href={resolve('/(shell)/privacy')}>
+    <span>{$t('privacy.link')}</span>
+    <span class="picker-chevron">›</span>
+  </a>
 </div>
 
 <style>
@@ -236,6 +244,14 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+
+  .setting-link {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
   }
 
   .setting-block-danger {
