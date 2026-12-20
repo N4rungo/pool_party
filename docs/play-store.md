@@ -38,13 +38,13 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 
 ### Phase 1 : appli web (code)
 
-- [ ] **1.6.1** : page « Confidentialité » (`/privacy`, fr + en), lien depuis Réglages
-- [ ] **1.6.2** : réglages « Écran toujours allumé » et « Vibration » (sans effet dans la PWA) ; build « appli » sans le préfixe `/pool_party` ni service worker
+- [x] **1.6.1** : page « Confidentialité » (`/privacy`, fr + en), lien depuis Réglages
+- [ ] **1.6.2** : réglages « Écran toujours allumé » et « Vibration », qui marchent déjà dans la PWA (API Screen Wake Lock et Vibration du navigateur ; pas de vibration sur iPhone)
 
 ### Phase 2 : appli Android (code)
 
-- [ ] **1.6.3** : intégration de Capacitor 8 (projet `android/`, icônes, écran de démarrage, barre d'état, bouton retour, orientation)
-- [ ] **1.6.4** : écran allumé pendant les parties, vibrations
+- [ ] **1.6.3** : intégration de Capacitor 8 (build « appli » sans le préfixe `/pool_party` ni service worker, projet `android/`, icônes, écran de démarrage, barre d'état, bouton retour, orientation)
+- [ ] **1.6.4** : écran allumé et vibrations via les plugins Capacitor, branchés dans `#lib/native.js`
 - [ ] **1.6.5** : CI qui fabrique l'APK de test et l'AAB signé ; numéro de version Android calculé depuis la version (1.6.5 → 10605)
 - [ ] Propriétaire : créer la clé d'envoi et la déposer dans les secrets GitHub (instructions fournies au moment voulu)
 
