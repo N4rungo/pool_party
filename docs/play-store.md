@@ -1,0 +1,98 @@
+# Publication sur le Google Play Store
+
+Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oublier.
+À mettre à jour au fil du projet.
+
+## Décisions
+
+| Sujet                          | Décision                                                                                                                                                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Technique                      | **Capacitor 8** : l'appli Android embarque tout le site (pas de TWA : le site est sur un sous-chemin de GitHub Pages, qui ne peut pas servir `/.well-known/assetlinks.json` à la racine)                       |
+| Nom sur le Play Store          | **Pool Party – Scores billard** (nom sous l'icône : « Pool Party »)                                                                                                                                            |
+| Identifiant du paquet          | **`io.github.n4rungo.poolparty`** ⚠️ définitif une fois envoyé                                                                                                                                                 |
+| Version de sortie              | **2.0.0** ; étapes intermédiaires en 1.6.x                                                                                                                                                                     |
+| Compte Play Console            | Personnel → **test fermé obligatoire : au moins 12 testeurs pendant 14 jours d'affilée**                                                                                                                       |
+| E-mail de contact (public)     | Une adresse **dédiée** aux applis, à créer (pas l'adresse perso)                                                                                                                                               |
+| Données de la PWA              | **Pas d'export / import** : l'appli Android démarre avec un stockage vide                                                                                                                                      |
+| Bouton « retour » Android      | Ferme d'abord une fenêtre ouverte. En partie, il fait comme le bouton accueil du jeu (confirmation). Sur l'accueil, il ferme l'appli                                                                           |
+| Fonctions natives              | **Écran toujours allumé pendant une partie** et **vibration sur les actions**, activés par défaut, désactivables dans Réglages                                                                                 |
+| Orientation                    | Portrait sur téléphone, libre sur tablette                                                                                                                                                                     |
+| Langues de la fiche            | Français + anglais                                                                                                                                                                                             |
+| Pays                           | Tous                                                                                                                                                                                                           |
+| Monétisation                   | **2.0.0 gratuite, sans pub.** Idées pour plus tard (par mise à jour) : achat « soutien » à très petit prix pour un déblocage complet, éventuellement pub ou limite de profils. Voir « Monétisation plus tard » |
+| Politique de confidentialité   | Page de l'appli : `https://n4rungo.github.io/pool_party/privacy`, traduite, accessible aussi depuis Réglages                                                                                                   |
+| Catégorie                      | Sports                                                                                                                                                                                                         |
+| Public cible                   | 13 ans et plus (pas de règles « Familles »)                                                                                                                                                                    |
+| Captures d'écran               | Téléphone + tablettes 7" et 10", générées automatiquement                                                                                                                                                      |
+| Clé d'envoi (upload key)       | Créée **sur le PC du propriétaire**, gardée en lieu sûr, déposée dans les secrets GitHub. Jamais dans le repo                                                                                                  |
+| Tests pendant le développement | APK de test fabriqué par la CI, installé sur le téléphone                                                                                                                                                      |
+| Envoi sur le Play Store        | À la main au début (le 1er envoi doit l'être), automatisation plus tard                                                                                                                                        |
+
+## Roadmap
+
+### Phase 0 : préparatifs (propriétaire)
+
+- [ ] Terminer les validations restantes du compte Play Console
+- [ ] Créer l'adresse e-mail de contact dédiée
+- [ ] Lister 15 à 20 testeurs (compte Google + téléphone Android) : il en faut au moins 12 inscrits pendant 14 jours d'affilée
+
+### Phase 1 : appli web (code)
+
+- [x] **1.6.1** : page « Confidentialité » (`/privacy`, fr + en), lien depuis Réglages
+- [ ] **1.6.2** : réglages « Écran toujours allumé » et « Vibration », qui marchent déjà dans la PWA (API Screen Wake Lock et Vibration du navigateur ; pas de vibration sur iPhone)
+
+### Phase 2 : appli Android (code)
+
+- [ ] **1.6.3** : intégration de Capacitor 8 (build « appli » sans le préfixe `/pool_party` ni service worker, projet `android/`, icônes, écran de démarrage, barre d'état, bouton retour, orientation)
+- [ ] **1.6.4** : écran allumé et vibrations via les plugins Capacitor, branchés dans `#lib/native.js`
+- [ ] **1.6.5** : CI qui fabrique l'APK de test et l'AAB signé ; numéro de version Android calculé depuis la version (1.6.5 → 10605)
+- [ ] Propriétaire : créer la clé d'envoi et la déposer dans les secrets GitHub (instructions fournies au moment voulu)
+
+### Phase 3 : fiche du Play Store
+
+- [ ] Icône 512×512, bannière 1024×500, captures téléphone et tablettes 7" / 10"
+- [ ] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
+- [ ] Formulaires de la Play Console : sécurité des données (aucune collecte), classification du contenu (IARC), public cible (13 ans et plus), publicités (aucune), accès à l'appli (aucun compte nécessaire)
+
+### Phase 4 : test interne
+
+- [ ] Premier envoi manuel de l'AAB sur la piste « Test interne »
+- [ ] À vérifier : installation, hors ligne dès le 1er lancement, sauvegarde de partie, bouton retour, écran allumé, vibrations et leurs réglages, tablette
+
+### Phase 5 : test fermé (⏰ 14 jours au minimum)
+
+- [ ] Piste « Test fermé », lien d'inscription envoyé aux testeurs
+- [ ] **Ne jamais mettre le test en pause** : ça remet le compteur à zéro. On peut publier des corrections pendant le test
+- [ ] Noter les retours des testeurs : Google pose des questions dessus lors de la demande de production
+
+### Phase 6 : production
+
+- [ ] Demander l'accès à la production (questionnaire sur le test fermé)
+- [ ] Sortie **2.0.0**, éventuellement en déploiement progressif
+
+### Phase 7 : après la sortie
+
+- Chaque année, **avant fin août** : cibler la version d'Android exigée par Google (Android 16 / API 36 pour les nouvelles applis et les mises à jour à ce jour), ce qui veut dire mettre Capacitor à jour
+- Automatiser l'envoi des versions depuis GitHub (compte de service Google Cloud)
+- La PWA continue de se mettre à jour toute seule sur GitHub Pages
+
+## Monétisation plus tard : à savoir avant de décider
+
+- On peut **ajouter** des achats ou des pubs plus tard, par une mise à jour. En revanche, une appli publiée gratuite ne peut jamais devenir payante à l'achat.
+- **Achat « soutien » (Google Play Billing)** :
+  - Google prend 15 % ;
+  - il faut un profil de paiement dans la Play Console ;
+  - vendre fait de vous un « commerçant » au sens européen : **adresse et téléphone affichés publiquement** sur la fiche ;
+  - le prix minimum dépend du pays, à vérifier dans la Play Console le moment venu.
+- **Pubs (AdMob)** :
+  - collecte de l'identifiant publicitaire, donc formulaire de sécurité des données et politique de confidentialité plus lourds ;
+  - demande de consentement RGPD obligatoire en Europe ;
+  - pas de pub hors ligne, alors que l'appli est surtout utilisée hors ligne.
+- Le jour venu : prévoir une version de test et refaire le formulaire de sécurité des données.
+
+## Informations utiles
+
+- Le nom du paquet ne dépend d'aucun site : on peut déplacer ou supprimer la page GitHub Pages sans toucher à l'appli. Seule l'URL de la politique de confidentialité doit rester valide (on peut la modifier dans la Play Console).
+- Sur GitHub Pages, chaque repo a sa propre adresse (`n4rungo.github.io/<repo>/`) : d'autres projets peuvent cohabiter avec Pool Party.
+- La clé d'envoi perdue peut être réinitialisée par Google (Play App Signing), mais c'est long : en garder une copie de sauvegarde.
+- Le stockage de l'appli Android est séparé de celui de la PWA : profils et historique ne sont pas partagés entre les deux.
