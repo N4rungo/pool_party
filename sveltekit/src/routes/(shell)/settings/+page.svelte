@@ -1,5 +1,6 @@
 <script>
   import { resolve } from '$app/paths';
+  import { slide } from 'svelte/transition';
   import {
     historyStore,
     PERIODS,
@@ -83,6 +84,7 @@
   }
 
   // ── Accordéons ───────────────────────────────────────────────────────
+  let historyOpen = $state(false);
   let themeOpen = $state(false);
   let langOpen = $state(false);
 
@@ -129,40 +131,62 @@
   <!-- ── Historique ── -->
   <div class="section-label" style="margin-top: 12px">{$t('settings.history')}</div>
 
-  <div class="setting-block">
-    <div class="setting-desc">{$t('settings.deleteOlderThan')}</div>
-    <div class="pill-group">
-      {#each PERIODS.filter((p) => p.days) as p}
-        <button
-          class="pill"
-          class:active={cleanPeriodId === p.id}
-          onclick={() => (cleanPeriodId = p.id)}
-        >
-          {PERIOD_SHORT[p.id]}
-        </button>
-      {/each}
-    </div>
-    <button class="btn-action" onclick={handleClearBefore}>{$t('settings.delete')}</button>
-  </div>
+  <div class="setting-block setting-block-picker" class:open={historyOpen}>
+    <button
+      class="picker-current"
+      onclick={() => (historyOpen = !historyOpen)}
+      aria-expanded={historyOpen}
+      aria-controls="history-options"
+    >
+      <span class="picker-icon" aria-hidden="true">🗂️</span>
+      <span class="picker-text">
+        <span class="picker-label">{$t('settings.manageHistory')}</span>
+        <span class="picker-sub">
+          {$t('settings.historyCount', { values: { count: $historyStore.length } })}
+        </span>
+      </span>
+      <span class="picker-chevron" class:rotated={historyOpen}>›</span>
+    </button>
 
-  <div class="setting-block">
-    <div class="setting-desc">{$t('settings.deleteByGame')}</div>
-    <div class="pill-group wrap">
-      {#each GAMES as g}
-        <button
-          class="pill"
-          class:active={cleanGameId === g.id}
-          onclick={() => (cleanGameId = g.id)}
-        >
-          {g.name}
-        </button>
-      {/each}
-    </div>
-    <button class="btn-action" onclick={handleClearGame}>{$t('settings.delete')}</button>
-  </div>
+    {#if historyOpen}
+      <div id="history-options" class="history-options" transition:slide={{ duration: 180 }}>
+        <div class="history-option">
+          <div class="setting-desc">{$t('settings.deleteOlderThan')}</div>
+          <div class="pill-group">
+            {#each PERIODS.filter((p) => p.days) as p}
+              <button
+                class="pill"
+                class:active={cleanPeriodId === p.id}
+                onclick={() => (cleanPeriodId = p.id)}
+              >
+                {PERIOD_SHORT[p.id]}
+              </button>
+            {/each}
+          </div>
+          <button class="btn-action" onclick={handleClearBefore}>{$t('settings.delete')}</button>
+        </div>
 
-  <div class="setting-block setting-block-danger">
-    <button class="btn-danger" onclick={handleClearAll}>{$t('settings.deleteAll')}</button>
+        <div class="history-option">
+          <div class="setting-desc">{$t('settings.deleteByGame')}</div>
+          <div class="pill-group wrap">
+            {#each GAMES as g}
+              <button
+                class="pill"
+                class:active={cleanGameId === g.id}
+                onclick={() => (cleanGameId = g.id)}
+              >
+                {g.name}
+              </button>
+            {/each}
+          </div>
+          <button class="btn-action" onclick={handleClearGame}>{$t('settings.delete')}</button>
+        </div>
+
+        <div class="history-option">
+          <button class="btn-danger" onclick={handleClearAll}>{$t('settings.deleteAll')}</button>
+        </div>
+      </div>
+    {/if}
   </div>
 
   <!-- ── Thèmes ── -->
@@ -274,9 +298,45 @@
     text-decoration: none;
   }
 
-  .setting-block-danger {
-    border-color: rgba(200, 30, 30, 0.55);
-    background: rgba(200, 30, 30, 0.18);
+  /* ── Historique (accordéon) ── */
+  .picker-icon {
+    width: 48px;
+    text-align: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .picker-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .picker-sub {
+    font-size: 12px;
+    color: rgba(var(--color-text-rgb), 0.5);
+  }
+
+  .picker-chevron.rotated {
+    transform: rotate(90deg);
+  }
+
+  .history-options {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .history-option {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 4px;
+    border-top: 1px solid rgba(var(--color-text-rgb), 0.08);
+  }
+
+  .history-option:last-child {
+    padding-bottom: 4px;
   }
 
   /* ── Picker (thèmes & langue) ── */

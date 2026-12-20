@@ -217,7 +217,9 @@
     "keepAwake": "Écran toujours allumé",
     "keepAwakeDesc": "L'écran ne se met pas en veille pendant une partie.",
     "vibration": "Vibration",
-    "vibrationDesc": "Petite vibration à chaque bouton touché (pas disponible sur iPhone)."
+    "vibrationDesc": "Petite vibration à chaque bouton touché (pas disponible sur iPhone).",
+    "manageHistory": "Gérer l'historique",
+    "historyCount": "{count, plural, =0 {Aucune partie enregistrée} one {# partie enregistrée} other {# parties enregistrées}}"
   },
   "common": {
     "cancel": "Annuler",

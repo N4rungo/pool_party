@@ -196,17 +196,25 @@ test.describe('réglages', () => {
       )
     );
     await page.reload();
+    // section repliée par défaut : seul le résumé est visible
+    const toggle = page.getByRole('button', { name: /Gérer l'historique/ });
+    await expect(toggle).toContainText('2 parties enregistrées');
+    await expect(btn(page, 'Pool')).toHaveCount(0);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await btn(page, 'Pool').click();
     await btn(page, 'Supprimer').nth(1).click();
     const confirm = page.getByRole('dialog');
     if (await confirm.isVisible())
       await confirm.getByRole('button').filter({ hasNotText: 'Annuler' }).last().click();
     await expect.poll(async () => (await history(page)).map((e) => e.id)).toEqual(['2']);
+    await expect(toggle).toContainText('1 partie enregistrée');
 
     await btn(page, "💥 Effacer tout l'historique").click();
     const confirm2 = page.getByRole('dialog');
     if (await confirm2.isVisible())
       await confirm2.getByRole('button').filter({ hasNotText: 'Annuler' }).last().click();
     await expect.poll(() => history(page)).toEqual([]);
+    await expect(toggle).toContainText('Aucune partie enregistrée');
   });
 });

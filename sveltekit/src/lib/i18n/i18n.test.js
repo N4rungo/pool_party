@@ -8,8 +8,10 @@ function flatten(obj, prefix = '') {
     v && typeof v === 'object' ? flatten(v, `${prefix}${k}.`) : [[`${prefix}${k}`, v]]
   );
 }
+// Une variable est `{x}` ou `{x, plural, …}` ; le texte des branches d'un
+// pluriel (`{# partie}`, `{Aucune partie}`) n'en est pas une.
 const vars = (s) =>
-  typeof s === 'string' ? [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort() : [];
+  typeof s === 'string' ? [...s.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).sort() : [];
 
 describe('i18n', () => {
   const F = Object.fromEntries(flatten(fr));

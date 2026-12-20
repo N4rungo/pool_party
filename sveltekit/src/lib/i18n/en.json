@@ -217,7 +217,9 @@
     "keepAwake": "Keep screen on",
     "keepAwakeDesc": "The screen doesn't go to sleep during a game.",
     "vibration": "Vibration",
-    "vibrationDesc": "A short vibration on every button tap (not available on iPhone)."
+    "vibrationDesc": "A short vibration on every button tap (not available on iPhone).",
+    "manageHistory": "Manage history",
+    "historyCount": "{count, plural, =0 {No saved games} one {# saved game} other {# saved games}}"
   },
   "common": {
     "cancel": "Cancel",
