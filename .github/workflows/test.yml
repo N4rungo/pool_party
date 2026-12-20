@@ -12,10 +12,18 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # le commit de fusion et son parent côté main, pour lister les fichiers changés
+          fetch-depth: 2
 
-      # Chaque PR doit incrémenter la version affichée dans l'appli.
+      # Chaque PR qui touche à l'appli doit incrémenter la version affichée.
+      # Une PR qui ne change que la doc (rien sous sveltekit/) en est dispensée.
       - name: Version bumped
         run: |
+          if [ -z "$(git diff --name-only HEAD^1 HEAD -- sveltekit/)" ]; then
+            echo "Aucun fichier de l'appli modifié : pas de changement de version requis."
+            exit 0
+          fi
           git fetch --depth=1 origin "$BASE_REF"
           base=$(git show FETCH_HEAD:sveltekit/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
           head=$(node -p 'require("./sveltekit/package.json").version')
