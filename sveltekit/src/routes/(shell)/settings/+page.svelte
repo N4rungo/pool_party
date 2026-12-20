@@ -3,7 +3,6 @@
   import { slide } from 'svelte/transition';
   import {
     historyStore,
-    PERIODS,
     deleteHistoryBefore,
     deleteHistoryForGame,
     clearAllHistory
@@ -23,18 +22,25 @@
   ];
 
   // ── Nettoyage par ancienneté ─────────────────────────────────────────
+  // Propres aux Réglages (la page Stats a ses propres périodes).
+  const CLEAN_PERIODS = [
+    { id: '1d', days: 1 },
+    { id: '7d', days: 7 },
+    { id: '30d', days: 30 },
+    { id: '6m', days: 183 }
+  ];
   let cleanPeriodId = $state('30d');
 
   async function handleClearBefore() {
-    const period = PERIODS.find((p) => p.id === cleanPeriodId);
-    if (!period?.days) return;
+    const period = CLEAN_PERIODS.find((p) => p.id === cleanPeriodId);
+    if (!period) return;
     const cutoff = Date.now() - period.days * 24 * 60 * 60 * 1000;
     const count = $historyStore.filter((e) => e.playedAt < cutoff).length;
     if (!count) return;
     if (
       await askConfirm(
         $t('settings.confirmDeleteBefore', {
-          values: { count, period: period.label.toLowerCase() }
+          values: { count, period: $t(`settings.cleanPeriodsLong.${period.id}`) }
         }),
         {
           icon: '📅',
@@ -100,13 +106,6 @@
 
   let currentTheme = $derived(THEMES.find((t) => t.id === $themeStore) ?? THEMES[0]);
   let currentLang = $derived(LANGS.find((l) => l.id === $locale) ?? LANGS[0]);
-
-  let PERIOD_SHORT = $derived({
-    '7d': $t('stats.periods.7d'),
-    '30d': $t('stats.periods.30d'),
-    '6m': $t('stats.periods.6m'),
-    all: $t('stats.periods.all')
-  });
 </script>
 
 <div class="page">
@@ -138,7 +137,6 @@
       aria-expanded={historyOpen}
       aria-controls="history-options"
     >
-      <span class="picker-icon" aria-hidden="true">🗂️</span>
       <span class="picker-text">
         <span class="picker-label">{$t('settings.manageHistory')}</span>
         <span class="picker-sub">
@@ -153,13 +151,13 @@
         <div class="history-option">
           <div class="setting-desc">{$t('settings.deleteOlderThan')}</div>
           <div class="pill-group">
-            {#each PERIODS.filter((p) => p.days) as p}
+            {#each CLEAN_PERIODS as p}
               <button
                 class="pill"
                 class:active={cleanPeriodId === p.id}
                 onclick={() => (cleanPeriodId = p.id)}
               >
-                {PERIOD_SHORT[p.id]}
+                {$t(`settings.cleanPeriods.${p.id}`)}
               </button>
             {/each}
           </div>
@@ -299,13 +297,6 @@
   }
 
   /* ── Historique (accordéon) ── */
-  .picker-icon {
-    width: 48px;
-    text-align: center;
-    font-size: 24px;
-    flex-shrink: 0;
-  }
-
   .picker-text {
     flex: 1;
     display: flex;
@@ -331,7 +322,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 12px 4px;
+    padding: 12px 2px;
     border-top: 1px solid rgba(var(--color-text-rgb), 0.08);
   }
 

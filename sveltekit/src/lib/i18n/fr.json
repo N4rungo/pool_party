@@ -219,7 +219,19 @@
     "vibration": "Vibration",
     "vibrationDesc": "Petite vibration à chaque bouton touché (pas disponible sur iPhone).",
     "manageHistory": "Gérer l'historique",
-    "historyCount": "{count, plural, =0 {Aucune partie enregistrée} one {# partie enregistrée} other {# parties enregistrées}}"
+    "historyCount": "{count, plural, =0 {Aucune partie enregistrée} one {# partie enregistrée} other {# parties enregistrées}}",
+    "cleanPeriods": {
+      "1d": "24h",
+      "7d": "7j",
+      "30d": "30j",
+      "6m": "6m"
+    },
+    "cleanPeriodsLong": {
+      "1d": "24 heures",
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "6m": "6 mois"
+    }
   },
   "common": {
     "cancel": "Annuler",
