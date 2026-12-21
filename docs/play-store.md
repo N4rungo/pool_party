@@ -43,8 +43,8 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 
 ### Phase 2 : appli Android (code)
 
-- [ ] **1.6.3** : intégration de Capacitor 9 (build « appli » sans le préfixe `/pool_party` ni service worker, projet `android/`, icônes, écran de démarrage, affichage bord à bord, bouton retour, orientation) ; numéro de version Android calculé depuis la version (1.6.3 → 10603) ; CI qui fabrique l'APK de test
-- [ ] **1.6.4** : écran allumé et vibrations via les plugins Capacitor, branchés dans `#lib/native.js`
+- [x] **1.6.3** : intégration de Capacitor 9 (build « appli » sans le préfixe `/pool_party` ni service worker, projet `android/`, icônes, écran de démarrage, affichage bord à bord, bouton retour, orientation) ; numéro de version Android calculé depuis la version (1.6.3 → 10603) ; CI qui fabrique l'APK de test
+- [ ] **1.6.4** : écran allumé par Android (plugin `@capacitor-community/keep-awake`, branché dans `#lib/native.js`). La vibration du navigateur marche déjà dans l'appli : elle suit le réglage « retour tactile » d'Android, pas besoin de plugin
 - [ ] **1.6.5** : CI qui fabrique l'AAB signé pour le Play Store
 - [ ] Propriétaire : créer la clé d'envoi et la déposer dans les secrets GitHub (instructions fournies au moment voulu)
 
@@ -106,6 +106,7 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
   - `app/build.gradle` : version lue dans `package.json` (1.6.3 → code 10603) ;
   - icônes et écran de démarrage, générés par `scripts/android-assets.py` depuis les icônes de la PWA.
 - `npm run build:app` fabrique `build-app/` (racine `/`, sans service worker), et `npm run android:sync` le copie dans `android/`.
-- `src/lib/app/android.js` n'est chargé que dans l'appli (`__NATIVE_APP__`). Bouton retour : `src/lib/back.js`.
+- `src/lib/app/android.js` n'est chargé que dans l'appli (`__NATIVE_APP__`) : bouton retour (`src/lib/back.js`), écran de démarrage, écran allumé par Android.
+- Vibration : si rien ne vibre, vérifier Paramètres Android → Son et vibreur → Vibreur et retour haptique → **retour tactile** (à 0, aucune vibration, même dans l'appli).
 - CI : `.github/workflows/android.yml` fabrique l'APK de test à chaque PR et sur main (onglet Actions → le run → _Artifacts_).
 - Compiler sur son PC (facultatif) : installer Android Studio, puis `npm run android:sync` et ouvrir `sveltekit/android/` dans Android Studio.

@@ -125,3 +125,55 @@ describe('keepScreenOn', () => {
     keepScreenOn(false);
   });
 });
+
+describe('keepScreenOn avec un relais natif (appli Android)', () => {
+  const fakeBackend = () => ({
+    keepAwake: vi.fn(async () => {}),
+    allowSleep: vi.fn(async () => {})
+  });
+
+  it('passe par le relais, pas par le navigateur', async () => {
+    const { request } = fakeWakeLock();
+    const { keepScreenOn, setScreenBackend } = await load();
+    const backend = fakeBackend();
+    setScreenBackend(backend);
+    keepScreenOn(true);
+    expect(backend.keepAwake).toHaveBeenCalledOnce();
+    keepScreenOn(false);
+    expect(backend.allowSleep).toHaveBeenCalledOnce();
+    await flush();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('réglage coupé : le relais laisse l’écran se mettre en veille', async () => {
+    const { keepScreenOn, setScreenBackend, deviceSettings } = await load();
+    const backend = fakeBackend();
+    setScreenBackend(backend);
+    deviceSettings.set('keepAwake', false);
+    keepScreenOn(true);
+    expect(backend.keepAwake).not.toHaveBeenCalled();
+    expect(backend.allowSleep).toHaveBeenCalledOnce();
+  });
+
+  it('relais branché en pleine partie : appliqué tout de suite', async () => {
+    const { sentinels } = fakeWakeLock();
+    const { keepScreenOn, setScreenBackend } = await load();
+    keepScreenOn(true);
+    await flush();
+    const backend = fakeBackend();
+    setScreenBackend(backend);
+    expect(sentinels[0].release).toHaveBeenCalled(); // verrou du navigateur rendu
+    expect(backend.keepAwake).toHaveBeenCalledOnce();
+    keepScreenOn(false);
+  });
+
+  it('une erreur du relais ne remonte pas', async () => {
+    const { keepScreenOn, setScreenBackend } = await load();
+    setScreenBackend({
+      keepAwake: () => Promise.reject(new Error('non')),
+      allowSleep: async () => {}
+    });
+    expect(() => keepScreenOn(true)).not.toThrow();
+    await flush();
+  });
+});
