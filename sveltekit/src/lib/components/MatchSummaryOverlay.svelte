@@ -10,7 +10,7 @@
    * @property {number} [totalGames]
    * @property {boolean} [abandoned]
    * @property {any} [onPlayAgain]
-   * @property {any} [onNewGame]
+   * @property {any} [onNewGame]  bouton « 🏠 Accueil »
    */
 
   /** @type {Props} */
@@ -101,7 +101,7 @@
       </button>
     {/if}
     <button class="btn-main btn-gray" onclick={onNewGame}>
-      {abandoned ? $t('match.quit') : $t('match.newGameBtn')}
+      {$t('match.home')}
     </button>
   {/snippet}
 </Overlay>

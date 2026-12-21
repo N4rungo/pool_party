@@ -74,7 +74,7 @@
   "win": {
     "undo": "↩ Annuler le dernier coup",
     "replay": "🔄 Rejouer",
-    "newGame": "⚙️ Nouveau jeu"
+    "newGame": "🏠 Accueil"
   },
   "match": {
     "randomOrder": "🔀 Ordre aléatoire",
@@ -105,9 +105,8 @@
     "matchAbandoned": "Match abandonné",
     "tie": "Égalité :",
     "winner": "Vainqueur du match :",
-    "playAgain": "Rejouer un match",
-    "quit": "Quitter",
-    "newGameBtn": "Nouvelle partie"
+    "playAgain": "🔄 Rejouer un match",
+    "home": "🏠 Accueil"
   },
   "setup": {
     "searchOrType": "Rechercher ou saisir un nom…",
