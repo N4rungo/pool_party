@@ -13,3 +13,7 @@ playwright-report/
 
 # Appli Android : build web embarqué (régénéré par npm run build:app)
 build-app/
+
+# Clés de signature Android : jamais dans le dépôt
+*.jks
+*.keystore
