@@ -231,7 +231,7 @@ for (const g of GAMES) {
     test('nouveau jeu depuis la victoire : retour à l’accueil', async ({ page }) => {
       await start(page, { match: false });
       await win(page);
-      await btn(page, '⚙️ Nouveau jeu').click();
+      await btn(page, '🏠 Accueil').click();
       await expect(page).toHaveURL(/\/pool_party\/$/);
     });
 
@@ -270,7 +270,7 @@ for (const g of GAMES) {
       await btn(page, 'Abandonner le match').click();
       await btn(page, 'Abandonner').click();
       await expect(page.getByText('Match abandonné')).toBeVisible();
-      await btn(page, 'Quitter').click();
+      await btn(page, '🏠 Accueil').click();
       await expect(page).toHaveURL(/\/pool_party\/$/);
       expect(await history(page)).toHaveLength(2);
     });
@@ -314,7 +314,7 @@ for (const g of GAMES) {
       }
       await btn(page, /^(Terminer le match|Voir le récap final) →$/).click();
       await expect(page.getByText('Match terminé !')).toBeVisible();
-      await btn(page, 'Rejouer un match').click();
+      await btn(page, '🔄 Rejouer un match').click();
       const again = await matchState(page);
       expect(again).toMatchObject({ isActive: true, gameId: g.id, currentGame: 1, results: [] });
       expect(Object.values(again.matchScores)).toEqual([0, 0]);

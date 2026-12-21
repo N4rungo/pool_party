@@ -13,6 +13,9 @@ import {
   setNumber
 } from './fixtures.js';
 
+// Bouton du récap final qui ramène à l'accueil.
+const MATCH_HOME = '🏠 Accueil';
+
 // rotation : jeux avec un mode « chacun pour soi » à 3+ joueurs (9-Ball, 10-Ball)
 const GAMES = [
   { id: 'nineball', title: '9 BALL', rules: '9-Ball', rotation: true, reminder: 'La 9 gagne' },
@@ -142,11 +145,26 @@ for (const g of GAMES) {
       await expect(page.getByText('Match terminé !')).toBeVisible();
       expect(await history(page)).toHaveLength(2);
 
-      await btn(page, 'Rejouer un match').click();
+      await btn(page, '🔄 Rejouer un match').click();
       const m = await matchState(page);
       expect(m).toMatchObject({ isActive: true, gameId: g.id, currentGame: 1, results: [] });
       expect(m.matchScores).toEqual({ Alice: 0, Bob: 0 });
       await expect(btn(page, '🏆 Alice')).toBeVisible();
+    });
+
+    test('match fini, retour à l’accueil : rien à reprendre', async ({ page }) => {
+      await addGuests(page, ['Alice', 'Bob']);
+      await switchAfter(page, 'Ordre aléatoire').click();
+      await switchAfter(page, 'Mode match').click();
+      await btn(page, '🏆 Lancer le match !').click();
+      await btn(page, '🏆 Alice').click();
+      await btn(page, 'Partie suivante →').click();
+      await btn(page, '🏆 Alice').click();
+      await btn(page, 'Terminer le match →').click();
+      await btn(page, MATCH_HOME).click();
+      await expect(page).toHaveURL(/\/pool_party\/$/);
+      await expect(page.getByText('Partie en cours')).toHaveCount(0);
+      expect(await page.evaluate(() => localStorage.getItem('pool_party_saved_game'))).toBeNull();
     });
 
     test('match abandonné depuis le récap, puis quitter', async ({ page }) => {
@@ -158,7 +176,7 @@ for (const g of GAMES) {
       await btn(page, 'Abandonner le match').click();
       await btn(page, 'Abandonner').click();
       await expect(page.getByText('Match abandonné')).toBeVisible();
-      await btn(page, 'Quitter').click();
+      await btn(page, '🏠 Accueil').click();
       await expect(page).toHaveURL(/\/pool_party\/$/);
       expect((await matchState(page)).isActive).toBe(false);
       expect(await history(page)).toHaveLength(1);

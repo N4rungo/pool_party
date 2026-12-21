@@ -72,12 +72,15 @@ export function createGameSession({
   let showMatchRecap = $state(false);
   let showMatchSummary = $state(false);
   let matchAbandoned = $state(false);
+  // On quitte la page : plus rien à sauvegarder, même si l'état change encore
+  // pendant la navigation (récap fermé avant de partir…).
+  let leaving = $state(false);
 
   // Sauvegarde : seulement pendant le jeu. Une partie terminée est déjà dans
   // l'historique, et le récap de match sait relancer la partie suivante.
   if (persist) {
     $effect(() => {
-      if (phase !== 'game' || showMatchRecap || showMatchSummary) return;
+      if (leaving || phase !== 'game' || showMatchRecap || showMatchSummary) return;
       const data = persist.snapshot();
       const m = match.current;
       saveGame(gameId, data, {
@@ -212,6 +215,7 @@ export function createGameSession({
 
     /** « Nouveau jeu » depuis l'écran de victoire. */
     newGame() {
+      leaving = true;
       if (match.current.isActive) endMatch();
       goHome();
     },
@@ -225,6 +229,7 @@ export function createGameSession({
         iconImage: asset('assets/home.png')
       });
       if (!ok) return;
+      leaving = true;
       clearSavedGame();
       if (match.current.isActive) endMatch();
       goHome();
@@ -261,6 +266,8 @@ export function createGameSession({
       startFresh();
     },
     matchQuit() {
+      leaving = true;
+      clearSavedGame();
       endMatch();
       matchAbandoned = false;
       showMatchSummary = false;
