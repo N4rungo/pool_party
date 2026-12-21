@@ -44,10 +44,10 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 ### Phase 2 : appli Android (code)
 
 - [x] **1.6.3** : intégration de Capacitor 9 (build « appli » sans le préfixe `/pool_party` ni service worker, projet `android/`, icônes, écran de démarrage, affichage bord à bord, bouton retour, orientation) ; numéro de version Android calculé depuis la version (1.6.3 → 10603) ; CI qui fabrique l'APK de test
-- [ ] **1.6.4** : écran allumé par Android (plugin `@capacitor-community/keep-awake`, branché dans `#lib/native.js`). La vibration du navigateur marche déjà dans l'appli : elle suit le réglage « retour tactile » d'Android, pas besoin de plugin
-- [ ] **1.6.5** : correctifs de fin de match (pas de reprise proposée après un match terminé ; boutons « 🏠 Accueil » et emojis harmonisés)
-- [ ] **1.6.6** : CI qui fabrique l'AAB signé pour le Play Store
-- [ ] Propriétaire : créer la clé d'envoi et la déposer dans les secrets GitHub (instructions fournies au moment voulu)
+- [x] **1.6.4** : écran allumé par Android (plugin `@capacitor-community/keep-awake`, branché dans `#lib/native.js`). La vibration du navigateur marche déjà dans l'appli : elle suit le réglage « retour tactile » d'Android, pas besoin de plugin
+- [x] **1.6.5** : correctifs de fin de match (pas de reprise proposée après un match terminé ; boutons « 🏠 Accueil » et emojis harmonisés)
+- [ ] **1.6.6** : CI qui fabrique l'AAB signé pour le Play Store (et un APK signé pour l'essayer), sur main et à la demande
+- [ ] Propriétaire : créer la clé d'envoi et la déposer dans les secrets GitHub (voir « Clé d'envoi » plus bas)
 
 ### Phase 3 : fiche du Play Store
 
@@ -90,6 +90,51 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
   - demande de consentement RGPD obligatoire en Europe ;
   - pas de pub hors ligne, alors que l'appli est surtout utilisée hors ligne.
 - Le jour venu : prévoir une version de test et refaire le formulaire de sécurité des données.
+
+## Clé d'envoi (à faire une fois, sur le PC)
+
+La clé d'envoi prouve à Google que c'est bien toi qui envoies l'appli. Google signe ensuite l'appli avec sa propre clé (Play App Signing). Elle ne quitte jamais ton PC et les secrets GitHub : ni le dépôt, ni une conversation.
+
+1. **keytool** (fourni avec Java) : dans PowerShell, `keytool -help`. S'il est introuvable :
+
+   ```powershell
+   winget install EclipseAdoptium.Temurin.21.JDK
+   ```
+
+   puis fermer et rouvrir PowerShell.
+
+2. **Créer la clé**, dans un dossier hors du dépôt :
+
+   ```powershell
+   mkdir $HOME\pool-party-cle
+   cd $HOME\pool-party-cle
+   keytool -genkeypair -v -keystore pool-party-upload.jks -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Pool Party"
+   ```
+
+   keytool demande un **mot de passe** (deux fois) : en choisir un solide, et le noter dans un gestionnaire de mots de passe.
+
+3. **Sauvegarder** `pool-party-upload.jks` et son mot de passe, par exemple dans le gestionnaire de mots de passe ou sur un stockage personnel. Une clé perdue se remplace, mais la demande à Google prend quelques jours.
+
+4. **Copier la clé en texte** (base64) dans le presse-papiers :
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\pool-party-cle\pool-party-upload.jks")) | Set-Clipboard
+   ```
+
+5. **Secrets GitHub** : dépôt → _Settings_ → _Secrets and variables_ → _Actions_ → _New repository secret_, trois fois :
+
+   | Nom                         | Valeur                             |
+   | --------------------------- | ---------------------------------- |
+   | `ANDROID_KEYSTORE_BASE64`   | coller le presse-papiers (étape 4) |
+   | `ANDROID_KEYSTORE_PASSWORD` | le mot de passe de l'étape 2       |
+   | `ANDROID_KEY_ALIAS`         | `upload`                           |
+
+6. Vider le presse-papiers : `Set-Clipboard -Value $null`.
+
+Ensuite, à chaque merge sur main (ou avec le bouton _Run workflow_ du workflow **Android**), le run produit l'artefact `pool-party-<version>-release` :
+
+- `pool-party-<version>.aab` : le fichier à envoyer dans la Play Console ;
+- `pool-party-<version>.apk` : la même appli, signée, pour l'essayer sur le téléphone. Elle n'a pas la même signature que l'APK de test : il faut d'abord **désinstaller l'APK de test**, ce qui efface ses données.
 
 ## Informations utiles
 

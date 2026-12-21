@@ -1,11 +1,15 @@
 name: Android
 
-# Fabrique l'APK de test de l'appli Android (Capacitor) à chaque pull request
-# et sur main. On le récupère dans l'onglet Actions : run → Artifacts.
+# Appli Android (Capacitor), à récupérer dans l'onglet Actions : run → Artifacts.
+#   - apk : APK de test (debug), à chaque pull request et sur main ;
+#   - release : AAB signé pour le Play Store, et APK signé pour l'essayer,
+#     sur main et à la demande (bouton « Run workflow »). Il faut la clé d'envoi
+#     dans les secrets du dépôt (voir docs/play-store.md) ; sans elle, rien n'est fait.
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   apk:
@@ -54,3 +58,80 @@ jobs:
           name: ${{ steps.apk.outputs.name }}
           path: sveltekit/${{ steps.apk.outputs.name }}.apk
           retention-days: 30
+
+  release:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      # La clé arrive encodée en base64 dans un secret ; elle n'est écrite que
+      # dans le dossier temporaire de la machine de CI, effacé à la fin du run.
+      - name: Decode upload key
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Pas de clé d'envoi dans les secrets : AAB non fabriqué."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sveltekit/package-lock.json
+
+      - uses: actions/setup-java@v4
+        if: steps.key.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install dependencies
+        if: steps.key.outputs.ready == 'true'
+        run: npm ci
+        working-directory: sveltekit
+
+      - name: Build web app and copy it into the Android project
+        if: steps.key.outputs.ready == 'true'
+        run: npm run android:sync
+        working-directory: sveltekit
+
+      - name: Build signed AAB and APK
+        if: steps.key.outputs.ready == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: ./gradlew bundleRelease assembleRelease --no-daemon
+        working-directory: sveltekit/android
+
+      - name: Name the files after the version
+        if: steps.key.outputs.ready == 'true'
+        id: files
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          mkdir -p release
+          mv android/app/build/outputs/bundle/release/app-release.aab "release/pool-party-$version.aab"
+          mv android/app/build/outputs/apk/release/app-release.apk "release/pool-party-$version.apk"
+          echo "name=pool-party-$version-release" >> "$GITHUB_OUTPUT"
+        working-directory: sveltekit
+
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.ready == 'true'
+        with:
+          name: ${{ steps.files.outputs.name }}
+          path: sveltekit/release/
+          retention-days: 90
+
