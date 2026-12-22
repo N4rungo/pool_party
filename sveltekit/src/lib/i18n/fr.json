@@ -14,7 +14,62 @@
     "androidInstructions": "Menu <strong>⋮</strong> → <strong>Ajouter à l'écran d'accueil</strong>",
     "iphone": "🍎 iPhone / iPad",
     "iphoneInstructions": "Bouton <strong>Partager ⬆</strong> → <strong>Sur l'écran d'accueil</strong>",
-    "ariaInstall": "Infos & installation"
+    "ariaInstall": "Infos et mode d'emploi",
+    "guide": {
+      "title": "📖 Comment ça marche",
+      "items": [
+        {
+          "icon": "🎱",
+          "title": "Choisir un jeu",
+          "text": "Touchez une carte pour choisir les joueurs et lancer la partie."
+        },
+        {
+          "icon": "📖",
+          "title": "Les règles",
+          "text": "Le bouton 📖 de chaque carte, aussi disponible pendant la partie."
+        },
+        {
+          "icon": "⭐",
+          "title": "Favoris",
+          "text": "L'étoile fait remonter vos jeux préférés en haut de la liste."
+        },
+        {
+          "icon": "🎚️",
+          "title": "« On joue à quoi ? »",
+          "text": "Filtre les jeux selon le nombre de joueurs et le type de table."
+        },
+        {
+          "icon": "👥",
+          "title": "Profils ou invités",
+          "text": "Un profil garde ses statistiques d'une soirée à l'autre ; un invité joue une partie, sans suivi."
+        },
+        {
+          "icon": "🏆",
+          "title": "Mode match",
+          "text": "Enchaînez plusieurs parties (au meilleur de 3, 5…), avec un récap entre chacune."
+        },
+        {
+          "icon": "↩️",
+          "title": "Annuler",
+          "text": "Revenez sur la dernière action, même une victoire validée par erreur."
+        },
+        {
+          "icon": "💾",
+          "title": "Reprise",
+          "text": "La partie en cours est gardée, même si vous fermez l'appli."
+        },
+        {
+          "icon": "📊",
+          "title": "Stats",
+          "text": "Victoires et historique, par joueur et par jeu."
+        }
+      ]
+    },
+    "contact": {
+      "title": "✉️ Une idée ? Un bug ?",
+      "text": "Écrivez-nous :"
+    },
+    "email": "poolparty.saint399@passinbox.com"
   },
   "home": {
     "filterLabel": "On joue à quoi ?",
@@ -704,7 +759,7 @@
       {
         "title": "Modifications et contact",
         "paragraphs": [
-          "Toute modification de cette politique sera publiée sur cette page, avec sa date de mise à jour. Pour toute question, vous pouvez ouvrir un ticket sur le dépôt du projet : github.com/N4rungo/pool_party/issues."
+          "Toute modification de cette politique sera publiée sur cette page, avec sa date de mise à jour. Pour toute question, écrivez à poolparty.saint399@passinbox.com, ou ouvrez un ticket sur le dépôt du projet : github.com/N4rungo/pool_party/issues."
         ],
         "items": []
       }

@@ -12,7 +12,7 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 | Identifiant du paquet          | **`io.github.n4rungo.poolparty`** ⚠️ définitif une fois envoyé                                                                                                                                                 |
 | Version de sortie              | **2.0.0** ; étapes intermédiaires en 1.6.x                                                                                                                                                                     |
 | Compte Play Console            | Personnel → **test fermé obligatoire : au moins 12 testeurs pendant 14 jours d'affilée**                                                                                                                       |
-| E-mail de contact (public)     | Une adresse **dédiée** aux applis, à créer (pas l'adresse perso)                                                                                                                                               |
+| E-mail de contact (public)     | **poolparty.saint399@passinbox.com**, adresse dédiée (pas l'adresse perso) : bulle d'infos de l'accueil, politique de confidentialité, fiche du Store                                                          |
 | Données de la PWA              | **Pas d'export / import** : l'appli Android démarre avec un stockage vide                                                                                                                                      |
 | Bouton « retour » Android      | Ferme d'abord une fenêtre ouverte. En partie, il fait comme le bouton accueil du jeu (confirmation). Sur l'accueil, il ferme l'appli                                                                           |
 | Fonctions natives              | **Écran toujours allumé pendant une partie** et **vibration sur les actions**, activés par défaut, désactivables dans Réglages                                                                                 |
@@ -33,7 +33,7 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 ### Phase 0 : préparatifs (propriétaire)
 
 - [ ] Terminer les validations restantes du compte Play Console
-- [ ] Créer l'adresse e-mail de contact dédiée
+- [x] Créer l'adresse e-mail de contact dédiée
 - [ ] Lister 15 à 20 testeurs (compte Google + téléphone Android) : il en faut au moins 12 inscrits pendant 14 jours d'affilée
 
 ### Phase 1 : appli web (code)
@@ -46,8 +46,9 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 - [x] **1.6.3** : intégration de Capacitor 9 (build « appli » sans le préfixe `/pool_party` ni service worker, projet `android/`, icônes, écran de démarrage, affichage bord à bord, bouton retour, orientation) ; numéro de version Android calculé depuis la version (1.6.3 → 10603) ; CI qui fabrique l'APK de test
 - [x] **1.6.4** : écran allumé par Android (plugin `@capacitor-community/keep-awake`, branché dans `#lib/native.js`). La vibration du navigateur marche déjà dans l'appli : elle suit le réglage « retour tactile » d'Android, pas besoin de plugin
 - [x] **1.6.5** : correctifs de fin de match (pas de reprise proposée après un match terminé ; boutons « 🏠 Accueil » et emojis harmonisés)
-- [ ] **1.6.6** : CI qui fabrique l'AAB signé pour le Play Store (et un APK signé pour l'essayer), sur main et à la demande
-- [ ] Propriétaire : créer la clé d'envoi et la déposer dans les secrets GitHub (voir « Clé d'envoi » plus bas)
+- [x] **1.6.6** : CI qui fabrique l'AAB signé pour le Play Store (et un APK signé pour l'essayer), sur main et à la demande
+- [x] Propriétaire : créer la clé d'envoi et la déposer dans les secrets GitHub (voir « Clé d'envoi » plus bas)
+- [ ] **1.6.7** : bulle d'infos de l'accueil : mode d'emploi express et contact (appli et web ; l'installation de la PWA reste en tête sur le web) ; adresse de contact dans la politique de confidentialité
 
 ### Phase 3 : fiche du Play Store
 

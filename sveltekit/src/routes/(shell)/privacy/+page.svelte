@@ -10,7 +10,7 @@
   import { setLang } from '#lib/i18n/index.js';
 
   /** Date de la dernière modification du texte : à changer avec lui. */
-  const UPDATED = new Date(2026, 11, 19);
+  const UPDATED = new Date(2026, 11, 22);
 
   /** @type {{ title: string, paragraphs: string[], items: string[] }[]} */
   const sections = $derived(/** @type {any} */ ($json('privacy.sections')) ?? []);

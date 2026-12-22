@@ -9,7 +9,7 @@ test('depuis les Réglages, onglet Réglages actif, retour', async ({ page }) =>
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Politique de confidentialité');
   await expect(page.getByText('vos données restent sur votre appareil')).toBeVisible();
-  await expect(page.getByText('Dernière mise à jour : 19 décembre 2026')).toBeVisible();
+  await expect(page.getByText('Dernière mise à jour : 22 décembre 2026')).toBeVisible();
   await expect(btn(page, 'Réglages')).toHaveClass(/active/);
 
   await page.getByRole('link', { name: '← Réglages' }).click();
@@ -24,7 +24,7 @@ base('lien direct : pas de choix de langue imposé, sélecteur FR / EN', async (
 
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy policy');
-  await expect(page.getByText('Last updated: December 19, 2026')).toBeVisible();
+  await expect(page.getByText('Last updated: December 22, 2026')).toBeVisible();
   await page.getByRole('button', { name: 'FR', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Politique de confidentialité');
 });
