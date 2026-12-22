@@ -14,7 +14,62 @@
     "androidInstructions": "Menu <strong>⋮</strong> → <strong>Add to Home Screen</strong>",
     "iphone": "🍎 iPhone / iPad",
     "iphoneInstructions": "Share button <strong>⬆</strong> → <strong>Add to Home Screen</strong>",
-    "ariaInstall": "Info & install"
+    "ariaInstall": "Info and how-to",
+    "guide": {
+      "title": "📖 How it works",
+      "items": [
+        {
+          "icon": "🎱",
+          "title": "Pick a game",
+          "text": "Tap a card to choose the players and start the game."
+        },
+        {
+          "icon": "📖",
+          "title": "Rules",
+          "text": "The 📖 button on each card, also available during the game."
+        },
+        {
+          "icon": "⭐",
+          "title": "Favourites",
+          "text": "The star moves your favourite games to the top of the list."
+        },
+        {
+          "icon": "🎚️",
+          "title": "“What are we playing?”",
+          "text": "Filters games by number of players and table type."
+        },
+        {
+          "icon": "👥",
+          "title": "Profiles or guests",
+          "text": "A profile keeps its stats from one night to the next; a guest plays one game, untracked."
+        },
+        {
+          "icon": "🏆",
+          "title": "Match mode",
+          "text": "Play several games in a row (best of 3, 5…), with a recap after each one."
+        },
+        {
+          "icon": "↩️",
+          "title": "Undo",
+          "text": "Take back the last action, even a win confirmed by mistake."
+        },
+        {
+          "icon": "💾",
+          "title": "Resume",
+          "text": "The game in progress is kept, even if you close the app."
+        },
+        {
+          "icon": "📊",
+          "title": "Stats",
+          "text": "Wins and history, per player and per game."
+        }
+      ]
+    },
+    "contact": {
+      "title": "✉️ An idea? A bug?",
+      "text": "Write to us:"
+    },
+    "email": "poolparty.saint399@passinbox.com"
   },
   "home": {
     "filterLabel": "What are we playing?",
@@ -704,7 +759,7 @@
       {
         "title": "Changes and contact",
         "paragraphs": [
-          "Any change to this policy will be published on this page, with its update date. For any question, you can open an issue on the project's repository: github.com/N4rungo/pool_party/issues."
+          "Any change to this policy will be published on this page, with its update date. For any question, write to poolparty.saint399@passinbox.com, or open an issue on the project's repository: github.com/N4rungo/pool_party/issues."
         ],
         "items": []
       }

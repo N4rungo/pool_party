@@ -32,6 +32,18 @@ async function createProfiles(page, names) {
 }
 
 test.describe('accueil', () => {
+  test('bulle d’infos : installation, mode d’emploi et contact', async ({ page }) => {
+    await page.goto('');
+    await page.getByRole('button', { name: "Infos et mode d'emploi" }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText("📲 Installer l'app")).toBeVisible();
+    await expect(dialog.getByText('📖 Comment ça marche')).toBeVisible();
+    await expect(dialog.getByText('Filtre les jeux selon le nombre de joueurs')).toBeVisible();
+    await expect(
+      dialog.getByRole('link', { name: 'poolparty.saint399@passinbox.com' })
+    ).toHaveAttribute('href', 'mailto:poolparty.saint399@passinbox.com');
+  });
+
   test('tous les jeux, par catégorie, et navigation vers un jeu', async ({ page }) => {
     await page.goto('');
     await expectGames(page, ALL_GAMES);

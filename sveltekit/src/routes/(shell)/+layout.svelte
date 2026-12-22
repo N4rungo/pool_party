@@ -4,7 +4,7 @@
   import { asset, resolve } from '$app/paths';
   import { goto } from '$app/navigation';
   import Overlay from '#lib/components/Overlay.svelte';
-  import { t } from 'svelte-i18n';
+  import { t, json } from 'svelte-i18n';
   import NavIconGames from '#lib/components/icons/NavIconGames.svelte';
   import NavIconPlayers from '#lib/components/icons/NavIconPlayers.svelte';
   import NavIconStats from '#lib/components/icons/NavIconStats.svelte';
@@ -18,6 +18,8 @@
   let { children } = $props();
 
   const version = __APP_VERSION__;
+  /** @type {{ icon: string, title: string, text: string }[]} */
+  let guideItems = $derived(/** @type {any} */ ($json('info.guide.items')) ?? []);
 
   let NAV = $derived([
     {
@@ -79,7 +81,7 @@
         POOL PARTY<button
           class="header-info-btn"
           onclick={() => (infoOpen = true)}
-          aria-label="Infos & installation"
+          aria-label={$t('info.ariaInstall')}
         >
           i
         </button>
@@ -128,19 +130,43 @@
     </h2>
     <p class="info-tagline">{$t('info.tagline')}</p>
 
+    <!-- Installer la PWA : seulement sur le web (l'appli Android est déjà installée). -->
+    {#if !__NATIVE_APP__}
+      <div class="info-section">
+        <div class="info-section-title">{$t('info.install')}</div>
+        <p>{$t('info.installDesc')}</p>
+
+        <div class="install-step">
+          <div class="install-platform">{$t('info.android')}</div>
+          <div class="install-instructions">{@html $t('info.androidInstructions')}</div>
+        </div>
+
+        <div class="install-step">
+          <div class="install-platform">{$t('info.iphone')}</div>
+          <div class="install-instructions">{@html $t('info.iphoneInstructions')}</div>
+        </div>
+      </div>
+    {/if}
+
+    <!-- Mode d'emploi express -->
     <div class="info-section">
-      <div class="info-section-title">{$t('info.install')}</div>
-      <p>{$t('info.installDesc')}</p>
+      <div class="info-section-title">{$t('info.guide.title')}</div>
+      <ul class="guide-list">
+        {#each guideItems as item}
+          <li class="guide-item">
+            <span class="guide-icon" aria-hidden="true">{item.icon}</span>
+            <span class="guide-text"><strong>{item.title}</strong>{item.text}</span>
+          </li>
+        {/each}
+      </ul>
+    </div>
 
-      <div class="install-step">
-        <div class="install-platform">{$t('info.android')}</div>
-        <div class="install-instructions">{@html $t('info.androidInstructions')}</div>
-      </div>
-
-      <div class="install-step">
-        <div class="install-platform">{$t('info.iphone')}</div>
-        <div class="install-instructions">{@html $t('info.iphoneInstructions')}</div>
-      </div>
+    <div class="info-section">
+      <div class="info-section-title">{$t('info.contact.title')}</div>
+      <p class="contact-line">
+        {$t('info.contact.text')}
+        <a href="mailto:{$t('info.email')}">{$t('info.email')}</a>
+      </p>
     </div>
   </div>
 </Overlay>
@@ -389,6 +415,50 @@
     color: rgba(var(--color-text-rgb), 0.6);
     line-height: 1.5;
     margin-bottom: 14px;
+  }
+
+  .info-section + .info-section {
+    margin-top: 16px;
+  }
+
+  .guide-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .guide-item {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(var(--color-text-rgb), 0.7);
+  }
+
+  .guide-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .guide-item strong {
+    color: rgba(var(--color-text-rgb), 0.92);
+  }
+
+  .guide-icon {
+    flex-shrink: 0;
+    width: 22px;
+    text-align: center;
+  }
+
+  .info-section .contact-line {
+    margin-bottom: 4px;
+  }
+
+  .contact-line a {
+    color: var(--color-gold-light);
+    word-break: break-all;
   }
 
   .install-step {
