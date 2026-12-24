@@ -624,7 +624,9 @@
             {/if}
           </div>
           <div class="snk-phase-label">
-            {$t('snooker.redsLeft', { values: { n: game.redsRemaining } })}
+            {#if game.phase !== 'endgame'}
+              {$t('snooker.redsLeft', { values: { n: game.redsRemaining } })}
+            {/if}
             {phaseLabelText}
           </div>
           {#if game.respotPlayers}

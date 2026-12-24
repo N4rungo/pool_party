@@ -433,7 +433,7 @@
     "phase": {
       "red": "🔴 Jouer une rouge",
       "color": "🔵 Jouer une couleur",
-      "endgame": "Phase finale — jouer : {ball} ({points} pts)"
+      "endgame": "Phase finale — jouer : {ball}"
     }
   },
   "carom": {
