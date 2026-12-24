@@ -87,11 +87,74 @@ describe('playOrder', () => {
     expect(names(playOrder(players, opts, reverse))).toBe('CBA');
   });
 
-  it('casse alternée : rotation d’un cran par partie', () => {
-    const opts = (n) => ({ match: inMatch(n, 'A'), randomize: true, breakOrder: 'alternate' });
-    expect(names(playOrder(players, opts(2), reverse))).toBe('BCA');
-    expect(names(playOrder(players, opts(3), reverse))).toBe('CAB');
-    expect(names(playOrder(players, opts(4), reverse))).toBe('ABC');
+  it('casse alternée : l’ordre de la partie précédente, décalé d’un cran', () => {
+    const opts = (n, previous) => ({
+      match: inMatch(n, 'A'),
+      randomize: true,
+      breakOrder: 'alternate',
+      previous
+    });
+    // 1re partie tirée au sort : C, B, A. Ensuite chacun casse à son tour,
+    // dans ce même ordre de jeu (le tirage n'est pas oublié).
+    const g1 = playOrder(players, opts(1), reverse);
+    expect(names(g1)).toBe('CBA');
+    const g2 = playOrder(
+      players,
+      opts(
+        2,
+        g1.map((p) => p.name)
+      ),
+      reverse
+    );
+    expect(names(g2)).toBe('BAC');
+    const g3 = playOrder(
+      players,
+      opts(
+        3,
+        g2.map((p) => p.name)
+      ),
+      reverse
+    );
+    expect(names(g3)).toBe('ACB');
+    const g4 = playOrder(
+      players,
+      opts(
+        4,
+        g3.map((p) => p.name)
+      ),
+      reverse
+    );
+    expect(names(g4)).toBe('CBA');
+  });
+
+  it('casse alternée à 2 : chacun son tour, quel que soit le tirage', () => {
+    const two = [{ name: 'A' }, { name: 'B' }];
+    const opts = (n, previous) => ({
+      match: inMatch(n, 'A'),
+      randomize: true,
+      breakOrder: 'alternate',
+      previous
+    });
+    let order = playOrder(two, opts(1), reverse); // tirage : B casse
+    const breakers = [order[0].name];
+    for (let n = 2; n <= 5; n++) {
+      order = playOrder(
+        two,
+        opts(
+          n,
+          order.map((p) => p.name)
+        ),
+        reverse
+      );
+      breakers.push(order[0].name);
+    }
+    expect(breakers.join('')).toBe('BABAB');
+  });
+
+  it('sans ordre précédent connu : repart de l’ordre saisi', () => {
+    const opts = { match: inMatch(2, 'A'), randomize: false, breakOrder: 'alternate' };
+    expect(names(playOrder(players, opts))).toBe('BCA');
+    expect(names(playOrder(players, { ...opts, previous: ['X', 'Y', 'Z'] }))).toBe('BCA');
   });
 
   it('le vainqueur casse : on commence par le dernier gagnant', () => {
@@ -99,6 +162,16 @@ describe('playOrder', () => {
     expect(names(playOrder(players, opts('C')))).toBe('CAB');
     expect(names(playOrder(players, opts('A')))).toBe('ABC');
     expect(names(playOrder(players, opts('Inconnu')))).toBe('ABC');
+  });
+
+  it('le vainqueur casse, après un tirage : dans l’ordre de la partie précédente', () => {
+    const opts = {
+      match: inMatch(2, 'B'),
+      randomize: true,
+      breakOrder: 'winner',
+      previous: ['C', 'B', 'A']
+    };
+    expect(names(playOrder(players, opts, reverse))).toBe('BAC');
   });
 
   it('ne modifie pas la liste reçue', () => {

@@ -26,6 +26,7 @@ const afterFirst = (t1 = 51, t2 = 51) => ({
 describe('5-ball — bases', () => {
   it('état initial : score = cible', () => {
     expect(createInitialState(setup(51, 31))).toEqual({
+      firstCue: 'white',
       players: [
         { name: 'A', target: 51, score: 51 },
         { name: 'B', target: 31, score: 31 }
@@ -43,6 +44,23 @@ describe('5-ball — bases', () => {
     expect(activeCueBall(s)).toBe('white');
     expect(activeCueBall({ ...s, turnNumber: 1 })).toBe('yellow');
     expect(activeCueBall({ ...s, turnNumber: 4 })).toBe('white');
+  });
+
+  it('cue ball : celui qui casse peut jouer la jaune (match à 2)', () => {
+    const s = createInitialState(setup(), 'yellow');
+    expect(activeCueBall(s)).toBe('yellow');
+    expect(activeCueBall({ ...s, turnNumber: 1 })).toBe('white');
+    // sauvegarde d'avant : pas de firstCue, la blanche casse
+    const { firstCue: _f, ...old } = s;
+    expect(activeCueBall(old)).toBe('white');
+  });
+
+  it('undo garde la cue ball de départ', () => {
+    let s = createInitialState(setup(), 'yellow');
+    s = validateTurn(select(s, 'red', 'blue')).newState;
+    s = undo(s);
+    expect(s.firstCue).toBe('yellow');
+    expect(activeCueBall(s)).toBe('yellow');
   });
 
   it('toggleBall : ajoute / retire, refuse la cue ball active', () => {

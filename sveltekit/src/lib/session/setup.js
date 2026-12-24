@@ -38,22 +38,34 @@ export function profilesByName(picks) {
 /**
  * Ordre de jeu d'une partie.
  * - hors match, ou 1re partie d'un match : tirage au sort ou ordre saisi ;
- * - partie suivante, casse alternée : rotation d'un cran par partie ;
- * - partie suivante, le vainqueur casse : on commence par le dernier gagnant.
+ * - partie suivante, casse alternée : l'ordre de la partie précédente, décalé
+ *   d'un cran (le joueur qui jouait en 2e casse) ;
+ * - partie suivante, le vainqueur casse : l'ordre de la partie précédente,
+ *   en commençant par le dernier gagnant.
+ * L'ordre de la partie précédente (`previous`, ses noms) est celui réellement
+ * joué, tirage au sort compris : partir de l'ordre saisi mélangerait la casse.
  *
  * @param {Array<{name: string}>} players
  * @param {{ match: { isActive: boolean, results: Array<{winners: string[]}>, currentGame: number },
- *           randomize: boolean, breakOrder: string }} opts  breakOrder : 'alternate' ou 'winner'
+ *           randomize: boolean, breakOrder: string, previous?: string[] | null }} opts
+ *        breakOrder : 'alternate' ou 'winner'
  */
-export function playOrder(players, { match, randomize, breakOrder }, random = shuffle) {
+export function playOrder(
+  players,
+  { match, randomize, breakOrder, previous = null },
+  random = shuffle
+) {
   if (!match.isActive || match.results.length === 0) {
     return randomize ? random(players) : [...players];
   }
-  const rotate = (n) => [...players.slice(n), ...players.slice(0, n)];
+  // Ordre de la partie précédente, avec les joueurs (réglages) de cette partie.
+  const prev = (previous ?? []).map((name) => players.find((p) => p.name === name));
+  const base = prev.length === players.length && prev.every(Boolean) ? prev : [...players];
+  const rotate = (n) => [...base.slice(n), ...base.slice(0, n)];
   if (breakOrder === 'winner') {
     const lastName = match.results[match.results.length - 1]?.winners[0];
-    const idx = players.findIndex((p) => p.name === lastName);
-    return idx > 0 ? rotate(idx) : [...players];
+    const idx = base.findIndex((p) => p.name === lastName);
+    return idx > 0 ? rotate(idx) : [...base];
   }
-  return rotate((match.currentGame - 1) % players.length);
+  return rotate(1 % base.length);
 }

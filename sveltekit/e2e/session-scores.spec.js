@@ -56,8 +56,12 @@ async function casinAction(page) {
 
 /** 5 Ball : un tour avec ces billes, puis validation. */
 async function fiveTurn(page, balls) {
-  for (const b of balls) await btn(page, b).click();
-  await btn(page, 'Valider le tour →').click();
+  for (let b of balls) {
+    // la bille de 4 jouable : l'autre est la cue ball du tour
+    if (b === 'Jaune (4)' && (await btn(page, b).isDisabled())) b = 'Blanche (4)';
+    await btn(page, b).click();
+  }
+  await page.locator('.fb-validate').click();
 }
 /**
  * 5 Ball : le joueur actif descend sa cible à 0 pile (tours de 13 max,

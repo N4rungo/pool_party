@@ -487,7 +487,13 @@
   },
   "fiveball": {
     "winSub": "Exactly zero! Nice one!",
-    "validate": "Confirm turn →",
+    "validate": {
+      "pass": "⏩ Pass the turn",
+      "engagement": "❌ Break missed: turn passed",
+      "bust": "🚫 Bust: turn cancelled",
+      "ok": "✅ Confirm −{total} pts",
+      "win": "🏆 Confirm the win"
+    },
     "goalTip": "Goal: reach exactly zero!",
     "targetPerPlayer": "Adjustable score per player",
     "currentTurn": "{name}'s turn",

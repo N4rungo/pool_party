@@ -127,7 +127,9 @@
     const order = playOrder($state.snapshot(setupPlayers), {
       match: session.match,
       randomize: randomizeOrder,
-      breakOrder
+      breakOrder,
+      // ordre de la partie qui vient de se terminer (match)
+      previous: game?.players.map((p) => p.name) ?? null
     });
     game = logic.createInitialState(order);
     winnerName = null;
