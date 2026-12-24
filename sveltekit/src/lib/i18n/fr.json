@@ -487,7 +487,13 @@
   },
   "fiveball": {
     "winSub": "Pile à 0 ! Bravo !",
-    "validate": "Valider le tour →",
+    "validate": {
+      "pass": "⏩ Passer le tour",
+      "engagement": "❌ Engagement raté : tour passé",
+      "bust": "🚫 Bust : tour annulé",
+      "ok": "✅ Valider −{total} pts",
+      "win": "🏆 Valider la victoire"
+    },
     "goalTip": "Le but : descendre à 0 pile.",
     "targetPerPlayer": "Score modifiable par joueur",
     "currentTurn": "Tour de {name}",

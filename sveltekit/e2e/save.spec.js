@@ -225,7 +225,7 @@ test('5 ball : score repris', async ({ page }) => {
   await btn(page, '🎱 Lancer la partie !').click();
   await btn(page, 'Rouge (2)').click();
   await btn(page, 'Bleue (6)').click();
-  await btn(page, 'Valider le tour →').click();
+  await page.locator('.fb-validate').click();
   await reloadAndResume(page);
   await expect(page.getByText(/Alice 43\/ 51/)).toBeVisible();
 });

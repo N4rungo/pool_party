@@ -64,9 +64,10 @@
       winnerName = null;
     },
     persist: {
-      snapshot: () => ({ game, picks, setupPlayers, randomizeOrder, breakOrder, picksMap }),
+      snapshot: () => ({ game, picks, setupPlayers, randomizeOrder, breakOrder, picksMap, cueOf }),
       restore: (d) => {
         ({ game, picks, setupPlayers, randomizeOrder, breakOrder, picksMap } = d);
+        cueOf = d.cueOf ?? null;
         count = setupPlayers.length;
         winnerName = null;
       },
@@ -136,14 +137,28 @@
   let winnerName = $state(null);
   let rulesOpen = $state(false);
 
+  // Match à 2 : chaque joueur garde la bille (blanche ou jaune) de la
+  // 1re partie, même quand l'autre casse.
+  /** @type {Record<string, 'white'|'yellow'> | null} */
+  let cueOf = null;
+
   function startGame() {
     picksMap = profilesByName(picks);
     const order = playOrder($state.snapshot(setupPlayers), {
       match: session.match,
       randomize: randomizeOrder,
-      breakOrder
+      breakOrder,
+      // ordre de la partie qui vient de se terminer (match)
+      previous: game?.players.map((p) => p.name) ?? null
     });
-    game = createInitialState(order);
+    let firstCue = 'white';
+    if (order.length === 2 && session.match.isActive) {
+      if (session.match.results.length === 0 || !cueOf?.[order[0].name]) {
+        cueOf = { [order[0].name]: 'white', [order[1].name]: 'yellow' };
+      }
+      firstCue = cueOf[order[0].name];
+    }
+    game = createInitialState(order, firstCue);
     winnerName = null;
     session.phase = 'game';
     showToast(get(t)('fiveball.toast.start', { values: { name: game.players[0].name } }));
@@ -206,6 +221,13 @@
   const activePlayer = $derived(game ? game.players[game.currentIndex] : null);
   const remaining = $derived(activePlayer ? activePlayer.score - total : 0);
   const previewKind = $derived(computePreviewKind(game, total, remaining));
+
+  /** Libellé et couleur du bouton de validation. */
+  const validateKind = $derived(
+    previewKind === 'muted-zero' || previewKind === 'muted-one' || previewKind === 'muted'
+      ? 'pass'
+      : previewKind
+  );
 
   function computePreviewKind(s, sum, rem) {
     if (!s) return 'muted';
@@ -426,8 +448,15 @@
           {/if}
         </div>
 
-        <button class="btn-main btn-gold" onclick={onValidateTurn}>
-          {$t('fiveball.validate')}
+        <!-- Le bouton annonce ce que la validation va faire -->
+        <button
+          class="btn-main fb-validate"
+          class:btn-gold={validateKind === 'ok' || validateKind === 'win'}
+          class:btn-gray={validateKind === 'pass'}
+          class:fb-validate-fault={validateKind === 'bust' || validateKind === 'engagement'}
+          onclick={onValidateTurn}
+        >
+          {$t(`fiveball.validate.${validateKind}`, { values: { total } })}
         </button>
       {/snippet}
     </GameLayout>
@@ -706,6 +735,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .fb-validate-fault {
+    background: rgba(255, 90, 90, 0.16);
+    color: #ff9a9a;
+    border: 1px solid rgba(255, 122, 122, 0.45);
   }
 
   .fb-preview-muted {

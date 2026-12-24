@@ -5,7 +5,8 @@
  *  - 2 à 6 joueurs
  *  - Score de départ par joueur (51 par défaut, ajustable individuellement)
  *  - 5 billes : verte (1), rouge (2), bleue (6), blanche/jaune (4) = cue balls
- *  - Cue ball alternée à chaque tour : tour pair = blanche, impair = jaune
+ *  - Cue ball alternée à chaque tour : celui qui casse joue `firstCue`
+ *    (la blanche par défaut), le suivant l'autre, et ainsi de suite
  *  - À son tour, on doit caramboler ≥ 2 billes ; le score = somme des valeurs
  *  - Engagement (1er tour) : la rouge doit obligatoirement être touchée
  *  - Bust : si le score restant tombe sur 1, 2 ou 4 → tour annulé
@@ -43,8 +44,9 @@ export const FIVE_BALL_BOARD_LAYOUT = ['red', 'blue', 'white', 'green', 'yellow'
  * `setupPlayers` est un tableau [{ name, target }].
  * L'ordre des joueurs est déterminé par l'appelant (UI).
  */
-export function createInitialState(setupPlayers) {
+export function createInitialState(setupPlayers, firstCue = 'white') {
   return {
+    firstCue,
     players: setupPlayers.map((p) => ({
       name: p.name || 'Joueur',
       target: p.target,
@@ -60,10 +62,12 @@ export function createInitialState(setupPlayers) {
 
 /**
  * Renvoie l'id de la cue ball du tour courant ('white' ou 'yellow').
- * Alternance stricte : tour pair = blanche, tour impair = jaune.
+ * Alternance stricte : tours pairs = `firstCue`, tours impairs = l'autre.
  */
 export function activeCueBall(state) {
-  return state.turnNumber % 2 === 0 ? 'white' : 'yellow';
+  const first = state.firstCue ?? 'white'; // sauvegardes d'avant firstCue
+  const second = first === 'white' ? 'yellow' : 'white';
+  return state.turnNumber % 2 === 0 ? first : second;
 }
 
 /**
@@ -202,6 +206,7 @@ export function undo(state) {
   const newHistory = [...state.history];
   const prev = JSON.parse(newHistory.pop());
   return {
+    firstCue: state.firstCue,
     players: prev.players,
     currentIndex: prev.currentIndex,
     turnNumber: prev.turnNumber,
