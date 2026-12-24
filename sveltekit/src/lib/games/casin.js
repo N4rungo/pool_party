@@ -48,7 +48,8 @@ export const CASIN_ACTIONS = [
 ];
 
 export const CASIN_MIN_PLAYERS = 2;
-export const CASIN_MAX_PLAYERS = 6;
+// Limite technique ; le maximum recommandé est dans #lib/games.js
+export const CASIN_MAX_PLAYERS = 16;
 export const CASIN_DEFAULT_X = 2;
 export const CASIN_MIN_X = 1;
 export const CASIN_MAX_X = 5;

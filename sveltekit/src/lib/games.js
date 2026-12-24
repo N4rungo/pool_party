@@ -9,11 +9,17 @@
  *  - category   : 'americain' | 'anglais' | 'francais' | 'snooker' | 'entrainement'  — used for section grouping
  *  - tableTypes : string[]  — types de table compatibles (filtre)
  *  - minPlayers : nombre minimum de joueurs
- *  - maxPlayers : nombre maximum de joueurs
+ *  - maxPlayers : nombre maximum de joueurs *recommandé* : sert au filtre
+ *                 « On joue à quoi ? ». On peut lancer une partie à plus
+ *                 (jusqu'à PLAYER_LIMIT, sauf limite propre au jeu), avec
+ *                 un avertissement.
  *
  * Pour ajouter un jeu, on l'ajoute dans cette liste, on crée la route
  * src/routes/<id>/+page.svelte et le fichier static/rules/<id>.md.
  */
+
+/** Nombre maximum de joueurs, tous jeux confondus (hors limite propre au jeu). */
+export const PLAYER_LIMIT = 16;
 
 export const CATEGORIES = [
   { id: 'americain', label: 'Billard américain' },
@@ -163,3 +169,8 @@ export const GAMES = [
     maxPlayers: 1
   }
 ];
+
+/** Nombre de joueurs recommandé au maximum pour un jeu (Infinity si inconnu). */
+export function recommendedMax(gameId) {
+  return GAMES.find((g) => g.id === gameId)?.maxPlayers ?? Infinity;
+}

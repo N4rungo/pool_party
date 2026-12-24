@@ -27,6 +27,7 @@
   import GameLayout from '#lib/components/GameLayout.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
   import BallButton from '#lib/components/BallButton.svelte';
+  import PlayerCountHint from '#lib/components/PlayerCountHint.svelte';
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
   import RecapList from '#lib/components/RecapList.svelte';
@@ -259,6 +260,7 @@
         max={FIVE_BALL_MAX_PLAYERS}
         label={$t('setup.playerCount')}
       />
+      <PlayerCountHint gameId="fiveball" {count} />
 
       <div class="sep"></div>
 
@@ -380,7 +382,11 @@
       {:else}
         <div class="fb-scoreboard" style="--tab-cols: {tabCols}">
           {#each game.players as player, i (i)}
-            <div class="fb-player-row" class:active={i === game.currentIndex}>
+            <div
+              class="fb-player-row"
+              class:active={i === game.currentIndex}
+              aria-current={i === game.currentIndex ? 'true' : undefined}
+            >
               <span class="fb-player-emoji">
                 {['🟡', '🔵', '🔴', '⚪', '🟠', '🟣'][i % 6]}
               </span>

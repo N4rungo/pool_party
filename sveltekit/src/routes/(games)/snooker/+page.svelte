@@ -24,6 +24,7 @@
   import GameLayout from '#lib/components/GameLayout.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
   import Overlay from '#lib/components/Overlay.svelte';
+  import PlayerCountHint from '#lib/components/PlayerCountHint.svelte';
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
   import MatchSetup from '#lib/components/MatchSetup.svelte';
@@ -461,6 +462,7 @@
         max={SNOOKER_MAX_PLAYERS}
         label={$t('setup.playerCount')}
       />
+      <PlayerCountHint gameId="snooker" {count} />
 
       <div class="sep"></div>
 
@@ -590,7 +592,11 @@
       {:else}
         <div class="snk-scoreboard" style="--tab-cols: {tabCols}">
           {#each game.players as player, i (i)}
-            <div class="snk-score-card" class:active={i === game.currentIndex}>
+            <div
+              class="snk-score-card"
+              class:active={i === game.currentIndex}
+              aria-current={i === game.currentIndex ? 'true' : undefined}
+            >
               <span class="snk-score-emoji">{EMOJIS[i % EMOJIS.length]}</span>
               <span class="snk-score-name">{player.name}</span>
               <span class="snk-score-pts">{player.score}</span>

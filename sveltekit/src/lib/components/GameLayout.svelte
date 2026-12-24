@@ -20,6 +20,10 @@
   lorsqu'un match est actif, sans nécessiter de props supplémentaires
   dans les pages de jeu.
 
+  Le joueur dont c'est le tour (élément du contenu marqué `aria-current`)
+  est ramené à l'écran s'il est caché, au-dessus du footer : utile quand
+  la liste des joueurs est plus haute que l'écran.
+
   Tant que le plateau est affiché, l'écran reste allumé, et chaque bouton
   touché vibre brièvement (selon les Réglages, voir #lib/native.js).
 -->
@@ -62,6 +66,34 @@
 
   /** @type {HTMLDivElement|undefined} */
   let layoutEl = $state();
+  /** @type {HTMLDivElement|undefined} */
+  let bodyEl = $state();
+  /** @type {HTMLDivElement|undefined} */
+  let footerEl = $state();
+
+  // Le joueur actif change : on le fait apparaître s'il est caché.
+  $effect(() => {
+    if (!bodyEl) return;
+    /** @type {Element|null} */
+    let last = null;
+    const follow = () => {
+      const el = bodyEl?.querySelector('[aria-current="true"]') ?? null;
+      if (!el || el === last) return;
+      last = el;
+      const top = el.getBoundingClientRect().top;
+      const bottom = el.getBoundingClientRect().bottom;
+      const limit = (footerEl?.getBoundingClientRect().top ?? window.innerHeight) - 8;
+      if (top >= 8 && bottom <= limit) return;
+      const footerH = window.innerHeight - limit;
+      /** @type {HTMLElement} */ (el).style.scrollMarginBottom = `${Math.max(footerH, 8)}px`;
+      /** @type {HTMLElement} */ (el).style.scrollMarginTop = '8px';
+      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    follow();
+    const obs = new MutationObserver(follow);
+    obs.observe(bodyEl, { subtree: true, childList: true, attributeFilter: ['aria-current'] });
+    return () => obs.disconnect();
+  });
 
   // Vibration à chaque bouton actif touché, pour tous les jeux d'un coup.
   $effect(() => {
@@ -88,12 +120,12 @@
     onmatchinfo={() => (matchInfoOpen = true)}
   />
 
-  <div class="game-layout-body">
+  <div class="game-layout-body" bind:this={bodyEl}>
     {@render children?.()}
   </div>
 
   {#if footer}
-    <div class="game-layout-footer">
+    <div class="game-layout-footer" bind:this={footerEl}>
       {@render footer?.()}
     </div>
   {/if}

@@ -18,6 +18,7 @@
   import { get } from 'svelte/store';
   import GameLayout from '#lib/components/GameLayout.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import PlayerCountHint from '#lib/components/PlayerCountHint.svelte';
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
   import RecapList from '#lib/components/RecapList.svelte';
@@ -204,6 +205,7 @@
         max={limits.maxPlayers}
         label={$t('setup.playerCount')}
       />
+      <PlayerCountHint gameId={config.id} {count} />
 
       <div class="sep"></div>
 
@@ -298,7 +300,11 @@
       <!-- Liste des joueurs -->
       <div class="sp-players" style="--tab-cols: {tabCols}">
         {#each game.players as player, i (i)}
-          <div class="sp-player-card" class:active={i === game.currentIndex}>
+          <div
+            class="sp-player-card"
+            class:active={i === game.currentIndex}
+            aria-current={i === game.currentIndex ? 'true' : undefined}
+          >
             <div class="sp-card-top">
               <div class="sp-player-name">
                 {EMOJIS[i % EMOJIS.length]}

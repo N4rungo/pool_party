@@ -19,6 +19,7 @@
   import GameLayout from '#lib/components/GameLayout.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
   import Overlay from '#lib/components/Overlay.svelte';
+  import PlayerCountHint from '#lib/components/PlayerCountHint.svelte';
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
   import RecapList from '#lib/components/RecapList.svelte';
@@ -331,6 +332,7 @@
         max={KILLER_MAX_PLAYERS}
         label={$t('setup.playerCount')}
       />
+      <PlayerCountHint gameId="killer" {count} />
 
       <div class="sep"></div>
 
@@ -458,6 +460,7 @@
           <div
             class="killer-player-card"
             class:active={i === activeIdx && !player.eliminated}
+            aria-current={i === activeIdx && !player.eliminated ? 'true' : undefined}
             class:eliminated={player.eliminated}
           >
             <div class="kp-top">

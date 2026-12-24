@@ -179,7 +179,8 @@
     "launchMatch": "🏆 Start match!",
     "launchGame": "🎱 Start game!",
     "validate": "Confirm",
-    "targetScore": "Target score"
+    "targetScore": "Target score",
+    "playerHint": "👥 Best with up to {max} players: beyond that, games get longer."
   },
   "players": {
     "newProfile": "New profile",

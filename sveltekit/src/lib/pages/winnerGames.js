@@ -22,7 +22,7 @@ export const WINNER_GAMES = {
     name: '9 Ball',
     gameTitle: '9 BALL',
     icon: 'bille_9.png',
-    maxPlayers: 6,
+    maxPlayers: 16,
     solo: true,
     teamKeys: 'pool',
     reminders: [{ key: 'reminderLowest' }, { key: 'reminderNine' }, { key: 'reminderFault' }]
@@ -32,7 +32,7 @@ export const WINNER_GAMES = {
     name: '10 Ball',
     gameTitle: '10 BALL',
     icon: 'bille_10.png',
-    maxPlayers: 6,
+    maxPlayers: 16,
     solo: true,
     teamKeys: 'pool',
     reminders: [
@@ -47,7 +47,7 @@ export const WINNER_GAMES = {
     name: 'Pool',
     gameTitle: 'POOL',
     icon: 'bille_8.png',
-    maxPlayers: 8,
+    maxPlayers: 16,
     solo: false,
     teamKeys: 'pool',
     reminders: [{ key: 'reminderFault' }, { key: 'reminderBlack' }]
@@ -57,7 +57,7 @@ export const WINNER_GAMES = {
     name: 'Blackball',
     gameTitle: 'BLACK BALL',
     icon: '3_billes_blackball.png',
-    maxPlayers: 8,
+    maxPlayers: 16,
     solo: false,
     teamKeys: 'blackball',
     reminders: [{ key: 'reminderFault' }, { key: 'reminderBlack' }]
