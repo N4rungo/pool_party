@@ -72,7 +72,11 @@ test.describe('snooker', () => {
     await expect(banner(page)).toContainText('Rouges restantes : 2');
 
     await pot(page, 'Rouge', 'Noire', 'Rouge', 'Noire');
-    await expect(banner(page)).toContainText('Phase finale');
+    // phase finale : la couleur à jouer, sans les rouges ni la valeur
+    await expect(banner(page)).toContainText('Phase finale — jouer : Jaune');
+    await expect(banner(page)).not.toContainText('Rouges restantes');
+    await expect(banner(page)).not.toContainText('(2 pts)');
+    await expect(banner(page)).toContainText('Max restant');
     await pot(page, 'Jaune', 'Verte', 'Marron', 'Bleue', 'Rose', 'Noire');
     const win = page.getByRole('dialog');
     await expect(win).toContainText('Joueur 2');

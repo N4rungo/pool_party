@@ -24,6 +24,7 @@
   import GameLayout from '#lib/components/GameLayout.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
   import Overlay from '#lib/components/Overlay.svelte';
+  import PlayerCountHint from '#lib/components/PlayerCountHint.svelte';
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
   import MatchSetup from '#lib/components/MatchSetup.svelte';
@@ -461,6 +462,7 @@
         max={SNOOKER_MAX_PLAYERS}
         label={$t('setup.playerCount')}
       />
+      <PlayerCountHint gameId="snooker" {count} />
 
       <div class="sep"></div>
 
@@ -590,7 +592,11 @@
       {:else}
         <div class="snk-scoreboard" style="--tab-cols: {tabCols}">
           {#each game.players as player, i (i)}
-            <div class="snk-score-card" class:active={i === game.currentIndex}>
+            <div
+              class="snk-score-card"
+              class:active={i === game.currentIndex}
+              aria-current={i === game.currentIndex ? 'true' : undefined}
+            >
               <span class="snk-score-emoji">{EMOJIS[i % EMOJIS.length]}</span>
               <span class="snk-score-name">{player.name}</span>
               <span class="snk-score-pts">{player.score}</span>
@@ -602,83 +608,91 @@
         </div>
       {/if}
 
-      <!-- Bandeau actif -->
-      <div class="snk-active-info">
-        <div class="snk-active-name">
-          {$t('snooker.currentTurn', { values: { name: activePlayer.name } })}
-        </div>
-        <div class="snk-break-now">
-          {#if game.mustReplay}
-            {$t('snooker.replaying')}
-          {:else}
-            {$t('snooker.currentBreak', { values: { n: activePlayer.currentBreak } })}
+      {#snippet footer()}
+        <!-- Bandeau actif et billes : collés en bas, toujours visibles
+             même quand la liste des joueurs dépasse l'écran -->
+        <!-- Bandeau actif -->
+        <div class="snk-active-info">
+          <div class="snk-active-name">
+            {$t('snooker.currentTurn', { values: { name: activePlayer.name } })}
+          </div>
+          <div class="snk-break-now">
+            {#if game.mustReplay}
+              {$t('snooker.replaying')}
+            {:else}
+              {$t('snooker.currentBreak', { values: { n: activePlayer.currentBreak } })}
+            {/if}
+          </div>
+          <div class="snk-phase-label">
+            {#if game.phase !== 'endgame'}
+              {$t('snooker.redsLeft', { values: { n: game.redsRemaining } })}
+            {/if}
+            {phaseLabelText}
+          </div>
+          {#if game.respotPlayers}
+            <div class="snk-phase-label snk-max-remaining">
+              {$t('snooker.respotBanner', { values: { names: respotNames } })}
+            </div>
+          {/if}
+          {#if showMaxRemaining}
+            <div class="snk-phase-label snk-max-remaining">
+              {$t('snooker.maxRemaining', { values: { n: maxRemainingPoints } })}
+            </div>
           {/if}
         </div>
-        <div class="snk-phase-label">
-          {$t('snooker.redsLeft', { values: { n: game.redsRemaining } })}
-          {phaseLabelText}
-        </div>
-        {#if game.respotPlayers}
-          <div class="snk-phase-label snk-max-remaining">
-            {$t('snooker.respotBanner', { values: { names: respotNames } })}
-          </div>
-        {/if}
-        {#if showMaxRemaining}
-          <div class="snk-phase-label snk-max-remaining">
-            {$t('snooker.maxRemaining', { values: { n: maxRemainingPoints } })}
-          </div>
-        {/if}
-      </div>
 
-      <!-- Action zone selon la phase -->
-      <div class="snk-action-zone">
-        {#if game.phase === 'red'}
-          <div class="snk-red-wrap">
-            <button class="snk-ball-btn" onclick={() => onPocketBall('red')}>
-              <img src={dynamicAsset(SNOOKER_BALLS.red.icon)} alt={$t('snooker.balls.red')} />
-              <span>1 pt</span>
-            </button>
-            <button class="btn-multired" onclick={openMultiShot} disabled={game.redsRemaining < 1}>
-              {$t('snooker.multiShot')}
-            </button>
-          </div>
-        {:else if game.phase === 'color'}
-          <div class="snk-colors-grid">
-            {#each SNOOKER_COLORS_ORDER as colorId (colorId)}
-              {@const b = SNOOKER_BALLS[colorId]}
-              <button class="snk-ball-btn" onclick={() => onPocketBall(colorId)}>
-                <img src={dynamicAsset(b.icon)} alt={$t('snooker.balls.' + b.id)} />
-                <span>{b.points} pts</span>
+        <!-- Action zone selon la phase -->
+        <div class="snk-action-zone">
+          {#if game.phase === 'red'}
+            <div class="snk-red-wrap">
+              <button class="snk-ball-btn" onclick={() => onPocketBall('red')}>
+                <img src={dynamicAsset(SNOOKER_BALLS.red.icon)} alt={$t('snooker.balls.red')} />
+                <span>1 pt</span>
               </button>
-            {/each}
-          </div>
-        {:else if game.phase === 'endgame'}
-          <div class="snk-colors-grid">
-            {#each SNOOKER_COLORS_ORDER as colorId, idx (colorId)}
-              {@const b = SNOOKER_BALLS[colorId]}
-              {@const isNext = idx === game.endgameColorIdx}
               <button
-                class="snk-ball-btn"
-                class:snk-btn-inactive={!isNext}
-                class:snk-btn-next={isNext}
-                disabled={!isNext}
-                onclick={() => onPocketBall(colorId)}
+                class="btn-multired"
+                onclick={openMultiShot}
+                disabled={game.redsRemaining < 1}
               >
-                <img src={dynamicAsset(b.icon)} alt={$t('snooker.balls.' + b.id)} />
-                <span>{b.points} pts</span>
+                {$t('snooker.multiShot')}
               </button>
-            {/each}
-          </div>
-        {/if}
+            </div>
+          {:else if game.phase === 'color'}
+            <div class="snk-colors-grid">
+              {#each SNOOKER_COLORS_ORDER as colorId (colorId)}
+                {@const b = SNOOKER_BALLS[colorId]}
+                <button class="snk-ball-btn" onclick={() => onPocketBall(colorId)}>
+                  <img src={dynamicAsset(b.icon)} alt={$t('snooker.balls.' + b.id)} />
+                  <span>{b.points} pts</span>
+                </button>
+              {/each}
+            </div>
+          {:else if game.phase === 'endgame'}
+            <div class="snk-colors-grid">
+              {#each SNOOKER_COLORS_ORDER as colorId, idx (colorId)}
+                {@const b = SNOOKER_BALLS[colorId]}
+                {@const isNext = idx === game.endgameColorIdx}
+                <button
+                  class="snk-ball-btn"
+                  class:snk-btn-inactive={!isNext}
+                  class:snk-btn-next={isNext}
+                  disabled={!isNext}
+                  onclick={() => onPocketBall(colorId)}
+                >
+                  <img src={dynamicAsset(b.icon)} alt={$t('snooker.balls.' + b.id)} />
+                  <span>{b.points} pts</span>
+                </button>
+              {/each}
+            </div>
+          {/if}
 
-        {#if game.freeBallActive && game.mode === 'expert'}
-          <button class="btn-main btn-gold snk-freeball-btn" onclick={onPlayFreeBall}>
-            🎱 Free Ball
-          </button>
-        {/if}
-      </div>
+          {#if game.freeBallActive && game.mode === 'expert'}
+            <button class="btn-main btn-gold snk-freeball-btn" onclick={onPlayFreeBall}>
+              🎱 Free Ball
+            </button>
+          {/if}
+        </div>
 
-      {#snippet footer()}
         <div class="game-bottombar">
           <button class="btn-fault" onclick={openFault}>{$t('snooker.faultTitle')}</button>
           <button class="btn-next" onclick={onEndTurn}>{$t('setup.next')}</button>

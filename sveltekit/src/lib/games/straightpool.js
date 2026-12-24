@@ -16,7 +16,8 @@
  */
 
 export const STRAIGHTPOOL_MIN_PLAYERS = 2;
-export const STRAIGHTPOOL_MAX_PLAYERS = 6;
+// Limite technique ; le maximum recommandé est dans #lib/games.js
+export const STRAIGHTPOOL_MAX_PLAYERS = 16;
 export const STRAIGHTPOOL_DEFAULT_TARGET = 50;
 export const STRAIGHTPOOL_MIN_TARGET = 10;
 export const STRAIGHTPOOL_MAX_TARGET = 300;

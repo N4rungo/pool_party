@@ -16,6 +16,7 @@
   import { get } from 'svelte/store';
   import GameLayout from '#lib/components/GameLayout.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import PlayerCountHint from '#lib/components/PlayerCountHint.svelte';
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
   import RecapList from '#lib/components/RecapList.svelte';
@@ -207,6 +208,7 @@
         max={CASIN_MAX_PLAYERS}
         label={$t('setup.playerCount')}
       />
+      <PlayerCountHint gameId="casin" {count} />
 
       <div class="sep"></div>
 
@@ -338,7 +340,11 @@
               isActive && player.lastAction && player.scores[player.lastAction] < player.x
                 ? CASIN_ACTIONS.find((a) => a.id === player.lastAction)
                 : null}
-            <div class="casin-score-card" class:active={isActive}>
+            <div
+              class="casin-score-card"
+              class:active={isActive}
+              aria-current={isActive ? 'true' : undefined}
+            >
               <span class="casin-score-emoji">{EMOJIS[i % EMOJIS.length]}</span>
               <span class="casin-score-name">{player.name}</span>
               {#if blockedAction}

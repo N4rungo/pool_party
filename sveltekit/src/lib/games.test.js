@@ -2,7 +2,15 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { GAMES, CATEGORIES, TABLE_TYPES } from './games.js';
+import { GAMES, CATEGORIES, TABLE_TYPES, PLAYER_LIMIT, recommendedMax } from './games.js';
+import { FIVE_BALL_MAX_PLAYERS } from './games/fiveball.js';
+import { STRAIGHTPOOL_MAX_PLAYERS } from './games/straightpool.js';
+import { CAROM_MAX_PLAYERS } from './games/carom.js';
+import { CASIN_MAX_PLAYERS } from './games/casin.js';
+import { SNOOKER_MAX_PLAYERS } from './games/snooker.js';
+import { KILLER_MAX_PLAYERS } from './games/killer.js';
+import { CT_MAX_PLAYERS, CT_TOTAL_BALLS } from './games/cutthroat.js';
+import { WINNER_GAMES } from './pages/winnerGames.js';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -25,4 +33,25 @@ describe('registre des jeux', () => {
       expect(existsSync(`${root}static/rules/en/${id}.md`)).toBe(true);
     }
   );
+
+  it('maximum recommandé (filtre) ≤ limite technique (choix du nombre)', () => {
+    const limits = {
+      fiveball: FIVE_BALL_MAX_PLAYERS,
+      straightpool: STRAIGHTPOOL_MAX_PLAYERS,
+      carom: CAROM_MAX_PLAYERS,
+      casin: CASIN_MAX_PLAYERS,
+      snooker: SNOOKER_MAX_PLAYERS,
+      killer: KILLER_MAX_PLAYERS,
+      cutthroat: CT_MAX_PLAYERS,
+      ...Object.fromEntries(Object.values(WINNER_GAMES).map((c) => [c.id, c.maxPlayers]))
+    };
+    for (const [id, limit] of Object.entries(limits)) {
+      expect(recommendedMax(id), id).toBeLessThanOrEqual(limit);
+      expect(limit, id).toBeLessThanOrEqual(PLAYER_LIMIT);
+    }
+    // jusqu'à 16, sauf le Cutthroat : au moins une bille par joueur
+    expect(CT_MAX_PLAYERS).toBe(CT_TOTAL_BALLS);
+    expect(FIVE_BALL_MAX_PLAYERS).toBe(PLAYER_LIMIT);
+    expect(recommendedMax('inconnu')).toBe(Infinity);
+  });
 });

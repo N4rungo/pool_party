@@ -26,6 +26,7 @@
   import GameLayout from '#lib/components/GameLayout.svelte';
   import Overlay from '#lib/components/Overlay.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
+  import PlayerCountHint from '#lib/components/PlayerCountHint.svelte';
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import MatchSetup from '#lib/components/MatchSetup.svelte';
   import PlayerPicker from '#lib/components/PlayerPicker.svelte';
@@ -315,6 +316,7 @@
           </button>
         {/if}
       </div>
+      <PlayerCountHint gameId={config.id} count={playerCount} />
 
       <div class="players-list">
         {#each picks as pick, i (i)}
