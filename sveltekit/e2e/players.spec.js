@@ -39,3 +39,22 @@ test('à 16 joueurs, le joueur dont c’est le tour reste visible', async ({ pag
       .toBe(true);
   }
 });
+
+test('Snooker à 16 joueurs : les billes restent à l’écran', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('snooker');
+  const plus = btn(page, '+').first();
+  while (await plus.isEnabled()) await plus.click();
+  await btn(page, 'Suivant →').click();
+  await btn(page, 'Suivant →').click();
+  await btn(page, '🎱 Lancer la partie !').click();
+  const red = page.getByRole('button', { name: /^Rouge\b/ });
+  await expect(red).toBeInViewport({ ratio: 1 });
+  await red.click();
+  // phase couleur : les 6 couleurs, toutes visibles
+  for (const c of ['Jaune', 'Verte', 'Marron', 'Bleue', 'Rose', 'Noire']) {
+    await expect(page.getByRole('button', { name: new RegExp(`^${c}\\b`) })).toBeInViewport({
+      ratio: 1
+    });
+  }
+});
