@@ -16,6 +16,8 @@
    * @property {any} [onAbandon]
    * @property {any} [onUndo]
    * @property {boolean} [canUndo]
+   * @property {number} [continuePlace]  place à jouer en continuant la partie (0 : pas de choix)
+   * @property {any} [onContinue]
    */
 
   /** @type {Props} */
@@ -29,7 +31,9 @@
     onViewFinal = () => {},
     onAbandon = () => {},
     onUndo = null,
-    canUndo = false
+    canUndo = false,
+    continuePlace = 0,
+    onContinue = () => {}
   } = $props();
 
   let sortedPlayers = $derived(
@@ -75,6 +79,12 @@
     {#if onUndo && canUndo}
       <button class="btn-undo" onclick={onUndo}>
         {$t('win.undo')}
+      </button>
+    {/if}
+
+    {#if continuePlace}
+      <button class="btn-main btn-gray" onclick={onContinue}>
+        {$t('win.continue', { values: { place: continuePlace } })}
       </button>
     {/if}
 

@@ -23,6 +23,8 @@
   import MatchSetup from '#lib/components/MatchSetup.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { arrival, finishPlayer, medal, ranking } from '#lib/games/places.js';
+  import PlaceRanking from '#lib/components/PlaceRanking.svelte';
   import { nameSetup, playOrder, profilesByName, resizeSetup } from '#lib/session/setup.js';
   import { showToast } from '#lib/stores/toast.js';
   import {
@@ -51,6 +53,14 @@
     onUndo: () => {
       game = undo(game);
       winnerName = null;
+    },
+    // le joueur arrivé sort du jeu, le tour passe au suivant
+    onContinue: () => {
+      game = finishPlayer(game, game.currentIndex);
+      winnerName = null;
+      showToast(
+        get(t)('casin.toast.turn', { values: { name: game.players[game.currentIndex].name } })
+      );
     },
     persist: {
       snapshot: () => ({ game, picks, setupPlayers, randomizeOrder, breakOrder, picksMap }),
@@ -138,6 +148,13 @@
     showToast(get(t)('casin.toast.turn', { values: { name: game.players[0].name } }));
   }
 
+  let winnerPlace = $state(1);
+  /** @type {{ name: string, place?: number, score: string }[]} */
+  let winnerRows = $state.raw([]);
+  /** Classement des joueurs pas encore arrivés : actions finies, puis réussites. */
+  const total = (p) => Object.values(p.scores).reduce((sum, n) => sum + n, 0);
+  const byProgress = (a, b) => doneCount(b) - doneCount(a) || total(b) - total(a);
+
   function onDoAction(actionId) {
     const { newState, outcome } = doAction(game, actionId);
     game = newState;
@@ -145,12 +162,29 @@
     if (outcome.kind === 'closed') {
       showToast(get(t)('casin.alreadyDone'));
     } else if (outcome.kind === 'win') {
+      const a = arrival(game);
       winnerName = outcome.winner.name;
+      winnerPlace = a.place;
+      winnerRows = ranking(a.preview.players, byProgress).map((p) => ({
+        name: p.name,
+        place: p.place,
+        score: `${doneCount(p)} / ${CASIN_ACTIONS.length}`
+      }));
+      const scores = Object.fromEntries(game.players.map((p) => [p.name, doneCount(p)]));
+      if (a.place > 1) {
+        session.finishPlace({
+          history: { places: a.places, scores },
+          continuePlace: a.continuePlace
+        });
+        return;
+      }
       session.finish({
+        continuePlace: a.continuePlace,
         history: {
           players: game.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
           winners: [outcome.winner.name],
-          scores: Object.fromEntries(game.players.map((p) => [p.name, doneCount(p)]))
+          places: a.places,
+          scores
         },
         match: {
           winners: [outcome.winner.name],
@@ -343,9 +377,12 @@
             <div
               class="casin-score-card"
               class:active={isActive}
+              class:finished={!!player.place}
               aria-current={isActive ? 'true' : undefined}
             >
-              <span class="casin-score-emoji">{EMOJIS[i % EMOJIS.length]}</span>
+              <span class="casin-score-emoji">
+                {player.place ? medal(player.place) : EMOJIS[i % EMOJIS.length]}
+              </span>
               <span class="casin-score-name">{player.name}</span>
               {#if blockedAction}
                 <span class="casin-blocked-badge">
@@ -399,11 +436,15 @@
 <!-- ============== FIN DE PARTIE / MATCH ============== -->
 <SessionOverlays
   {session}
-  trophy="🏆"
+  trophy={winnerPlace > 1 ? medal(winnerPlace) : '🏆'}
   name={winnerName}
-  sub={$t('casin.winSub')}
+  sub={winnerPlace > 1
+    ? $t('win.placeSub', { values: { place: winnerPlace } })
+    : $t('casin.winSub')}
   canUndo={game?.history?.length > 0}
-/>
+>
+  <PlaceRanking rows={winnerRows} highlight={winnerName} />
+</SessionOverlays>
 
 <!-- ============== RULES ============== -->
 <RulesViewer gameId="casin" open={rulesOpen} onclose={() => (rulesOpen = false)} />
@@ -525,6 +566,11 @@
     transition:
       border-color 0.2s,
       box-shadow 0.2s;
+  }
+
+  /* arrivé (partie continuée) : ne joue plus */
+  .casin-score-card.finished {
+    opacity: 0.45;
   }
 
   .casin-score-card.active {

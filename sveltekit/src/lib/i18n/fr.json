@@ -129,7 +129,10 @@
   "win": {
     "undo": "↩ Annuler le dernier coup",
     "replay": "🔄 Rejouer",
-    "newGame": "🏠 Accueil"
+    "newGame": "🏠 Accueil",
+    "continue": "▶ Continuer pour la {place}e place",
+    "backToRecap": "🏆 Retour au récap du match",
+    "placeSub": "termine {place}e"
   },
   "match": {
     "randomOrder": "🔀 Ordre aléatoire",

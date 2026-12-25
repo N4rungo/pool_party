@@ -11,6 +11,8 @@
  *  - Victoire : un joueur atteint son score cible.
  */
 
+import { nextActive } from './places.js';
+
 export const CAROM_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
 export const CAROM_MAX_PLAYERS = 16;
@@ -123,7 +125,7 @@ export function passTurn(state) {
     ...state,
     players: newPlayers,
     currentBreak: 0,
-    currentIndex: (state.currentIndex + 1) % state.players.length,
+    currentIndex: nextActive(state.players, state.currentIndex),
     history: newHistory
   };
 }
