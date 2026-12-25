@@ -34,6 +34,8 @@
   import MatchSetup from '#lib/components/MatchSetup.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { arrival, finishPlayer, medal, ranking } from '#lib/games/places.js';
+  import PlaceRanking from '#lib/components/PlaceRanking.svelte';
   import { nameSetup, playOrder, profilesByName, resizeSetup } from '#lib/session/setup.js';
   import { showToast } from '#lib/stores/toast.js';
   import {
@@ -63,6 +65,18 @@
     onUndo: () => {
       game = undo(game);
       winnerName = null;
+    },
+    // le joueur arrivé sort du jeu ; le suivant joue avec l'autre bille
+    onContinue: () => {
+      game = finishPlayer(game, game.currentIndex, {
+        selected: [],
+        isFirstTurn: false,
+        turnNumber: game.turnNumber + 1
+      });
+      winnerName = null;
+      showToast(
+        get(t)('toast.yourTurn', { values: { name: game.players[game.currentIndex].name } })
+      );
     },
     persist: {
       snapshot: () => ({ game, picks, setupPlayers, randomizeOrder, breakOrder, picksMap, cueOf }),
@@ -170,17 +184,39 @@
     game = toggleBall(game, id);
   }
 
+  let winnerPlace = $state(1);
+  /** @type {{ name: string, place?: number, score: string }[]} */
+  let winnerRows = $state.raw([]);
+
   function onValidateTurn() {
     const { newState, outcome } = validateTurn(game);
     game = newState;
 
     if (outcome.kind === 'win') {
+      const a = arrival(game);
       winnerName = outcome.winner.name;
+      winnerPlace = a.place;
+      // le moins de points restants devant
+      winnerRows = ranking(a.preview.players, (x, y) => x.score - y.score).map((p) => ({
+        name: p.name,
+        place: p.place,
+        score: `${p.score} / ${p.target}`
+      }));
+      const scores = Object.fromEntries(game.players.map((p) => [p.name, p.score]));
+      if (a.place > 1) {
+        session.finishPlace({
+          history: { places: a.places, scores },
+          continuePlace: a.continuePlace
+        });
+        return;
+      }
       session.finish({
+        continuePlace: a.continuePlace,
         history: {
           players: game.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
           winners: [outcome.winner.name],
-          scores: Object.fromEntries(game.players.map((p) => [p.name, p.score]))
+          places: a.places,
+          scores
         },
         // Le score le plus bas gagne (le vainqueur est arrivé à 0) : négatif pour le classement
         match: {
@@ -385,10 +421,11 @@
             <div
               class="fb-player-row"
               class:active={i === game.currentIndex}
+              class:finished={!!player.place}
               aria-current={i === game.currentIndex ? 'true' : undefined}
             >
               <span class="fb-player-emoji">
-                {['🟡', '🔵', '🔴', '⚪', '🟠', '🟣'][i % 6]}
+                {player.place ? medal(player.place) : ['🟡', '🔵', '🔴', '⚪', '🟠', '🟣'][i % 6]}
               </span>
               <span class="fb-player-name">{player.name}</span>
               <span class="fb-player-score">
@@ -472,11 +509,15 @@
 <!-- ============== FIN DE PARTIE / MATCH ============== -->
 <SessionOverlays
   {session}
-  trophy="🏆"
+  trophy={winnerPlace > 1 ? medal(winnerPlace) : '🏆'}
   name={winnerName}
-  sub={$t('fiveball.winSub')}
+  sub={winnerPlace > 1
+    ? $t('win.placeSub', { values: { place: winnerPlace } })
+    : $t('fiveball.winSub')}
   canUndo={game?.history?.length > 0}
-/>
+>
+  <PlaceRanking rows={winnerRows} highlight={winnerName} />
+</SessionOverlays>
 
 <!-- ============== RULES ============== -->
 <RulesViewer gameId="fiveball" open={rulesOpen} onclose={() => (rulesOpen = false)} />
@@ -585,6 +626,11 @@
     transition:
       border-color 0.2s,
       box-shadow 0.2s;
+  }
+
+  /* arrivé (partie continuée) : ne joue plus */
+  .fb-player-row.finished {
+    opacity: 0.45;
   }
 
   .fb-player-row.active {

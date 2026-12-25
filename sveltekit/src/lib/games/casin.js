@@ -15,6 +15,8 @@
  *  - Premier à compléter sa checklist (toutes les 9 actions × X) gagne.
  */
 
+import { nextActive } from './places.js';
+
 export const CASIN_ACTIONS = [
   { id: 'direct', icon: '🎯', label: 'Direct', desc: 'Toucher les 2 billes sans toucher de bande' },
   { id: 'libre', icon: '🔓', label: 'Libre', desc: 'Aucune restriction' },
@@ -197,6 +199,6 @@ export function nextPlayer(state) {
     ...state,
     players: newPlayers,
     history: newHistory,
-    currentIndex: (state.currentIndex + 1) % state.players.length
+    currentIndex: nextActive(state.players, state.currentIndex)
   };
 }

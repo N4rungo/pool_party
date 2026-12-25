@@ -9,6 +9,9 @@
     - canUndo : la victoire peut-elle être annulée ?
     - winOpen : écran de victoire visible (par défaut : phase 'win')
     - children : contenu en plus sous le nom du vainqueur (classement…)
+
+  Partie continuée (places suivantes) : l'écran de victoire sert aussi à
+  chaque arrivée (phase 'place'), avec trophy / name / sub de cette arrivée.
 -->
 <script>
   import WinOverlay from '#lib/components/WinOverlay.svelte';
@@ -25,7 +28,8 @@
     children = undefined
   } = $props();
 
-  const open = $derived(winOpen ?? session.phase === 'win');
+  const open = $derived(winOpen ?? (session.phase === 'win' || session.phase === 'place'));
+  const isPlace = $derived(session.phase === 'place');
 </script>
 
 <WinOverlay
@@ -34,9 +38,12 @@
   {name}
   {sub}
   {canUndo}
-  onundo={() => session.undoFinish()}
+  continuePlace={session.continuePlace}
+  onundo={() => (isPlace ? session.undoPlace() : session.undoFinish())}
   onreplay={() => session.replay()}
   onnewgame={() => session.newGame()}
+  oncontinue={() => session.continueGame()}
+  onback={isPlace && session.inMatch ? () => session.backToRecap() : undefined}
 >
   {@render children?.()}
 </WinOverlay>
@@ -49,6 +56,8 @@
     matchScores={session.match.matchScores}
     isLastGame={session.isLastGame}
     {canUndo}
+    continuePlace={session.continuePlace}
+    onContinue={() => session.continueGame()}
     onUndo={() => session.undoFinish()}
     onNext={() => session.matchNext()}
     onViewFinal={() => session.matchViewFinal()}

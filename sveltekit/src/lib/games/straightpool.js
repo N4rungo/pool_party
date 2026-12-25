@@ -15,6 +15,8 @@
  *  (pas les -1 qui sont des corrections).
  */
 
+import { nextActive } from './places.js';
+
 export const STRAIGHTPOOL_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
 export const STRAIGHTPOOL_MAX_PLAYERS = 16;
@@ -135,7 +137,7 @@ export function passTurn(state) {
     ...state,
     players: newPlayers,
     currentBreak: 0,
-    currentIndex: (state.currentIndex + 1) % state.players.length,
+    currentIndex: nextActive(state.players, state.currentIndex),
     history: newHistory
   };
 }
@@ -158,7 +160,7 @@ export function fault(state) {
     ...state,
     players: newPlayers,
     currentBreak: 0,
-    currentIndex: (state.currentIndex + 1) % state.players.length,
+    currentIndex: nextActive(state.players, state.currentIndex),
     history: newHistory
   };
 }

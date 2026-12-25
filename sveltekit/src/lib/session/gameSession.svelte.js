@@ -7,6 +7,8 @@
  *   - la fin de partie : enregistrement dans l'historique et dans le match ;
  *   - l'annulation de la victoire (depuis l'écran de victoire ou le récap de match) ;
  *   - rejouer, partie suivante, abandon, fin de match, retour à l'accueil ;
+ *   - continuer la partie après le premier vainqueur, pour les places
+ *     suivantes (jeux à score à atteindre, 3 joueurs ou plus) ;
  *   - la sauvegarde de la partie en cours et sa reprise (option `persist`).
  *
  * L'affichage des overlays correspondants est fait par SessionOverlays.svelte.
@@ -30,7 +32,12 @@ import { get, fromStore } from 'svelte/store';
 import { t } from 'svelte-i18n';
 import { showToast } from '#lib/stores/toast.js';
 import { askConfirm } from '#lib/stores/confirm.js';
-import { recordHistory, cancelLastHistory } from '#lib/stores/history.js';
+import {
+  recordHistory,
+  cancelLastHistory,
+  updateHistory,
+  restoreHistory
+} from '#lib/stores/history.js';
 import { matchStore, startMatch, recordResult, undoResult, endMatch } from '#lib/stores/match.js';
 import { saveGame, getSavedGame, clearSavedGame } from '#lib/stores/savedGame.js';
 import { vibrate, VIBRATION } from '#lib/native.js';
@@ -43,6 +50,7 @@ import { vibrate, VIBRATION } from '#lib/native.js';
  *   startFresh?: () => void,
  *   onUndo: () => void,
  *   undoToast?: string,
+ *   onContinue?: () => void,
  *   persist?: { snapshot: () => object, restore: (data: any) => void, players: () => string[] },
  * }} options
  *   - startNext  : lance la partie suivante (« Rejouer », « Partie suivante »),
@@ -51,6 +59,8 @@ import { vibrate, VIBRATION } from '#lib/native.js';
  *                  (« Rejouer un match »). Par défaut : startNext.
  *   - onUndo     : restaure l'état du jeu d'avant la victoire.
  *   - undoToast  : clé i18n du message affiché après l'annulation.
+ *   - onContinue : « Continuer » après une arrivée : le joueur arrivé sort du
+ *                  jeu, le tour passe au suivant (voir #lib/games/places.js).
  *   - persist    : sauvegarde automatique pendant la partie. `snapshot` est
  *                  relu à chaque changement de l'état qu'il lit ; `restore`
  *                  remet la page dans cet état (appelé par `resume`).
@@ -62,6 +72,7 @@ export function createGameSession({
   startFresh = startNext,
   onUndo,
   undoToast = 'toast.finalShotCancelled',
+  onContinue = () => {},
   persist
 }) {
   const match = fromStore(matchStore);
@@ -76,12 +87,31 @@ export function createGameSession({
   // pendant la navigation (récap fermé avant de partir…).
   let leaving = $state(false);
 
+  // Partie continuée après le premier vainqueur
+  /** Place qu'on peut encore jouer (« Continuer pour la 2e place »), sinon 0. */
+  let continuePlace = $state(0);
+  /** Entrée d'historique de la partie en cours, complétée à chaque arrivée. */
+  let entryId = null;
+  /** Entrées d'historique d'avant chaque arrivée, pour les annuler. */
+  let placeUndo = [];
+  const resetPlaces = () => {
+    continuePlace = 0;
+    entryId = null;
+    placeUndo = [];
+  };
+  const next = () => {
+    resetPlaces();
+    startNext();
+  };
+
   // Sauvegarde : seulement pendant le jeu. Une partie terminée est déjà dans
   // l'historique, et le récap de match sait relancer la partie suivante.
   if (persist) {
     $effect(() => {
       if (leaving || phase !== 'game' || showMatchRecap || showMatchSummary) return;
-      const data = persist.snapshot();
+      // l'entrée d'historique suit la sauvegarde : une partie continuée
+      // reprise après un rechargement complète toujours la même
+      const data = entryId ? { ...persist.snapshot(), __entryId: entryId } : persist.snapshot();
       const m = match.current;
       saveGame(gameId, data, {
         matchGame: m.isActive && m.gameId === gameId ? m.currentGame : null,
@@ -159,6 +189,7 @@ export function createGameSession({
       }
       try {
         persist.restore(saved.data);
+        entryId = saved.data?.__entryId ?? null;
       } catch {
         // Sauvegarde illisible (format d'une autre version…) : on repart du setup.
         clearSavedGame();
@@ -179,14 +210,19 @@ export function createGameSession({
      * en a un), puis affiche le récap de match ou l'écran de victoire.
      *
      * @param {{
-     *   history: { players: object[], winners: string[], scores: object, extras?: object },
+     *   history: { players: object[], winners: string[], scores: object, extras?: object, places?: string[] },
      *   match:   { winners: string[], allScores: { name: string, score: number|null }[] },
+     *   continuePlace?: number,
      * }} result
+     *   continuePlace : place qu'on peut jouer en continuant (2 pour la 2e),
+     *                   ou 0 si la partie ne peut pas continuer.
      */
     finish(result) {
       vibrate(VIBRATION.win);
       clearSavedGame();
-      recordHistory({ gameId, ...result.history });
+      resetPlaces();
+      entryId = recordHistory({ gameId, ...result.history }).id;
+      continuePlace = result.continuePlace ?? 0;
       if (match.current.isActive) {
         recordResult(result.match.winners, result.match.allScores);
         showMatchRecap = true;
@@ -195,8 +231,53 @@ export function createGameSession({
       }
     },
 
+    // ── Partie continuée ──────────────────────────────
+    /** Place qu'on peut jouer en continuant, ou 0. */
+    get continuePlace() {
+      return continuePlace;
+    },
+
+    /** « Continuer » : on reprend la partie pour la place suivante. */
+    continueGame() {
+      continuePlace = 0;
+      showMatchRecap = false;
+      phase = 'game';
+      onContinue();
+    },
+
+    /**
+     * Un joueur de plus est arrivé, dans une partie continuée : on complète
+     * l'entrée d'historique (places, scores), puis on affiche son arrivée.
+     * @param {{ history: { places: string[], scores?: object, extras?: object },
+     *           continuePlace?: number }} result
+     */
+    finishPlace(result) {
+      vibrate(VIBRATION.win);
+      clearSavedGame();
+      placeUndo.push(entryId ? updateHistory(entryId, result.history) : null);
+      continuePlace = result.continuePlace ?? 0;
+      phase = 'place';
+    },
+
+    /** Annule la dernière arrivée : retour en jeu, historique d'avant. */
+    undoPlace() {
+      restoreHistory(placeUndo.pop());
+      continuePlace = 0;
+      phase = 'game';
+      onUndo();
+      showToast(_t()(undoToast));
+    },
+
+    /** Match : retour au récap de la partie, une fois les places jouées. */
+    backToRecap() {
+      continuePlace = 0;
+      phase = 'game';
+      showMatchRecap = true;
+    },
+
     /** Annule la victoire, depuis l'écran de victoire ou le récap de match. */
     undoFinish() {
+      resetPlaces();
       cancelLastHistory();
       if (showMatchRecap) {
         undoResult();
@@ -210,7 +291,7 @@ export function createGameSession({
 
     /** « Rejouer » depuis l'écran de victoire. */
     replay() {
-      startNext();
+      next();
     },
 
     /** « Nouveau jeu » depuis l'écran de victoire. */
@@ -238,7 +319,7 @@ export function createGameSession({
     // ── Récap de match ─────────────────────────────────
     matchNext() {
       showMatchRecap = false;
-      startNext();
+      next();
     },
     matchViewFinal() {
       showMatchRecap = false;
@@ -263,6 +344,7 @@ export function createGameSession({
       startMatch(gameId, players, totalGames);
       matchAbandoned = false;
       showMatchSummary = false;
+      resetPlaces();
       startFresh();
     },
     matchQuit() {

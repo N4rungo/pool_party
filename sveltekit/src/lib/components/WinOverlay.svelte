@@ -13,6 +13,9 @@
    * @property {() => void} [onundo]
    * @property {() => void} [onreplay]
    * @property {() => void} [onnewgame]
+   * @property {number} [continuePlace]  place à jouer en continuant (0 : pas de choix)
+   * @property {() => void} [oncontinue]
+   * @property {() => void} [onback]  match : retour au récap, à la place de Rejouer / Accueil
    */
 
   /** @type {Props} */
@@ -25,7 +28,10 @@
     children,
     onundo,
     onreplay,
-    onnewgame
+    onnewgame,
+    continuePlace = 0,
+    oncontinue,
+    onback
   } = $props();
 </script>
 
@@ -42,12 +48,33 @@
     <button class="btn-main btn-gray win-undo" disabled={!canUndo} onclick={() => onundo?.()}>
       {$t('win.undo')}
     </button>
-    <button class="btn-main btn-gold" onclick={() => onreplay?.()}>
-      {$t('win.replay')}
-    </button>
-    <button class="btn-main btn-gray" onclick={() => onnewgame?.()}>
-      {$t('win.newGame')}
-    </button>
+    {#if continuePlace}
+      <button class="btn-main btn-gold" onclick={() => oncontinue?.()}>
+        {$t('win.continue', { values: { place: continuePlace } })}
+      </button>
+    {/if}
+    {#if onback}
+      <button
+        class="btn-main"
+        class:btn-gold={!continuePlace}
+        class:btn-gray={!!continuePlace}
+        onclick={() => onback()}
+      >
+        {$t('win.backToRecap')}
+      </button>
+    {:else}
+      <button
+        class="btn-main"
+        class:btn-gold={!continuePlace}
+        class:btn-gray={!!continuePlace}
+        onclick={() => onreplay?.()}
+      >
+        {$t('win.replay')}
+      </button>
+      <button class="btn-main btn-gray" onclick={() => onnewgame?.()}>
+        {$t('win.newGame')}
+      </button>
+    {/if}
   {/snippet}
 </Overlay>
 

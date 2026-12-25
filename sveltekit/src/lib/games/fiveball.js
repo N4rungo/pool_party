@@ -14,6 +14,8 @@
  *  - 0 pile → victoire
  */
 
+import { nextActive } from './places.js';
+
 export const FIVE_BALL_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
 export const FIVE_BALL_MAX_PLAYERS = 16;
@@ -193,7 +195,7 @@ export function validateTurn(state) {
     isFirstTurn: false,
     selected: [],
     turnNumber: state.turnNumber + 1,
-    currentIndex: (state.currentIndex + 1) % state.players.length
+    currentIndex: nextActive(state.players, state.currentIndex)
   };
 
   return { newState, outcome };

@@ -129,7 +129,10 @@
   "win": {
     "undo": "↩ Undo last shot",
     "replay": "🔄 Play again",
-    "newGame": "🏠 Home"
+    "newGame": "🏠 Home",
+    "continue": "▶ Play on for {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} place",
+    "backToRecap": "🏆 Back to the match recap",
+    "placeSub": "finishes {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"
   },
   "match": {
     "randomOrder": "🔀 Random order",

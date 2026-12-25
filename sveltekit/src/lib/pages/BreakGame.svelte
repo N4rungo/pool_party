@@ -25,6 +25,7 @@
   import MatchSetup from '#lib/components/MatchSetup.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
+  import { arrival, finishPlayer, medal, ranking } from '#lib/games/places.js';
   import { nameSetup, playOrder, profilesByName, resizeSetup } from '#lib/session/setup.js';
   import { showToast } from '#lib/stores/toast.js';
 
@@ -49,6 +50,15 @@
       game = logic.undo(game);
       winnerName = null;
       winnerRanking = [];
+    },
+    // le joueur arrivé sort du jeu, le tour passe au suivant (break remis à 0)
+    onContinue: () => {
+      game = finishPlayer(game, game.currentIndex, { currentBreak: 0 });
+      winnerName = null;
+      winnerRanking = [];
+      showToast(
+        get(t)('toast.yourTurn', { values: { name: game.players[game.currentIndex].name } })
+      );
     },
     persist: {
       snapshot: () => ({ game, picks, setupPlayers, randomizeOrder, breakOrder, picksMap }),
@@ -121,6 +131,7 @@
   let game = $state.raw(null);
   let winnerName = $state(null);
   let winnerRanking = $state.raw([]);
+  let winnerPlace = $state(1);
   let rulesOpen = $state(false);
 
   function startGame() {
@@ -143,14 +154,28 @@
     const { newState, outcome } = logic.incBreak(game);
     game = newState;
     if (outcome.kind !== 'win') return;
+    const a = arrival(game);
     winnerName = outcome.winner.name;
-    winnerRanking = logic.rankedPlayers(game);
+    winnerPlace = a.place;
+    winnerRanking = ranking(a.preview.players, (x, y) => y.score - x.score);
+    const scores = Object.fromEntries(game.players.map((p) => [p.name, p.score]));
+    const extras = Object.fromEntries(game.players.map((p) => [p.name, { breakMax: p.bestBreak }]));
+    if (a.place > 1) {
+      // partie continuée : une place de plus
+      session.finishPlace({
+        history: { places: a.places, scores, extras },
+        continuePlace: a.continuePlace
+      });
+      return;
+    }
     session.finish({
+      continuePlace: a.continuePlace,
       history: {
         players: game.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
         winners: [outcome.winner.name],
-        scores: Object.fromEntries(game.players.map((p) => [p.name, p.score])),
-        extras: Object.fromEntries(game.players.map((p) => [p.name, { breakMax: p.bestBreak }]))
+        places: a.places,
+        scores,
+        extras
       },
       match: {
         winners: [outcome.winner.name],
@@ -303,11 +328,12 @@
           <div
             class="sp-player-card"
             class:active={i === game.currentIndex}
+            class:finished={!!player.place}
             aria-current={i === game.currentIndex ? 'true' : undefined}
           >
             <div class="sp-card-top">
               <div class="sp-player-name">
-                {EMOJIS[i % EMOJIS.length]}
+                {player.place ? medal(player.place) : EMOJIS[i % EMOJIS.length]}
                 {player.name}
                 {#if i === game.currentIndex}
                   <span class="sp-badge-active">{$t('common.activeBadge')}</span>
@@ -357,8 +383,9 @@
 <!-- ============== VICTOIRE (avec classement), RÉCAP DE MATCH, RÉCAP FINAL ============== -->
 <SessionOverlays
   {session}
+  trophy={winnerPlace > 1 ? medal(winnerPlace) : '🏆'}
   name={winnerName}
-  sub={$t(k('winSub'))}
+  sub={winnerPlace > 1 ? $t('win.placeSub', { values: { place: winnerPlace } }) : $t(k('winSub'))}
   canUndo={game?.history?.length > 0}
 >
   {#if winnerRanking.length > 0}
@@ -367,7 +394,9 @@
         {@const idx = game.players.indexOf(p)}
         {@const isWin = p.name === winnerName}
         <div class="sp-ranking-row" class:winner={isWin}>
-          <span class="sp-rank-emoji">{EMOJIS[idx % EMOJIS.length]}</span>
+          <span class="sp-rank-emoji">
+            {p.place ? medal(p.place) : EMOJIS[idx % EMOJIS.length]}
+          </span>
           <span class="sp-rank-name">{p.name}</span>
           <span class="sp-rank-score">{p.score} pts</span>
           <span class="sp-rank-break">🏅 {p.bestBreak}</span>
@@ -427,6 +456,11 @@
     transition:
       border-color 0.2s,
       box-shadow 0.2s;
+  }
+
+  /* arrivé (partie continuée) : ne joue plus */
+  .sp-player-card.finished {
+    opacity: 0.45;
   }
 
   .sp-player-card.active {

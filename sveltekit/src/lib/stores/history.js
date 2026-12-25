@@ -58,9 +58,11 @@ let lastRecordedId = null;
  *   winners  : string[],
  *   scores   : Record<string, number|null>,
  *   extras?  : Record<string, { breakMax?: number }>,
+ *   places?  : string[],
  * }} entry
+ *   places : ordre d'arrivée, quand il est connu (jeux à score à atteindre).
  */
-export function recordHistory({ gameId, players, winners, scores, extras = {} }) {
+export function recordHistory({ gameId, players, winners, scores, extras = {}, places }) {
   const entry = {
     id:
       typeof crypto !== 'undefined' && crypto.randomUUID
@@ -71,7 +73,8 @@ export function recordHistory({ gameId, players, winners, scores, extras = {} })
     players,
     winners,
     scores,
-    extras
+    extras,
+    ...(places ? { places } : {})
   };
   _store.update((list) => [...list, entry]);
   lastRecordedId = entry.id;
@@ -89,6 +92,32 @@ export function cancelLastHistory() {
   const id = lastRecordedId;
   lastRecordedId = null;
   _store.update((list) => list.filter((e) => e.id !== id));
+}
+
+/**
+ * Complète une partie déjà enregistrée (partie continuée après le premier
+ * vainqueur : places suivantes, scores finaux). Renvoie l'entrée d'avant la
+ * modification (pour l'annuler avec `restoreHistory`), ou null si elle n'existe
+ * plus.
+ * @param {string} id
+ * @param {{ places?: string[], scores?: Record<string, number|null>, extras?: object }} patch
+ */
+export function updateHistory(id, patch) {
+  let previous = null;
+  _store.update((list) =>
+    list.map((e) => {
+      if (e.id !== id) return e;
+      previous = e;
+      return { ...e, ...patch };
+    })
+  );
+  return previous;
+}
+
+/** Remet une entrée telle qu'elle était (annulation de `updateHistory`). */
+export function restoreHistory(entry) {
+  if (!entry) return;
+  _store.update((list) => list.map((e) => (e.id === entry.id ? entry : e)));
 }
 
 // ── Cleanup ────────────────────────────────────────────────────────────────
