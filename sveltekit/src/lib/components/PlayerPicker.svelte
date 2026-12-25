@@ -4,6 +4,8 @@
   • Profil existant : liste déroulante sur focus de la recherche
   • Créer un profil : nom → profil créé + sélectionné (un clic, pas de confirmation)
   • Invité           : nom libre, stats non sauvegardées (un clic, pas de confirmation)
+  En quittant le champ sans rien choisir, le nom tapé est gardé : le profil
+  de ce nom s'il existe, sinon un invité. Rien n'est perdu au lancement.
 
   Props :
     value        : { name: string, profileId: string|null }  (bind:value)
@@ -83,9 +85,20 @@
     mode = 'picking';
   }
   function onSearchBlur() {
+    // Tout de suite (pas dans le délai) : le bouton « Lancer » qui a pris
+    // le focus doit trouver le nom déjà enregistré.
+    commitTyped();
     blurTimer = setTimeout(() => {
       if (mode === 'picking') mode = 'idle';
     }, 180);
+  }
+
+  /** Nom tapé sans choix explicite : profil exact disponible, sinon invité. */
+  function commitTyped() {
+    if (!trimmed || takenInGame) return;
+    const profile = availableProfiles.find((p) => p.name.toLowerCase() === lowerTrimmed);
+    if (profile) selectProfile(profile);
+    else if (!guestBlocked) addGuest();
   }
 
   // ── Actions ─────────────────────────────────────────────
