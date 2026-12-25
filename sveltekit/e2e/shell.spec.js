@@ -106,6 +106,33 @@ test.describe('accueil', () => {
 });
 
 test.describe('joueurs', () => {
+  test('nom tapé sans choisir : invité, ou le profil du même nom', async ({ page }) => {
+    await createProfiles(page, ['Alice']);
+    await page.goto('pool');
+    const inputs = page.getByPlaceholder('Rechercher ou saisir un nom…');
+    // ni « Invité » ni « Enregistrer » : on passe directement au suivant
+    await inputs.first().fill('Zoé');
+    await inputs.nth(1).fill('alice');
+    await switchAfter(page, 'Ordre aléatoire').click();
+    await btn(page, '🎱 Lancer la partie !').click();
+    await btn(page, '🏆 Zoé').click();
+    const [e] = await history(page);
+    expect(e.players[0]).toEqual({ name: 'Zoé', profileId: null });
+    expect(e.players[1]).toEqual({ name: 'Alice', profileId: expect.any(String) });
+  });
+
+  test('corriger un nom puis quitter le champ : le nom reste', async ({ page }) => {
+    await page.goto('pool');
+    const input = page.getByPlaceholder('Rechercher ou saisir un nom…').first();
+    await input.fill('Zoé');
+    await input.press('Enter');
+    await btn(page, '✎').first().click();
+    const edit = page.getByPlaceholder('Rechercher ou saisir un nom…').first();
+    await expect(edit).toHaveValue('Zoé');
+    await edit.blur();
+    await expect(page.locator('.player-name', { hasText: 'Zoé' })).toBeVisible();
+  });
+
   test('créer, renommer, refuser un doublon, supprimer (l’historique est délié)', async ({
     page
   }) => {
