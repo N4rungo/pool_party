@@ -275,17 +275,17 @@ export function pocketBall(state, ballId) {
   };
 }
 
-// ── Multi-shot (plusieurs rouges + couleurs en un coup) ─
+// ── Coup multiple (plusieurs rouges en un coup) ───────
+// Plusieurs rouges empochées sur le même coup : légal, 1 point chacune.
+// Une couleur avec, ou plusieurs couleurs, c'est une faute : elles ne sont
+// pas proposées ici. Les anciennes sauvegardes peuvent avoir `colors` :
+// on l'ignore.
 /**
  * Calcule les points d'un multi-shot { reds, colors: { [colorId]: bool } }.
  */
 export function multiShotPoints(multiShot) {
   const redPts = multiShot.reds * SNOOKER_BALLS.red.points;
-  const colorPts = SNOOKER_COLORS_ORDER.filter((c) => multiShot.colors[c]).reduce(
-    (sum, c) => sum + SNOOKER_BALLS[c].points,
-    0
-  );
-  return { redPts, colorPts, total: redPts + colorPts };
+  return { redPts, total: redPts };
 }
 
 /**
@@ -294,7 +294,9 @@ export function multiShotPoints(multiShot) {
  */
 export function applyMultiShot(state, multiShot) {
   const newHistory = pushHistory(state.history, snapshot(state));
-  const { total } = multiShotPoints(multiShot);
+  // pas plus de rouges que sur la table
+  const reds = Math.min(multiShot.reds, state.redsRemaining);
+  const { total } = multiShotPoints({ reds });
 
   let players = state.players.map((p, i) => {
     if (i !== state.currentIndex) return p;
@@ -307,7 +309,7 @@ export function applyMultiShot(state, multiShot) {
       ...state,
       players,
       history: newHistory,
-      redsRemaining: state.redsRemaining - multiShot.reds,
+      redsRemaining: state.redsRemaining - reds,
       phase: 'color', // après un multi-shot, on est en phase couleur (cf. règle)
       freeBallActive: false,
       mustReplay: false

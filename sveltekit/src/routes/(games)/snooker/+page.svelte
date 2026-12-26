@@ -9,7 +9,7 @@
    - 'win'    → victoire avec classement final (SessionOverlays, comme les récaps de match)
 
   Overlays modaux superposés à 'game' :
-   - multiShotOpen   : empocher plusieurs rouges + couleurs en un coup
+   - multiShotOpen   : empocher plusieurs rouges en un coup
    - faultOpen       : sélecteur de valeur de faute
    - expertChoiceOpen: choix prendre points / faire rejouer depuis la
                        position d'origine ou la nouvelle position (mode expert)
@@ -281,23 +281,13 @@
   let multiShot = $state(null);
 
   function openMultiShot() {
-    multiShot = {
-      reds: Math.min(1, game.redsRemaining),
-      colors: Object.fromEntries(SNOOKER_COLORS_ORDER.map((c) => [c, false]))
-    };
+    multiShot = { reds: Math.min(2, game.redsRemaining) };
     multiShotOpen = true;
   }
 
   function multiShotChangeReds(delta) {
-    const next = Math.min(game.redsRemaining, Math.max(1, multiShot.reds + delta));
-    multiShot = { ...multiShot, reds: next };
-  }
-
-  function multiShotToggleColor(colorId) {
-    multiShot = {
-      ...multiShot,
-      colors: { ...multiShot.colors, [colorId]: !multiShot.colors[colorId] }
-    };
+    const next = Math.min(game.redsRemaining, Math.max(2, multiShot.reds + delta));
+    multiShot = { reds: next };
   }
 
   function confirmMultiShot() {
@@ -652,7 +642,7 @@
               <button
                 class="btn-multired"
                 onclick={openMultiShot}
-                disabled={game.redsRemaining < 1}
+                disabled={game.redsRemaining < 2}
               >
                 {$t('snooker.multiShot')}
               </button>
@@ -716,7 +706,7 @@
         <button
           class="btn-round-sm"
           onclick={() => multiShotChangeReds(-1)}
-          disabled={multiShot.reds <= 1}
+          disabled={multiShot.reds <= 2}
         >
           −
         </button>
@@ -728,23 +718,6 @@
         >
           +
         </button>
-      </div>
-    </div>
-
-    <div class="snk-multi-section">
-      <div class="snk-multi-label">{$t('snooker.colorsLabel')}</div>
-      <div class="snk-colors-grid">
-        {#each SNOOKER_COLORS_ORDER as colorId (colorId)}
-          {@const b = SNOOKER_BALLS[colorId]}
-          <button
-            class="snk-ball-btn"
-            class:selected={multiShot.colors[colorId]}
-            onclick={() => multiShotToggleColor(colorId)}
-          >
-            <img src={dynamicAsset(b.icon)} alt={$t('snooker.balls.' + b.id)} />
-            <span>{b.points} pts</span>
-          </button>
-        {/each}
       </div>
     </div>
 
@@ -1177,11 +1150,6 @@
   .snk-ball-btn:not(:disabled):hover {
     border-color: rgba(var(--color-gold-rgb), 0.6);
     box-shadow: 0 0 10px rgba(var(--color-gold-rgb), 0.15);
-  }
-
-  .snk-ball-btn.selected {
-    border-color: var(--color-gold);
-    background: rgba(var(--color-gold-rgb), 0.12);
   }
 
   .snk-btn-inactive {
