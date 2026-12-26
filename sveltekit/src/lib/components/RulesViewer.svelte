@@ -57,15 +57,18 @@
 </script>
 
 <Overlay {open} {onclose}>
-  {#if gameId && hasTips(gameId)}
-    <button class="rules-tips-link" onclick={() => (tipsOpen = true)}>{$t('tips.review')}</button>
-  {/if}
   <div class="rules-content">
     {#if loading}
       <div class="rules-loading">⏳ Chargement…</div>
     {:else if error}
       <div class="rules-error">⚠️ {error}</div>
     {:else}
+      {#if gameId && hasTips(gameId)}
+        <!-- flottant à droite : sur la ligne du titre (le # du markdown) -->
+        <button class="rules-tips-link" onclick={() => (tipsOpen = true)}>
+          {$t('tips.review')}
+        </button>
+      {/if}
       <!-- @html : injecte le HTML rendu par marked. Le contenu vient
            de fichiers .md qu'on contrôle, pas d'entrée utilisateur ↦ pas de risque XSS. -->
       {@html html}
@@ -79,18 +82,17 @@
 
 <style>
   .rules-tips-link {
-    display: block;
-    width: 100%;
-    margin: 0 0 12px;
-    padding: 10px 14px;
-    border-radius: 12px;
+    float: right;
+    margin: 2px 0 6px 10px;
+    padding: 5px 12px;
+    border-radius: 999px;
     border: 1px solid rgba(var(--color-gold-rgb), 0.35);
     background: rgba(var(--color-gold-rgb), 0.08);
     color: var(--color-gold-light);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
-    text-align: left;
+    white-space: nowrap;
     cursor: pointer;
   }
 
