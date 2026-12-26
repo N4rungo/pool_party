@@ -387,8 +387,6 @@
     "multiShot": "🔴🔴 Coup multiple",
     "multiShotTitle": "🔴 Coup multiple",
     "multiShotHint": "Combien de rouges empochées en un seul coup ?",
-    "redsLabel": "Rouges empochées",
-    "totalLabel": "Total :",
     "faultTitle": "⚠️ Faute",
     "faultHint": "Valeur de la pénalité (min {min}, max 7)",
     "redsPocketedFault": "Rouges empochées pendant la faute",

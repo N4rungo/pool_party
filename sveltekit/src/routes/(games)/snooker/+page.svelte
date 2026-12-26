@@ -43,7 +43,6 @@
     SNOOKER_MIN_FAULT,
     createInitialState,
     pocketBall,
-    multiShotPoints,
     applyMultiShot,
     getMinFault,
     maxPointsRemaining,
@@ -425,7 +424,6 @@
   const respotNames = $derived(
     game?.respotPlayers ? game.respotPlayers.map((i) => game.players[i].name).join(' & ') : ''
   );
-  const msPoints = $derived(multiShot ? multiShotPoints(multiShot) : null);
   const maxRemainingPoints = $derived(game ? maxPointsRemaining(game) : 0);
   const showMaxRemaining = $derived(
     game &&
@@ -701,7 +699,6 @@
     </div>
 
     <div class="snk-multi-section">
-      <div class="snk-multi-label">{$t('snooker.redsLabel')}</div>
       <div class="snk-multi-red-stepper">
         <button
           class="btn-round-sm"
@@ -719,10 +716,6 @@
           +
         </button>
       </div>
-    </div>
-
-    <div class="snk-multi-total">
-      {$t('snooker.totalLabel')} <strong>{msPoints?.total ?? 0} pts</strong>
     </div>
 
     <button class="btn-main btn-gold" onclick={confirmMultiShot}>{$t('setup.validate')}</button>
@@ -1190,13 +1183,6 @@
   .snk-multi-section {
     margin-bottom: 14px;
   }
-  .snk-multi-label {
-    font-size: 12px;
-    color: rgba(var(--color-text-rgb), 0.55);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 6px;
-  }
   .snk-multi-red-stepper {
     display: flex;
     align-items: center;
@@ -1209,16 +1195,6 @@
     color: var(--color-gold);
     min-width: 40px;
     text-align: center;
-  }
-  .snk-multi-total {
-    text-align: center;
-    font-size: 16px;
-    margin: 12px 0;
-    color: rgba(var(--color-text-rgb), 0.85);
-  }
-  .snk-multi-total strong {
-    color: var(--color-gold);
-    font-size: 22px;
   }
 
   /* ===== Faute overlay : toggle rouge empochée ===== */

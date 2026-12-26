@@ -387,8 +387,6 @@
     "multiShot": "🔴🔴 Multi-shot",
     "multiShotTitle": "🔴 Multi-shot",
     "multiShotHint": "How many reds potted in a single shot?",
-    "redsLabel": "Reds potted",
-    "totalLabel": "Total:",
     "faultTitle": "⚠️ Foul",
     "faultHint": "Penalty value (min {min}, max 7)",
     "redsPocketedFault": "Reds potted during the foul",
