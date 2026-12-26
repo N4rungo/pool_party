@@ -49,7 +49,7 @@ test('premier lancement : astuces, puis plus rien une fois « Ne plus afficher �
 
   // toujours accessibles depuis les règles, la case reste cochée
   await btn(page, 'Règles').click();
-  await btn(page, "💡 Astuces de l'appli pour ce jeu").click();
+  await btn(page, '💡 Astuces').click();
   await expect(page.getByText('💡 Bon à savoir')).toBeVisible();
   await expect(page.getByLabel('Ne plus afficher au lancement')).toBeChecked();
   // décocher : elles reviendront au prochain lancement
@@ -83,12 +83,12 @@ test('les règles depuis l’accueil ont aussi le lien, sauf le RDS', async ({ p
   await page.goto('');
   const card = (name) => page.getByRole('link', { name: `Jouer à ${name}` }).locator('..');
   await card('5-Ball').getByRole('button', { name: 'Règles' }).click();
-  await btn(page, "💡 Astuces de l'appli pour ce jeu").click();
+  await btn(page, '💡 Astuces').click();
   await expect(page.getByText('La bille grisée est la vôtre')).toBeVisible();
   await btn(page, 'Compris').click();
   await page.keyboard.press('Escape');
   await page.goto('');
   await card('RDS').getByRole('button', { name: 'Règles' }).click();
   await expect(page.locator('.rules-content')).toBeVisible();
-  await expect(btn(page, "💡 Astuces de l'appli pour ce jeu")).toHaveCount(0);
+  await expect(btn(page, '💡 Astuces')).toHaveCount(0);
 });
