@@ -185,27 +185,26 @@ describe('snooker — pocketBall', () => {
 });
 
 describe('snooker — multi-shot', () => {
-  it('multiShotPoints additionne rouges et couleurs cochées', () => {
-    expect(multiShotPoints({ reds: 2, colors: { pink: true, black: true, blue: false } })).toEqual({
-      redPts: 2,
-      colorPts: 13,
-      total: 15
-    });
-    expect(multiShotPoints({ reds: 0, colors: {} })).toEqual({ redPts: 0, colorPts: 0, total: 0 });
+  it('multiShotPoints : 1 point par rouge, les couleurs ne comptent pas (faute)', () => {
+    expect(multiShotPoints({ reds: 2 })).toEqual({ redPts: 2, total: 2 });
+    // ancienne sauvegarde avec des couleurs : ignorées
+    expect(multiShotPoints({ reds: 3, colors: { black: true } })).toEqual({ redPts: 3, total: 3 });
   });
 
   it('applyMultiShot retire les rouges, ajoute les points et passe en phase couleur', () => {
-    const { newState, points } = applyMultiShot(start(), { reds: 3, colors: { green: true } });
-    expect(points).toBe(6);
+    const { newState, points } = applyMultiShot(start(), { reds: 3 });
+    expect(points).toBe(3);
     expect(newState.redsRemaining).toBe(12);
     expect(newState.phase).toBe('color');
-    expect(newState.players[0]).toMatchObject({ score: 6, currentBreak: 6, bestBreak: 6 });
+    expect(newState.players[0]).toMatchObject({ score: 3, currentBreak: 3, bestBreak: 3 });
     expect(newState.history).toHaveLength(1);
   });
 
-  it('applyMultiShot ne borne pas redsRemaining (comportement actuel)', () => {
-    const s = { ...start(), redsRemaining: 1 };
-    expect(applyMultiShot(s, { reds: 3, colors: {} }).newState.redsRemaining).toBe(-2);
+  it('applyMultiShot : pas plus de rouges que sur la table', () => {
+    const s = { ...start(), redsRemaining: 2 };
+    const { newState, points } = applyMultiShot(s, { reds: 3 });
+    expect(newState.redsRemaining).toBe(0);
+    expect(points).toBe(2);
   });
 });
 

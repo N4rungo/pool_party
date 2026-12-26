@@ -59,12 +59,18 @@ test.describe('snooker', () => {
 
     await btn(page, '🔴🔴 Coup multiple').click();
     const d = page.getByRole('dialog');
-    await d.getByRole('button', { name: '+', exact: true }).click(); // 2 rouges
-    await d.getByRole('button', { name: /^Bleue/ }).click();
-    await expect(d).toContainText('7 pts');
+    // 2 rouges au départ, pas de couleurs à cocher (ce serait une faute)
+    await expect(d.getByRole('button', { name: /^Bleue/ })).toHaveCount(0);
+    // juste la question et le nombre : ni libellé répété, ni points
+    await expect(d).not.toContainText('pts');
+    await expect(d.locator('.snk-multi-red-value')).toHaveText('2');
+    await d.getByRole('button', { name: '+', exact: true }).click();
+    await expect(d.locator('.snk-multi-red-value')).toHaveText('3');
+    await d.getByRole('button', { name: '−', exact: true }).click();
+    await expect(d.locator('.snk-multi-red-value')).toHaveText('2');
     await d.getByRole('button', { name: 'Valider' }).click();
     await expect(banner(page)).toContainText('Rouges restantes : 3');
-    await expect(banner(page)).toContainText('Break : 15');
+    await expect(banner(page)).toContainText('Break : 10');
 
     // faute en phase couleur avec 1 rouge tombée : 5 pts à l'adversaire
     await fault(page, { value: 5, reds: 1 });
@@ -87,8 +93,8 @@ test.describe('snooker', () => {
     expect(e).toMatchObject({
       gameId: 'snooker',
       winners: ['Joueur 2'],
-      scores: { 'Joueur 1': 15, 'Joueur 2': 5 + 16 + 27 },
-      extras: { 'Joueur 1': { breakMax: 15 }, 'Joueur 2': { breakMax: 43 } }
+      scores: { 'Joueur 1': 10, 'Joueur 2': 5 + 16 + 27 },
+      extras: { 'Joueur 1': { breakMax: 10 }, 'Joueur 2': { breakMax: 43 } }
     });
   });
 

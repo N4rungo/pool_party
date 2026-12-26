@@ -9,7 +9,7 @@
    - 'win'    → victoire avec classement final (SessionOverlays, comme les récaps de match)
 
   Overlays modaux superposés à 'game' :
-   - multiShotOpen   : empocher plusieurs rouges + couleurs en un coup
+   - multiShotOpen   : empocher plusieurs rouges en un coup
    - faultOpen       : sélecteur de valeur de faute
    - expertChoiceOpen: choix prendre points / faire rejouer depuis la
                        position d'origine ou la nouvelle position (mode expert)
@@ -43,7 +43,6 @@
     SNOOKER_MIN_FAULT,
     createInitialState,
     pocketBall,
-    multiShotPoints,
     applyMultiShot,
     getMinFault,
     maxPointsRemaining,
@@ -281,23 +280,13 @@
   let multiShot = $state(null);
 
   function openMultiShot() {
-    multiShot = {
-      reds: Math.min(1, game.redsRemaining),
-      colors: Object.fromEntries(SNOOKER_COLORS_ORDER.map((c) => [c, false]))
-    };
+    multiShot = { reds: Math.min(2, game.redsRemaining) };
     multiShotOpen = true;
   }
 
   function multiShotChangeReds(delta) {
-    const next = Math.min(game.redsRemaining, Math.max(1, multiShot.reds + delta));
-    multiShot = { ...multiShot, reds: next };
-  }
-
-  function multiShotToggleColor(colorId) {
-    multiShot = {
-      ...multiShot,
-      colors: { ...multiShot.colors, [colorId]: !multiShot.colors[colorId] }
-    };
+    const next = Math.min(game.redsRemaining, Math.max(2, multiShot.reds + delta));
+    multiShot = { reds: next };
   }
 
   function confirmMultiShot() {
@@ -435,7 +424,6 @@
   const respotNames = $derived(
     game?.respotPlayers ? game.respotPlayers.map((i) => game.players[i].name).join(' & ') : ''
   );
-  const msPoints = $derived(multiShot ? multiShotPoints(multiShot) : null);
   const maxRemainingPoints = $derived(game ? maxPointsRemaining(game) : 0);
   const showMaxRemaining = $derived(
     game &&
@@ -652,7 +640,7 @@
               <button
                 class="btn-multired"
                 onclick={openMultiShot}
-                disabled={game.redsRemaining < 1}
+                disabled={game.redsRemaining < 2}
               >
                 {$t('snooker.multiShot')}
               </button>
@@ -711,12 +699,11 @@
     </div>
 
     <div class="snk-multi-section">
-      <div class="snk-multi-label">{$t('snooker.redsLabel')}</div>
       <div class="snk-multi-red-stepper">
         <button
           class="btn-round-sm"
           onclick={() => multiShotChangeReds(-1)}
-          disabled={multiShot.reds <= 1}
+          disabled={multiShot.reds <= 2}
         >
           −
         </button>
@@ -729,27 +716,6 @@
           +
         </button>
       </div>
-    </div>
-
-    <div class="snk-multi-section">
-      <div class="snk-multi-label">{$t('snooker.colorsLabel')}</div>
-      <div class="snk-colors-grid">
-        {#each SNOOKER_COLORS_ORDER as colorId (colorId)}
-          {@const b = SNOOKER_BALLS[colorId]}
-          <button
-            class="snk-ball-btn"
-            class:selected={multiShot.colors[colorId]}
-            onclick={() => multiShotToggleColor(colorId)}
-          >
-            <img src={dynamicAsset(b.icon)} alt={$t('snooker.balls.' + b.id)} />
-            <span>{b.points} pts</span>
-          </button>
-        {/each}
-      </div>
-    </div>
-
-    <div class="snk-multi-total">
-      {$t('snooker.totalLabel')} <strong>{msPoints?.total ?? 0} pts</strong>
     </div>
 
     <button class="btn-main btn-gold" onclick={confirmMultiShot}>{$t('setup.validate')}</button>
@@ -1179,11 +1145,6 @@
     box-shadow: 0 0 10px rgba(var(--color-gold-rgb), 0.15);
   }
 
-  .snk-ball-btn.selected {
-    border-color: var(--color-gold);
-    background: rgba(var(--color-gold-rgb), 0.12);
-  }
-
   .snk-btn-inactive {
     opacity: 0.3;
     cursor: not-allowed;
@@ -1222,13 +1183,6 @@
   .snk-multi-section {
     margin-bottom: 14px;
   }
-  .snk-multi-label {
-    font-size: 12px;
-    color: rgba(var(--color-text-rgb), 0.55);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 6px;
-  }
   .snk-multi-red-stepper {
     display: flex;
     align-items: center;
@@ -1241,16 +1195,6 @@
     color: var(--color-gold);
     min-width: 40px;
     text-align: center;
-  }
-  .snk-multi-total {
-    text-align: center;
-    font-size: 16px;
-    margin: 12px 0;
-    color: rgba(var(--color-text-rgb), 0.85);
-  }
-  .snk-multi-total strong {
-    color: var(--color-gold);
-    font-size: 22px;
   }
 
   /* ===== Faute overlay : toggle rouge empochée ===== */
