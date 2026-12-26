@@ -24,8 +24,9 @@
   est ramené à l'écran s'il est caché, au-dessus du footer : utile quand
   la liste des joueurs est plus haute que l'écran.
 
-  `tipsId` : au premier lancement du jeu (pendant la visite), ses astuces
-  « Bon à savoir » s'ouvrent, sauf si on a coché « Ne plus afficher ».
+  `tipsId` : à chaque lancement de la partie, ses astuces « Bon à savoir »
+  s'ouvrent, sauf si on a coché « Ne plus afficher ». Pas après « Rejouer »,
+  la partie suivante d'un match ou une reprise (voir skipNextTips).
 
   Tant que le plateau est affiché, l'écran reste allumé, et chaque bouton
   touché vibre brièvement (selon les Réglages, voir #lib/native.js).

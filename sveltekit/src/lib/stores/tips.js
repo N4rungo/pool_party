@@ -42,15 +42,19 @@ export function setTipsHidden(gameId, hidden) {
   });
 }
 
-// Déjà montrées pendant cette visite : pas à chaque « Rejouer ».
-const shownThisVisit = new Set();
+// « Rejouer », partie suivante d'un match, reprise d'une sauvegarde : ce
+// n'est pas un lancement depuis la configuration, pas d'astuces. Posé par
+// la session (gameSession), lu par l'écran de partie (GameLayout).
+let skipNext = false;
 
-/**
- * Faut-il ouvrir les astuces au début de la partie ? Oui la première fois
- * de la visite, sauf si elles sont masquées. Marque le jeu comme vu.
- */
+/** Le prochain écran de partie n'ouvre pas les astuces. */
+export function skipNextTips(skip = true) {
+  skipNext = skip;
+}
+
+/** Faut-il ouvrir les astuces au lancement de la partie ? */
 export function shouldShowTips(gameId) {
-  if (tipsHidden(gameId) || shownThisVisit.has(gameId)) return false;
-  shownThisVisit.add(gameId);
-  return true;
+  const skip = skipNext;
+  skipNext = false;
+  return !skip && !tipsHidden(gameId);
 }

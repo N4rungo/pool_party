@@ -60,9 +60,7 @@ test('premier lancement : astuces, puis plus rien une fois « Ne plus afficher �
   ).toEqual([]);
 });
 
-test('sans « Ne plus afficher » : une fois par visite, pas à chaque « Rejouer »', async ({
-  page
-}) => {
+test('sans « Ne plus afficher » : à chaque lancement, pas à « Rejouer »', async ({ page }) => {
   await showTips(page);
   await page.goto('nineball');
   await addGuests(page, ['Alice', 'Bob']);
@@ -74,8 +72,12 @@ test('sans « Ne plus afficher » : une fois par visite, pas à chaque « Rejoue
   await btn(page, '🔄 Rejouer').click();
   await expect(page.locator('.game-layout')).toBeVisible();
   await expect(page.getByText('💡 Bon à savoir')).toBeHidden();
-  // nouvelle visite : elles reviennent, rien n'a été coché
-  await page.reload();
+  // retour à l'accueil puis nouveau lancement : elles reviennent
+  await btn(page, '🏆 Alice').click();
+  await btn(page, '🏠 Accueil').click();
+  await page.getByRole('link', { name: 'Jouer à 9 Ball' }).click();
+  await addGuests(page, ['Alice', 'Bob']);
+  await btn(page, '🎱 Lancer la partie !').click();
   await expect(page.getByText('💡 Bon à savoir')).toBeVisible();
 });
 

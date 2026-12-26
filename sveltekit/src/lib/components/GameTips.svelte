@@ -1,6 +1,6 @@
 <!--
   Astuces d'un jeu (« Bon à savoir ») : l'interface et les règles de base,
-  en quelques lignes. Ouvertes au premier lancement de la partie (voir
+  en quelques lignes. Ouvertes au lancement de la partie (voir
   GameLayout), et depuis le lien en haut des règles (voir RulesViewer).
   Textes : i18n `tips.<gameId>` (liste). Sans texte pour ce jeu, rien ne
   s'affiche (`hasTips`).
