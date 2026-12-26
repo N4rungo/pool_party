@@ -383,6 +383,7 @@
 {#if session.phase === 'game' && game}
   <div class="game">
     <GameLayout
+      tipsId={config.id}
       title={config.gameTitle}
       {icon}
       canUndo={false}
