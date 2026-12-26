@@ -774,5 +774,82 @@
     "link": "Politique de confidentialité",
     "back": "← Réglages",
     "navTitle": "Confidentialité"
+  },
+  "tips": {
+    "title": "💡 Bon à savoir",
+    "dontShowAgain": "Ne plus afficher au lancement",
+    "ok": "Compris",
+    "review": "💡 Astuces de l'appli pour ce jeu",
+    "fiveball": [
+      "🎱 Touchez les billes touchées pendant le coup, puis validez : le bouton annonce le résultat.",
+      "⚪🟡 La bille grisée est la vôtre pour ce tour : blanche et jaune alternent à chaque tour.",
+      "🎯 Au premier coup, il faut toucher la rouge. Pour marquer, il faut au moins 2 billes.",
+      "🚫 Finir sur 1, 2, 4 ou en négatif : bust, le tour est annulé. Les billes qui brillent montrent un coup gagnant."
+    ],
+    "casin": [
+      "✅ Touchez l'action réussie : chacune doit être réussie X fois.",
+      "🚫 On ne peut pas réussir deux fois de suite la même action.",
+      "↺ Un coup libre (carambolage sans action) débloque toutes les actions.",
+      "➡️ « Suivant » quand vous ratez : la main passe."
+    ],
+    "snooker": [
+      "🔴 Touchez la bille empochée : l'appli alterne rouge et couleur.",
+      "🔴🔴 Coup multiple : plusieurs rouges empochées en un seul coup.",
+      "⚠️ Faute : indiquez la pénalité (4 à 7). En mode Expert, le joueur lésé choisit la suite.",
+      "➡️ « Suivant » quand vous ratez. Une fois les rouges finies, les couleurs se jouent dans l'ordre."
+    ],
+    "killer": [
+      "✅ ❌ À chaque tir : réussi ou raté. Un tir raté coûte une vie ❤️.",
+      "🎱 Bille noire empochée : une vie de plus (jusqu'au maximum).",
+      "🃏 Jokers : passer son tour, bille en main, ou faire jouer un autre joueur.",
+      "💀 Le dernier joueur avec des vies gagne."
+    ],
+    "cutthroat": [
+      "🎱 Touchez la bille empochée, sous le nom de son propriétaire.",
+      "🔺 Les billes à placer aux coins du triangle sont indiquées avant la partie.",
+      "⚠️ Faute : choisissez le fautif ; chaque adversaire remet en jeu une de ses billes.",
+      "🛡️ Le dernier joueur qui a encore une bille sur la table gagne."
+    ],
+    "straightpool": [
+      "➕ « + » à chaque bille empochée, « − » pour corriger.",
+      "➡️ « Suivant » quand vous ratez : la main passe.",
+      "⚠️ Faute : −1 point.",
+      "🏁 Le premier à atteindre sa cible gagne. À 3 joueurs ou plus, on peut continuer pour les places suivantes."
+    ],
+    "carom": [
+      "➕ « + » à chaque carambolage réussi, « − » pour corriger.",
+      "➡️ « Suivant » quand vous ratez : la main passe.",
+      "🏁 Le premier à atteindre sa cible gagne. À 3 joueurs ou plus, on peut continuer pour les places suivantes."
+    ],
+    "chicago": [
+      "🎱 Touchez la bille empochée : son numéro s'ajoute au score.",
+      "⚡ Visez toujours la plus petite bille sur la table.",
+      "➡️ « Suivant » quand vous ratez.",
+      "🏆 Le premier à 61 gagne. Si toutes les billes tombent avant, le plus haut score l'emporte."
+    ],
+    "nineball": [
+      "⚡ Touchez d'abord la plus petite bille sur la table.",
+      "🎯 La 9 gagne, même sur la casse ou en combinaison.",
+      "⚠️ Faute : bille en main pour l'adversaire.",
+      "🏆 En fin de partie, déclarez le gagnant avec le bouton 🏆."
+    ],
+    "tenball": [
+      "⚡ Touchez d'abord la plus petite bille sur la table.",
+      "📢 Annoncez la bille et le trou avant chaque coup.",
+      "🎯 La 10 gagne, sur un coup légal annoncé.",
+      "🏆 En fin de partie, déclarez le gagnant avec le bouton 🏆."
+    ],
+    "pool": [
+      "🔴🟡 Après la casse, chaque camp joue son groupe de billes.",
+      "⚫ La noire en dernier, en annonçant le trou.",
+      "👥 En équipe : le même joueur reste tant qu'il empoche, ou les coéquipiers alternent (à décider avant).",
+      "🏆 En fin de partie, déclarez le gagnant avec le bouton 🏆."
+    ],
+    "blackball": [
+      "🔴🟡 Après la casse, chaque camp joue son groupe de billes.",
+      "⚠️ Faute : 2 visites pour l'adversaire ; blanche empochée : bille en main dans le D.",
+      "⚫ La noire en dernier, en annonçant le trou.",
+      "🏆 En fin de partie, déclarez le gagnant avec le bouton 🏆."
+    ]
   }
 }

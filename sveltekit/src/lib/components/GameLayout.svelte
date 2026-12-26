@@ -24,6 +24,9 @@
   est ramené à l'écran s'il est caché, au-dessus du footer : utile quand
   la liste des joueurs est plus haute que l'écran.
 
+  `tipsId` : au premier lancement du jeu (pendant la visite), ses astuces
+  « Bon à savoir » s'ouvrent, sauf si on a coché « Ne plus afficher ».
+
   Tant que le plateau est affiché, l'écran reste allumé, et chaque bouton
   touché vibre brièvement (selon les Réglages, voir #lib/native.js).
 -->
@@ -34,6 +37,9 @@
   import { deviceSettings } from '#lib/stores/deviceSettings.js';
   import { keepScreenOn, vibrate } from '#lib/native.js';
   import { onBack, BACK_LEVEL } from '#lib/back.js';
+  import { onMount } from 'svelte';
+  import GameTips, { hasTips } from './GameTips.svelte';
+  import { shouldShowTips } from '#lib/stores/tips.js';
 
   /**
    * @typedef {Object} Props
@@ -45,10 +51,26 @@
    * @property {() => void} [onhome]
    * @property {() => void} [onundo]
    * @property {() => void} [onrules]
+   * @property {string} [tipsId]  jeu dont on montre les astuces au lancement
    */
 
   /** @type {Props} */
-  let { title, icon = null, canUndo = false, children, footer, onhome, onundo, onrules } = $props();
+  let {
+    title,
+    icon = null,
+    canUndo = false,
+    children,
+    footer,
+    onhome,
+    onundo,
+    onrules,
+    tipsId = ''
+  } = $props();
+
+  let tipsOpen = $state(false);
+  onMount(() => {
+    if (tipsId && hasTips(tipsId) && shouldShowTips(tipsId)) tipsOpen = true;
+  });
 
   let matchInfoOpen = $state(false);
 
@@ -130,6 +152,10 @@
     </div>
   {/if}
 </div>
+
+{#if tipsId}
+  <GameTips gameId={tipsId} open={tipsOpen} onclose={() => (tipsOpen = false)} />
+{/if}
 
 {#if $matchStore.isActive}
   <MatchInfoOverlay

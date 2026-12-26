@@ -11,6 +11,8 @@
   import { locale } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import Overlay from './Overlay.svelte';
+  import GameTips, { hasTips } from './GameTips.svelte';
+  import { t } from 'svelte-i18n';
 
   /**
    * @typedef {Object} Props
@@ -25,6 +27,7 @@
   let html = $state('');
   let loading = $state(false);
   let error = $state(null);
+  let tipsOpen = $state(false);
 
   async function loadRules(id) {
     loading = true;
@@ -54,6 +57,9 @@
 </script>
 
 <Overlay {open} {onclose}>
+  {#if gameId && hasTips(gameId)}
+    <button class="rules-tips-link" onclick={() => (tipsOpen = true)}>{$t('tips.review')}</button>
+  {/if}
   <div class="rules-content">
     {#if loading}
       <div class="rules-loading">⏳ Chargement…</div>
@@ -67,7 +73,27 @@
   </div>
 </Overlay>
 
+{#if gameId && hasTips(gameId)}
+  <GameTips {gameId} open={tipsOpen} onclose={() => (tipsOpen = false)} />
+{/if}
+
 <style>
+  .rules-tips-link {
+    display: block;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(var(--color-gold-rgb), 0.35);
+    background: rgba(var(--color-gold-rgb), 0.08);
+    color: var(--color-gold-light);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+  }
+
   .rules-loading,
   .rules-error {
     text-align: center;

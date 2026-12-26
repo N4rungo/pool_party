@@ -558,6 +558,7 @@
 {#if session.phase === 'game' && game && activePlayer}
   <div class="game">
     <GameLayout
+      tipsId="snooker"
       title="SNOOKER"
       icon={asset('assets/3_billes_snooker.png')}
       canUndo={game.history.length > 0}

@@ -443,6 +443,7 @@
 {#if session.phase === 'game' && game && activePlayer}
   <div class="game">
     <GameLayout
+      tipsId="killer"
       title="KILLER"
       icon={asset('assets/bille_8_killer.png')}
       canUndo={game.history.length > 0}
