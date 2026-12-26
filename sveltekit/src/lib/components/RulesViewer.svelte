@@ -11,6 +11,8 @@
   import { locale } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import Overlay from './Overlay.svelte';
+  import GameTips, { hasTips } from './GameTips.svelte';
+  import { t } from 'svelte-i18n';
 
   /**
    * @typedef {Object} Props
@@ -25,6 +27,7 @@
   let html = $state('');
   let loading = $state(false);
   let error = $state(null);
+  let tipsOpen = $state(false);
 
   async function loadRules(id) {
     loading = true;
@@ -60,6 +63,12 @@
     {:else if error}
       <div class="rules-error">⚠️ {error}</div>
     {:else}
+      {#if gameId && hasTips(gameId)}
+        <!-- flottant à droite : sur la ligne du titre (le # du markdown) -->
+        <button class="rules-tips-link" onclick={() => (tipsOpen = true)}>
+          {$t('tips.review')}
+        </button>
+      {/if}
       <!-- @html : injecte le HTML rendu par marked. Le contenu vient
            de fichiers .md qu'on contrôle, pas d'entrée utilisateur ↦ pas de risque XSS. -->
       {@html html}
@@ -67,7 +76,26 @@
   </div>
 </Overlay>
 
+{#if gameId && hasTips(gameId)}
+  <GameTips {gameId} open={tipsOpen} onclose={() => (tipsOpen = false)} />
+{/if}
+
 <style>
+  .rules-tips-link {
+    float: right;
+    margin: 2px 0 6px 10px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-gold-rgb), 0.35);
+    background: rgba(var(--color-gold-rgb), 0.08);
+    color: var(--color-gold-light);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
   .rules-loading,
   .rules-error {
     text-align: center;

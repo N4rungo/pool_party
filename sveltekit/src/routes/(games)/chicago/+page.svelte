@@ -215,6 +215,7 @@
 {#if session.phase === 'game' && game}
   <div class="game">
     <GameLayout
+      tipsId="chicago"
       title="CHICAGO"
       icon={asset('assets/3_billes_americain.png')}
       canUndo={game.history.length > 0}

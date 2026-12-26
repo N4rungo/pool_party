@@ -333,6 +333,7 @@
 {#if session.phase === 'game' && game && activePlayer}
   <div class="game">
     <GameLayout
+      tipsId="casin"
       title="CASIN"
       icon={asset('assets/3_billes_check.png')}
       canUndo={game.history.length > 0}

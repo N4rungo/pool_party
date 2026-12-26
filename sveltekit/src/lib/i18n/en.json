@@ -774,5 +774,82 @@
     "link": "Privacy policy",
     "back": "← Settings",
     "navTitle": "Privacy"
+  },
+  "tips": {
+    "title": "💡 Good to know",
+    "dontShowAgain": "Don't show at start again",
+    "ok": "Got it",
+    "review": "💡 Tips",
+    "fiveball": [
+      "🎱 Tap every ball hit during the shot, then confirm: the button tells you the result.",
+      "⚪🟡 The greyed ball is yours this turn: white and yellow alternate every turn.",
+      "🎯 On the first shot, the red must be hit. To score, at least 2 balls are needed.",
+      "🚫 Ending on 1, 2, 4 or below zero: bust, the turn is cancelled. Glowing balls show a winning shot."
+    ],
+    "casin": [
+      "✅ Tap the action you made: each one must be made X times.",
+      "🚫 The same action can't be made twice in a row.",
+      "↺ A free shot (carom with no action) unlocks every action.",
+      "➡️ “Next” when you miss: the turn passes."
+    ],
+    "snooker": [
+      "🔴 Tap the potted ball: the app alternates red and colour.",
+      "🔴🔴 Multi-shot: several reds potted in a single shot.",
+      "⚠️ Foul: enter the penalty (4 to 7). In Expert mode, the fouled player chooses what happens next.",
+      "➡️ “Next” when you miss. Once the reds are gone, the colours are played in order."
+    ],
+    "killer": [
+      "✅ ❌ On every shot: made or missed. A miss costs a life ❤️.",
+      "🎱 Black potted: one more life (up to the maximum).",
+      "🃏 Jokers: skip your turn, ball in hand, or make another player shoot.",
+      "💀 The last player with lives left wins."
+    ],
+    "cutthroat": [
+      "🎱 Tap the potted ball, under its owner's name.",
+      "🔺 The balls for the corners of the rack are shown before the game.",
+      "⚠️ Foul: pick who fouled; each opponent brings back one of their balls.",
+      "🛡️ The last player with a ball still on the table wins."
+    ],
+    "straightpool": [
+      "➕ “+” for every ball potted, “−” to correct.",
+      "➡️ “Next” when you miss: the turn passes.",
+      "⚠️ Foul: −1 point.",
+      "🏁 The first to reach their target wins. With 3 players or more, you can play on for the next places."
+    ],
+    "carom": [
+      "➕ “+” for every carom made, “−” to correct.",
+      "➡️ “Next” when you miss: the turn passes.",
+      "🏁 The first to reach their target wins. With 3 players or more, you can play on for the next places."
+    ],
+    "chicago": [
+      "🎱 Tap the potted ball: its number is added to the score.",
+      "⚡ Always aim at the lowest ball on the table.",
+      "➡️ “Next” when you miss.",
+      "🏆 First to 61 wins. If every ball is potted before that, the highest score wins."
+    ],
+    "nineball": [
+      "⚡ Always hit the lowest ball on the table first.",
+      "🎯 The 9 wins, even on the break or in a combination.",
+      "⚠️ Foul: ball in hand for the opponent.",
+      "🏆 At the end, declare the winner with the 🏆 button."
+    ],
+    "tenball": [
+      "⚡ Always hit the lowest ball on the table first.",
+      "📢 Call the ball and the pocket before every shot.",
+      "🎯 The 10 wins, on a legal called shot.",
+      "🏆 At the end, declare the winner with the 🏆 button."
+    ],
+    "pool": [
+      "🔴🟡 After the break, each side plays its group of balls.",
+      "⚫ The black last, calling the pocket.",
+      "👥 In teams: the same player stays while potting, or teammates alternate (decide before).",
+      "🏆 At the end, declare the winner with the 🏆 button."
+    ],
+    "blackball": [
+      "🔴🟡 After the break, each side plays its group of balls.",
+      "⚠️ Foul: 2 visits for the opponent; cue ball potted: ball in hand in the D.",
+      "⚫ The black last, calling the pocket.",
+      "🏆 At the end, declare the winner with the 🏆 button."
+    ]
   }
 }

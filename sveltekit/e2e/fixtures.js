@@ -4,17 +4,39 @@
  * - Langue forcée en français (pas de sélecteur de langue au démarrage).
  * - Math.random remplacé par un générateur déterministe : les tirages au sort
  *   (ordre des joueurs, casse, jokers…) sont les mêmes à chaque exécution.
+ * - Astuces de début de partie masquées (sauf si un test les réactive).
  * - Helpers pour lire ce que l'appli a enregistré dans localStorage.
  */
 import { test as base, expect } from '@playwright/test';
+
+/** Jeux qui ont des astuces au lancement. */
+export const TIP_GAMES = [
+  'fiveball',
+  'casin',
+  'snooker',
+  'killer',
+  'cutthroat',
+  'straightpool',
+  'carom',
+  'chicago',
+  'nineball',
+  'tenball',
+  'pool',
+  'blackball'
+];
 
 export const test = base.extend({
   page: async ({ page }, use) => {
     page.on('pageerror', (err) => {
       throw err;
     });
-    await page.addInitScript(() => {
+    await page.addInitScript((TIP_GAMES) => {
       localStorage.setItem('pool_party_lang', 'fr');
+      // astuces « Bon à savoir » masquées : elles couvriraient chaque partie
+      // (testées à part, voir tips.spec.js)
+      if (localStorage.getItem('pool_party_tips_hidden') === null) {
+        localStorage.setItem('pool_party_tips_hidden', JSON.stringify(TIP_GAMES));
+      }
       // mulberry32, graine fixe
       let a = 0x9e3779b9;
       Math.random = () => {
@@ -24,7 +46,7 @@ export const test = base.extend({
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
-    });
+    }, TIP_GAMES);
     await use(page);
   }
 });

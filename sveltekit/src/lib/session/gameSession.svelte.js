@@ -41,6 +41,7 @@ import {
 import { matchStore, startMatch, recordResult, undoResult, endMatch } from '#lib/stores/match.js';
 import { saveGame, getSavedGame, clearSavedGame } from '#lib/stores/savedGame.js';
 import { vibrate, VIBRATION } from '#lib/native.js';
+import { skipNextTips } from '#lib/stores/tips.js';
 
 /**
  * @param {{
@@ -77,6 +78,8 @@ export function createGameSession({
 }) {
   const match = fromStore(matchStore);
   const _t = () => get(t);
+  // nouvelle page de jeu : le prochain lancement ouvre les astuces
+  skipNextTips(false);
   const goHome = () => goto(resolve('/(shell)'));
 
   let phase = $state(initialPhase);
@@ -101,6 +104,7 @@ export function createGameSession({
   };
   const next = () => {
     resetPlaces();
+    skipNextTips();
     startNext();
   };
 
@@ -195,6 +199,7 @@ export function createGameSession({
         clearSavedGame();
         return false;
       }
+      skipNextTips();
       phase = 'game';
       showToast(_t()('toast.gameResumed'));
       return true;

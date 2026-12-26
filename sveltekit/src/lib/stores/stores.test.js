@@ -254,3 +254,32 @@ describe('favorites', () => {
     expect(JSON.parse(localStorage.getItem('pool_party_favorites'))).toEqual(['snooker']);
   });
 });
+
+describe('tips', () => {
+  const KEY = 'pool_party_tips_hidden';
+
+  it('à chaque lancement, sauf masquées ou après « Rejouer » / reprise', async () => {
+    const tp = await import('./tips.js');
+    expect(tp.shouldShowTips('chicago')).toBe(true);
+    expect(tp.shouldShowTips('chicago')).toBe(true);
+    tp.skipNextTips();
+    expect(tp.shouldShowTips('chicago')).toBe(false);
+    expect(tp.shouldShowTips('chicago')).toBe(true); // le saut ne vaut qu'une fois
+    tp.skipNextTips();
+    tp.skipNextTips(false); // nouvelle page de jeu : on réarme
+    expect(tp.shouldShowTips('chicago')).toBe(true);
+
+    tp.setTipsHidden('chicago', true);
+    expect(tp.shouldShowTips('chicago')).toBe(false);
+    expect(tp.shouldShowTips('killer')).toBe(true);
+    expect(stored(KEY)).toEqual(['chicago']);
+    tp.setTipsHidden('chicago', false);
+    expect(stored(KEY)).toEqual([]);
+  });
+
+  it('données corrompues → rien de masqué', async () => {
+    await load(KEY, '{"a":1}');
+    const tp = await import('./tips.js');
+    expect(tp.tipsHidden('chicago')).toBe(false);
+  });
+});
