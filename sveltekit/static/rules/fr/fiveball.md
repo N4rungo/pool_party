@@ -14,15 +14,15 @@ Partir d'un score (51, 101, 151…) et **descendre à 0 pile** en marquant des p
 |---|---|
 | 🟢 Verte | 1 |
 | 🔴 Rouge | 2 |
-| ⚪ Blanche | 4 (cue ball) |
-| 🟡 Jaune | 4 (cue ball) |
+| ⚪ Blanche | 4 (bille de joueur) |
+| 🟡 Jaune | 4 (bille de joueur) |
 | 🔵 Bleue | 6 |
 
 - Disposition initiale en **T** : la bleue au centre, la rouge en haut, la verte en bas, la blanche à gauche de la verte, la jaune à droite.
-- **Cue ball alternée** à chaque tour (blanche, jaune, blanche…). À 2 joueurs, J1 garde donc la blanche et J2 la jaune.
+- **Votre bille** (celle que vous frappez, la *bille de choc*) alterne à chaque tour : blanche, jaune, blanche… À 2 joueurs, J1 garde donc la blanche et J2 la jaune.
 
 ## ▶️ Comment jouer
-À votre tour, vous jouez votre cue ball et devez **caramboler au moins 2 autres billes**.
+À votre tour, vous jouez votre bille et devez **caramboler au moins 2 autres billes**.
 - ✅ **2 billes ou plus touchées** → vous marquez la **somme de leurs valeurs**, qui est retirée à votre score.
 - ❌ **1 ou 0 bille** → faute, vous ne marquez rien, la main passe.
 - 🎯 **Tout premier coup de la partie (l'engagement)** : vous **devez** toucher la rouge en premier, sinon faute.

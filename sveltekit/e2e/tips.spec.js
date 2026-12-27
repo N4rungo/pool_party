@@ -86,7 +86,7 @@ test('les règles depuis l’accueil ont aussi le lien, sauf le RDS', async ({ p
   const card = (name) => page.getByRole('link', { name: `Jouer à ${name}` }).locator('..');
   await card('5-Ball').getByRole('button', { name: 'Règles' }).click();
   await btn(page, '💡 Astuces').click();
-  await expect(page.getByText('La bille grisée est la vôtre')).toBeVisible();
+  await expect(page.getByText('Votre bille (celle que vous frappez) est grisée')).toBeVisible();
   await btn(page, 'Compris').click();
   await page.keyboard.press('Escape');
   await page.goto('');

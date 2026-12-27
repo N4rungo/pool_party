@@ -274,6 +274,10 @@
   });
 
   const perPlayer = $derived(game?.distribution?.perPlayer ?? 0);
+  // Rappel des coins du triangle, tant qu'aucune bille n'est empochée
+  const gameCorners = $derived(
+    game && !Object.values(game.balls).includes('out') ? cornerBalls(game.distribution) : []
+  );
   const tabCols = $derived(game ? (game.players.length >= 5 ? 3 : 2) : 2);
   const ballSize = $derived(
     innerWidth >= 700
@@ -454,6 +458,18 @@
       </div>
 
       {#snippet footer()}
+        {#if gameCorners.length}
+          <div class="ct-corners-reminder">
+            <span>🔺 {$t('cutthroat.cornersReminder')}</span>
+            {#each gameCorners as b (b)}
+              <img
+                src={dynamicAsset(`assets/bille_${b}.png`)}
+                alt={$t('common.ballN', { values: { n: b } })}
+                class="ball-mini"
+              />
+            {/each}
+          </div>
+        {/if}
         <div class="game-bottombar">
           <button
             class="btn-fault"
@@ -598,6 +614,16 @@
 
   .ct-corners-section {
     text-align: center;
+  }
+
+  .ct-corners-reminder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: rgba(var(--color-text-rgb), 0.7);
   }
 
   .ct-corners {

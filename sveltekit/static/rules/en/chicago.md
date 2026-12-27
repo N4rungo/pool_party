@@ -12,7 +12,12 @@ Score **61 points before your opponent** by pocketing balls. Each ball is worth 
 ## ▶️ How to play
 Like 9-ball, on your turn you must target the lowest-numbered ball on the table — but any ball can be legally pocketed as a result.
 - ✅ You pocket a ball → its number is added to your score, you keep shooting.
-- ❌ You miss → confirm the end of your turn in the app, play passes.
+- ❌ You miss → tap “Next”, play passes.
+
+### ⚠️ Foul
+A ball potted on a foul scores **no points**. Two variants, to agree on before the game:
+- **Respotted**: the ball goes back on the foot spot (or as close as possible).
+- **Lost**: the ball stays potted, with no points for anyone.
 
 > ✏️ **Note**: on a foul, the opponent may (if they wish) place the cue ball behind the head string. If the lowest ball is in that zone, it is moved to the foot spot (or as close as possible).
 

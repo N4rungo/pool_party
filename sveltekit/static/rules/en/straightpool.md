@@ -14,8 +14,8 @@ Each ball pocketed = **1 point**, regardless of its number.
 ## ▶️ How to play
 14-1 is played in **runs**: on your turn, you pocket as many balls in a row as you can.
 - ✅ You pocket a ball → +1 to your current run, you keep shooting.
-- ❌ You miss → confirm the end of your run in the app: your score increases accordingly, turn passes.
-- ⚠️ Foul → you can declare a foul in the app (turn passes; any penalty is up to your house rules).
+- ❌ You miss → tap “Next”: your score increases accordingly, turn passes.
+- ⚠️ Foul → tap “Foul” (turn passes; any penalty is up to your house rules).
 
 ### 🔁 The "continuous" rule
 When only **1 ball remains** on the table: **re-rack the other 14**, leave the last ball in place, break through the new rack, and keep going. This is what allows scoring indefinitely until the target is reached.
