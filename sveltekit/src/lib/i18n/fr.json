@@ -498,7 +498,7 @@
     "goalTip": "Le but : descendre à 0 pile.",
     "targetPerPlayer": "Score modifiable par joueur",
     "currentTurn": "Tour de {name}",
-    "cueBall": "Cue : {ball}",
+    "cueBall": "Votre bille : {ball}",
     "engagement": "🎯 Engagement — la rouge doit être touchée en premier !",
     "balls": {
       "red": "Rouge",
@@ -552,7 +552,8 @@
     "faultDisabledHint": "Faute désactivée : chaque joueur encore en jeu n'a plus qu'une bille.",
     "toast": {
       "ball": "🎱 Bille {n} empochée"
-    }
+    },
+    "cornersReminder": "Coins du triangle :"
   },
   "blackball": {
     "winSub": "Félicitations !",
@@ -781,75 +782,77 @@
     "ok": "Compris",
     "review": "💡 Astuces",
     "fiveball": [
-      "🎱 Touchez les billes touchées pendant le coup, puis validez : le bouton annonce le résultat.",
-      "⚪🟡 La bille grisée est la vôtre pour ce tour : blanche et jaune alternent à chaque tour.",
+      "🎱 Après chaque coup, sélectionnez en bas de l'écran les billes touchées par votre bille, puis validez.",
+      "⚪🟡 Votre bille (celle que vous frappez) est grisée : blanche et jaune alternent à chaque tour.",
       "🎯 Au premier coup, il faut toucher la rouge. Pour marquer, il faut au moins 2 billes.",
       "🚫 Finir sur 1, 2, 4 ou en négatif : bust, le tour est annulé. Les billes qui brillent montrent un coup gagnant."
     ],
     "casin": [
-      "✅ Touchez l'action réussie : chacune doit être réussie X fois.",
+      "✅ Sélectionnez l'action réussie : chacune doit être réussie X fois.",
       "🚫 On ne peut pas réussir deux fois de suite la même action.",
       "↺ Un coup libre (carambolage sans action) débloque toutes les actions.",
-      "➡️ « Suivant » quand vous ratez : la main passe."
+      "➡️ Vous ratez : appuyez sur « Suivant »."
     ],
     "snooker": [
-      "🔴 Touchez la bille empochée : l'appli alterne rouge et couleur.",
+      "🔴 Sélectionnez la bille empochée : rouge et couleur alternent toutes seules.",
       "🔴🔴 Coup multiple : plusieurs rouges empochées en un seul coup.",
       "⚠️ Faute : indiquez la pénalité (4 à 7). En mode Expert, le joueur lésé choisit la suite.",
-      "➡️ « Suivant » quand vous ratez. Une fois les rouges finies, les couleurs se jouent dans l'ordre."
+      "➡️ Vous ratez : appuyez sur « Suivant ». Une fois les rouges finies, les couleurs se jouent dans l'ordre."
     ],
     "killer": [
-      "✅ ❌ À chaque tir : réussi ou raté. Un tir raté coûte une vie ❤️.",
+      "🎱 Chaque joueur tente d'empocher une bille, à tour de rôle.",
+      "✅ Réussi ? Pas de problème. ❌ Raté ? Une vie en moins ❤️.",
       "🎱 Bille noire empochée : une vie de plus (jusqu'au maximum).",
       "🃏 Jokers : passer son tour, bille en main, ou faire jouer un autre joueur.",
       "💀 Le dernier joueur avec des vies gagne."
     ],
     "cutthroat": [
-      "🎱 Touchez la bille empochée, sous le nom de son propriétaire.",
-      "🔺 Les billes à placer aux coins du triangle sont indiquées avant la partie.",
-      "⚠️ Faute : choisissez le fautif ; chaque adversaire remet en jeu une de ses billes.",
+      "🎱 Sélectionnez la bille empochée, sous le nom de son propriétaire.",
+      "🔺 Les billes à placer aux coins du triangle sont rappelées au-dessus du bouton « Faute », jusqu'à la première bille empochée.",
+      "⚠️ Faute : appuyez sur « Faute » et choisissez le fautif. Chaque adversaire remet en jeu une de ses billes (placement : voir les règles).",
       "🛡️ Le dernier joueur qui a encore une bille sur la table gagne."
     ],
     "straightpool": [
-      "➕ « + » à chaque bille empochée, « − » pour corriger.",
-      "➡️ « Suivant » quand vous ratez : la main passe.",
+      "➕ Appuyez sur « + » à chaque bille empochée, sur « − » pour corriger.",
+      "➡️ Vous ratez : appuyez sur « Suivant », la main passe.",
       "⚠️ Faute : −1 point.",
       "🏁 Le premier à atteindre sa cible gagne. À 3 joueurs ou plus, on peut continuer pour les places suivantes."
     ],
     "carom": [
-      "➕ « + » à chaque carambolage réussi, « − » pour corriger.",
-      "➡️ « Suivant » quand vous ratez : la main passe.",
+      "➕ Appuyez sur « + » à chaque carambolage réussi, sur « − » pour corriger.",
+      "➡️ Vous ratez : appuyez sur « Suivant », la main passe.",
       "🏁 Le premier à atteindre sa cible gagne. À 3 joueurs ou plus, on peut continuer pour les places suivantes."
     ],
     "chicago": [
-      "🎱 Touchez la bille empochée : son numéro s'ajoute au score.",
       "⚡ Visez toujours la plus petite bille sur la table.",
-      "➡️ « Suivant » quand vous ratez.",
+      "🎱 Sélectionnez la bille empochée : son numéro s'ajoute au score.",
+      "➡️ Vous ratez : appuyez sur « Suivant ».",
+      "⚠️ Bille empochée sur une faute : remise sur la mouche, ou perdue sans points, selon votre convention.",
       "🏆 Le premier à 61 gagne. Si toutes les billes tombent avant, le plus haut score l'emporte."
     ],
     "nineball": [
-      "⚡ Touchez d'abord la plus petite bille sur la table.",
+      "⚡ La blanche doit toucher d'abord la plus petite bille sur la table.",
       "🎯 La 9 gagne, même sur la casse ou en combinaison.",
       "⚠️ Faute : bille en main pour l'adversaire.",
-      "🏆 En fin de partie, déclarez le gagnant avec le bouton 🏆."
+      "🏆 En fin de partie, appuyez sur le bouton 🏆 du gagnant."
     ],
     "tenball": [
-      "⚡ Touchez d'abord la plus petite bille sur la table.",
+      "⚡ La blanche doit toucher d'abord la plus petite bille sur la table.",
       "📢 Annoncez la bille et le trou avant chaque coup.",
       "🎯 La 10 gagne, sur un coup légal annoncé.",
-      "🏆 En fin de partie, déclarez le gagnant avec le bouton 🏆."
+      "🏆 En fin de partie, appuyez sur le bouton 🏆 du gagnant."
     ],
     "pool": [
-      "🔴🟡 Après la casse, chaque camp joue son groupe de billes.",
+      "🔴🟡 Groupes (pleines ou rayées) : la table reste ouverte tant qu'aucune bille n'est empochée légalement après la casse.",
       "⚫ La noire en dernier, en annonçant le trou.",
       "👥 En équipe : le même joueur reste tant qu'il empoche, ou les coéquipiers alternent (à décider avant).",
-      "🏆 En fin de partie, déclarez le gagnant avec le bouton 🏆."
+      "🏆 En fin de partie, appuyez sur le bouton 🏆 du camp gagnant."
     ],
     "blackball": [
-      "🔴🟡 Après la casse, chaque camp joue son groupe de billes.",
+      "🔴🟡 Groupes (jaunes ou rouges) : la table reste ouverte tant qu'aucune bille n'est empochée légalement après la casse.",
       "⚠️ Faute : 2 visites pour l'adversaire ; blanche empochée : bille en main dans le D.",
       "⚫ La noire en dernier, en annonçant le trou.",
-      "🏆 En fin de partie, déclarez le gagnant avec le bouton 🏆."
+      "🏆 En fin de partie, appuyez sur le bouton 🏆 du camp gagnant."
     ]
   }
 }

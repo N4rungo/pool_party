@@ -12,7 +12,12 @@ Marquer **61 points avant l'adversaire** en empochant des billes. La valeur de c
 ## ▶️ Comment jouer
 À l'instar du jeu de 9-ball, à votre tour, vous devez viser la bille avec la plus petite valeur : n'importe quelle bille peut être empochée de cette manière.
 - ✅ Vous empochez une bille → son numéro s'ajoute à votre score, vous continuez.
-- ❌ Vous ratez → vous validez la fin de votre tour dans l'app, la main passe.
+- ❌ Vous ratez → appuyez sur « Suivant », la main passe.
+
+### ⚠️ Faute
+Une bille empochée sur une faute ne rapporte **aucun point**. Deux variantes, à décider avant la partie :
+- **Remise en jeu** : la bille est replacée sur la mouche (ou le plus près possible).
+- **Perdue** : la bille reste empochée, sans points pour personne.
 
 > ✏️ **Note** : en cas de faute, l'adversaire peut, s'il le souhaite, placer la bille blanche derrière la ligne. Si la plus petite bille se trouve dans la zone, elle est déplacée sur la mouche (ou le plus proche possible).
 

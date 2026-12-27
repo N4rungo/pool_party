@@ -13,8 +13,9 @@ puis la **bille 8** remporte la partie.
 | **Rayées** | 9 à 15 — rayure blanche |
 | **La noire** | 8 — clé de la victoire |
 
-La répartition est fixée par la **première bille empochée après la casse**,
-quel que soit le joueur qui l'empoche.
+La **table reste ouverte** tant qu'aucune bille n'est empochée légalement **après la casse** :
+une bille empochée sur la casse ne fixe pas les groupes. La première bille empochée ensuite
+donne son groupe au joueur qui l'a empochée.
 
 ## 🔢 Mise en place
 Les 15 billes sont disposées en **triangle**, en bas de la table :
