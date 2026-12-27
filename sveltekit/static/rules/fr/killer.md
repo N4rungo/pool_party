@@ -30,8 +30,8 @@ Chaque joueur peut utiliser **jusqu'à 3 jokers** par partie.
 | 🎯 | **Choisir un joueur** | Le joueur désigné joue immédiatement un tour forcé (sans pouvoir utiliser de joker). |
 
 ### Deux modes au choix (à la création de la partie)
+- **🃏 Choix libre** (par défaut) — Chaque joueur démarre avec 1 de chaque type, à utiliser quand il veut.
 - **🎲 Aléatoire** — Un pool commun de jokers ; on en pioche un au hasard quand on demande à en utiliser un.
-- **🃏 Choix libre** — Chaque joueur démarre avec 1 de chaque type, à utiliser quand il veut.
 
 ## 🏆 Victoire
 Le dernier joueur encore en vie remporte la partie. 🥳

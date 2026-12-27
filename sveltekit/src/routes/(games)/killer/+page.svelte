@@ -135,7 +135,8 @@
 
   // ── Setup ─────────────────────────────────────────────
   let count = $state(KILLER_DEFAULT_PLAYERS);
-  let jokerMode = $state('random');
+  // choix libre par défaut : plus simple pour découvrir le jeu
+  let jokerMode = $state('choice');
   let randomizeOrder = $state(true);
   let setupPlayers = $state([]);
 
@@ -340,24 +341,24 @@
       <div class="toggle-group">
         <button
           class="toggle-btn"
-          class:active={jokerMode === 'random'}
-          onclick={() => (jokerMode = 'random')}
-        >
-          {$t('killer.jokerRandom')}
-        </button>
-        <button
-          class="toggle-btn"
           class:active={jokerMode === 'choice'}
           onclick={() => (jokerMode = 'choice')}
         >
           {$t('killer.jokerChoice')}
         </button>
+        <button
+          class="toggle-btn"
+          class:active={jokerMode === 'random'}
+          onclick={() => (jokerMode = 'random')}
+        >
+          {$t('killer.jokerRandom')}
+        </button>
       </div>
       <div class="setup-tip">
-        {#if jokerMode === 'random'}
-          {$t('killer.jokerRandomTip')}
-        {:else}
+        {#if jokerMode === 'choice'}
           {$t('killer.jokerChoiceTip')}
+        {:else}
+          {$t('killer.jokerRandomTip')}
         {/if}
       </div>
 

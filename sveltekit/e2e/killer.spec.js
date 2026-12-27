@@ -16,7 +16,8 @@ test('partie complète : vies, noire, jokers, tour forcé, victoire et annulatio
 }) => {
   await page.goto('killer');
   await setNumber(page, 4, 3);
-  await btn(page, '🃏 Choix libre').click();
+  // choix libre : le mode par défaut
+  await expect(btn(page, '🃏 Choix libre')).toHaveClass(/active/);
   await btn(page, 'Suivant →').click();
   await addGuests(page, ['Alice', 'Bob', 'Carl']);
   await btn(page, 'Suivant →').click();
@@ -71,6 +72,7 @@ test('partie complète : vies, noire, jokers, tour forcé, victoire et annulatio
 test('mode aléatoire : le joker tiré est annoncé et consommé', async ({ page }) => {
   await page.goto('killer');
   await setNumber(page, 4, 2);
+  await btn(page, '🎲 Aléatoire').click();
   await btn(page, 'Suivant →').click();
   await addGuests(page, ['Alice', 'Bob']);
   await btn(page, 'Suivant →').click();
