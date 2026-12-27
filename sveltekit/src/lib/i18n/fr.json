@@ -366,9 +366,20 @@
     "drawSub": "Les deux joueurs finissent à {score} points",
     "toast": {
       "starts": "🎲 {name} commence !",
-      "points": "🎱 +{n} pts pour {name}"
+      "points": "🎱 +{n} pts pour {name}",
+      "foul": "⚠️ Faute — à {name} de jouer"
     },
-    "drawName": "Égalité !"
+    "drawName": "Égalité !",
+    "foulRule": "Bille empochée sur faute",
+    "foulRespot": "🔁 Remise en jeu",
+    "foulLost": "❌ Perdue",
+    "foulRespotTip": "La bille est replacée sur la mouche : il suffit de passer la main.",
+    "foulLostTip": "La bille reste empochée, sans points : bouton « Faute » pendant la partie.",
+    "foulTitle": "⚠️ Faute",
+    "foulHint": "Sélectionnez les billes tombées pendant la faute : elles sont perdues, sans points.",
+    "foulConfirm": "{n, plural, one {Perdre # bille} other {Perdre # billes}} et passer la main",
+    "foulConfirmNone": "Aucune bille tombée : passer la main",
+    "lostBall": "Bille {n} (perdue)"
   },
   "snooker": {
     "winSub": "{score} points • Meilleur break : {breakMax}",
@@ -827,7 +838,7 @@
       "⚡ Visez toujours la plus petite bille sur la table.",
       "🎱 Sélectionnez la bille empochée : son numéro s'ajoute au score.",
       "➡️ Vous ratez : appuyez sur « Suivant ».",
-      "⚠️ Bille empochée sur une faute : remise sur la mouche, ou perdue sans points, selon votre convention.",
+      "⚠️ Bille empochée sur une faute : remise sur la mouche, ou perdue sans points, selon la variante choisie.",
       "🏆 Le premier à 61 gagne. Si toutes les billes tombent avant, le plus haut score l'emporte."
     ],
     "nineball": [

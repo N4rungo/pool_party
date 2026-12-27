@@ -15,9 +15,9 @@ Marquer **61 points avant l'adversaire** en empochant des billes. La valeur de c
 - ❌ Vous ratez → appuyez sur « Suivant », la main passe.
 
 ### ⚠️ Faute
-Une bille empochée sur une faute ne rapporte **aucun point**. Deux variantes, à décider avant la partie :
-- **Remise en jeu** : la bille est replacée sur la mouche (ou le plus près possible).
-- **Perdue** : la bille reste empochée, sans points pour personne.
+Une bille empochée sur une faute ne rapporte **aucun point**. Deux variantes, à choisir dans la configuration :
+- **🔁 Remise en jeu** (par défaut) : la bille est replacée sur la mouche (ou le plus près possible). Appuyez simplement sur « Suivant ».
+- **❌ Perdue** : la bille reste empochée, sans points pour personne. Appuyez sur « Faute » et sélectionnez les billes tombées : elles sont barrées sur le triangle, et la main passe.
 
 > ✏️ **Note** : en cas de faute, l'adversaire peut, s'il le souhaite, placer la bille blanche derrière la ligne. Si la plus petite bille se trouve dans la zone, elle est déplacée sur la mouche (ou le plus proche possible).
 
