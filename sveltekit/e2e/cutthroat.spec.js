@@ -63,3 +63,19 @@ test('2 joueurs : la 8 est retirée', async ({ page }) => {
   await expect(ball(page, 8)).toHaveCount(0);
   await expect(ball(page, 9)).toBeVisible();
 });
+
+test('rappel des coins du triangle, jusqu’à la première bille empochée', async ({ page }) => {
+  await page.goto('cutthroat');
+  await btn(page, 'Suivant →').click();
+  await addGuests(page, ['Alice', 'Bob', 'Carl']);
+  await btn(page, 'Suivant →').click();
+  await btn(page, '🎱 Lancer la partie !').click();
+  const reminder = page.locator('.ct-corners-reminder');
+  await expect(reminder).toContainText('Coins du triangle');
+  await expect(reminder.getByRole('img')).toHaveCount(3);
+  await ball(page, 1).click();
+  await expect(reminder).toHaveCount(0);
+  // annuler : plus rien d'empoché, le rappel revient
+  await undoBtn(page).click();
+  await expect(reminder).toBeVisible();
+});

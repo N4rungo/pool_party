@@ -11,7 +11,9 @@ Two players (or teams) compete. One plays **solids** (balls 1–7), the other pl
 | **Stripes** | 9 to 15 — striped |
 | **The black** | 8 — key to victory |
 
-Groups are determined by the **first ball pocketed after the break**, regardless of who pockets it.
+The **table stays open** until a ball is legally pocketed **after the break**: a ball potted
+on the break does not set the groups. The first ball pocketed after that gives its group to the
+player who pocketed it.
 
 ## 🔢 Setup
 The 15 balls are racked in a **triangle** at the foot of the table:
