@@ -1,6 +1,6 @@
 // Astuces « Bon à savoir » : ouvertes au premier lancement d'un jeu, « Ne
 // plus afficher », et toujours accessibles depuis le haut des règles.
-import { test, expect, btn, addGuests, TIP_GAMES } from './fixtures.js';
+import { test, expect, btn, addGuests, setNumber, switchAfter, TIP_GAMES } from './fixtures.js';
 import fr from '../src/lib/i18n/fr.json' with { type: 'json' };
 import en from '../src/lib/i18n/en.json' with { type: 'json' };
 
@@ -60,7 +60,9 @@ test('premier lancement : astuces, puis plus rien une fois « Ne plus afficher �
   ).toEqual([]);
 });
 
-test('sans « Ne plus afficher » : à chaque lancement, pas à « Rejouer »', async ({ page }) => {
+test('sans « Ne plus afficher » : à chaque lancement, pas après « Annuler » ni « Rejouer »', async ({
+  page
+}) => {
   await showTips(page);
   await page.goto('nineball');
   await addGuests(page, ['Alice', 'Bob']);
@@ -68,6 +70,11 @@ test('sans « Ne plus afficher » : à chaque lancement, pas à « Rejouer »', 
   await expect(page.getByText('💡 Bon à savoir')).toBeVisible();
   await expect(page.getByRole('dialog')).toContainText('La 9 gagne, même sur la casse');
   await btn(page, 'Compris').click();
+  await btn(page, '🏆 Bob').click();
+  // annuler la victoire : retour au plateau, pas d'astuces
+  await btn(page, '↩ Annuler le dernier coup').click();
+  await expect(page.locator('.game-layout')).toBeVisible();
+  await expect(page.getByText('💡 Bon à savoir')).toBeHidden();
   await btn(page, '🏆 Bob').click();
   await btn(page, '🔄 Rejouer').click();
   await expect(page.locator('.game-layout')).toBeVisible();
@@ -79,6 +86,32 @@ test('sans « Ne plus afficher » : à chaque lancement, pas à « Rejouer »', 
   await addGuests(page, ['Alice', 'Bob']);
   await btn(page, '🎱 Lancer la partie !').click();
   await expect(page.getByText('💡 Bon à savoir')).toBeVisible();
+});
+
+test('pas d’astuces en revenant au plateau : continuer pour la 2e place, annuler une arrivée', async ({
+  page
+}) => {
+  await showTips(page);
+  await page.goto('carom');
+  await setNumber(page, 2, 3);
+  await setNumber(page, 20, 5, 1, 5);
+  await btn(page, 'Suivant →').click();
+  await addGuests(page, ['Alice', 'Bob', 'Chloé']);
+  await btn(page, 'Suivant →').click();
+  await switchAfter(page, 'Ordre aléatoire').click();
+  await btn(page, '🎱 Lancer la partie !').click();
+  const tips = page.getByText('💡 Bon à savoir');
+  await expect(tips).toBeVisible();
+  await btn(page, 'Compris').click();
+  const plus = page.locator('.game-layout-footer').getByRole('button', { name: '+' });
+  for (let i = 0; i < 5; i++) await plus.click(); // Alice gagne
+  await btn(page, '▶ Continuer pour la 2e place').click();
+  await expect(page.locator('.game-layout')).toBeVisible();
+  await expect(tips).toBeHidden();
+  for (let i = 0; i < 5; i++) await plus.click(); // Bob 2e
+  await btn(page, '↩ Annuler le dernier coup').click();
+  await expect(page.locator('.game-layout')).toBeVisible();
+  await expect(tips).toBeHidden();
 });
 
 test('les règles depuis l’accueil ont aussi le lien, sauf le RDS', async ({ page }) => {
