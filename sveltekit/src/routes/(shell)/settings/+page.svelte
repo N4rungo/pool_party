@@ -3,7 +3,7 @@
   import { slide } from 'svelte/transition';
   import {
     historyStore,
-    deleteHistoryBefore,
+    deleteHistorySince,
     deleteHistoryForGame,
     clearAllHistory
   } from '#lib/stores/history.js';
@@ -21,7 +21,7 @@
     { id: 'en', label: 'English' }
   ];
 
-  // ── Nettoyage par ancienneté ─────────────────────────────────────────
+  // ── Nettoyage des parties récentes (les X derniers jours) ────────────
   // Propres aux Réglages (la page Stats a ses propres périodes).
   const CLEAN_PERIODS = [
     { id: '1d', days: 1 },
@@ -29,17 +29,18 @@
     { id: '30d', days: 30 },
     { id: '6m', days: 183 }
   ];
-  let cleanPeriodId = $state('30d');
+  // 24h par défaut : la suppression la plus petite
+  let cleanPeriodId = $state('1d');
 
   async function handleClearBefore() {
     const period = CLEAN_PERIODS.find((p) => p.id === cleanPeriodId);
     if (!period) return;
-    const cutoff = Date.now() - period.days * 24 * 60 * 60 * 1000;
-    const count = $historyStore.filter((e) => e.playedAt < cutoff).length;
+    const since = Date.now() - period.days * 24 * 60 * 60 * 1000;
+    const count = $historyStore.filter((e) => e.playedAt >= since).length;
     if (!count) return;
     if (
       await askConfirm(
-        $t('settings.confirmDeleteBefore', {
+        $t('settings.confirmDeleteRecent', {
           values: { count, period: $t(`settings.cleanPeriodsLong.${period.id}`) }
         }),
         {
@@ -49,7 +50,7 @@
         }
       )
     ) {
-      deleteHistoryBefore(cutoff);
+      deleteHistorySince(since);
     }
   }
 
@@ -149,7 +150,7 @@
     {#if historyOpen}
       <div id="history-options" class="history-options" transition:slide={{ duration: 180 }}>
         <div class="history-option">
-          <div class="setting-desc">{$t('settings.deleteOlderThan')}</div>
+          <div class="setting-desc">{$t('settings.deleteRecent')}</div>
           <div class="pill-group">
             {#each CLEAN_PERIODS as p}
               <button

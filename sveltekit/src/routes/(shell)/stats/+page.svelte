@@ -36,6 +36,7 @@
 
   // ── Helpers ─────────────────────────────────────────────────────────────
   let PERIOD_SHORT = $derived({
+    '1d': $t('stats.periods.1d'),
     '7d': $t('stats.periods.7d'),
     '30d': $t('stats.periods.30d'),
     '6m': $t('stats.periods.6m'),

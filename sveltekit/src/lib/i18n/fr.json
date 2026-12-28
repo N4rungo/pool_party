@@ -203,6 +203,7 @@
     "noStats": "Aucune statistique disponible",
     "noStatsGame": "Aucune statistique pour ce jeu",
     "periods": {
+      "1d": "24h",
       "7d": "7j",
       "30d": "30j",
       "6m": "6m",
@@ -248,7 +249,7 @@
   },
   "settings": {
     "history": "Historique des parties",
-    "deleteOlderThan": "Supprimer les parties datant de plus de :",
+    "deleteRecent": "Supprimer les parties récentes :",
     "deleteByGame": "Supprimer tout l'historique d'un jeu :",
     "delete": "Supprimer",
     "deleteAll": "💥 Effacer tout l'historique",
@@ -264,7 +265,7 @@
     },
     "language": "Langue",
     "comingSoon": "Bientôt disponible",
-    "confirmDeleteBefore": "Supprimer {count} partie(s) datant de plus de {period} ?",
+    "confirmDeleteRecent": "Supprimer {count} partie(s) {period} ?",
     "confirmDeleteGame": "Supprimer {count} partie(s) de {game} ?",
     "confirmDeleteAll": "Effacer tout l'historique ({count} partie{s}) ?",
     "confirmDeleteAllBtn": "Tout effacer",
@@ -285,10 +286,10 @@
       "6m": "6m"
     },
     "cleanPeriodsLong": {
-      "1d": "24 heures",
-      "7d": "7 jours",
-      "30d": "30 jours",
-      "6m": "6 mois"
+      "1d": "des dernières 24 heures",
+      "7d": "des 7 derniers jours",
+      "30d": "des 30 derniers jours",
+      "6m": "des 6 derniers mois"
     }
   },
   "common": {

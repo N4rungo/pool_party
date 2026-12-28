@@ -161,6 +161,7 @@ describe('history', () => {
     ]);
     const h = await import('./history.js');
     expect(h.getHistoryForProfile('a').map((e) => e.id)).toEqual(['1', '3']);
+    expect(h.filterByPeriod(get(h.historyStore), '1d').map((e) => e.id)).toEqual(['3']);
     expect(h.filterByPeriod(get(h.historyStore), '7d').map((e) => e.id)).toEqual(['2', '3']);
     expect(h.filterByPeriod(get(h.historyStore), '30d').map((e) => e.id)).toEqual(['2', '3']);
     expect(h.filterByPeriod(get(h.historyStore), '6m')).toHaveLength(3);
@@ -169,11 +170,10 @@ describe('history', () => {
 
     h.unlinkProfile('b');
     expect(get(h.historyStore)[2].players[1]).toEqual({ name: 'B', profileId: null });
-    h.deleteHistoryBefore(now - 30 * DAY);
-    expect(get(h.historyStore).map((e) => e.id)).toEqual(['2', '3']);
-    h.deleteHistoryForGame('snooker');
-    expect(get(h.historyStore).map((e) => e.id)).toEqual(['3']);
-    h.deleteHistoryForProfile('a');
+    // supprimer les parties récentes : celles des 7 derniers jours
+    h.deleteHistorySince(now - 7 * DAY);
+    expect(get(h.historyStore).map((e) => e.id)).toEqual(['1']);
+    h.deleteHistoryForGame('pool');
     expect(get(h.historyStore)).toEqual([]);
     h.recordHistory({ gameId: 'pool', players: [], winners: [], scores: {} });
     h.clearAllHistory();
