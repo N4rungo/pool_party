@@ -203,6 +203,7 @@
     "noStats": "No stats yet — play some games!",
     "noStatsGame": "No stats for this game yet",
     "periods": {
+      "1d": "24h",
       "7d": "7d",
       "30d": "30d",
       "6m": "6m",
@@ -248,7 +249,7 @@
   },
   "settings": {
     "history": "Game history",
-    "deleteOlderThan": "Delete games older than:",
+    "deleteRecent": "Delete recent games:",
     "deleteByGame": "Clear history for a game:",
     "delete": "Delete",
     "deleteAll": "💥 Clear all history",
@@ -264,7 +265,7 @@
     },
     "language": "Language",
     "comingSoon": "Coming soon",
-    "confirmDeleteBefore": "Delete {count} game(s) older than {period}?",
+    "confirmDeleteRecent": "Delete {count} game(s) {period}?",
     "confirmDeleteGame": "Delete {count} game(s) of {game}?",
     "confirmDeleteAll": "Clear all history ({count} game{s})?",
     "confirmDeleteAllBtn": "Clear all",
@@ -285,10 +286,10 @@
       "6m": "6m"
     },
     "cleanPeriodsLong": {
-      "1d": "24 hours",
-      "7d": "7 days",
-      "30d": "30 days",
-      "6m": "6 months"
+      "1d": "from the last 24 hours",
+      "7d": "from the last 7 days",
+      "30d": "from the last 30 days",
+      "6m": "from the last 6 months"
     }
   },
   "common": {

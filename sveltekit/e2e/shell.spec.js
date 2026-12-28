@@ -199,6 +199,37 @@ test.describe('statistiques', () => {
   });
 });
 
+test('statistiques : filtre des dernières 24h', async ({ page }) => {
+  await createProfiles(page, ['Alice', 'Bob']);
+  await page.evaluate(() => {
+    const ids = Object.fromEntries(
+      JSON.parse(localStorage.getItem('pool_party_profiles')).map((p) => [p.name, p.id])
+    );
+    const players = [
+      { name: 'Alice', profileId: ids.Alice },
+      { name: 'Bob', profileId: ids.Bob }
+    ];
+    const day = 24 * 60 * 60 * 1000;
+    const entry = (id, playedAt, winner) => ({
+      id,
+      gameId: 'nineball',
+      playedAt,
+      players,
+      winners: [winner],
+      scores: {}
+    });
+    localStorage.setItem(
+      'pool_party_history',
+      JSON.stringify([entry('old', Date.now() - 3 * day, 'Alice'), entry('new', Date.now(), 'Bob')])
+    );
+  });
+  await page.goto('stats');
+  await expect(btn(page, /Alice 1 victoire/)).toBeVisible();
+  await btn(page, '24h').first().click();
+  await expect(btn(page, /Bob 1 victoire/)).toBeVisible();
+  await expect(btn(page, /Alice 1 victoire/)).toHaveCount(0);
+});
+
 test.describe('réglages', () => {
   test('thème : appliqué et conservé', async ({ page }) => {
     await page.goto('settings');
@@ -223,7 +254,7 @@ test.describe('réglages', () => {
     expect(await page.evaluate(() => localStorage.getItem('pool_party_lang'))).toBe('en');
   });
 
-  test('supprimer les parties de plus de 24h', async ({ page }) => {
+  test('supprimer les parties des dernières 24h, les plus anciennes restent', async ({ page }) => {
     await page.goto('settings');
     await page.evaluate(() => {
       const day = 24 * 60 * 60 * 1000;
@@ -242,12 +273,12 @@ test.describe('réglages', () => {
     });
     await page.reload();
     await page.getByRole('button', { name: /Gérer l'historique/ }).click();
-    await btn(page, '24h').click();
+    await expect(btn(page, '24h')).toHaveClass(/active/); // choix par défaut
     await btn(page, 'Supprimer').first().click();
     const confirm = page.getByRole('dialog');
-    await expect(confirm).toContainText('Supprimer 1 partie(s) datant de plus de 24 heures ?');
+    await expect(confirm).toContainText('Supprimer 1 partie(s) des dernières 24 heures ?');
     await confirm.getByRole('button', { name: 'Supprimer' }).click();
-    await expect.poll(async () => (await history(page)).map((e) => e.id)).toEqual(['new']);
+    await expect.poll(async () => (await history(page)).map((e) => e.id)).toEqual(['old']);
   });
 
   test('effacer l’historique d’un jeu, puis tout l’historique', async ({ page }) => {

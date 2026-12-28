@@ -144,11 +144,12 @@ export function unlinkProfile(profileId) {
 }
 
 /**
- * Supprime les entrées antérieures à un timestamp.
- * @param {number} beforeTimestamp
+ * Supprime les parties récentes : celles jouées depuis ce timestamp (comme
+ * « effacer les dernières 24 h » d'un navigateur).
+ * @param {number} sinceTimestamp
  */
-export function deleteHistoryBefore(beforeTimestamp) {
-  _store.update((list) => list.filter((e) => e.playedAt >= beforeTimestamp));
+export function deleteHistorySince(sinceTimestamp) {
+  _store.update((list) => list.filter((e) => e.playedAt < sinceTimestamp));
 }
 
 /**
@@ -178,6 +179,7 @@ export function getHistoryForProfile(profileId) {
  * Constantes de période utilisées par filterByPeriod.
  */
 export const PERIODS = [
+  { id: '1d', label: 'Dernières 24 heures', days: 1 },
   { id: '7d', label: '7 derniers jours', days: 7 },
   { id: '30d', label: '30 derniers jours', days: 30 },
   { id: '6m', label: '6 derniers mois', days: 183 },
@@ -187,7 +189,7 @@ export const PERIODS = [
 /**
  * Filtre un tableau d'entrées selon une période.
  * @param {object[]} entries
- * @param {string} periodId — '7d' | '30d' | '6m' | 'all' (id inconnu = pas de filtre)
+ * @param {string} periodId — '1d' | '7d' | '30d' | '6m' | 'all' (id inconnu = pas de filtre)
  */
 export function filterByPeriod(entries, periodId) {
   const period = PERIODS.find((p) => p.id === periodId);
