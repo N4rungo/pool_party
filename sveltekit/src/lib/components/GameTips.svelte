@@ -68,13 +68,13 @@
     color: var(--color-gold);
     margin-bottom: 14px;
   }
+  /* puces simples, comme l'introduction du RDS */
   .tips-list {
-    list-style: none;
     display: flex;
     flex-direction: column;
     gap: 10px;
     margin: 0 0 16px;
-    padding: 0;
+    padding: 0 0 0 20px;
   }
   .tips-list li {
     font-size: 14px;
