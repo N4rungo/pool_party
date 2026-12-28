@@ -102,6 +102,13 @@ export function createGameSession({
     entryId = null;
     placeUndo = [];
   };
+  // Retour au plateau depuis l'écran de victoire, d'arrivée ou le récap
+  // (annuler, continuer, retour au récap) : l'écran de jeu se recrée, mais ce
+  // n'est pas un lancement, donc pas d'astuces.
+  const backToGame = () => {
+    if (phase !== 'game') skipNextTips();
+    phase = 'game';
+  };
   const next = () => {
     resetPlaces();
     skipNextTips();
@@ -246,7 +253,7 @@ export function createGameSession({
     continueGame() {
       continuePlace = 0;
       showMatchRecap = false;
-      phase = 'game';
+      backToGame();
       onContinue();
     },
 
@@ -268,7 +275,7 @@ export function createGameSession({
     undoPlace() {
       restoreHistory(placeUndo.pop());
       continuePlace = 0;
-      phase = 'game';
+      backToGame();
       onUndo();
       showToast(_t()(undoToast));
     },
@@ -276,7 +283,7 @@ export function createGameSession({
     /** Match : retour au récap de la partie, une fois les places jouées. */
     backToRecap() {
       continuePlace = 0;
-      phase = 'game';
+      backToGame();
       showMatchRecap = true;
     },
 
@@ -288,7 +295,7 @@ export function createGameSession({
         undoResult();
         showMatchRecap = false;
       } else {
-        phase = 'game';
+        backToGame();
       }
       onUndo();
       showToast(_t()(undoToast));
