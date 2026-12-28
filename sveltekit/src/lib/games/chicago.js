@@ -11,19 +11,41 @@ export const CHICAGO_MAX_HISTORY = 5;
 export const CHICAGO_TRIANGLE = [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10], [11, 12, 13, 14, 15]];
 
 /**
+ * Bille empochée sur une faute (choix de la configuration) :
+ *  - 'respot' : remise en jeu sur la mouche ; rien à saisir, on passe la main ;
+ *  - 'lost'   : perdue, sans points ; le bouton Faute la retire du plateau.
+ */
+export const CHICAGO_FOUL_RULES = ['respot', 'lost'];
+
+/**
  * Crée l'état initial de la partie à partir des noms de joueurs.
  * starterIndex (0 ou 1) impose qui commence ; sinon tirage au sort.
  */
-export function createInitialState(player0Name, player1Name, starterIndex = null) {
+export function createInitialState(
+  player0Name,
+  player1Name,
+  starterIndex = null,
+  foulRule = 'respot'
+) {
   return {
     players: [
       { name: player0Name || 'Joueur 1', score: 0 },
       { name: player1Name || 'Joueur 2', score: 0 }
     ],
     currentIndex: starterIndex ?? (Math.random() < 0.5 ? 0 : 1),
+    foulRule,
     pocketedBalls: new Set(),
+    lostBalls: new Set(),
     history: []
   };
+}
+
+/** Billes perdues sur faute (une ancienne sauvegarde n'en a pas). */
+const lostOf = (state) => state.lostBalls ?? new Set();
+
+/** La bille n'est plus sur la table : empochée ou perdue. */
+export function isOut(state, ballNumber) {
+  return state.pocketedBalls.has(ballNumber) || lostOf(state).has(ballNumber);
 }
 
 /**
@@ -53,8 +75,20 @@ function snapshot(state) {
   return {
     players: state.players.map((p) => ({ ...p })),
     currentIndex: state.currentIndex,
-    pocketedBalls: [...state.pocketedBalls]
+    pocketedBalls: [...state.pocketedBalls],
+    lostBalls: [...lostOf(state)]
   };
+}
+
+/** Plus aucune bille sur la table : le plus haut score gagne (ou égalité). */
+function tableCleared(state) {
+  return state.pocketedBalls.size + lostOf(state).size >= 15;
+}
+
+function endOnScores(newState) {
+  const [p0, p1] = newState.players;
+  if (p0.score === p1.score) return { kind: 'draw', score: p0.score };
+  return { kind: 'win', winner: p0.score > p1.score ? p0 : p1 };
 }
 
 /**
@@ -76,14 +110,15 @@ function pushHistory(history, snap) {
  *   - { kind: 'noop' } si la bille était déjà empochée
  */
 export function pocketBall(state, ballNumber) {
-  if (state.pocketedBalls.has(ballNumber)) {
+  if (isOut(state, ballNumber)) {
     return { newState: state, outcome: { kind: 'noop' } };
   }
 
   const newState = {
+    ...state,
     players: state.players.map((p) => ({ ...p })),
-    currentIndex: state.currentIndex,
     pocketedBalls: new Set(state.pocketedBalls),
+    lostBalls: new Set(lostOf(state)),
     history: pushHistory(state.history, snapshot(state))
   };
   newState.pocketedBalls.add(ballNumber);
@@ -96,14 +131,30 @@ export function pocketBall(state, ballNumber) {
     return { newState, outcome: { kind: 'win', winner: p0.score > p1.score ? p0 : p1 } };
   }
 
-  // Toutes les billes empochées
-  if (newState.pocketedBalls.size === 15) {
-    if (p0.score === p1.score) {
-      return { newState, outcome: { kind: 'draw', score: p0.score } };
-    }
-    return { newState, outcome: { kind: 'win', winner: p0.score > p1.score ? p0 : p1 } };
-  }
+  // Plus de billes sur la table
+  if (tableCleared(newState)) return { newState, outcome: endOnScores(newState) };
 
+  return { newState, outcome: { kind: 'continue' } };
+}
+
+/**
+ * Faute, variante « perdue » : les billes tombées pendant la faute sortent
+ * de la table sans rapporter de points, et la main passe. `balls` peut être
+ * vide (faute sans bille empochée). Même outcome que pocketBall : la partie
+ * s'arrête si la table est vide.
+ */
+export function foulLost(state, balls) {
+  const lostBalls = new Set(lostOf(state));
+  for (const n of balls) if (!isOut(state, n)) lostBalls.add(n);
+  const newState = {
+    ...state,
+    players: state.players.map((p) => ({ ...p })),
+    pocketedBalls: new Set(state.pocketedBalls),
+    lostBalls,
+    currentIndex: state.currentIndex === 0 ? 1 : 0,
+    history: pushHistory(state.history, snapshot(state))
+  };
+  if (tableCleared(newState)) return { newState, outcome: endOnScores(newState) };
   return { newState, outcome: { kind: 'continue' } };
 }
 
@@ -126,9 +177,11 @@ export function undo(state) {
   const newHistory = [...state.history];
   const prev = newHistory.pop();
   return {
+    ...state,
     players: prev.players,
     currentIndex: prev.currentIndex,
     pocketedBalls: new Set(prev.pocketedBalls),
+    lostBalls: new Set(prev.lostBalls ?? []),
     history: newHistory
   };
 }

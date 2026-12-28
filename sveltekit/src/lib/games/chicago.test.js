@@ -7,6 +7,8 @@ import {
   createInitialState,
   nextStarter,
   pocketBall,
+  foulLost,
+  isOut,
   endTurn,
   undo
 } from './chicago.js';
@@ -156,6 +158,75 @@ describe('chicago', () => {
       expect(
         nextStarter({ breakOrder: 'alternate', previousStarter: null, lastWinners: ['A'], names })
       ).toBeNull();
+    });
+  });
+
+  describe('faute, variante « perdue »', () => {
+    const lostGame = () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.1);
+      return createInitialState('A', 'B', null, 'lost');
+    };
+
+    it('par défaut : remise en jeu, aucune bille perdue', () => {
+      const s = startWith(0);
+      expect(s.foulRule).toBe('respot');
+      expect(s.lostBalls.size).toBe(0);
+      expect(lostGame().foulRule).toBe('lost');
+    });
+
+    it('les billes sélectionnées sortent sans points, la main passe', () => {
+      let s = pocket(lostGame(), 3);
+      const { newState, outcome } = foulLost(s, [5, 9]);
+      expect(outcome).toEqual({ kind: 'continue' });
+      expect(newState.currentIndex).toBe(1);
+      expect(newState.players.map((p) => p.score)).toEqual([3, 0]);
+      expect([...newState.lostBalls]).toEqual([5, 9]);
+      expect(isOut(newState, 9) && isOut(newState, 3) && !isOut(newState, 4)).toBe(true);
+      // une bille perdue ne peut plus être empochée
+      expect(pocketBall(newState, 9).outcome).toEqual({ kind: 'noop' });
+    });
+
+    it('faute sans bille : la main passe, rien ne sort', () => {
+      const { newState } = foulLost(lostGame(), []);
+      expect(newState.currentIndex).toBe(1);
+      expect(newState.lostBalls.size).toBe(0);
+    });
+
+    it('une bille déjà sortie n’est pas comptée deux fois', () => {
+      const s = pocket(lostGame(), 4);
+      expect([...foulLost(s, [4, 6]).newState.lostBalls]).toEqual([6]);
+    });
+
+    it('undo remet les billes perdues sur la table', () => {
+      const s = foulLost(pocket(lostGame(), 2), [7]).newState;
+      const back = undo(s);
+      expect(back.lostBalls.size).toBe(0);
+      expect(back.currentIndex).toBe(0);
+      expect(back.foulRule).toBe('lost');
+    });
+
+    it('table vide après une faute : le plus haut score gagne', () => {
+      let s = pocket(lostGame(), 15, 14, 13); // A : 42
+      const rest = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      const r = foulLost(s, rest);
+      expect(r.outcome.kind).toBe('win');
+      expect(r.outcome.winner.name).toBe('A');
+    });
+
+    it('table vide en empochant, avec des billes perdues', () => {
+      let s = foulLost(lostGame(), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]).newState;
+      const r = pocketBall(s, 15); // B empoche la dernière
+      expect(r.outcome.kind).toBe('win');
+      expect(r.outcome.winner.name).toBe('B');
+    });
+
+    it('ancienne sauvegarde sans lostBalls : rien de cassé', () => {
+      const old = { ...startWith(0) };
+      delete old.lostBalls;
+      delete old.foulRule;
+      expect(isOut(old, 1)).toBe(false);
+      expect(pocketBall(old, 1).newState.lostBalls.size).toBe(0);
+      expect(undo(pocketBall(old, 1).newState).lostBalls.size).toBe(0);
     });
   });
 });

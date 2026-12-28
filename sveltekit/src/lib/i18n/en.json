@@ -366,9 +366,20 @@
     "drawSub": "Both players finish on {score} points",
     "toast": {
       "starts": "🎲 {name} goes first!",
-      "points": "🎱 +{n} pts for {name}"
+      "points": "🎱 +{n} pts for {name}",
+      "foul": "⚠️ Foul — {name} to play"
     },
-    "drawName": "Draw!"
+    "drawName": "Draw!",
+    "foulRule": "Ball potted on a foul",
+    "foulRespot": "🔁 Respotted",
+    "foulLost": "❌ Lost",
+    "foulRespotTip": "The ball goes back on the foot spot: just pass the turn.",
+    "foulLostTip": "The ball stays potted, with no points: “Foul” button during the game.",
+    "foulTitle": "⚠️ Foul",
+    "foulHint": "Select the balls potted during the foul: they are lost, with no points.",
+    "foulConfirm": "{n, plural, one {Lose # ball} other {Lose # balls}} and pass the turn",
+    "foulConfirmNone": "No ball potted: pass the turn",
+    "lostBall": "Ball {n} (lost)"
   },
   "snooker": {
     "winSub": "{score} points • Best break: {breakMax}",
@@ -827,7 +838,7 @@
       "⚡ Always aim at the lowest ball on the table.",
       "🎱 Select the potted ball: its number is added to the score.",
       "➡️ You miss: tap “Next”.",
-      "⚠️ Ball potted on a foul: respotted, or lost with no points, as you agree.",
+      "⚠️ Ball potted on a foul: respotted, or lost with no points, depending on the chosen variant.",
       "🏆 First to 61 wins. If every ball is potted before that, the highest score wins."
     ],
     "nineball": [

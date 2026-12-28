@@ -15,9 +15,9 @@ Like 9-ball, on your turn you must target the lowest-numbered ball on the table 
 - ❌ You miss → tap “Next”, play passes.
 
 ### ⚠️ Foul
-A ball potted on a foul scores **no points**. Two variants, to agree on before the game:
-- **Respotted**: the ball goes back on the foot spot (or as close as possible).
-- **Lost**: the ball stays potted, with no points for anyone.
+A ball potted on a foul scores **no points**. Two variants, chosen in the setup:
+- **🔁 Respotted** (default): the ball goes back on the foot spot (or as close as possible). Just tap “Next”.
+- **❌ Lost**: the ball stays potted, with no points for anyone. Tap “Foul” and select the balls potted: they are crossed out on the rack, and the turn passes.
 
 > ✏️ **Note**: on a foul, the opponent may (if they wish) place the cue ball behind the head string. If the lowest ball is in that zone, it is moved to the foot spot (or as close as possible).
 

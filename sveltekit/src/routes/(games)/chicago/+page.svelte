@@ -2,7 +2,8 @@
   Page complète du jeu Chicago.
 
   Phases (portées par la session, voir #lib/session/gameSession.svelte.js) :
-  - 'setup' → écran de saisie des 2 noms
+  - 'setup' → écran de saisie des 2 noms, et la règle des fautes
+              (bille empochée sur faute : remise en jeu ou perdue)
   - 'game'  → plateau avec triangle de billes + score
   - 'win'   → overlay de victoire (ou égalité), avec bouton Annuler
               pour revenir en jeu si le coup décisif était une erreur.
@@ -17,9 +18,11 @@
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
+  import { SvelteSet } from 'svelte/reactivity';
   import GameLayout from '#lib/components/GameLayout.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
   import BallButton from '#lib/components/BallButton.svelte';
+  import Overlay from '#lib/components/Overlay.svelte';
   import MatchSetup from '#lib/components/MatchSetup.svelte';
   import PlayerPicker from '#lib/components/PlayerPicker.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
@@ -31,6 +34,8 @@
     createInitialState,
     nextStarter,
     pocketBall,
+    foulLost,
+    isOut,
     endTurn,
     undo
   } from '#lib/games/chicago.js';
@@ -44,9 +49,10 @@
       winOutcome = null;
     },
     persist: {
-      snapshot: () => ({ game, pick1, pick2, breakOrder, picksMap, previousStarter }),
+      snapshot: () => ({ game, pick1, pick2, breakOrder, foulRule, picksMap, previousStarter }),
       restore: (d) => {
         ({ game, pick1, pick2, breakOrder, picksMap, previousStarter } = d);
+        foulRule = d.foulRule ?? 'respot';
         winOutcome = null;
       },
       players: () => game.players.map((p) => p.name)
@@ -61,6 +67,8 @@
   // ── État du setup ─────────────────────────────────────
   let pick1 = $state({ name: '', profileId: null });
   let pick2 = $state({ name: '', profileId: null });
+  /** Bille empochée sur faute : 'respot' (remise en jeu) ou 'lost' (perdue). */
+  let foulRule = $state('respot');
 
   // ── Mode match ────────────────────────────────────────
   let matchMode = $state(false);
@@ -114,7 +122,7 @@
           names: [n1, n2]
         })
       : null;
-    game = createInitialState(n1, n2, starter);
+    game = createInitialState(n1, n2, starter, foulRule);
     previousStarter = game.currentIndex;
     winOutcome = null;
     session.phase = 'game';
@@ -133,7 +141,13 @@
     const playerName = game.players[game.currentIndex].name;
     const { newState, outcome } = pocketBall(game, n);
     game = newState;
+    if (!endIfOver(outcome) && outcome.kind === 'continue') {
+      showToast(get(t)('chicago.toast.points', { values: { n, name: playerName } }));
+    }
+  }
 
+  /** Partie finie (victoire ou égalité) : on la termine. Renvoie true si c'est le cas. */
+  function endIfOver(outcome) {
     if (outcome.kind === 'win' || outcome.kind === 'draw') {
       winOutcome = outcome;
       const winners =
@@ -149,9 +163,35 @@
           allScores: game.players.map((p) => ({ name: p.name, score: p.score }))
         }
       });
-    } else if (outcome.kind === 'continue') {
-      showToast(get(t)('chicago.toast.points', { values: { n, name: playerName } }));
+      return true;
     }
+    return false;
+  }
+
+  // ── Faute (variante « perdue ») ───────────────────────
+  // On sélectionne les billes tombées pendant la faute : elles sortent de
+  // la table sans points, et la main passe.
+  let foulOpen = $state(false);
+  const foulBalls = new SvelteSet();
+
+  function openFoul() {
+    foulBalls.clear();
+    foulOpen = true;
+  }
+
+  function toggleFoulBall(n) {
+    if (foulBalls.has(n)) foulBalls.delete(n);
+    else foulBalls.add(n);
+  }
+
+  function confirmFoul() {
+    const { newState, outcome } = foulLost(game, [...foulBalls]);
+    game = newState;
+    foulOpen = false;
+    if (endIfOver(outcome)) return;
+    showToast(
+      get(t)('chicago.toast.foul', { values: { name: game.players[game.currentIndex].name } })
+    );
   }
 
   // ── Passer la main ────────────────────────────────────
@@ -198,6 +238,27 @@
         exclude={pick1.profileId ? [pick1.profileId] : []}
         excludeNames={pick1.name.trim() ? [pick1.name.trim().toLowerCase()] : []}
       />
+
+      <div class="ns-label" style="margin:14px 0 10px;">{$t('chicago.foulRule')}</div>
+      <div class="toggle-group">
+        <button
+          class="toggle-btn"
+          class:active={foulRule === 'respot'}
+          onclick={() => (foulRule = 'respot')}
+        >
+          {$t('chicago.foulRespot')}
+        </button>
+        <button
+          class="toggle-btn"
+          class:active={foulRule === 'lost'}
+          onclick={() => (foulRule = 'lost')}
+        >
+          {$t('chicago.foulLost')}
+        </button>
+      </div>
+      <div class="setup-tip">
+        {foulRule === 'respot' ? $t('chicago.foulRespotTip') : $t('chicago.foulLostTip')}
+      </div>
 
       <MatchSetup bind:matchMode bind:totalGames={matchTotalGames} bind:breakOrder />
 
@@ -247,12 +308,17 @@
           {#each CHICAGO_TRIANGLE as row, r (r)}
             <div class="chicago-row">
               {#each row as n (n)}
-                <BallButton
-                  src={dynamicAsset(`assets/bille_${n}.png`)}
-                  alt={$t('common.ballN', { values: { n } })}
-                  pocketed={game.pocketedBalls.has(n)}
-                  onclick={() => onPocketBall(n)}
-                />
+                {@const lost = game.lostBalls?.has(n)}
+                <span class="chicago-ball" class:lost>
+                  <BallButton
+                    src={dynamicAsset(`assets/bille_${n}.png`)}
+                    alt={lost
+                      ? $t('chicago.lostBall', { values: { n } })
+                      : $t('common.ballN', { values: { n } })}
+                    pocketed={isOut(game, n)}
+                    onclick={() => onPocketBall(n)}
+                  />
+                </span>
               {/each}
             </div>
           {/each}
@@ -261,12 +327,50 @@
 
       {#snippet footer()}
         <div class="game-bottombar">
+          {#if game.foulRule === 'lost'}
+            <button class="btn-fault" onclick={openFoul}>{$t('cutthroat.faultBtn')}</button>
+          {/if}
           <button class="btn-next" onclick={onEndTurn}>{$t('setup.next')}</button>
         </div>
       {/snippet}
     </GameLayout>
   </div>
 {/if}
+
+<!-- ===== FAUTE : billes perdues ===== -->
+<Overlay open={foulOpen} onclose={() => (foulOpen = false)}>
+  {#if game}
+    <h2 style="text-align:center;margin-bottom:6px;">{$t('chicago.foulTitle')}</h2>
+    <div class="chicago-foul-hint">{$t('chicago.foulHint')}</div>
+    <div class="chicago-triangle chicago-foul-triangle">
+      {#each CHICAGO_TRIANGLE as row, r (r)}
+        <div class="chicago-row">
+          {#each row as n (n)}
+            {#if !isOut(game, n)}
+              <BallButton
+                src={dynamicAsset(`assets/bille_${n}.png`)}
+                alt={$t('common.ballN', { values: { n } })}
+                size={42}
+                selected={foulBalls.has(n)}
+                onclick={() => toggleFoulBall(n)}
+              />
+            {/if}
+          {/each}
+        </div>
+      {/each}
+    </div>
+  {/if}
+  {#snippet footer()}
+    <button class="btn-main btn-gold" onclick={confirmFoul}>
+      {foulBalls.size
+        ? $t('chicago.foulConfirm', { values: { n: foulBalls.size } })
+        : $t('chicago.foulConfirmNone')}
+    </button>
+    <button class="btn-main btn-gray" onclick={() => (foulOpen = false)}>
+      {$t('common.cancel')}
+    </button>
+  {/snippet}
+</Overlay>
 
 <!-- ===== VICTOIRE / ÉGALITÉ, RÉCAP DE MATCH, RÉCAP FINAL ===== -->
 <SessionOverlays
@@ -367,6 +471,37 @@
     justify-content: center;
     gap: 6px;
     margin-bottom: 6px;
+  }
+
+  /* Bille perdue sur faute : grisée et barrée */
+  .chicago-ball {
+    position: relative;
+    display: inline-block;
+  }
+  .chicago-ball.lost::after {
+    content: '✕';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    font-weight: bold;
+    color: #ff5a5a;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+  }
+
+  /* ===== Fenêtre Faute ===== */
+  .chicago-foul-hint {
+    text-align: center;
+    font-size: 13px;
+    color: rgba(var(--color-text-rgb), 0.6);
+    margin-bottom: 14px;
+  }
+  .chicago-foul-triangle .chicago-row {
+    gap: 4px;
+    margin-bottom: 4px;
   }
 
   /* ===== Barre du bas ===== */

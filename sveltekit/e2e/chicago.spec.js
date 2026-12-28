@@ -3,9 +3,10 @@ import { test, expect, history, btn, addGuests, undoBtn, switchAfter } from './f
 const ball = (page, n) => btn(page, `Bille ${n}`);
 
 /** Lance une partie Alice / Bob et renvoie [premier joueur, second]. */
-async function start(page) {
+async function start(page, { lost = false } = {}) {
   await page.goto('chicago');
   await addGuests(page, ['Alice', 'Bob']);
+  if (lost) await btn(page, '❌ Perdue').click();
   await btn(page, '🎱 Lancer la partie !').click();
   const toast = page.getByText(/commence !/);
   await expect(toast).toBeVisible();
@@ -107,3 +108,45 @@ for (const [bo, target] of [
     await expect(page.getByText(`0 / ${target}`)).toHaveCount(2);
   });
 }
+
+test('faute : pas de bouton en « remise en jeu » (par défaut)', async ({ page }) => {
+  await page.goto('chicago');
+  await expect(btn(page, '🔁 Remise en jeu')).toHaveClass(/active/);
+  await addGuests(page, ['Alice', 'Bob']);
+  await btn(page, '🎱 Lancer la partie !').click();
+  await expect(btn(page, 'Suivant →')).toBeVisible();
+  await expect(btn(page, '⚠️ Faute')).toHaveCount(0);
+});
+
+test('faute en variante « perdue » : billes choisies barrées, sans points, annulable', async ({
+  page
+}) => {
+  const [first, second] = await start(page, { lost: true });
+  await pocket(page, 9);
+  await btn(page, '⚠️ Faute').click();
+  const d = page.getByRole('dialog');
+  // seules les billes encore sur la table se sélectionnent
+  await expect(d.getByRole('button', { name: 'Bille 9', exact: true })).toHaveCount(0);
+  await expect(btn(page, 'Aucune bille tombée : passer la main')).toBeVisible();
+  await d.getByRole('button', { name: 'Bille 4', exact: true }).click();
+  await d.getByRole('button', { name: 'Bille 12', exact: true }).click();
+  await d.getByRole('button', { name: 'Bille 12', exact: true }).click(); // désélectionne
+  await d.getByRole('button', { name: 'Bille 15', exact: true }).click();
+  await btn(page, 'Perdre 2 billes et passer la main').click();
+  await expect(d).toBeHidden();
+
+  // barrées, désactivées, sans points ; la main est passée
+  await expect(btn(page, 'Bille 4 (perdue)')).toBeDisabled();
+  await expect(btn(page, 'Bille 15 (perdue)')).toBeDisabled();
+  await expect(ball(page, 12)).toBeEnabled();
+  await expect(page.getByText(`${first} 9 / 61`)).toBeVisible();
+  await pocket(page, 5);
+  await expect(page.getByText(`${second} 5 / 61`)).toBeVisible();
+
+  // annuler la bille 5, puis la faute : les billes reviennent
+  await undoBtn(page).click();
+  await undoBtn(page).click();
+  await expect(ball(page, 4)).toBeEnabled();
+  await expect(ball(page, 15)).toBeEnabled();
+  await expect(page.locator('.chicago-ball.lost')).toHaveCount(0);
+});
