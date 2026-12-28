@@ -23,7 +23,7 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 | Politique de confidentialité   | Page de l'appli : `https://n4rungo.github.io/pool_party/privacy`, traduite, accessible aussi depuis Réglages                                                                                                   |
 | Catégorie                      | Sports                                                                                                                                                                                                         |
 | Public cible                   | 13 ans et plus (pas de règles « Familles »)                                                                                                                                                                    |
-| Captures d'écran               | Téléphone + tablettes 7" et 10", générées automatiquement                                                                                                                                                      |
+| Captures d'écran               | Téléphone d'abord (tablettes plus tard), générées automatiquement, thème vert                                                                                                                                  |
 | Clé d'envoi (upload key)       | Créée **sur le PC du propriétaire**, gardée en lieu sûr, déposée dans les secrets GitHub. Jamais dans le repo                                                                                                  |
 | Tests pendant le développement | APK de test fabriqué par la CI, installé sur le téléphone                                                                                                                                                      |
 | Envoi sur le Play Store        | À la main au début (le 1er envoi doit l'être), automatisation plus tard                                                                                                                                        |
@@ -48,12 +48,34 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 - [x] **1.6.5** : correctifs de fin de match (pas de reprise proposée après un match terminé ; boutons « 🏠 Accueil » et emojis harmonisés)
 - [x] **1.6.6** : CI qui fabrique l'AAB signé pour le Play Store (et un APK signé pour l'essayer), sur main et à la demande
 - [x] Propriétaire : créer la clé d'envoi et la déposer dans les secrets GitHub (voir « Clé d'envoi » plus bas)
-- [ ] **1.6.7** : bulle d'infos de l'accueil : mode d'emploi express et contact (appli et web ; l'installation de la PWA reste en tête sur le web) ; adresse de contact dans la politique de confidentialité
+- [x] **1.6.7** : bulle d'infos de l'accueil : mode d'emploi express et contact (appli et web ; l'installation de la PWA reste en tête sur le web) ; adresse de contact dans la politique de confidentialité
+- [x] **1.6.8 → 1.6.18** : améliorations après les premières parties réelles
+  - Matchs : ordre de casse alterné ; au 5-Ball, bille de choc propre à chaque joueur
+  - Jusqu'à 16 joueurs dans tous les jeux (avec un avertissement au-delà du nombre conseillé) ; un nom saisi compte comme invité par défaut ; on peut continuer après le premier gagnant pour les places suivantes
+  - Astuces « 💡 Bon à savoir » au lancement de chaque jeu (désactivables) et depuis les règles
+  - Règles de jeu : Snooker « coup multiple » (rouges seulement), Killer jokers en choix libre par défaut, Chicago bille empochée sur faute (remise en jeu ou perdue)
+  - Couleurs plus sobres (« Faute » en rouge sourd, « Rack raté » en gris) ; historique : « supprimer les parties récentes » et filtre 24h dans les stats
 
 ### Phase 3 : fiche du Play Store
 
-- [ ] Icône 512×512, bannière 1024×500, captures téléphone et tablettes 7" / 10"
+Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures, images, source de la bannière).
+
+- [ ] **1.6.19** : meilleur break de chaque joueur dans le récap des matchs (pour les jeux qui s'y prêtent), à faire avant les captures
 - [ ] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
+  - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
+  - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »
+  - Ton : celui de l'appli (vouvoiement, simple), avec un peu de dynamisme ; pas de mention de la version web
+- [ ] Captures téléphone (thème vert par défaut), générées par un script, fr et en :
+  1. Accueil, le plus de jeux visibles possible
+  2. 9-Ball en équipe (2 contre 2)
+  3. Killer à 6 joueurs
+  4. Snooker, break en cours sur une phase « couleur »
+  5. Règles du Pool, du titre jusqu'à l'image du triangle
+  6. Récap d'un match en BO 5
+  7. Statistiques d'un joueur
+  - Comparer captures simples et plusieurs mises en scène ; éventuellement une capture « même vue, plusieurs thèmes »
+  - Tablettes 7" / 10" : plus tard
+- [ ] Icône 512×512 (depuis l'icône actuelle) ; bannière 1024×500 : 2 propositions « fond feutre + logo + billes » et 2 avec une capture inclinée
 - [ ] Formulaires de la Play Console : sécurité des données (aucune collecte), classification du contenu (IARC), public cible (13 ans et plus), publicités (aucune), accès à l'appli (aucun compte nécessaire)
 
 ### Phase 4 : test interne
