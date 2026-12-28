@@ -30,8 +30,8 @@ Each player can use **up to 3 jokers** per game.
 | 🎯 | **Pick a player** | The chosen player must take a forced turn immediately (without being able to use a joker). |
 
 ### Two modes (chosen at game creation)
+- **🃏 Free choice** (default) — Each player starts with 1 of each type, to be used whenever they want.
 - **🎲 Random** — A shared joker pool; one is drawn at random when a player asks to use one.
-- **🃏 Free choice** — Each player starts with 1 of each type, to be used whenever they want.
 
 ## 🏆 Winning
 The last player still alive wins the game. 🥳
