@@ -347,7 +347,7 @@
           <button class="btn-victory btn-victory-a" onclick={() => recordAttempt(true)}>
             {$t('rds.validate')}
           </button>
-          <button class="btn-victory btn-victory-b" onclick={() => recordAttempt(false)}>
+          <button class="btn-victory btn-rds-miss" onclick={() => recordAttempt(false)}>
             {$t('rds.miss')}
           </button>
         </div>
@@ -595,6 +595,13 @@
     background: linear-gradient(145deg, #43a047, #2e7d32);
     color: white;
     box-shadow: 0 4px 0 #1b5e20;
+  }
+
+  /* Rack raté : le gris du « Tir raté » du Killer (un échec, pas une faute) */
+  .btn-rds-miss {
+    background: linear-gradient(145deg, #9e9e9e, #616161);
+    color: white;
+    box-shadow: 0 4px 0 #424242;
   }
 
   /* ── Overlays de résultat ── */

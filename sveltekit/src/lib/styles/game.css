@@ -116,11 +116,11 @@
   box-shadow: none;
 }
 
-/* Rouge : faute */
+/* Rouge sourd : faute (visible sans crier) */
 .btn-fault {
   flex: 1;
   padding: 14px;
-  background: linear-gradient(145deg, #f44336, #c62828);
+  background: linear-gradient(145deg, #a8524b, #7d332e);
   color: white;
   border: none;
   border-radius: 50px;
@@ -128,7 +128,7 @@
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 4px 0 #8b0000;
+  box-shadow: 0 4px 0 #4f1c19;
   transition:
     transform 0.1s,
     box-shadow 0.1s;
