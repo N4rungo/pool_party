@@ -14,6 +14,8 @@
  *    le joueur d'origine.
  */
 
+import { PLAYER_LIMIT } from '../games.js';
+
 export const JOKER_TYPES = [
   {
     id: 'pass',
@@ -37,7 +39,7 @@ export const JOKER_TYPES = [
 
 export const KILLER_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
-export const KILLER_MAX_PLAYERS = 16;
+export const KILLER_MAX_PLAYERS = PLAYER_LIMIT;
 export const KILLER_DEFAULT_PLAYERS = 4;
 
 export const KILLER_MIN_LIVES = 1;

@@ -2,7 +2,7 @@
   import GameCard from '#lib/components/GameCard.svelte';
   import SavedGameBanner from '#lib/components/SavedGameBanner.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
-  import { GAMES, CATEGORIES, TABLE_TYPES } from '#lib/games.js';
+  import { GAMES, CATEGORIES, TABLE_TYPES, PLAYER_LIMIT } from '#lib/games.js';
   import { favorites } from '#lib/stores/favorites.js';
   import { t } from 'svelte-i18n';
   import { SvelteSet } from 'svelte/reactivity';
@@ -47,7 +47,7 @@
     playerFilter = playerFilter <= 1 ? 0 : playerFilter - 1;
   }
   function incFilter() {
-    playerFilter = playerFilter === 0 ? 1 : Math.min(15, playerFilter + 1);
+    playerFilter = playerFilter === 0 ? 1 : Math.min(PLAYER_LIMIT, playerFilter + 1);
   }
 
   // ── Jeux filtrés & sections ───────────────────────────

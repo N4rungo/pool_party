@@ -11,11 +11,12 @@
  *  - Victoire : un joueur atteint son score cible.
  */
 
+import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
 
 export const CAROM_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
-export const CAROM_MAX_PLAYERS = 16;
+export const CAROM_MAX_PLAYERS = PLAYER_LIMIT;
 export const CAROM_DEFAULT_TARGET = 20;
 export const CAROM_MIN_TARGET = 5;
 export const CAROM_MAX_TARGET = 200;

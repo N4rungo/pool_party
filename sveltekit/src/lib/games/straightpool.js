@@ -15,11 +15,12 @@
  *  (pas les -1 qui sont des corrections).
  */
 
+import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
 
 export const STRAIGHTPOOL_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
-export const STRAIGHTPOOL_MAX_PLAYERS = 16;
+export const STRAIGHTPOOL_MAX_PLAYERS = PLAYER_LIMIT;
 export const STRAIGHTPOOL_DEFAULT_TARGET = 50;
 export const STRAIGHTPOOL_MIN_TARGET = 10;
 export const STRAIGHTPOOL_MAX_TARGET = 300;

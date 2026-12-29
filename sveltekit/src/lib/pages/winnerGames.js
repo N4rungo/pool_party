@@ -14,6 +14,7 @@
  *   rappels de règles affichés pendant la partie, clés `<id>.<key>` ;
  *   `highlight` met le rappel en avant
  */
+import { PLAYER_LIMIT } from '#lib/games.js';
 
 /** @type {Record<string, WinnerGameConfig>} */
 export const WINNER_GAMES = {
@@ -22,7 +23,7 @@ export const WINNER_GAMES = {
     name: '9 Ball',
     gameTitle: '9 BALL',
     icon: 'bille_9.png',
-    maxPlayers: 16,
+    maxPlayers: PLAYER_LIMIT,
     solo: true,
     teamKeys: 'pool',
     reminders: [{ key: 'reminderLowest' }, { key: 'reminderNine' }, { key: 'reminderFault' }]
@@ -32,7 +33,7 @@ export const WINNER_GAMES = {
     name: '10 Ball',
     gameTitle: '10 BALL',
     icon: 'bille_10.png',
-    maxPlayers: 16,
+    maxPlayers: PLAYER_LIMIT,
     solo: true,
     teamKeys: 'pool',
     reminders: [
@@ -47,7 +48,7 @@ export const WINNER_GAMES = {
     name: 'Pool',
     gameTitle: 'POOL',
     icon: 'bille_8.png',
-    maxPlayers: 16,
+    maxPlayers: PLAYER_LIMIT,
     solo: false,
     teamKeys: 'pool',
     reminders: [{ key: 'reminderFault' }, { key: 'reminderBlack' }]
@@ -57,7 +58,7 @@ export const WINNER_GAMES = {
     name: 'Blackball',
     gameTitle: 'BLACK BALL',
     icon: '3_billes_blackball.png',
-    maxPlayers: 16,
+    maxPlayers: PLAYER_LIMIT,
     solo: false,
     teamKeys: 'blackball',
     reminders: [{ key: 'reminderFault' }, { key: 'reminderBlack' }]
