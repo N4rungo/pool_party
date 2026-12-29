@@ -122,7 +122,7 @@ Suivi du projet : [`play-store.md`](play-store.md). Textes et images de la fiche
 
 ## Ce que fait l'appli (pour justifier les réponses)
 
-Vérifié dans le code (version 1.6.19) :
+Vérifié dans le code (version 1.6.20) :
 
 - **Aucune requête réseau vers un serveur.** Le seul `fetch` lit les règles des jeux,
   embarquées dans l'appli (`RulesViewer.svelte`). Le seul lien sortant est le `mailto:`
