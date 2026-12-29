@@ -76,7 +76,7 @@ Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures
   8. Le même écran dans 3 thèmes
   - Tablettes 7" / 10" : plus tard
 - [x] Icône 512×512 (logo sur fond feutre) et bannière 1024×500 (logo, nom, accroche et rangée de billes, fr et en), dans `store/graphics/`. Bannière avec deux captures inclinées gardée en réserve
-- [ ] Formulaires de la Play Console : sécurité des données (aucune collecte), classification du contenu (IARC), public cible (13 ans et plus), publicités (aucune), accès à l'appli (aucun compte nécessaire)
+- [ ] Formulaires de la Play Console ([réponses prêtes](play-console.md)) : sécurité des données (aucune collecte), classification du contenu (IARC), public cible (13 ans et plus), publicités (aucune), accès à l'appli (aucun compte nécessaire)
 
 ### Phase 4 : test interne
 
