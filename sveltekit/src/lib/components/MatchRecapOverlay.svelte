@@ -18,6 +18,7 @@
    * @property {boolean} [canUndo]
    * @property {number} [continuePlace]  place à jouer en continuant la partie (0 : pas de choix)
    * @property {any} [onContinue]
+   * @property {any[]} [results]  résultats du match (pour les breaks de la partie)
    */
 
   /** @type {Props} */
@@ -34,22 +35,14 @@
     canUndo = false,
     continuePlace = 0,
     onContinue = () => {},
-    results = [],
-    variant = 'R1' // TEMP maquettes
+    results = []
   } = $props();
 
-  // Meilleur break de chacun : dans la partie qui vient de finir, et sur le match
+  // Jeux à break : meilleur break de chacun dans la partie qui vient de finir
   let gameBreaks = $derived(results.find((r) => r.gameNumber === gameNumber)?.breaks ?? null);
-  function matchBest(name) {
-    const v = results.map((r) => r.breaks?.[name]).filter((x) => typeof x === 'number');
-    return v.length ? Math.max(...v) : 0;
-  }
   function ptsText(player) {
     const wins = $t('match.wins', { values: { count: player.pts } });
-    if (!gameBreaks) return wins;
-    const b = gameBreaks[player.name] ?? 0;
-    if (variant === 'R2') return `${wins} · 🏅 ${b} (max ${matchBest(player.name)})`;
-    return `${wins} · 🏅 ${b}`;
+    return gameBreaks ? `${wins} · 🏅 ${gameBreaks[player.name] ?? 0}` : wins;
   }
 
   let sortedPlayers = $derived(

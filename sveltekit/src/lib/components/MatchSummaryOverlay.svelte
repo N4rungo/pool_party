@@ -11,6 +11,7 @@
    * @property {boolean} [abandoned]
    * @property {any} [onPlayAgain]
    * @property {any} [onNewGame]  bouton « 🏠 Accueil »
+   * (chaque résultat peut avoir `breaks` : meilleur break de chacun dans la partie)
    */
 
   /** @type {Props} */
@@ -20,11 +21,12 @@
     totalGames = 3,
     abandoned = false,
     onPlayAgain = () => {},
-    onNewGame = () => {},
-    variant = 'A' // TEMP maquettes
+    onNewGame = () => {}
   } = $props();
 
-  // Meilleurs breaks (jeux à break) : par partie, et sur tout le match
+  // Jeux à break (Snooker, 14-1, Carambole) : la grille montre le break de
+  // chacun dans chaque partie (case dorée = vainqueur de la partie, qui n'a
+  // pas forcément fait le meilleur break), le classement le meilleur du match.
   let hasBreaks = $derived(results.some((r) => r.breaks));
   function breakIn(name, gameNumber) {
     return results.find((r) => r.gameNumber === gameNumber)?.breaks?.[name] ?? null;
@@ -75,10 +77,9 @@
       boldPts
       rows={sortedPlayers.map((player, i) => ({
         name: player.name,
-        pts:
-          hasBreaks && variant !== 'D'
-            ? `${player.pts} / ${gamesPlayed} · 🏅 ${bestBreak(player.name) ?? 0}`
-            : `${player.pts} / ${gamesPlayed}`,
+        pts: hasBreaks
+          ? `${player.pts} / ${gamesPlayed} · 🏅 ${bestBreak(player.name) ?? 0}`
+          : `${player.pts} / ${gamesPlayed}`,
         highlight: (i === 0 && !isTie) || (isTie && player.pts === maxPts)
       }))}
     />
@@ -93,7 +94,6 @@
           {#each Array(gamesPlayed) as _, g}
             <div class="grid-game-cell">P{g + 1}</div>
           {/each}
-          {#if hasBreaks && variant === 'D'}<div class="grid-game-cell best-cell">🏅</div>{/if}
         </div>
         {#each players as name}
           <div class="grid-row">
@@ -102,21 +102,15 @@
               <div
                 class="grid-game-cell"
                 class:win-cell={wonGame(name, g + 1)}
-                class:break-cell={hasBreaks && variant === 'B'}
+                class:break-cell={hasBreaks}
               >
-                {#if hasBreaks && variant === 'B'}
+                {#if hasBreaks}
                   {breakIn(name, g + 1) ?? '·'}
-                {:else if hasBreaks && variant === 'C'}
-                  <span class="cell-mark">{wonGame(name, g + 1) ? '✓' : '·'}</span>
-                  <span class="cell-break">{breakIn(name, g + 1) ?? ''}</span>
                 {:else}
                   {wonGame(name, g + 1) ? '✓' : '·'}
                 {/if}
               </div>
             {/each}
-            {#if hasBreaks && variant === 'D'}
-              <div class="grid-game-cell best-cell">{bestBreak(name) ?? 0}</div>
-            {/if}
           </div>
         {/each}
       </div>
@@ -257,23 +251,5 @@
   .grid-game-cell.break-cell.win-cell {
     color: var(--color-gold);
     background: rgba(var(--color-gold-rgb), 0.12);
-  }
-
-  .cell-mark,
-  .cell-break {
-    display: block;
-    line-height: 1.2;
-  }
-  .cell-break {
-    font-size: 10px;
-    font-weight: normal;
-    color: rgba(var(--color-text-rgb), 0.5);
-  }
-
-  .grid-game-cell.best-cell {
-    width: 44px;
-    color: var(--color-gold);
-    font-weight: bold;
-    border-left: 1px solid rgba(var(--color-text-rgb), 0.08);
   }
 </style>
