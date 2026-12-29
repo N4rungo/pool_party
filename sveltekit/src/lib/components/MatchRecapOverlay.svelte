@@ -33,8 +33,24 @@
     onUndo = null,
     canUndo = false,
     continuePlace = 0,
-    onContinue = () => {}
+    onContinue = () => {},
+    results = [],
+    variant = 'R1' // TEMP maquettes
   } = $props();
+
+  // Meilleur break de chacun : dans la partie qui vient de finir, et sur le match
+  let gameBreaks = $derived(results.find((r) => r.gameNumber === gameNumber)?.breaks ?? null);
+  function matchBest(name) {
+    const v = results.map((r) => r.breaks?.[name]).filter((x) => typeof x === 'number');
+    return v.length ? Math.max(...v) : 0;
+  }
+  function ptsText(player) {
+    const wins = $t('match.wins', { values: { count: player.pts } });
+    if (!gameBreaks) return wins;
+    const b = gameBreaks[player.name] ?? 0;
+    if (variant === 'R2') return `${wins} · 🏅 ${b} (max ${matchBest(player.name)})`;
+    return `${wins} · 🏅 ${b}`;
+  }
 
   let sortedPlayers = $derived(
     Object.entries(matchScores)
@@ -69,7 +85,7 @@
     <MatchStandings
       rows={sortedPlayers.map((player, i) => ({
         name: player.name,
-        pts: $t('match.wins', { values: { count: player.pts } }),
+        pts: ptsText(player),
         highlight: i === 0 && player.pts > 0
       }))}
     />

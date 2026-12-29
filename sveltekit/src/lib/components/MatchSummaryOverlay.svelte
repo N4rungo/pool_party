@@ -20,8 +20,19 @@
     totalGames = 3,
     abandoned = false,
     onPlayAgain = () => {},
-    onNewGame = () => {}
+    onNewGame = () => {},
+    variant = 'A' // TEMP maquettes
   } = $props();
+
+  // Meilleurs breaks (jeux à break) : par partie, et sur tout le match
+  let hasBreaks = $derived(results.some((r) => r.breaks));
+  function breakIn(name, gameNumber) {
+    return results.find((r) => r.gameNumber === gameNumber)?.breaks?.[name] ?? null;
+  }
+  function bestBreak(name) {
+    const v = results.map((r) => r.breaks?.[name]).filter((x) => typeof x === 'number');
+    return v.length ? Math.max(...v) : null;
+  }
 
   let sortedPlayers = $derived(
     Object.entries(matchScores)
@@ -64,7 +75,10 @@
       boldPts
       rows={sortedPlayers.map((player, i) => ({
         name: player.name,
-        pts: `${player.pts} / ${gamesPlayed}`,
+        pts:
+          hasBreaks && variant !== 'D'
+            ? `${player.pts} / ${gamesPlayed} · 🏅 ${bestBreak(player.name) ?? 0}`
+            : `${player.pts} / ${gamesPlayed}`,
         highlight: (i === 0 && !isTie) || (isTie && player.pts === maxPts)
       }))}
     />
@@ -79,15 +93,30 @@
           {#each Array(gamesPlayed) as _, g}
             <div class="grid-game-cell">P{g + 1}</div>
           {/each}
+          {#if hasBreaks && variant === 'D'}<div class="grid-game-cell best-cell">🏅</div>{/if}
         </div>
         {#each players as name}
           <div class="grid-row">
             <div class="grid-name-cell">{name}</div>
             {#each Array(gamesPlayed) as _, g}
-              <div class="grid-game-cell" class:win-cell={wonGame(name, g + 1)}>
-                {wonGame(name, g + 1) ? '✓' : '·'}
+              <div
+                class="grid-game-cell"
+                class:win-cell={wonGame(name, g + 1)}
+                class:break-cell={hasBreaks && variant === 'B'}
+              >
+                {#if hasBreaks && variant === 'B'}
+                  {breakIn(name, g + 1) ?? '·'}
+                {:else if hasBreaks && variant === 'C'}
+                  <span class="cell-mark">{wonGame(name, g + 1) ? '✓' : '·'}</span>
+                  <span class="cell-break">{breakIn(name, g + 1) ?? ''}</span>
+                {:else}
+                  {wonGame(name, g + 1) ? '✓' : '·'}
+                {/if}
               </div>
             {/each}
+            {#if hasBreaks && variant === 'D'}
+              <div class="grid-game-cell best-cell">{bestBreak(name) ?? 0}</div>
+            {/if}
           </div>
         {/each}
       </div>
@@ -219,5 +248,32 @@
     color: var(--color-gold);
     font-weight: bold;
     font-size: 15px;
+  }
+
+  .grid-game-cell.break-cell {
+    color: rgba(var(--color-text-rgb), 0.6);
+    font-size: 13px;
+  }
+  .grid-game-cell.break-cell.win-cell {
+    color: var(--color-gold);
+    background: rgba(var(--color-gold-rgb), 0.12);
+  }
+
+  .cell-mark,
+  .cell-break {
+    display: block;
+    line-height: 1.2;
+  }
+  .cell-break {
+    font-size: 10px;
+    font-weight: normal;
+    color: rgba(var(--color-text-rgb), 0.5);
+  }
+
+  .grid-game-cell.best-cell {
+    width: 44px;
+    color: var(--color-gold);
+    font-weight: bold;
+    border-left: 1px solid rgba(var(--color-text-rgb), 0.08);
   }
 </style>

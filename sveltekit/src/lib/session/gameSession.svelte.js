@@ -38,10 +38,30 @@ import {
   updateHistory,
   restoreHistory
 } from '#lib/stores/history.js';
-import { matchStore, startMatch, recordResult, undoResult, endMatch } from '#lib/stores/match.js';
+import {
+  matchStore,
+  startMatch,
+  recordResult,
+  undoResult,
+  endMatch,
+  setLastBreaks
+} from '#lib/stores/match.js';
 import { saveGame, getSavedGame, clearSavedGame } from '#lib/stores/savedGame.js';
 import { vibrate, VIBRATION } from '#lib/native.js';
 import { skipNextTips } from '#lib/stores/tips.js';
+
+/**
+ * Meilleur break de chaque joueur dans la partie, lu dans les extras de
+ * l'historique (`extras[nom].breakMax`), ou null pour les jeux sans break.
+ * @param {{ extras?: Record<string, { breakMax?: number }> } | undefined} history
+ * @returns {Record<string, number> | null}
+ */
+function breaksOf(history) {
+  const extras = history?.extras;
+  if (!extras) return null;
+  const entries = Object.entries(extras).filter(([, x]) => typeof x?.breakMax === 'number');
+  return entries.length ? Object.fromEntries(entries.map(([n, x]) => [n, x.breakMax])) : null;
+}
 
 /**
  * @param {{
@@ -236,7 +256,7 @@ export function createGameSession({
       entryId = recordHistory({ gameId, ...result.history }).id;
       continuePlace = result.continuePlace ?? 0;
       if (match.current.isActive) {
-        recordResult(result.match.winners, result.match.allScores);
+        recordResult(result.match.winners, result.match.allScores, breaksOf(result.history));
         showMatchRecap = true;
       } else {
         phase = 'win';
@@ -266,14 +286,19 @@ export function createGameSession({
     finishPlace(result) {
       vibrate(VIBRATION.win);
       clearSavedGame();
-      placeUndo.push(entryId ? updateHistory(entryId, result.history) : null);
+      const entry = entryId ? updateHistory(entryId, result.history) : null;
+      const breaks = breaksOf(result.history);
+      const prevBreaks = match.current.isActive && breaks ? setLastBreaks(breaks) : undefined;
+      placeUndo.push({ entry, prevBreaks });
       continuePlace = result.continuePlace ?? 0;
       phase = 'place';
     },
 
     /** Annule la dernière arrivée : retour en jeu, historique d'avant. */
     undoPlace() {
-      restoreHistory(placeUndo.pop());
+      const undo = placeUndo.pop();
+      restoreHistory(undo?.entry ?? null);
+      if (undo && undo.prevBreaks !== undefined) setLastBreaks(undo.prevBreaks);
       continuePlace = 0;
       backToGame();
       onUndo();

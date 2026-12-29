@@ -86,8 +86,10 @@ export function startMatch(gameId, players, totalGames) {
  * Enregistre le résultat d'une partie.
  * @param {string[]} winners  - noms du/des vainqueur(s)
  * @param {{ name: string, score: number }[]} allScores - scores de tous les joueurs
+ * @param {Record<string, number> | null} [breaks] - meilleur break de chacun
+ *   dans cette partie (jeux à break seulement : Snooker, 14-1, Carambole)
  */
-export function recordResult(winners, allScores) {
+export function recordResult(winners, allScores, breaks = null) {
   _store.update((s) => {
     const newMatchScores = { ...s.matchScores };
     for (const name of winners) {
@@ -100,7 +102,8 @@ export function recordResult(winners, allScores) {
       {
         gameNumber: s.currentGame,
         winners: [...winners],
-        allScores
+        allScores,
+        ...(breaks ? { breaks } : {})
       }
     ];
     return {
@@ -110,6 +113,25 @@ export function recordResult(winners, allScores) {
       currentGame: s.currentGame + 1
     };
   });
+}
+
+/**
+ * Partie continuée pour les places suivantes : les breaks joués après le
+ * premier gagnant comptent aussi. Remplace les breaks du dernier résultat.
+ * @param {Record<string, number> | null} breaks
+ * @returns {Record<string, number> | null} les breaks d'avant (pour l'undo)
+ */
+export function setLastBreaks(breaks) {
+  let previous = null;
+  _store.update((s) => {
+    if (s.results.length === 0) return s;
+    const last = s.results[s.results.length - 1];
+    previous = last.breaks ?? null;
+    const { breaks: _old, ...rest } = last;
+    const updated = breaks ? { ...rest, breaks } : rest;
+    return { ...s, results: [...s.results.slice(0, -1), updated] };
+  });
+  return previous;
 }
 
 /**
