@@ -49,8 +49,11 @@ describe('registre des jeux', () => {
       expect(recommendedMax(id), id).toBeLessThanOrEqual(limit);
       expect(limit, id).toBeLessThanOrEqual(PLAYER_LIMIT);
     }
-    // jusqu'à 16, sauf le Cutthroat : au moins une bille par joueur
+    // 15, comme les billes d'un triangle : c'est aussi la limite du Cutthroat
+    // (au moins une bille par joueur)
+    expect(PLAYER_LIMIT).toBe(15);
     expect(CT_MAX_PLAYERS).toBe(CT_TOTAL_BALLS);
+    expect(CT_MAX_PLAYERS).toBe(PLAYER_LIMIT);
     expect(FIVE_BALL_MAX_PLAYERS).toBe(PLAYER_LIMIT);
     expect(recommendedMax('inconnu')).toBe(Infinity);
   });

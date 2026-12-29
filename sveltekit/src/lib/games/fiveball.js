@@ -14,11 +14,12 @@
  *  - 0 pile → victoire
  */
 
+import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
 
 export const FIVE_BALL_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
-export const FIVE_BALL_MAX_PLAYERS = 16;
+export const FIVE_BALL_MAX_PLAYERS = PLAYER_LIMIT;
 export const FIVE_BALL_DEFAULT_PLAYERS = 2;
 
 export const FIVE_BALL_DEFAULT_TARGET = 51;

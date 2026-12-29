@@ -24,6 +24,8 @@
  * faute = fin de la frame) ou de déclarer le match nul.
  */
 
+import { PLAYER_LIMIT } from '../games.js';
+
 export const SNOOKER_BALLS = {
   red: { id: 'red', points: 1, icon: 'assets/rouge.png', label: 'Rouge' },
   yellow: { id: 'yellow', points: 2, icon: 'assets/jaune.png', label: 'Jaune' },
@@ -40,7 +42,7 @@ export const SNOOKER_TOTAL_REDS = 15;
 export const SNOOKER_TOTAL_REDS_SHORT = 6;
 export const SNOOKER_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
-export const SNOOKER_MAX_PLAYERS = 16;
+export const SNOOKER_MAX_PLAYERS = PLAYER_LIMIT;
 export const SNOOKER_DEFAULT_PLAYERS = 2;
 
 export const SNOOKER_MIN_FAULT = 4;

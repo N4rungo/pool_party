@@ -51,7 +51,7 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 - [x] **1.6.7** : bulle d'infos de l'accueil : mode d'emploi express et contact (appli et web ; l'installation de la PWA reste en tête sur le web) ; adresse de contact dans la politique de confidentialité
 - [x] **1.6.8 → 1.6.18** : améliorations après les premières parties réelles
   - Matchs : ordre de casse alterné ; au 5-Ball, bille de choc propre à chaque joueur
-  - Jusqu'à 16 joueurs dans tous les jeux (avec un avertissement au-delà du nombre conseillé) ; un nom saisi compte comme invité par défaut ; on peut continuer après le premier gagnant pour les places suivantes
+  - Jusqu'à 15 joueurs dans tous les jeux (16 avant la 1.6.20), avec un avertissement au-delà du nombre conseillé ; un nom saisi compte comme invité par défaut ; on peut continuer après le premier gagnant pour les places suivantes
   - Astuces « 💡 Bon à savoir » au lancement de chaque jeu (désactivables) et depuis les règles
   - Règles de jeu : Snooker « coup multiple » (rouges seulement), Killer jokers en choix libre par défaut, Chicago bille empochée sur faute (remise en jeu ou perdue)
   - Couleurs plus sobres (« Faute » en rouge sourd, « Rack raté » en gris) ; historique : « supprimer les parties récentes » et filtre 24h dans les stats
@@ -61,6 +61,7 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures, images, source de la bannière).
 
 - [x] **1.6.19** : meilleur break de chaque joueur dans le récap des matchs (pour les jeux qui s'y prêtent), à faire avant les captures
+- [x] **1.6.20** : limite de joueurs ramenée de 16 à 15, comme les billes d'un triangle (description longue et capture n° 3 mises à jour)
 - [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »

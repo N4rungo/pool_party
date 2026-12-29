@@ -18,8 +18,11 @@
  * src/routes/<id>/+page.svelte et le fichier static/rules/<id>.md.
  */
 
-/** Nombre maximum de joueurs, tous jeux confondus (hors limite propre au jeu). */
-export const PLAYER_LIMIT = 16;
+/**
+ * Nombre maximum de joueurs, tous jeux confondus : 15, comme les billes d'un
+ * triangle. Chaque jeu peut avoir une limite plus basse.
+ */
+export const PLAYER_LIMIT = 15;
 
 export const CATEGORIES = [
   { id: 'americain', label: 'Billard américain' },

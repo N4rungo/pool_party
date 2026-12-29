@@ -48,6 +48,17 @@ node store/screenshots/stage.mjs     # mises en scène : staged/cadre/<langue>/
 - `capture.mjs 3 fr` refait seulement la capture n° 3, en français.
 - `stage.mjs incline` ou `stage.mjs bandeau` produit les deux autres styles essayés, qui ne sont pas versionnés.
 
+## Mettre la fiche à jour après une modification de l'appli
+
+1. Chercher dans `listing/` et `screenshots/captions.json` ce qui décrit la fonction modifiée.
+2. `node store/check-texts.mjs` vérifie les longueurs.
+3. Refaire les captures (voir plus haut). Le hasard est fixé : seules les images
+   vraiment changées apparaissent dans `git status`, les autres restent identiques au
+   pixel près.
+4. Sur la Play Console, ne remplacer que ces textes et ces images, dans les deux langues.
+   Une modification de la fiche passe en examen chez Google, comme une version, mais
+   elle ne demande pas de nouvelle version de l'appli.
+
 ## Icône et bannière (`graphics/`)
 
 | Fichier                    | Champ de la Play Console             | Format                  |
