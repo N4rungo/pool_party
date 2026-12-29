@@ -11,45 +11,11 @@
   },
   "2-types-de-table": {
     "fr": [
-      "Chaque jeu a son compteur",
-      "Billes, actions ou couleurs : l'écran s'adapte au jeu"
-    ],
-    "en": [
-      "Every game has its own counter",
-      "Balls, shots or colours: the screen fits the game"
-    ],
-    "labels": {
-      "fr": [
-        "Billard américain",
-        "Snooker",
-        "Billard français"
-      ],
-      "en": [
-        "Pool",
-        "Snooker",
-        "French billiards"
-      ]
-    }
-  },
-  "2b-types-de-table": {
-    "fr": [
       "Des jeux pour tous les types de table"
     ],
     "en": [
       "Games for every type of table"
-    ],
-    "labels": {
-      "fr": [
-        "Billard américain",
-        "Snooker",
-        "Billard français"
-      ],
-      "en": [
-        "Pool",
-        "Snooker",
-        "French billiards"
-      ]
-    }
+    ]
   },
   "3-killer-8-joueurs": {
     "fr": [

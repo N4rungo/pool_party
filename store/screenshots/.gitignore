@@ -1,2 +1,3 @@
-# Mises en scène : générées par stage.mjs, versionnées une fois le style choisi
-staged/
+# Mises en scène : seul le style retenu (cadre) est versionné
+staged/*
+!staged/cadre/
