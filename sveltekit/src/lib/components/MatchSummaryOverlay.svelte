@@ -11,6 +11,7 @@
    * @property {boolean} [abandoned]
    * @property {any} [onPlayAgain]
    * @property {any} [onNewGame]  bouton « 🏠 Accueil »
+   * (chaque résultat peut avoir `breaks` : meilleur break de chacun dans la partie)
    */
 
   /** @type {Props} */
@@ -22,6 +23,18 @@
     onPlayAgain = () => {},
     onNewGame = () => {}
   } = $props();
+
+  // Jeux à break (Snooker, 14-1, Carambole) : la grille montre le break de
+  // chacun dans chaque partie (case dorée = vainqueur de la partie, qui n'a
+  // pas forcément fait le meilleur break), le classement le meilleur du match.
+  let hasBreaks = $derived(results.some((r) => r.breaks));
+  function breakIn(name, gameNumber) {
+    return results.find((r) => r.gameNumber === gameNumber)?.breaks?.[name] ?? null;
+  }
+  function bestBreak(name) {
+    const v = results.map((r) => r.breaks?.[name]).filter((x) => typeof x === 'number');
+    return v.length ? Math.max(...v) : null;
+  }
 
   let sortedPlayers = $derived(
     Object.entries(matchScores)
@@ -64,7 +77,9 @@
       boldPts
       rows={sortedPlayers.map((player, i) => ({
         name: player.name,
-        pts: `${player.pts} / ${gamesPlayed}`,
+        pts: hasBreaks
+          ? `${player.pts} / ${gamesPlayed} · 🏅 ${bestBreak(player.name) ?? 0}`
+          : `${player.pts} / ${gamesPlayed}`,
         highlight: (i === 0 && !isTie) || (isTie && player.pts === maxPts)
       }))}
     />
@@ -84,8 +99,16 @@
           <div class="grid-row">
             <div class="grid-name-cell">{name}</div>
             {#each Array(gamesPlayed) as _, g}
-              <div class="grid-game-cell" class:win-cell={wonGame(name, g + 1)}>
-                {wonGame(name, g + 1) ? '✓' : '·'}
+              <div
+                class="grid-game-cell"
+                class:win-cell={wonGame(name, g + 1)}
+                class:break-cell={hasBreaks}
+              >
+                {#if hasBreaks}
+                  {breakIn(name, g + 1) ?? '·'}
+                {:else}
+                  {wonGame(name, g + 1) ? '✓' : '·'}
+                {/if}
               </div>
             {/each}
           </div>
@@ -219,5 +242,14 @@
     color: var(--color-gold);
     font-weight: bold;
     font-size: 15px;
+  }
+
+  .grid-game-cell.break-cell {
+    color: rgba(var(--color-text-rgb), 0.6);
+    font-size: 13px;
+  }
+  .grid-game-cell.break-cell.win-cell {
+    color: var(--color-gold);
+    background: rgba(var(--color-gold-rgb), 0.12);
   }
 </style>

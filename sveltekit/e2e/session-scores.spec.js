@@ -325,3 +325,27 @@ for (const g of GAMES) {
     });
   });
 }
+
+test('14-1 en match : meilleur break de chaque partie dans les récaps', async ({ page }) => {
+  const g = GAMES.find((x) => x.id === 'straightpool');
+  await page.goto(g.id);
+  await startBreakGame(page, g, { match: true });
+  // Alice : un break de 3, puis Bob un break de 4, puis Alice finit (break de 7)
+  for (let i = 0; i < 3; i++) await btn(page, '+').click();
+  await btn(page, 'Suivant →').click();
+  for (let i = 0; i < 4; i++) await btn(page, '+').click();
+  await btn(page, 'Suivant →').click();
+  for (let i = 0; i < 7; i++) await btn(page, '+').click();
+  await expect(page.getByText('Partie 1/3 terminée')).toBeVisible();
+  expect((await matchState(page)).results[0].breaks).toEqual({ Alice: 7, Bob: 4 });
+  // entre deux parties : victoires et break de la partie sur la même ligne
+  await expect(page.getByText('1 victoire · 🏅 7')).toBeVisible();
+  await expect(page.getByText('0 victoire · 🏅 4')).toBeVisible();
+
+  // récap final : grille des breaks, meilleur break du match au classement
+  await btn(page, 'Abandonner le match').click();
+  await btn(page, 'Abandonner').click();
+  await expect(page.getByText('Match abandonné')).toBeVisible();
+  await expect(page.getByText('1 / 1 · 🏅 7')).toBeVisible();
+  await expect(page.locator('.grid-game-cell.win-cell')).toHaveText('7');
+});

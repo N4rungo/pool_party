@@ -18,6 +18,7 @@
    * @property {boolean} [canUndo]
    * @property {number} [continuePlace]  place à jouer en continuant la partie (0 : pas de choix)
    * @property {any} [onContinue]
+   * @property {any[]} [results]  résultats du match (pour les breaks de la partie)
    */
 
   /** @type {Props} */
@@ -33,8 +34,16 @@
     onUndo = null,
     canUndo = false,
     continuePlace = 0,
-    onContinue = () => {}
+    onContinue = () => {},
+    results = []
   } = $props();
+
+  // Jeux à break : meilleur break de chacun dans la partie qui vient de finir
+  let gameBreaks = $derived(results.find((r) => r.gameNumber === gameNumber)?.breaks ?? null);
+  function ptsText(player) {
+    const wins = $t('match.wins', { values: { count: player.pts } });
+    return gameBreaks ? `${wins} · 🏅 ${gameBreaks[player.name] ?? 0}` : wins;
+  }
 
   let sortedPlayers = $derived(
     Object.entries(matchScores)
@@ -69,7 +78,7 @@
     <MatchStandings
       rows={sortedPlayers.map((player, i) => ({
         name: player.name,
-        pts: $t('match.wins', { values: { count: player.pts } }),
+        pts: ptsText(player),
         highlight: i === 0 && player.pts > 0
       }))}
     />

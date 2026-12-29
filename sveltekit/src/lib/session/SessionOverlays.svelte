@@ -55,6 +55,7 @@
     winners={session.recapWinners}
     matchScores={session.match.matchScores}
     isLastGame={session.isLastGame}
+    results={session.match.results}
     {canUndo}
     continuePlace={session.continuePlace}
     onContinue={() => session.continueGame()}

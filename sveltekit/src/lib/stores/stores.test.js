@@ -65,6 +65,21 @@ describe('match', () => {
     expect(get(m.matchStore)).toMatchObject({ currentGame: 1, results: [], matchScores: { A: 0 } });
   });
 
+  it('meilleurs breaks de chaque partie, mis à jour en partie continuée', async () => {
+    const m = await import('./match.js');
+    m.startMatch('snooker', ['A', 'B', 'C'], 3);
+    expect(m.setLastBreaks({ A: 1 })).toBeNull(); // sans résultat : rien
+    m.recordResult(['A'], [], { A: 12, B: 30, C: 0 });
+    expect(get(m.matchStore).results[0].breaks).toEqual({ A: 12, B: 30, C: 0 });
+    // places suivantes : C fait un meilleur break, puis on annule
+    expect(m.setLastBreaks({ A: 12, B: 30, C: 18 })).toEqual({ A: 12, B: 30, C: 0 });
+    expect(get(m.matchStore).results[0].breaks.C).toBe(18);
+    m.setLastBreaks({ A: 12, B: 30, C: 0 });
+    expect(get(m.matchStore).results[0].breaks.C).toBe(0);
+    m.setLastBreaks(null);
+    expect(get(m.matchStore).results[0]).not.toHaveProperty('breaks');
+  });
+
   it('isLastGame et isMatchClinched (BO3 → 2 victoires, BO4 → 2)', async () => {
     const m = await import('./match.js');
     expect(get(m.isLastGame)).toBe(false);
