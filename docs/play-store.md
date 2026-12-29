@@ -60,22 +60,22 @@ Document de suivi : décisions prises, roadmap, et tout ce qu'il ne faut pas oub
 
 Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures, images, source de la bannière).
 
-- [ ] **1.6.19** : meilleur break de chaque joueur dans le récap des matchs (pour les jeux qui s'y prêtent), à faire avant les captures
-- [ ] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
+- [x] **1.6.19** : meilleur break de chaque joueur dans le récap des matchs (pour les jeux qui s'y prêtent), à faire avant les captures
+- [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »
   - Ton : celui de l'appli (vouvoiement, simple), avec un peu de dynamisme ; pas de mention de la version web
-- [ ] Captures téléphone (thème vert par défaut), générées par un script, fr et en :
-  1. Accueil, le plus de jeux visibles possible
-  2. 9-Ball en équipe (2 contre 2)
-  3. Killer à 6 joueurs
-  4. Snooker, break en cours sur une phase « couleur »
-  5. Règles du Pool, du titre jusqu'à l'image du triangle
+- [x] Captures téléphone (style « cadre » : légende + téléphone sur fond feutre), générées par script, fr et en, dans `store/screenshots/` :
+  1. Accueil (5-Ball et Snooker en favoris)
+  2. Un jeu par type de table (Cutthroat, Snooker, Casin), en éventail
+  3. Killer à 8 joueurs
+  4. 9-Ball en équipes (2 contre 2)
+  5. Règles du Pool, jusqu'au schéma du triangle
   6. Récap d'un match en BO 5
-  7. Statistiques d'un joueur
-  - Comparer captures simples et plusieurs mises en scène ; éventuellement une capture « même vue, plusieurs thèmes »
+  7. Statistiques d'un joueur (avec son niveau RDS)
+  8. Le même écran dans 3 thèmes
   - Tablettes 7" / 10" : plus tard
-- [ ] Icône 512×512 (depuis l'icône actuelle) ; bannière 1024×500 : 2 propositions « fond feutre + logo + billes » et 2 avec une capture inclinée
+- [x] Icône 512×512 (logo sur fond feutre) et bannière 1024×500 (logo, nom, accroche et rangée de billes, fr et en), dans `store/graphics/`. Bannière avec deux captures inclinées gardée en réserve
 - [ ] Formulaires de la Play Console : sécurité des données (aucune collecte), classification du contenu (IARC), public cible (13 ans et plus), publicités (aucune), accès à l'appli (aucun compte nécessaire)
 
 ### Phase 4 : test interne

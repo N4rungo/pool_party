@@ -1,7 +1,10 @@
 // Icône 512 × 512 et bannière 1024 × 500 de la fiche du Play Store.
 //
-// Usage (depuis la racine du dépôt) : node store/graphics/make.mjs
-// Résultat : store/graphics/proposals/ (propositions à comparer).
+// Usage (depuis la racine du dépôt) :
+//   node store/graphics/make.mjs              → les versions retenues :
+//     store/graphics/icon-512.png, banner-fr.png, banner-en.png
+//   node store/graphics/make.mjs --proposals  → toutes les propositions,
+//     dans store/graphics/proposals/ (non versionné)
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -40,10 +43,17 @@ const ball = (n, x, y, s, r = 0) =>
   `<img class="ball" src="${asset(n)}" style="left:${x}px;top:${y}px;width:${s}px;transform:rotate(${r}deg)">`;
 
 // ── Icône : carré plein, Google arrondit les coins lui-même ──
+// Le coin en haut à gauche est rogné d'un pixel : une image entièrement opaque
+// serait enregistrée en PNG 24 bits, et Google demande du 32 bits (avec alpha).
+// Google arrondit les coins de l'icône : ce pixel ne se voit pas. Le fond est
+// sur un bloc, pas sur <body> (son fond serait reporté sur toute la page).
+const ICON_CLIP = 'clip-path:polygon(1px 0,100% 0,100% 100%,0 100%,0 1px)';
 const ICONS = {
-  'icone-a-uni': () => `<body class="flat" style="width:512px;height:512px">
+  'icone-a-uni': () => `<body style="width:512px;height:512px">
+      <div class="flat" style="position:absolute;inset:0;${ICON_CLIP}"></div>
       <img src="${LOGO}" style="position:absolute;left:46px;top:46px;width:420px"></body>`,
-  'icone-b-feutre': () => `<body class="felt" style="width:512px;height:512px">
+  'icone-b-feutre': () => `<body style="width:512px;height:512px">
+      <div class="felt" style="position:absolute;inset:0;${ICON_CLIP}"></div>
       <img src="${LOGO}" style="position:absolute;left:46px;top:46px;width:420px"></body>`
 };
 
@@ -93,7 +103,10 @@ const BANNERS = {
     </body>`
 };
 
-const out = join(here, 'proposals');
+// Versions retenues
+const FINAL = { icon: 'icone-b-feutre', banner: 'banniere-a2' };
+const proposals = process.argv.includes('--proposals');
+const out = proposals ? join(here, 'proposals') : here;
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch(
   process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}
@@ -106,14 +119,20 @@ async function render(html, w, h, file, type = 'png') {
     await document.fonts.ready;
     await Promise.all([...document.images].map((i) => i.decode()));
   });
-  // bannière sans transparence (exigence de Google Play) : fond opaque, PNG 24 bits
-  await page.screenshot({ path: join(out, file), type, omitBackground: false });
+  // Google Play : icône en PNG 32 bits (avec alpha, ici opaque), bannière en
+  // PNG 24 bits sans transparence
+  await page.screenshot({ path: join(out, file), type, omitBackground: w === 512 });
   console.log('✓', file);
 }
 try {
-  for (const [name, html] of Object.entries(ICONS)) await render(html(), 512, 512, `${name}.png`);
-  for (const [name, html] of Object.entries(BANNERS))
-    for (const lang of ['fr', 'en']) await render(html(lang), 1024, 500, `${name}-${lang}.png`);
+  if (proposals) {
+    for (const [name, html] of Object.entries(ICONS)) await render(html(), 512, 512, `${name}.png`);
+    for (const [name, html] of Object.entries(BANNERS))
+      for (const lang of ['fr', 'en']) await render(html(lang), 1024, 500, `${name}-${lang}.png`);
+  } else {
+    await render(ICONS[FINAL.icon](), 512, 512, 'icon-512.png');
+    for (const lang of ['fr', 'en']) await render(BANNERS[FINAL.banner](lang), 1024, 500, `banner-${lang}.png`);
+  }
 } finally {
   await browser.close();
 }

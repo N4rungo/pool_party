@@ -48,6 +48,19 @@ node store/screenshots/stage.mjs     # mises en scène : staged/cadre/<langue>/
 - `capture.mjs 3 fr` refait seulement la capture n° 3, en français.
 - `stage.mjs incline` ou `stage.mjs bandeau` produit les deux autres styles essayés, qui ne sont pas versionnés.
 
-## À venir
+## Icône et bannière (`graphics/`)
 
-- `graphics/` : icône 512×512 et bannière 1024×500
+| Fichier                    | Champ de la Play Console             | Format                  |
+| -------------------------- | ------------------------------------ | ----------------------- |
+| `icon-512.png`             | Icône de l'appli                     | 512 × 512, PNG 32 bits  |
+| `banner-fr.png`, `-en.png` | Image de présentation (selon langue) | 1024 × 500, PNG 24 bits |
+
+L'icône est un carré plein : Google arrondit les coins lui-même. Le nom de la bannière
+est écrit en Nunito (`graphics/fonts/`, licence SIL OFL).
+
+Pour les refaire :
+
+```bash
+node store/graphics/make.mjs               # versions retenues
+node store/graphics/make.mjs --proposals   # toutes les propositions, dans graphics/proposals/
+```
