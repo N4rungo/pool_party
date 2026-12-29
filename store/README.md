@@ -21,7 +21,33 @@ Après une modification, vérifier les limites :
 node store/check-texts.mjs
 ```
 
+## Captures d'écran (`screenshots/`)
+
+Huit captures téléphone, en français et en anglais, dans l'ordre de la fiche :
+
+1. Accueil (5-Ball et Snooker en favoris)
+2. Un jeu par type de table : Cutthroat, Snooker, Casin, en éventail
+3. Killer à 8 joueurs
+4. 9-Ball en équipes
+5. Règles du Pool, jusqu'au schéma du triangle
+6. Récap d'un match de 14-1 en BO 5
+7. Statistiques d'un joueur
+8. Le même écran dans 3 thèmes, en éventail
+
+Les fichiers à envoyer sur la Play Console sont dans `staged/cadre/<langue>/` (1080 × 1920).
+
+Pour les refaire, après une modification de l'interface :
+
+```bash
+cd sveltekit && npm run build && cd ..
+node store/screenshots/capture.mjs   # captures brutes : raw/<langue>/ (1080 × 2160)
+node store/screenshots/stage.mjs     # mises en scène : staged/cadre/<langue>/
+```
+
+- Les légendes sont dans `screenshots/captions.json`.
+- `capture.mjs 3 fr` refait seulement la capture n° 3, en français.
+- `stage.mjs incline` ou `stage.mjs bandeau` produit les deux autres styles essayés, qui ne sont pas versionnés.
+
 ## À venir
 
-- `screenshots/` : captures téléphone, générées par un script (fr et en)
 - `graphics/` : icône 512×512 et bannière 1024×500

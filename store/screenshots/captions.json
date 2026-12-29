@@ -1,0 +1,78 @@
+{
+  "1-accueil": {
+    "fr": [
+      "13 jeux de billard",
+      "Un seul compteur de score"
+    ],
+    "en": [
+      "13 billiards games",
+      "One score keeper"
+    ]
+  },
+  "2-types-de-table": {
+    "fr": [
+      "Des jeux pour tous les types de table"
+    ],
+    "en": [
+      "Games for every type of table"
+    ]
+  },
+  "3-killer-8-joueurs": {
+    "fr": [
+      "Jusqu'à 16 joueurs",
+      "C'est à qui de jouer ?"
+    ],
+    "en": [
+      "Up to 16 players",
+      "Whose turn is it?"
+    ]
+  },
+  "4-9ball-equipes": {
+    "fr": [
+      "Seul ou en équipe"
+    ],
+    "en": [
+      "Solo or in teams"
+    ]
+  },
+  "5-regles-pool": {
+    "fr": [
+      "Les règles à portée de main",
+      "Fini les débats autour de la table"
+    ],
+    "en": [
+      "The rules, right at hand",
+      "No more arguing around the table"
+    ]
+  },
+  "6-match-bo5": {
+    "fr": [
+      "Des matchs en plusieurs manches",
+      "Le récap de chaque manche, les meilleurs breaks"
+    ],
+    "en": [
+      "Matches over several games",
+      "A recap of each game, the best breaks"
+    ]
+  },
+  "7-stats-joueur": {
+    "fr": [
+      "Suivez vos progrès",
+      "Statistiques par joueur et par jeu"
+    ],
+    "en": [
+      "Track your progress",
+      "Stats per player and per game"
+    ]
+  },
+  "8-themes": {
+    "fr": [
+      "7 thèmes de couleur",
+      "Choisissez celui de votre table"
+    ],
+    "en": [
+      "7 colour themes",
+      "Pick the one that matches your table"
+    ]
+  }
+}
