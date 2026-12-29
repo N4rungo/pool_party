@@ -1,10 +1,11 @@
 // Captures d'écran de la fiche du Play Store, en français et en anglais.
 //
 // Usage (depuis la racine du dépôt, après `npm run build` dans sveltekit/) :
-//   node store/screenshots/capture.mjs            → les 7 captures, fr et en
+//   node store/screenshots/capture.mjs            → toutes les captures, fr et en
 //   node store/screenshots/capture.mjs 3 fr       → la capture n° 3, en fr seulement
-//   node store/screenshots/capture.mjs themes     → le Snooker dans les autres thèmes
-// Résultat : store/screenshots/raw/<langue>/<n°>-<nom>.png, 1080 × 2160 (2:1).
+//   node store/screenshots/capture.mjs 2          → les pièces de la vue n° 2 aussi
+// Résultat : store/screenshots/raw/<langue>/<n°>-<nom>.png, 1080 × 2160 (2:1),
+// et raw/<langue>/parts/ : les pièces des vues à trois téléphones (n° 2 et 8).
 //
 // Chaque scène est jouée dans sa langue, avec les libellés des fichiers de
 // traduction de l'appli. Le hasard (ordre, casse…) est fixé : mêmes écrans à
@@ -64,7 +65,7 @@ const pot = async (page, lang, ...balls) => {
 const settle = (page) => page.waitForTimeout(3500);
 
 const DAY = 24 * 60 * 60 * 1000;
-const PLAYERS = ['Léa', 'Hugo', 'Inès', 'Tom', 'Sarah', 'Malik'];
+const PLAYERS = ['Léa', 'Hugo', 'Inès', 'Tom', 'Sarah', 'Malik', 'Zoé', 'Nathan'];
 
 /** Historique fictif de Léa et de ses amis, pour l'écran des statistiques. */
 function fakeHistory() {
@@ -102,18 +103,104 @@ function fakeHistory() {
 }
 
 // ── Les scènes ────────────────────────────────────────────────────────────
+// `file` : chemin de la capture sous raw/<langue>/. Les captures de parts/
+// sont les pièces des vues à trois téléphones (types de table, thèmes).
+const snooker = async (page, lang) => {
+  await page.goto(BASE + 'snooker');
+  await next(page, lang);
+  await addGuests(page, lang, PLAYERS.slice(0, 2));
+  await next(page, lang);
+  await switchAfter(page, tr(lang, 'match.randomOrder')).click();
+  await launch(page, lang);
+  // Léa : 16 points ; Hugo en plein break, une rouge empochée : couleur à jouer
+  await pot(page, lang, 'red', 'black', 'red', 'black');
+  await next(page, lang);
+  await pot(page, lang, 'red', 'black', 'red', 'pink', 'red', 'black', 'red');
+};
+const rules = async (page, lang) => {
+  // depuis la carte du jeu, sur l'accueil, descendu jusqu'au schéma du triangle
+  await page.goto(BASE);
+  const play = tr(lang, 'games.card.play').replace('{name}', 'Pool');
+  const card = page.getByRole('link', { name: play, exact: true }).locator('..');
+  await card.getByRole('button', { name: tr(lang, 'games.card.rules') }).click();
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    const body = document.querySelector('[role=dialog] .popup-body');
+    const img = body.querySelector('img');
+    const gap = img.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom;
+    body.scrollTop += gap + 16;
+  });
+  await page.waitForTimeout(400);
+};
+
 const SCENES = [
   {
-    n: 1,
-    name: 'accueil',
+    file: '1-accueil.png',
+    storage: { pool_party_favorites: ['fiveball', 'snooker'] },
     async run(page) {
       await page.goto(BASE);
       await page.waitForTimeout(800);
     }
   },
+  // 2 · un jeu par type de table : Cutthroat, Casin, Snooker
   {
-    n: 2,
-    name: '9ball-equipes',
+    file: 'parts/2-cutthroat.png',
+    async run(page, lang) {
+      await page.goto(BASE + 'cutthroat');
+      await next(page, lang);
+      await addGuests(page, lang, PLAYERS.slice(0, 3));
+      await next(page, lang);
+      await launch(page, lang);
+      for (const n of [1, 2, 6, 7, 12])
+        await btn(page, tr(lang, 'common.ballN').replace('{n}', String(n))).click();
+    }
+  },
+  {
+    file: 'parts/2-casin.png',
+    async run(page, lang) {
+      await page.goto(BASE + 'casin');
+      await next(page, lang);
+      await addGuests(page, lang, PLAYERS.slice(0, 2));
+      await next(page, lang);
+      await switchAfter(page, tr(lang, 'match.randomOrder')).click();
+      await launch(page, lang);
+      const act = (k) =>
+        page.getByRole('button', { name: new RegExp(`${tr(lang, `casin.actions.${k}`)}$`) }).click();
+      for (const step of ['direct', 'rouge', 'next', 'bande1', 'next', 'direct', 'bande2', 'next']) {
+        if (step === 'next') await next(page, lang);
+        else await act(step);
+      }
+    }
+  },
+  { file: 'parts/2-snooker.png', run: snooker },
+  {
+    file: '3-killer-8-joueurs.png',
+    async run(page, lang) {
+      await page.goto(BASE + 'killer');
+      await setNumber(page, 4, 8);
+      await next(page, lang);
+      await addGuests(page, lang, PLAYERS);
+      await next(page, lang);
+      await launch(page, lang);
+      // quelques tours : des vies perdues, des jokers utilisés
+      const ok = () => btn(page, tr(lang, 'killer.actionHit')).click();
+      const miss = () => btn(page, tr(lang, 'killer.actionMiss')).click();
+      const joker = async (k) => {
+        await btn(page, tr(lang, 'killer.actionJoker')).click();
+        await page.getByRole('button', { name: new RegExp(tr(lang, `killer.jokers.${k}`)) }).click();
+      };
+      for (const a of [ok, miss, ok, miss, ok, ok, miss, ok]) await a();
+      await joker('pass');
+      await miss();
+      await joker('hand');
+      await ok();
+      for (const a of [miss, ok, ok, miss, ok, miss, miss, ok]) await a();
+      await joker('pass');
+      await ok();
+    }
+  },
+  {
+    file: '4-9ball-equipes.png',
     async run(page, lang) {
       await page.goto(BASE + 'nineball');
       await setNumber(page, 2, 4);
@@ -122,68 +209,9 @@ const SCENES = [
       await launch(page, lang);
     }
   },
+  { file: '5-regles-pool.png', run: rules },
   {
-    n: 3,
-    name: 'killer-6-joueurs',
-    async run(page, lang) {
-      await page.goto(BASE + 'killer');
-      await setNumber(page, 4, 6);
-      await next(page, lang);
-      await addGuests(page, lang, PLAYERS);
-      await next(page, lang);
-      await launch(page, lang);
-      // quelques tours : des vies perdues
-      const ok = () => btn(page, tr(lang, 'killer.actionHit')).click();
-      const miss = () => btn(page, tr(lang, 'killer.actionMiss')).click();
-      for (const a of [ok, miss, ok, ok, miss, miss, ok, miss, ok, ok, miss, ok]) await a();
-    }
-  },
-  {
-    n: 4,
-    name: 'snooker-break',
-    async run(page, lang) {
-      await page.goto(BASE + 'snooker');
-      await next(page, lang);
-      await addGuests(page, lang, PLAYERS.slice(0, 2));
-      await next(page, lang);
-      await switchAfter(page, tr(lang, 'match.randomOrder')).click();
-      await launch(page, lang);
-      // Léa : 14 points ; Hugo en plein break, une rouge empochée : couleur à jouer
-      await pot(page, lang, 'red', 'black', 'red', 'black');
-      await next(page, lang);
-      await pot(page, lang, 'red', 'black', 'red', 'pink', 'red', 'black', 'red');
-    }
-  },
-  {
-    n: 5,
-    name: 'regles-pool',
-    async run(page, lang) {
-      // depuis la carte du jeu, sur l'accueil
-      await page.goto(BASE);
-      const play = tr(lang, 'games.card.play').replace('{name}', 'Pool');
-      const card = page.getByRole('link', { name: play, exact: true }).locator('..');
-      await card.getByRole('button', { name: tr(lang, 'games.card.rules') }).click();
-      await page.waitForTimeout(800);
-    }
-  },
-  {
-    n: 5,
-    name: 'regles-pool-triangle',
-    async run(page, lang) {
-      await SCENES.find((s) => s.name === 'regles-pool').run(page, lang);
-      // descendu jusqu'au schéma du triangle, en bas de l'écran
-      await page.evaluate(() => {
-        const body = document.querySelector('[role=dialog] .popup-body');
-        const img = body.querySelector('img');
-        const gap = img.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom;
-        body.scrollTop += gap + 16;
-      });
-      await page.waitForTimeout(400);
-    }
-  },
-  {
-    n: 6,
-    name: 'match-bo5',
+    file: '6-match-bo5.png',
     async run(page, lang) {
       // Match de 14-1 en BO 5, 3 joueurs, cible 20 : des breaks variés
       await page.goto(BASE + 'straightpool');
@@ -228,34 +256,37 @@ const SCENES = [
     }
   },
   {
-    n: 7,
-    name: 'stats-joueur',
+    file: '7-stats-joueur.png',
     async run(page) {
+      const { profiles, history } = fakeHistory();
       await page.goto(BASE);
-      await page.evaluate(({ profiles, history }) => {
-        localStorage.setItem('pool_party_profiles', JSON.stringify(profiles));
-        localStorage.setItem('pool_party_history', JSON.stringify(history));
-      }, fakeHistory());
+      await page.evaluate(
+        ({ profiles, history }) => {
+          localStorage.setItem('pool_party_profiles', JSON.stringify(profiles));
+          localStorage.setItem('pool_party_history', JSON.stringify(history));
+          // Léa a atteint le niveau 9 du RDS
+          localStorage.setItem(
+            'pool_party_rds_progress',
+            JSON.stringify({ p0: { lastLevel: 8, maxLevel: 9 } })
+          );
+        },
+        { profiles, history }
+      );
       await page.goto(BASE + 'stats/p0');
       await page.getByRole('button', { name: 'Snooker', exact: true }).click();
       await page.waitForTimeout(800);
     }
-  }
+  },
+  // 8 · la même vue (le Snooker) dans d'autres thèmes
+  ...['blue', 'red'].map((theme) => ({ file: `parts/8-snooker-${theme}.png`, theme, run: snooker }))
 ];
 
 // ── Lancement ─────────────────────────────────────────────────────────────
 const [onlyN, onlyLang] = process.argv.slice(2);
 const langs = onlyLang ? [onlyLang] : ['fr', 'en'];
-// Même vue (le Snooker) dans d'autres thèmes, pour la capture « 7 thèmes »
-const THEMES = ['blue', 'red', 'camel', 'violet', 'black', 'gray'];
-const jobs = SCENES.flatMap((scene) => [
-  { scene, theme: 'green', file: `${scene.name === 'regles-pool-triangle' ? '5b' : scene.n}-${scene.name}.png` },
-  ...(scene.name === 'snooker-break'
-    ? THEMES.map((theme) => ({ scene, theme, file: `themes/${scene.n}-${scene.name}-${theme}.png` }))
-    : [])
-]).filter(
-  ({ scene }) => !onlyN || String(scene.n) === onlyN || scene.name === onlyN || onlyN === 'themes'
-).filter(({ theme }) => onlyN !== 'themes' || theme !== 'green');
+const jobs = SCENES.filter(
+  (sc) => !onlyN || sc.file.startsWith(onlyN) || sc.file.includes(`/${onlyN}`)
+);
 
 const server = spawn(process.execPath, ['e2e/ghpages-server.js', String(PORT)], {
   cwd: app,
@@ -266,7 +297,7 @@ const browser = await chromium.launch(
   process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}
 );
 try {
-  for (const { scene, theme, file: name } of jobs) {
+  for (const scene of jobs) {
     for (const lang of langs) {
       const ctx = await browser.newContext({
         viewport: VIEWPORT,
@@ -275,9 +306,10 @@ try {
         locale: lang === 'fr' ? 'fr-FR' : 'en-GB'
       });
       await ctx.addInitScript(
-        ([l, tips, th]) => {
+        ([l, tips, th, extra]) => {
           localStorage.setItem('pool_party_lang', l);
           localStorage.setItem('pool_party_theme', th);
+          for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, JSON.stringify(v));
           localStorage.setItem('pool_party_tips_hidden', JSON.stringify(tips));
           let a = 0x9e3779b9; // hasard fixé (mulberry32), comme dans les tests e2e
           Math.random = () => {
@@ -288,16 +320,16 @@ try {
             return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
           };
         },
-        [lang, ALL_TIPS, theme]
+        [lang, ALL_TIPS, scene.theme ?? 'green', scene.storage ?? {}]
       );
       const page = await ctx.newPage();
       await scene.run(page, lang);
       await page.mouse.move(0, 0);
       await settle(page);
-      const file = join(here, 'raw', lang, name);
+      const file = join(here, 'raw', lang, scene.file);
       mkdirSync(dirname(file), { recursive: true });
       await page.screenshot({ path: file });
-      console.log(`✓ ${lang} ${name}`);
+      console.log(`✓ ${lang} ${scene.file}`);
       await ctx.close();
     }
   }
