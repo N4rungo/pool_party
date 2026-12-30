@@ -1,5 +1,6 @@
 import { writable } from 'svelte/store';
 import { browser } from '$app/env';
+import { readStorage, writeStorage } from './persisted.js';
 
 export const THEMES = [
   {
@@ -76,7 +77,9 @@ export function applyTheme(id) {
 }
 
 function createThemeStore() {
-  const initial = browser ? (localStorage.getItem(STORAGE_KEY) ?? DEFAULT_ID) : DEFAULT_ID;
+  // Texte brut (pas du JSON). Un thème inconnu (retiré d'une version) : vert.
+  const saved = browser ? readStorage(STORAGE_KEY) : null;
+  const initial = THEMES.some((t) => t.id === saved) ? saved : DEFAULT_ID;
 
   const { subscribe, set } = writable(initial);
 
@@ -85,7 +88,7 @@ function createThemeStore() {
     set(id) {
       set(id);
       if (browser) {
-        localStorage.setItem(STORAGE_KEY, id);
+        writeStorage(STORAGE_KEY, id);
         applyTheme(id);
       }
     }

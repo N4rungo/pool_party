@@ -6,33 +6,21 @@
  *
  * Clé localStorage : 'pool_party_device'
  */
-import { writable } from 'svelte/store';
+import { persisted, isObject } from './persisted.js';
 
 const STORAGE_KEY = 'pool_party_device';
 const DEFAULTS = { keepAwake: true, vibration: true };
+const bool = (v, d) => (typeof v === 'boolean' ? v : d);
 
-function load() {
-  if (typeof window === 'undefined') return { ...DEFAULTS };
-  try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-    if (!parsed || typeof parsed !== 'object') return { ...DEFAULTS };
-    return {
-      keepAwake: typeof parsed.keepAwake === 'boolean' ? parsed.keepAwake : DEFAULTS.keepAwake,
-      vibration: typeof parsed.vibration === 'boolean' ? parsed.vibration : DEFAULTS.vibration
-    };
-  } catch {
-    return { ...DEFAULTS };
-  }
-}
-
-const _store = writable(load());
-_store.subscribe((value) => {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-  } catch {
-    /* stockage indisponible : on ignore */
-  }
+const { store: _store } = persisted(STORAGE_KEY, {
+  fallback: () => ({ ...DEFAULTS }),
+  validate: (v) =>
+    isObject(v)
+      ? {
+          keepAwake: bool(v.keepAwake, DEFAULTS.keepAwake),
+          vibration: bool(v.vibration, DEFAULTS.vibration)
+        }
+      : undefined
 });
 
 export const deviceSettings = {

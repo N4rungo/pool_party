@@ -5,28 +5,14 @@
  *
  * Clé localStorage : 'pool_party_tips_hidden'
  */
-import { get, writable } from 'svelte/store';
+import { get } from 'svelte/store';
+import { persisted } from './persisted.js';
 
 const STORAGE_KEY = 'pool_party_tips_hidden';
 
-function load() {
-  if (typeof window === 'undefined') return [];
-  try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-const _store = writable(load());
-_store.subscribe((value) => {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-  } catch {
-    /* stockage indisponible : on ignore */
-  }
+const { store: _store } = persisted(STORAGE_KEY, {
+  fallback: () => [],
+  validate: (v) => (Array.isArray(v) ? v.filter((id) => typeof id === 'string') : undefined)
 });
 
 /** Les astuces de ce jeu sont-elles masquées au lancement ? */

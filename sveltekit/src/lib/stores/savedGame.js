@@ -14,7 +14,8 @@
  *                 dans #lib/session/gameSession.svelte.js).
  */
 
-import { writable, get } from 'svelte/store';
+import { get } from 'svelte/store';
+import { persisted, isObject } from './persisted.js';
 
 const STORAGE_KEY = 'pool_party_saved_game';
 /** À incrémenter si le format de `data` change de façon incompatible. */
@@ -30,35 +31,24 @@ const reviver = (_key, value) =>
  */
 
 /** @returns {SavedGame|null} */
-function loadFromStorage() {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw, reviver);
-    if (!parsed || parsed.v !== VERSION || typeof parsed.gameId !== 'string' || !parsed.data) {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
 
-function saveToStorage(saved) {
-  if (typeof window === 'undefined') return;
-  try {
-    if (saved) localStorage.setItem(STORAGE_KEY, JSON.stringify(saved, replacer));
-    else localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    /* stockage indisponible (navigation privée, quota) : on ignore */
-  }
-}
+const { store: _store } = persisted(STORAGE_KEY, {
+  fallback: () => null,
+  // Une sauvegarde d'un autre format (autre version) est ignorée : la
+  // partie repart des réglages, rien ne plante.
+  validate: (v) =>
+    isObject(v) &&
+    v.v === VERSION &&
+    typeof v.gameId === 'string' &&
+    isObject(v.data) &&
+    (v.players === undefined || Array.isArray(v.players))
+      ? v
+      : undefined,
+  replacer,
+  reviver,
+  isEmpty: (v) => v === null
+});
 
-const _store = writable(loadFromStorage());
-_store.subscribe(saveToStorage);
-
-/** Lecture seule pour l'affichage (bandeau « Partie en cours » de l'accueil). */
 export const savedGameStore = { subscribe: _store.subscribe };
 
 /**

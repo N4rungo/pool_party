@@ -166,12 +166,21 @@ test.describe('joueurs', () => {
     await btn(page, 'Créer').click();
     await expect(page.getByText('Profils (2)')).toBeVisible();
 
-    // supprimer
+    // supprimer : la progression RDS du profil part avec lui
+    const aliceId = e.players[0].profileId;
+    await page.evaluate(
+      (id) =>
+        localStorage.setItem('pool_party_rds_progress', JSON.stringify({ [id]: { maxLevel: 4 } })),
+      aliceId
+    );
+    await page.reload();
     await btn(page, '🗑️').first().click();
     await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click();
     await expect(page.getByText('Profils (1)')).toBeVisible();
     [e] = await history(page);
     expect(e.players[0]).toEqual({ name: 'Alice', profileId: null });
+    const rds = await page.evaluate(() => localStorage.getItem('pool_party_rds_progress'));
+    expect(JSON.parse(rds)).toEqual({});
   });
 });
 

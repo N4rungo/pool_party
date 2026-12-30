@@ -1,6 +1,7 @@
 <script>
   import Overlay from './Overlay.svelte';
   import MatchStandings from './MatchStandings.svelte';
+  import { own } from '#lib/stores/persisted.js';
   import { t } from 'svelte-i18n';
 
   /**
@@ -29,10 +30,10 @@
   // pas forcément fait le meilleur break), le classement le meilleur du match.
   let hasBreaks = $derived(results.some((r) => r.breaks));
   function breakIn(name, gameNumber) {
-    return results.find((r) => r.gameNumber === gameNumber)?.breaks?.[name] ?? null;
+    return own(results.find((r) => r.gameNumber === gameNumber)?.breaks, name) ?? null;
   }
   function bestBreak(name) {
-    const v = results.map((r) => r.breaks?.[name]).filter((x) => typeof x === 'number');
+    const v = results.map((r) => own(r.breaks, name)).filter((x) => typeof x === 'number');
     return v.length ? Math.max(...v) : null;
   }
 
