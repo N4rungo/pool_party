@@ -17,6 +17,7 @@
 
 import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
+import { UNDO_DEPTH } from './undo.js';
 
 export const CASIN_ACTIONS = [
   { id: 'direct', icon: '🎯', label: 'Direct', desc: 'Toucher les 2 billes sans toucher de bande' },
@@ -57,7 +58,7 @@ export const CASIN_DEFAULT_X = 2;
 export const CASIN_MIN_X = 1;
 export const CASIN_MAX_X = 5;
 
-export const CASIN_HISTORY_MAX = 10;
+export const CASIN_HISTORY_MAX = UNDO_DEPTH;
 
 /**
  * Crée l'état initial.

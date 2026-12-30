@@ -103,6 +103,18 @@ test.describe('accueil', () => {
     await card.getByRole('button', { name: 'Règles' }).click();
     await expect(page.getByText(/61/).last()).toBeVisible();
   });
+
+  test('règles introuvables : message traduit, sans détail technique', async ({ page }) => {
+    await page.route('**/rules/**', (route) => route.fulfill({ status: 500, body: '' }));
+    await page.goto('');
+    const card = page.getByRole('link', { name: 'Jouer à Chicago' }).locator('..');
+    await card.getByRole('button', { name: 'Règles' }).click();
+    const error = page.locator('.rules-error');
+    await expect(error).toHaveText(/Les règles n'ont pas pu être affichées/);
+    await expect(error).not.toContainText('500');
+    await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+  });
 });
 
 test.describe('joueurs', () => {

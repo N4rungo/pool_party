@@ -1,4 +1,5 @@
 import { test, expect, history, btn, addGuests, undoBtn } from './fixtures.js';
+import { setupMax } from './fixtures.js';
 
 const ball = (page, n) => btn(page, `Bille ${n}`);
 const pocket = async (page, ...balls) => {
@@ -97,4 +98,17 @@ test('zoom : toucher le nom affiche les billes du joueur en grand', async ({ pag
   await zoom.getByRole('button', { name: 'Bille 7' }).click();
   await expect(zoom).toBeHidden();
   await expect(ball(page, 7)).toBeDisabled();
+});
+
+// Tablette : 3 colonnes dès 5 joueurs. La mise en page « 2 colonnes » du
+// téléphone (6 joueurs et plus) ne doit pas déborder sur la tablette.
+test.describe('tablette', () => {
+  test.use({ viewport: { width: 800, height: 1280 } });
+  test('15 joueurs : 3 colonnes', async ({ page }) => {
+    await setupMax(page, 'cutthroat');
+    const cols = await page
+      .locator('.ct-players')
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(cols).toBe(3);
+  });
 });

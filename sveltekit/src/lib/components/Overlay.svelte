@@ -1,4 +1,5 @@
 <script>
+  import { t } from 'svelte-i18n';
   import { onBack } from '#lib/back.js';
   /**
    * @typedef {Object} Props
@@ -39,7 +40,7 @@
     <div class="popup-box" role="dialog" aria-modal="true">
       <div class="popup-body">
         {#if showClose}
-          <button class="overlay-close" onclick={close} aria-label="Fermer">✕</button>
+          <button class="overlay-close" onclick={close} aria-label={$t('common.close')}>✕</button>
         {/if}
         {@render children?.()}
       </div>

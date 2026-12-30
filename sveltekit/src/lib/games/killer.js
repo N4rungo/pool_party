@@ -15,6 +15,7 @@
  */
 
 import { PLAYER_LIMIT } from '../games.js';
+import { UNDO_DEPTH } from './undo.js';
 
 export const JOKER_TYPES = [
   {
@@ -47,7 +48,7 @@ export const KILLER_MAX_LIVES = 5;
 export const KILLER_DEFAULT_LIVES = 3;
 
 export const KILLER_MAX_JOKERS = 3;
-export const KILLER_HISTORY_MAX = 10;
+export const KILLER_HISTORY_MAX = UNDO_DEPTH;
 
 // Fisher-Yates shuffle
 function shuffle(arr) {

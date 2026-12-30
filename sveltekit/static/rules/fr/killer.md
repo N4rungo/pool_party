@@ -17,7 +17,7 @@ Le dernier en vie gagne.
 - ⚫ Bille noire empochée → **+1 vie** (plafonné à 5).
 - 💀 Plus de vie → vous êtes éliminé.
 
-### 🔄 Plus de bille sur la table ?
+### 🔄 Plus de bille sur la table ?
 On refait le triangle, on casse, et on continue. La partie reprend là où elle en était.
 
 ## 🃏 Les jokers
@@ -31,13 +31,13 @@ Chaque joueur peut utiliser **jusqu'à 3 jokers** par partie.
 
 ### Deux modes au choix (à la création de la partie)
 - **🃏 Choix libre** (par défaut) — Chaque joueur démarre avec 1 de chaque type, à utiliser quand il veut.
-- **🎲 Aléatoire** — Un pool commun de jokers ; on en pioche un au hasard quand on demande à en utiliser un.
+- **🎲 Aléatoire** — Un pool commun de jokers ; on en pioche un au hasard quand on demande à en utiliser un.
 
 ## 🏆 Victoire
 Le dernier joueur encore en vie remporte la partie. 🥳
 
 ## 💡 Exemple — le tour forcé
 Léa a une seule vie. C'est à Tom de jouer. Tom utilise son joker 🎯 et
-désigne Léa : elle doit jouer **immédiatement**, sans pouvoir utiliser de
+désigne Léa : elle doit jouer **immédiatement**, sans pouvoir utiliser de
 joker. Si elle rate, elle perd sa dernière vie et est éliminée.
 Ensuite la partie reprend son cours normal.

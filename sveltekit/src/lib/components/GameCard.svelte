@@ -4,7 +4,7 @@
   Usage :
     <GameCard {game} isFavorite={bool} onrules={openRules} onfavorite={toggle} />
 
-  - prop `game`       : objet { id, name, tagline, icon, ... } provenant de games.js
+  - prop `game`       : objet { id, name, icon, ... } provenant de games.js
   - prop `isFavorite` : si le jeu est dans les favoris
   - événement `rules`    : émis avec l'id du jeu quand on clique sur 📖
   - événement `favorite` : émis avec l'id du jeu quand on clique sur ☆/★

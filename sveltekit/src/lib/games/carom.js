@@ -13,6 +13,7 @@
 
 import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
+import { UNDO_DEPTH } from './undo.js';
 
 export const CAROM_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
@@ -22,7 +23,7 @@ export const CAROM_MIN_TARGET = 5;
 export const CAROM_MAX_TARGET = 200;
 export const CAROM_TARGET_STEP = 5;
 
-export const CAROM_HISTORY_MAX = 10;
+export const CAROM_HISTORY_MAX = UNDO_DEPTH;
 
 export function createInitialState(setupPlayers) {
   return {

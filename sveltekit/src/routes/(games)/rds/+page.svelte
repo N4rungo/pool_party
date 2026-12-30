@@ -81,6 +81,8 @@
   }
 
   // ── Historique (annulation) ─────────────────────────────
+  // Plus que les autres jeux (#lib/games/undo.js) : chaque tentative compte,
+  // on peut ainsi remonter un niveau entier.
   const RDS_MAX_HISTORY = 50;
   let history = $state.raw([]);
 

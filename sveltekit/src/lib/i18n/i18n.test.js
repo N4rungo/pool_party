@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import fr from './fr.json';
 import en from './en.json';
+import { frenchSpaces } from '../../../scripts/french-typography.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,5 +77,38 @@ describe('clés utilisées dans le code', () => {
         .map((k) => `${f} : ${k}`)
     );
     expect(missing).toEqual([]);
+  });
+});
+
+// Espaces insécables du français (voir scripts/french-typography.mjs) : un
+// « ! » ou un « : » ne doit jamais partir seul à la ligne.
+describe('typographie française', () => {
+  const rulesDir = join(
+    dirname(fileURLToPath(import.meta.url)),
+    '..',
+    '..',
+    '..',
+    'static',
+    'rules',
+    'fr'
+  );
+  const texts = [
+    ...flatten(fr).filter(([, v]) => typeof v === 'string'),
+    ...readdirSync(rulesDir).map((f) => [`règles ${f}`, readFileSync(join(rulesDir, f), 'utf8')])
+  ];
+
+  it('espaces insécables devant ! ? ; : et dans les guillemets', () => {
+    const wrong = texts.filter(([, v]) => frenchSpaces(v) !== v).map(([k]) => k);
+    expect(wrong, 'corriger avec : node scripts/french-typography.mjs').toEqual([]);
+  });
+
+  it('la correction ne touche ni l’heure, ni les liens, ni les tableaux markdown', () => {
+    expect(frenchSpaces('À 10:30, voir https://exemple.fr')).toBe(
+      'À 10:30, voir https://exemple.fr'
+    );
+    expect(frenchSpaces('| a | b |\n| :--- | ---: |')).toBe('| a | b |\n| :--- | ---: |');
+    expect(frenchSpaces('Prêt ? Go ! Note : « oui »...')).toBe(
+      'Prêt\u202f? Go\u202f! Note\u00a0: «\u00a0oui\u00a0»…'
+    );
   });
 });

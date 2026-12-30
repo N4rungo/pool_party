@@ -1,4 +1,5 @@
-const NINEBALL_MAX_HISTORY = 5;
+import { UNDO_DEPTH } from './undo.js';
+const NINEBALL_MAX_HISTORY = UNDO_DEPTH;
 
 /**
  * @param {Array<{name: string, profileId: string|null}>} players - ordre de jeu établi

@@ -1,3 +1,4 @@
+import { UNDO_DEPTH } from './undo.js';
 /**
  * Logique métier du jeu Chicago — extraite du composant Svelte pour rester
  * testable et lisible. Que des fonctions pures (sauf le random initial) ;
@@ -5,7 +6,7 @@
  */
 
 export const CHICAGO_TARGET_SCORE = 61;
-export const CHICAGO_MAX_HISTORY = 5;
+export const CHICAGO_MAX_HISTORY = UNDO_DEPTH;
 
 // Triangle : numéros des billes par rangée (1 en haut, 11-15 en bas)
 export const CHICAGO_TRIANGLE = [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10], [11, 12, 13, 14, 15]];

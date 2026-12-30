@@ -110,7 +110,7 @@ describe('chicago', () => {
 
   it(`historique limité à ${CHICAGO_MAX_HISTORY}`, () => {
     let s = startWith(0);
-    for (let i = 0; i < 8; i++) s = endTurn(s);
+    for (let i = 0; i < CHICAGO_MAX_HISTORY + 3; i++) s = endTurn(s);
     expect(s.history).toHaveLength(CHICAGO_MAX_HISTORY);
   });
 

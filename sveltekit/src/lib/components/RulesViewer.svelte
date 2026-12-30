@@ -26,12 +26,15 @@
 
   let html = $state('');
   let loading = $state(false);
-  let error = $state(null);
+  let error = $state(false);
   let tipsOpen = $state(false);
 
+  // Ouvertures rapprochées (deux jeux de suite) : seule la dernière compte.
+  let request = 0;
   async function loadRules(id) {
+    const current = ++request;
     loading = true;
-    error = null;
+    error = false;
     html = '';
     try {
       const lang = get(locale) ?? 'fr';
@@ -44,11 +47,12 @@
       const md = (await r.text()).replace(/\{\{base\}\}\/([^\s)"']+)/g, (_, file) =>
         dynamicAsset(file)
       );
-      html = await marked.parse(md);
-    } catch (e) {
-      error = e.message;
+      const parsed = await marked.parse(md);
+      if (current === request) html = parsed;
+    } catch {
+      if (current === request) error = true;
     } finally {
-      loading = false;
+      if (current === request) loading = false;
     }
   }
   $effect(() => {
@@ -59,9 +63,9 @@
 <Overlay {open} {onclose}>
   <div class="rules-content">
     {#if loading}
-      <div class="rules-loading">⏳ Chargement…</div>
+      <div class="rules-loading">⏳ {$t('rules.loading')}</div>
     {:else if error}
-      <div class="rules-error">⚠️ {error}</div>
+      <div class="rules-error">⚠️ {$t('rules.error')}</div>
     {:else}
       {#if gameId && hasTips(gameId)}
         <!-- flottant à droite : sur la ligne du titre (le # du markdown) -->

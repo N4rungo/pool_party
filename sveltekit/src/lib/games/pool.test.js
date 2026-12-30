@@ -42,7 +42,7 @@ describe.each([
     expect(s.breakerTeamIndex).toBe(0);
     expect(s.history).toEqual([]);
     expect(game.undo(s)).toBe(s);
-    for (let i = 0; i < 8; i++) s = game.declareWinner(s, 0).newState;
+    for (let i = 0; i < pool.POOL_MAX_HISTORY + 3; i++) s = game.declareWinner(s, 0).newState;
     expect(s.history).toHaveLength(pool.POOL_MAX_HISTORY);
   });
 });
