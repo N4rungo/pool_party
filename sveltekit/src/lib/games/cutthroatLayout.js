@@ -15,6 +15,7 @@ export const BALL_GAP = 8;
 const BUTTON_PADDING = 4;
 const CARD_PADDING = 28;
 const ZOOM_GAP = 12;
+const ZOOM_MAX = 72;
 
 /**
  * @param {number} perPlayer  billes par joueur
@@ -52,12 +53,15 @@ export function ballLayout(perPlayer, listWidth, tablet) {
  * Zoom sur les billes d'un joueur : grosses billes, et au-delà de 4 sur deux
  * lignes équilibrées (5 → 3 + 2, 7 → 4 + 3).
  * @param {number} count  nombre de billes du joueur
+ * @param {number} width  largeur utile de la fenêtre, en px
  */
-export function zoomLayout(count) {
-  const size = count >= 7 ? 60 : 72;
+export function zoomLayout(count, width) {
   const cols = count > 4 ? Math.ceil(count / 2) : count;
+  const fit = Math.floor((width - (cols - 1) * ZOOM_GAP) / cols) - BUTTON_PADDING;
+  const size = Math.min(ZOOM_MAX, fit);
   return { size, rowWidth: cols * (size + BUTTON_PADDING) + (cols - 1) * ZOOM_GAP };
 }
+
 /** Plage de numéros d'un joueur (les billes de chacun se suivent) : « 1–5 », « 7 ». */
 export const rangeOf = (/** @type {number[]} */ group) =>
   group.length > 1 ? `${group[0]}–${group[group.length - 1]}` : `${group[0]}`;

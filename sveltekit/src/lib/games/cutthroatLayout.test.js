@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ballLayout, rangeOf, BALL_GAP } from './cutthroatLayout.js';
+import { ballLayout, zoomLayout, rangeOf, BALL_GAP } from './cutthroatLayout.js';
 
 /** Nombre de billes sur la première ligne, pour une rangée de largeur fixée. */
 const perRow = ({ size, rowWidth }) => Math.floor((rowWidth + BALL_GAP) / (size + 4 + BALL_GAP));
@@ -35,6 +35,17 @@ describe('ballLayout', () => {
     expect(ballLayout(3, 380, false)).toEqual({ size: 40, rowWidth: null });
     expect(ballLayout(1, 380, false)).toEqual({ size: 38, rowWidth: null });
     expect(ballLayout(7, 900, true).rowWidth).toBeNull();
+  });
+});
+
+describe('zoomLayout', () => {
+  it('7 billes en 4 + 3, même sur un petit écran ; au plus 72 px', () => {
+    for (const w of [240, 280, 340]) {
+      const l = zoomLayout(7, w);
+      expect(l.rowWidth, `${w}px`).toBeLessThanOrEqual(w);
+      expect(Math.floor((l.rowWidth + 12) / (l.size + 4 + 12))).toBe(4);
+    }
+    expect(zoomLayout(3, 340).size).toBe(72);
   });
 });
 

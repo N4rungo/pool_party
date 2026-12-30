@@ -296,6 +296,8 @@
   // ── Zoom : toucher le nom d'un joueur affiche ses billes en grand ──
   /** @type {number | null} */
   let zoomIdx = $state(null);
+  /** Largeur utile de la fenêtre de zoom (marges de l'écran et de la fenêtre déduites). */
+  const zoomWidth = $derived(Math.min(innerWidth, 480) - 90);
   function pocketFromZoom(/** @type {number} */ b) {
     zoomIdx = null;
     onPocketBall(b);
@@ -522,17 +524,13 @@
 <Overlay open={zoomIdx !== null} onclose={() => (zoomIdx = null)}>
   {#if game && zoomIdx !== null}
     {@const group = game.distribution.groups[zoomIdx]}
-    <h2 class="ct-zoom-title">
-      <span class="ct-zoom-emoji">{EMOJIS[zoomIdx % EMOJIS.length]}</span>
-      <span class="ct-zoom-name">{game.players[zoomIdx].name}</span>
-      <span class="ct-range">{rangeOf(group)}</span>
-    </h2>
-    <div class="ct-zoom-balls" style:max-width="{zoomLayout(group.length).rowWidth}px">
+    <h2 class="ct-zoom-title">{game.players[zoomIdx].name}</h2>
+    <div class="ct-zoom-balls" style:max-width="{zoomLayout(group.length, zoomWidth).rowWidth}px">
       {#each group as b}
         <BallButton
           src={dynamicAsset(`assets/bille_${b}.png`)}
           alt={$t('common.ballN', { values: { n: b } })}
-          size={zoomLayout(group.length).size}
+          size={zoomLayout(group.length, zoomWidth).size}
           pocketed={game.balls[b] === 'out'}
           onclick={() => pocketFromZoom(b)}
         />
@@ -744,29 +742,13 @@
     font-size: 13px;
     opacity: 0.6;
   }
-  /* Zoom : nom en grand en haut à gauche, badge de numéros dessous */
+  /* Zoom : nom en grand, centré */
   .ct-zoom-title {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    column-gap: 10px;
-    row-gap: 4px;
-    padding-right: 36px; /* bouton de fermeture */
-    margin: -4px 0 18px;
-    font-size: 26px;
-    text-align: left;
-  }
-  .ct-zoom-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .ct-zoom-title .ct-range {
-    grid-column: 2;
-    justify-self: start;
-    font-size: 16px;
-    line-height: 24px;
+    padding: 0 30px; /* bouton de fermeture */
+    margin-bottom: 18px;
+    font-size: 30px;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
   .ct-zoom-balls {
     display: flex;
