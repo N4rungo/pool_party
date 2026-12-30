@@ -43,6 +43,7 @@
     isFaultDisabled,
     undo
   } from '#lib/games/cutthroat.js';
+  import { ballLayout, zoomLayout, rangeOf, TABLET_WIDTH } from '#lib/games/cutthroatLayout.js';
 
   const EMOJIS = [
     '🟡',
@@ -281,39 +282,14 @@
     game && !Object.values(game.balls).includes('out') ? cornerBalls(game.distribution) : []
   );
   const tabCols = $derived(game ? (game.players.length >= 5 ? 3 : 2) : 2);
-  const tablet = $derived(innerWidth >= 700);
+  const tablet = $derived(innerWidth >= TABLET_WIDTH);
 
-  // ── Taille des billes (téléphone) ─────────────────────
-  // 2 ou 3 joueurs (5 à 7 billes) : les billes ont leur propre ligne, on les
-  // fait aussi grosses que la largeur le permet. Si elles deviennent trop
-  // petites sur une seule ligne, on les répartit sur deux lignes équilibrées
-  // (7 → 4 + 3) plutôt que d'en laisser une seule en dessous.
-  const BALL_MAX = 48;
-  const BALL_MIN_ONE_ROW = 40;
-  const BALL_GAP = 8;
-  const CARD_PADDING = 28;
-  const ballLayout = $derived.by(() => {
-    if (tablet) {
-      const size = perPlayer >= 5 ? 54 : perPlayer >= 3 ? 50 : perPlayer === 2 ? 44 : 64;
-      return { size, cols: 0 };
-    }
-    if (perPlayer <= 3) return { size: perPlayer === 3 ? 40 : perPlayer === 2 ? 34 : 38, cols: 0 };
-    const inner = (listWidth || Math.min(innerWidth, 480) - 32) - CARD_PADDING;
-    const fit = (/** @type {number} */ cols) =>
-      Math.min(BALL_MAX, Math.floor((inner - (cols - 1) * BALL_GAP) / cols));
-    let cols = perPlayer;
-    let size = fit(cols);
-    if (size < BALL_MIN_ONE_ROW) {
-      cols = Math.ceil(perPlayer / 2);
-      size = fit(cols);
-    }
-    return { size, cols };
-  });
-  const ballSize = $derived(ballLayout.size);
+  // Taille des billes et largeur de rangée : voir #lib/games/cutthroatLayout.js
+  const layout = $derived(
+    ballLayout(perPlayer, listWidth || Math.min(innerWidth, 480) - 32, tablet)
+  );
+  const ballSize = $derived(layout.size);
 
-  /** Plage de numéros d'un joueur (les billes de chacun se suivent) : « 1–5 ». */
-  const rangeOf = (/** @type {number[]} */ g) =>
-    g.length > 1 ? `${g[0]}–${g[g.length - 1]}` : `${g[0]}`;
   // Badge seulement quand le nom a la place : une colonne, au moins 3 billes
   const showRange = $derived(!tablet && perPlayer >= 3);
 
@@ -488,10 +464,8 @@
             </button>
             <div
               class="ct-balls-row"
-              class:grid={ballLayout.cols > 0}
-              style={ballLayout.cols
-                ? `grid-template-columns: repeat(${ballLayout.cols}, ${ballSize}px)`
-                : ''}
+              class:own-line={layout.rowWidth}
+              style:max-width={layout.rowWidth ? `${layout.rowWidth}px` : null}
             >
               {#each group as b}
                 {#if game.balls[b] !== undefined}
@@ -547,16 +521,18 @@
 <!-- Zoom : les billes d'un joueur en grand -->
 <Overlay open={zoomIdx !== null} onclose={() => (zoomIdx = null)}>
   {#if game && zoomIdx !== null}
+    {@const group = game.distribution.groups[zoomIdx]}
     <h2 class="ct-zoom-title">
-      {EMOJIS[zoomIdx % EMOJIS.length]}
-      {game.players[zoomIdx].name}
+      <span class="ct-zoom-emoji">{EMOJIS[zoomIdx % EMOJIS.length]}</span>
+      <span class="ct-zoom-name">{game.players[zoomIdx].name}</span>
+      <span class="ct-range">{rangeOf(group)}</span>
     </h2>
-    <div class="ct-zoom-balls">
-      {#each game.distribution.groups[zoomIdx] as b}
+    <div class="ct-zoom-balls" style:max-width="{zoomLayout(group.length).rowWidth}px">
+      {#each group as b}
         <BallButton
           src={dynamicAsset(`assets/bille_${b}.png`)}
           alt={$t('common.ballN', { values: { n: b } })}
-          size={76}
+          size={zoomLayout(group.length).size}
           pocketed={game.balls[b] === 'out'}
           onclick={() => pocketFromZoom(b)}
         />
@@ -743,15 +719,13 @@
     font-size: 15px;
   }
 
-  /* Billes réparties sur des lignes équilibrées */
-  .ct-balls-row.grid {
-    display: grid;
+  /* 2 ou 3 joueurs : billes sur leur ligne, centrées ; la largeur maximale
+     (voir ballLayout) fait passer les billes en trop à la ligne, centrées
+     elles aussi : 4 + 3, les 3 entre celles du dessus */
+  .ct-balls-row.own-line {
+    justify-content: center;
     gap: 8px;
-    justify-content: center;
-  }
-  /* 2 ou 3 joueurs : billes sur leur propre ligne, centrées dans la carte */
-  .ct-players:not(.compact) .ct-balls-row {
-    justify-content: center;
+    margin: 0 auto;
   }
 
   /* Zoom */
@@ -770,15 +744,36 @@
     font-size: 13px;
     opacity: 0.6;
   }
+  /* Zoom : nom en grand en haut à gauche, badge de numéros dessous */
   .ct-zoom-title {
-    text-align: center;
-    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 4px;
+    padding-right: 36px; /* bouton de fermeture */
+    margin: -4px 0 18px;
+    font-size: 26px;
+    text-align: left;
+  }
+  .ct-zoom-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ct-zoom-title .ct-range {
+    grid-column: 2;
+    justify-self: start;
+    font-size: 16px;
+    line-height: 24px;
   }
   .ct-zoom-balls {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
+    margin: 0 auto;
   }
 
   .ct-corners {
