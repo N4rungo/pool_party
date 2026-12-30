@@ -67,6 +67,7 @@ Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures
 - [x] **1.6.23** : données plus robustes : module de sauvegarde commun, entrées illisibles écartées sans planter (original gardé en copie de secours), noms de joueurs comme « __proto__ » ou « constructor » gérés, progression RDS supprimée avec le profil, tests de compatibilité sur les données réelles de la 1.6.22
 - [x] **1.6.24** : tests aux limites : 15 joueurs aux noms piégés dans chaque jeu (lancement, affichage, reprise), parcours profils → statistiques, 4 tailles d'écran sans débordement, build Android vérifié (fichiers, images, règles), garde-fou des clés de traduction, parties simulées à 15 joueurs
 - [x] **1.6.25** : finitions : espaces insécables du français (textes et règles, vérifiées par un test), derniers textes traduits (Fermer, Filtres, Bientôt, chargement et erreur des règles), 3 colonnes sur tablette au Cutthroat dès 5 joueurs, 10 coups annulables dans tous les jeux, ménage (clés et libellés inutilisés, capture égarée)
+- [x] **1.6.26** : RDS : rayées et pleines bien distinctes (anthracite sur blanc franc, style des vraies billes, sans gros reflet), bande un peu plus étroite ; images générées par scripts/rds-balls.py
 - [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »
