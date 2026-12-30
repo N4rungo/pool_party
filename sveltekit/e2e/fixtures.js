@@ -8,6 +8,7 @@
  * - Helpers pour lire ce que l'appli a enregistré dans localStorage.
  */
 import { test as base, expect } from '@playwright/test';
+import { PLAYER_LIMIT } from '../src/lib/games.js';
 
 /** Jeux qui ont des astuces au lancement. */
 export const TIP_GAMES = [
@@ -94,4 +95,85 @@ export async function addGuests(page, names) {
 export async function setNumber(page, from, to, nth = 0, step = 1) {
   const b = page.getByRole('button', { name: to > from ? '+' : '−', exact: true }).nth(nth);
   for (let i = 0; i < Math.abs(to - from) / step; i++) await b.click();
+}
+
+// ── Cas limites (limits.spec.js, viewports.spec.js) ─────────────────────────
+
+/**
+ * Noms qui piègent souvent le code : mots réservés de JavaScript, emoji,
+ * écritures non latines, balise HTML, nom de 16 caractères (le maximum).
+ */
+export const TRICKY_NAMES = [
+  '__proto__',
+  'constructor',
+  'toString',
+  'hasOwnProperty',
+  'valueOf',
+  'Émilie 🎱',
+  'Marie-Antoinette', // 16 caractères : le maximum à la saisie
+  '李小龙',
+  "O'Brien",
+  '<b>gras</b>',
+  'A',
+  '12',
+  'Zoé',
+  'ÆØÅ',
+  'Ñandú'
+];
+
+/** Pas de défilement horizontal : rien ne dépasse de l'écran. */
+export async function expectNoHorizontalOverflow(page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  );
+  expect(overflow, 'contenu plus large que l’écran').toBeLessThanOrEqual(0);
+}
+
+export const NAME_INPUT = 'Rechercher ou saisir un nom…';
+const LAUNCH = /Lancer la partie|Lancer le match/;
+
+/**
+ * Réglages : nombre de joueurs au maximum, saisie des noms, puis écrans
+ * suivants jusqu'au lancement.
+ * @returns {Promise<string[]>} les noms saisis
+ */
+export async function setupMax(page, gameId) {
+  await page.goto(gameId);
+  // page prête (count() n'attend pas) : le bouton de bas d'écran est là
+  await expect(page.getByRole('button', { name: /Suivant|Lancer/ }).first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const names = [];
+  for (let screen = 0; screen < 5; screen++) {
+    // le premier sélecteur numérique de l'écran de départ : le nombre de joueurs
+    if (screen === 0) {
+      const plus = page.getByRole('button', { name: '+', exact: true }).first();
+      if (await plus.count()) {
+        for (let i = 0; i < PLAYER_LIMIT && (await plus.isEnabled()); i++) await plus.click();
+      }
+    }
+    for (let i = 0; i < PLAYER_LIMIT; i++) {
+      const input = page.getByPlaceholder(NAME_INPUT).first();
+      if (!(await input.count()) || names.length === TRICKY_NAMES.length) break;
+      const name = TRICKY_NAMES[names.length];
+      await input.fill(name);
+      await input.press('Enter');
+      names.push(name);
+    }
+    const random = page.getByText('Ordre aléatoire');
+    if (await random.count()) {
+      const sw = switchAfter(page, 'Ordre aléatoire');
+      if ((await sw.getAttribute('aria-checked')) === 'true') await sw.click();
+    }
+    const launch = page.getByRole('button', { name: LAUNCH });
+    if (await launch.count()) {
+      await launch.click();
+      // plus de joueurs que conseillé : on confirme
+      const confirm = page.getByRole('dialog').getByRole('button', { name: /Lancer|Continuer/ });
+      if (await confirm.count()) await confirm.first().click();
+      return names;
+    }
+    await btn(page, 'Suivant →').click();
+    await expect(page.getByRole('button', { name: /Suivant|Lancer/ }).first()).toBeVisible();
+  }
+  throw new Error(`${gameId} : bouton de lancement introuvable`);
 }

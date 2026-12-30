@@ -2,6 +2,9 @@
 import { describe, it, expect } from 'vitest';
 import fr from './fr.json';
 import en from './en.json';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 function flatten(obj, prefix = '') {
   return Object.entries(obj).flatMap(([k, v]) =>
@@ -38,5 +41,40 @@ describe('i18n', () => {
         .filter(([, v]) => v === '')
         .map(([k]) => k)
     ).toEqual([]);
+  });
+});
+
+// Chaque clé écrite en toutes lettres dans le code ($t('a.b'), tr('a.b'),
+// _t()('a.b')…) existe : une clé renommée ou mal tapée s'afficherait telle
+// quelle (« rds.outcome.levelUpTitle ») au lieu du texte.
+describe('clés utilisées dans le code', () => {
+  const src = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
+    .filter((f) => /\.(svelte|js)$/.test(f) && !/\.test\.js$/.test(f))
+    .map((f) => [f, readFileSync(join(src, f), 'utf8')]);
+  const leaves = new Set(flatten(fr).map(([k]) => k));
+  const branches = new Set(
+    [...leaves].flatMap((k) =>
+      k
+        .split('.')
+        .slice(0, -1)
+        .map((_, i, a) => a.slice(0, i + 1).join('.') + '.')
+    )
+  );
+  // $t('x'), tr('x'), _t('x'), t('x'), _t()('x') — et 'préfixe.' + variable
+  const CALL = /(?:\$t|\btr|\b_t|\bt|_t\(\))\(\s*'([a-zA-Z0-9_.]+)'/g;
+
+  it('les fichiers sont bien lus', () => {
+    expect(files.length).toBeGreaterThan(50);
+  });
+
+  it('chaque clé existe en français (donc en anglais)', () => {
+    const missing = files.flatMap(([f, text]) =>
+      [...text.matchAll(CALL)]
+        .map((m) => m[1])
+        .filter((k) => (k.endsWith('.') ? !branches.has(k) : !leaves.has(k)))
+        .map((k) => `${f} : ${k}`)
+    );
+    expect(missing).toEqual([]);
   });
 });
