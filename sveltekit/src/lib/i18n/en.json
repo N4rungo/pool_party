@@ -687,7 +687,7 @@
       "remainingInOrder": "Then pocket the remaining balls in rotation, lowest first."
     },
     "outcome": {
-      "levelUpTitle": "2 out of 3 racks!",
+      "levelUpTitle": "{count} out of 3 racks!",
       "levelUpBody": "You can move up to level {level}.",
       "next": "⬆️ Next level",
       "continueLevel": "▶️ Continue",
@@ -698,7 +698,9 @@
       "downTitle": "0 out of 3 racks",
       "downBody": "You drop to level {level}.",
       "acceptDown": "OK, I'll drop a level",
-      "stayAnyway": "Stay at this level"
+      "stayAnyway": "Stay at this level",
+      "topTitle": "Incredible!",
+      "topBody": "You have passed the hardest level of the RDS. Few pros manage it."
     },
     "ratings": {
       "1": "lower novice",
@@ -717,6 +719,12 @@
       "14": "upper shortstop (A)",
       "15": "semipro / pro (A+/AA)",
       "16": "world class pro (A++/AAA)"
+    },
+    "rack": {
+      "solids": "{count} solids",
+      "stripes": "{count} stripes",
+      "eight": "the 8",
+      "free": "Any placement, except the coloured balls"
     }
   },
   "error": {

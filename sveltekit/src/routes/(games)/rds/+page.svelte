@@ -27,6 +27,7 @@
   import {
     getLevel,
     buildRestrictionKeys,
+    rackSlots,
     evaluateAttempts,
     MIN_LEVEL,
     MAX_LEVEL
@@ -63,6 +64,7 @@
 
   const levelDef = $derived(getLevel(level));
   const restrictionKeys = $derived(buildRestrictionKeys(levelDef));
+  const successes = $derived(attempts.filter(Boolean).length);
   const ratingLabel = $derived($t('rds.ratings.' + level));
 
   // ── Overlays de résultat ────────────────────────────────
@@ -339,7 +341,24 @@
             </span>
           {/each}
         </div>
-        <RackLayout shape={levelDef.shape} special={levelDef.special} />
+        <RackLayout shape={levelDef.shape} special={rackSlots(levelDef)} />
+        {#if levelDef.composition}
+          <div class="rack-legend">
+            <span class="rack-legend-item">
+              <img src={asset('assets/pleine.png')} alt="" />
+              {$t('rds.rack.solids', { values: { count: levelDef.composition.solid } })}
+            </span>
+            <span class="rack-legend-item">
+              <img src={asset('assets/rayee.png')} alt="" />
+              {$t('rds.rack.stripes', { values: { count: levelDef.composition.stripe } })}
+            </span>
+            <span class="rack-legend-item">
+              <img src={asset('assets/bille_8.png')} alt="" />
+              {$t('rds.rack.eight')}
+            </span>
+            <span class="rack-legend-free">{$t('rds.rack.free')}</span>
+          </div>
+        {/if}
       </div>
 
       {#snippet footer()}
@@ -360,7 +379,14 @@
 <Overlay open={outcomeOpen === 'levelUp'} dismissOnBackdrop={false} showClose={false}>
   <div class="outcome-content">
     <div class="outcome-trophy">🏆</div>
-    <div class="outcome-title">{$t('rds.outcome.levelUpTitle')}</div>
+    <div class="outcome-title">
+      {level < MAX_LEVEL
+        ? $t('rds.outcome.levelUpTitle', { values: { count: successes } })
+        : $t('rds.outcome.topTitle')}
+    </div>
+    {#if level >= MAX_LEVEL}
+      <div class="outcome-body">{$t('rds.outcome.topBody')}</div>
+    {/if}
     {#if level < MAX_LEVEL}
       <div class="outcome-body">
         {$t('rds.outcome.levelUpBody', { values: { level: level + 1 } })}
@@ -530,6 +556,34 @@
   }
 
   /* ── Restrictions ── */
+  .rack-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 14px;
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    color: rgba(var(--color-text-rgb), 0.85);
+  }
+  .rack-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .rack-legend-item img {
+    width: 30px;
+    height: 30px;
+  }
+  .rack-legend-free {
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    font-weight: normal;
+    color: rgba(var(--color-text-rgb), 0.55);
+  }
+
   .restrictions {
     padding: 12px 16px;
     display: flex;
