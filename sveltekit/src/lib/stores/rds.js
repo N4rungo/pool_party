@@ -8,34 +8,17 @@
  * progression vit uniquement en mémoire le temps de la session.
  */
 
-import { writable, get } from 'svelte/store';
+import { get } from 'svelte/store';
+import { persisted, isObject, own } from './persisted.js';
 
 const STORAGE_KEY = 'pool_party_rds_progress';
 
-function loadFromStorage() {
-  if (typeof window === 'undefined') return {};
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    return parsed;
-  } catch {
-    return {};
-  }
-}
-
-function saveToStorage(progress) {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-  } catch {
-    /* stockage indisponible (navigation privée, quota) : on ignore */
-  }
-}
-
-const _store = writable(loadFromStorage());
-_store.subscribe(saveToStorage);
+/** @type {{ store: import('svelte/store').Writable<Record<string, any>> }} */
+const { store: _store } = persisted(STORAGE_KEY, {
+  fallback: () => ({}),
+  validate: (v) =>
+    isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, p]) => isObject(p))) : undefined
+});
 
 export const rdsProgressStore = _store;
 
@@ -45,7 +28,7 @@ export const rdsProgressStore = _store;
  */
 export function getProgress(profileId) {
   if (!profileId) return null;
-  return get(_store)[profileId] ?? null;
+  return own(get(_store), profileId) ?? null;
 }
 
 /**
@@ -56,7 +39,7 @@ export function getProgress(profileId) {
  */
 export function saveProgress(profileId, progress) {
   if (!profileId) return;
-  _store.update((all) => ({ ...all, [profileId]: { ...all[profileId], ...progress } }));
+  _store.update((all) => ({ ...all, [profileId]: { ...own(all, profileId), ...progress } }));
 }
 
 /**
@@ -66,7 +49,7 @@ export function saveProgress(profileId, progress) {
  */
 export function getHideIntro(profileId) {
   if (!profileId) return false;
-  return !!get(_store)[profileId]?.hideIntro;
+  return !!own(get(_store), profileId)?.hideIntro;
 }
 
 /**
@@ -76,15 +59,15 @@ export function getHideIntro(profileId) {
  */
 export function setHideIntro(profileId, value) {
   if (!profileId) return;
-  _store.update((all) => ({ ...all, [profileId]: { ...all[profileId], hideIntro: value } }));
+  _store.update((all) => ({ ...all, [profileId]: { ...own(all, profileId), hideIntro: value } }));
 }
 
 /**
  * Supprime la progression d'un profil (utile si le profil est supprimé).
+ * @param {string} profileId
  */
 export function deleteProgress(profileId) {
   _store.update((all) => {
-    const { [profileId]: _removed, ...rest } = all;
-    return rest;
+    return Object.fromEntries(Object.entries(all).filter(([id]) => id !== profileId));
   });
 }

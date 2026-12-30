@@ -15,34 +15,36 @@
  * }
  */
 
-import { writable, get } from 'svelte/store';
+import { get } from 'svelte/store';
+import { persisted, isObject } from './persisted.js';
+import { newId } from './ids.js';
 
 const STORAGE_KEY = 'pool_party_history';
 
-function loadFromStorage() {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed;
-  } catch {
-    return [];
-  }
+/**
+ * Une entrée est gardée si on peut l'afficher et calculer les stats avec :
+ * id, jeu, date, joueurs (avec un nom) et vainqueurs. Les autres champs
+ * (scores, extras, places) sont facultatifs. Une entrée illisible est écartée
+ * (le texte d'origine reste dans `pool_party_history_backup`).
+ */
+export function isValidEntry(e) {
+  return (
+    isObject(e) &&
+    typeof e.id === 'string' &&
+    typeof e.gameId === 'string' &&
+    typeof e.playedAt === 'number' &&
+    Array.isArray(e.players) &&
+    e.players.every((p) => isObject(p) && typeof p.name === 'string') &&
+    Array.isArray(e.winners) &&
+    (e.scores === undefined || isObject(e.scores)) &&
+    (e.extras === undefined || isObject(e.extras))
+  );
 }
 
-function saveToStorage(history) {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-  } catch {
-    /* stockage indisponible (navigation privée, quota) : on ignore */
-  }
-}
-
-const _store = writable(loadFromStorage());
-_store.subscribe(saveToStorage);
+const { store: _store } = persisted(STORAGE_KEY, {
+  fallback: () => [],
+  validate: (v) => (Array.isArray(v) ? v.filter(isValidEntry) : undefined)
+});
 
 export const historyStore = _store;
 
@@ -64,10 +66,7 @@ let lastRecordedId = null;
  */
 export function recordHistory({ gameId, players, winners, scores, extras = {}, places }) {
   const entry = {
-    id:
-      typeof crypto !== 'undefined' && crypto.randomUUID
-        ? crypto.randomUUID()
-        : Date.now().toString(36) + Math.random().toString(36).slice(2),
+    id: newId(),
     gameId,
     playedAt: Date.now(),
     players,

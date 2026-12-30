@@ -14,6 +14,7 @@ const load = async (key, value) => {
     localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
 };
 const stored = (key) => JSON.parse(localStorage.getItem(key));
+const KEY_MATCH = 'pool_party_match';
 
 describe('match', () => {
   const KEY = 'pool_party_match';
@@ -128,6 +129,42 @@ describe('match', () => {
   });
 });
 
+describe('match : noms qui sont aussi des mots de JavaScript', () => {
+  const NAMES = ['__proto__', 'constructor', 'toString', 'hasOwnProperty'];
+
+  it('chaque joueur a son score, rien ne fuit vers le prototype', async () => {
+    const m = await import('./match.js');
+    m.startMatch('killer', NAMES, 5);
+    m.recordResult(['__proto__'], []);
+    m.recordResult(['constructor', 'toString'], []);
+    let s = get(m.matchStore);
+    expect(Object.keys(s.matchScores)).toEqual(NAMES);
+    expect(Object.values(s.matchScores)).toEqual([1, 1, 1, 0]);
+    expect(Object.getPrototypeOf(s.matchScores)).toBe(Object.prototype);
+    m.undoResult();
+    s = get(m.matchStore);
+    expect(Object.values(s.matchScores)).toEqual([1, 0, 0, 0]);
+    // relu après un redémarrage
+    vi.resetModules();
+    const again = await import('./match.js');
+    expect(Object.keys(get(again.matchStore).matchScores)).toEqual(NAMES);
+  });
+
+  it('un vainqueur hors du match ne crée pas de score (même « constructor »)', async () => {
+    const m = await import('./match.js');
+    m.startMatch('pool', ['A', 'B'], 3);
+    m.recordResult(['constructor'], []);
+    expect(get(m.matchStore).matchScores).toEqual({ A: 0, B: 0 });
+  });
+
+  it('match enregistré illisible : pas de match, original gardé', async () => {
+    await load(KEY_MATCH, { isActive: true, players: ['A'], results: [], matchScores: { A: 'x' } });
+    const m = await import('./match.js');
+    expect(get(m.matchStore).isActive).toBe(false);
+    expect(localStorage.getItem(`${KEY_MATCH}_backup`)).not.toBeNull();
+  });
+});
+
 describe('history', () => {
   const KEY = 'pool_party_history';
   const DAY = 24 * 3600 * 1000;
@@ -210,6 +247,38 @@ describe('history', () => {
     expect(b.id).not.toBe(a.id);
   });
 
+  it('updateHistory complète une entrée, restoreHistory l’annule', async () => {
+    const h = await import('./history.js');
+    const e = h.recordHistory({ gameId: 'carom', players: [], winners: ['A'], scores: { A: 5 } });
+    const before = h.updateHistory(e.id, { places: ['A', 'B'], scores: { A: 5, B: 3 } });
+    expect(before).toEqual(e);
+    expect(stored(KEY)[0]).toMatchObject({ places: ['A', 'B'], scores: { A: 5, B: 3 } });
+    h.restoreHistory(before);
+    expect(stored(KEY)).toEqual([e]);
+    expect(h.updateHistory('inconnue', { places: [] })).toBe(null);
+    h.restoreHistory(null); // sans effet
+    expect(stored(KEY)).toEqual([e]);
+  });
+
+  it('entrées illisibles écartées, les autres gardées (original en copie)', async () => {
+    const ok = { id: 'ok', gameId: 'pool', playedAt: 1, players: [{ name: 'A' }], winners: [] };
+    await load(KEY, [
+      ok,
+      null,
+      'texte',
+      { ...ok, id: 2 },
+      { ...ok, id: 'sans-joueurs', players: undefined },
+      { ...ok, id: 'joueur-sans-nom', players: [{}] },
+      { ...ok, id: 'scores-tableau', scores: [] }
+    ]);
+    const h = await import('./history.js');
+    expect(get(h.historyStore)).toEqual([ok]);
+    expect(localStorage.getItem(`${KEY}_backup`)).toContain('sans-joueurs');
+    // les statistiques se calculent sans planter
+    const { globalStats } = await import('#lib/utils/stats.js');
+    expect(globalStats(get(h.historyStore), 'x').played).toBe(0);
+  });
+
   it('données corrompues → historique vide', async () => {
     await load(KEY, { pas: 'un tableau' });
     const h = await import('./history.js');
@@ -234,6 +303,18 @@ describe('profiles', () => {
 });
 
 describe('rds', () => {
+  it('profils illisibles écartés ; un id « __proto__ » reste un profil comme un autre', async () => {
+    await load('pool_party_rds_progress', { a: { maxLevel: 3 }, b: 'x' });
+    const r = await import('./rds.js');
+    expect(r.getProgress('a')).toEqual({ maxLevel: 3 });
+    expect(r.getProgress('b')).toBe(null);
+    expect(r.getProgress('constructor')).toBe(null);
+    r.saveProgress('__proto__', { lastLevel: 2, maxLevel: 2 });
+    expect(r.getProgress('__proto__')).toEqual({ lastLevel: 2, maxLevel: 2 });
+    r.deleteProgress('__proto__');
+    expect(r.getProgress('__proto__')).toBe(null);
+  });
+
   it('progression par profil, jamais pour un invité', async () => {
     const r = await import('./rds.js');
     expect(r.getProgress('a')).toBe(null);

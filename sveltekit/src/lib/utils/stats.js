@@ -3,6 +3,8 @@
  * Fonctions pures — aucune dépendance aux stores.
  */
 
+import { own } from '#lib/stores/persisted.js';
+
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 /** Entrées où le joueur (par profileId) a participé. */
@@ -75,7 +77,7 @@ export function gameStats(history, profileId, gameId) {
   const scoreValues = entries
     .map((e) => {
       const name = playerName(e, profileId);
-      return name ? (e.scores?.[name] ?? null) : null;
+      return name ? (own(e.scores, name) ?? null) : null;
     })
     .filter((v) => v !== null);
 
@@ -88,7 +90,7 @@ export function gameStats(history, profileId, gameId) {
   const breakValues = entries
     .map((e) => {
       const name = playerName(e, profileId);
-      return name ? (e.extras?.[name]?.breakMax ?? null) : null;
+      return name ? (own(e.extras, name)?.breakMax ?? null) : null;
     })
     .filter((v) => v !== null && v > 0);
 

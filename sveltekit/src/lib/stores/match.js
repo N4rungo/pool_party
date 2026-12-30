@@ -6,7 +6,8 @@
  * Après toutes les parties, un écran récap final affiche le vainqueur du match.
  */
 
-import { writable, derived } from 'svelte/store';
+import { derived } from 'svelte/store';
+import { persisted, isObject } from './persisted.js';
 
 const STORAGE_KEY = 'pool_party_match';
 
@@ -20,45 +21,39 @@ const DEFAULT_STATE = {
   matchScores: {}
 };
 
-function loadFromStorage() {
-  if (typeof window === 'undefined') return DEFAULT_STATE;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STATE;
-    const parsed = JSON.parse(raw);
-    // Validation minimale
-    if (
-      typeof parsed !== 'object' ||
-      typeof parsed.isActive !== 'boolean' ||
-      !Array.isArray(parsed.players) ||
-      !Array.isArray(parsed.results)
-    ) {
-      return DEFAULT_STATE;
-    }
-    return { ...DEFAULT_STATE, ...parsed };
-  } catch {
-    return DEFAULT_STATE;
-  }
-}
+const isScores = (v) => isObject(v) && Object.values(v).every((x) => typeof x === 'number');
 
-function saveToStorage(state) {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage errors (private browsing, full storage, etc.)
-  }
-}
-
-// Initialisation depuis localStorage
-const initialState = loadFromStorage();
-
-const _store = writable(initialState);
-
-// Persist every update
-_store.subscribe(saveToStorage);
+const { store: _store } = persisted(STORAGE_KEY, {
+  fallback: () => ({ ...DEFAULT_STATE }),
+  validate: (v) =>
+    isObject(v) &&
+    typeof v.isActive === 'boolean' &&
+    Array.isArray(v.players) &&
+    v.players.every((n) => typeof n === 'string') &&
+    Array.isArray(v.results) &&
+    (v.matchScores === undefined || isScores(v.matchScores))
+      ? { ...DEFAULT_STATE, ...v }
+      : undefined
+});
 
 export const matchStore = _store;
+
+/**
+ * Ajoute `delta` (sans descendre sous 0) au score de chaque nom, s'il fait
+ * partie du match. Les noms viennent de l'utilisateur : on ne touche qu'aux
+ * propriétés propres, jamais à celles héritées (« constructor », « __proto__ »).
+ * @param {Record<string, number>} scores
+ * @param {string[]} names
+ * @param {number} delta
+ */
+function addToScores(scores, names, delta) {
+  return Object.fromEntries(
+    Object.entries(scores).map(([name, score]) => [
+      name,
+      names.includes(name) ? Math.max(0, (score || 0) + delta) : score
+    ])
+  );
+}
 
 /**
  * Lance un nouveau match.
@@ -67,10 +62,9 @@ export const matchStore = _store;
  * @param {number} totalGames - nombre de parties dans le match
  */
 export function startMatch(gameId, players, totalGames) {
-  const matchScores = {};
-  for (const name of players) {
-    matchScores[name] = 0;
-  }
+  // Object.fromEntries crée de vraies propriétés, même pour « __proto__ »
+  // (une affectation `scores[nom] = 0` changerait le prototype de l'objet).
+  const matchScores = Object.fromEntries(players.map((name) => [name, 0]));
   _store.set({
     isActive: true,
     gameId,
@@ -91,12 +85,7 @@ export function startMatch(gameId, players, totalGames) {
  */
 export function recordResult(winners, allScores, breaks = null) {
   _store.update((s) => {
-    const newMatchScores = { ...s.matchScores };
-    for (const name of winners) {
-      if (name in newMatchScores) {
-        newMatchScores[name] = (newMatchScores[name] || 0) + 1;
-      }
-    }
+    const newMatchScores = addToScores(s.matchScores, winners, 1);
     const newResults = [
       ...s.results,
       {
@@ -141,12 +130,7 @@ export function undoResult() {
   _store.update((s) => {
     if (s.results.length === 0) return s;
     const last = s.results[s.results.length - 1];
-    const newMatchScores = { ...s.matchScores };
-    for (const name of last.winners) {
-      if (name in newMatchScores) {
-        newMatchScores[name] = Math.max(0, (newMatchScores[name] || 0) - 1);
-      }
-    }
+    const newMatchScores = addToScores(s.matchScores, last.winners, -1);
     return {
       ...s,
       matchScores: newMatchScores,

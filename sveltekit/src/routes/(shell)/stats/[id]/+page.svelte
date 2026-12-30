@@ -4,6 +4,7 @@
   import { goto } from '$app/navigation';
   import { profilesStore, renameProfile } from '#lib/stores/profiles.js';
   import { historyStore } from '#lib/stores/history.js';
+  import { own } from '#lib/stores/persisted.js';
   import { globalStats, gameStats, playedGameIds } from '#lib/utils/stats.js';
   import { GAMES } from '#lib/games.js';
   import { getProgress as getRdsProgress } from '#lib/stores/rds.js';
@@ -97,7 +98,7 @@
   function entryScore(entry) {
     const name = playerNameInEntry(entry);
     if (!name) return null;
-    const v = entry.scores?.[name];
+    const v = own(entry.scores, name);
     return v !== null && v !== undefined ? v : null;
   }
 </script>

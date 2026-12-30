@@ -64,6 +64,7 @@ Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures
 - [x] **1.6.20** : limite de joueurs ramenée de 16 à 15, comme les billes d'un triangle (description longue et capture n° 3 mises à jour)
 - [x] **1.6.21** : Cutthroat plus lisible : rappel des coins du triangle en grand, billes plus grosses et centrées (sur deux lignes équilibrées si besoin), plage de numéros de chaque joueur, zoom sur les billes d'un joueur en touchant son nom (capture n° 2 mise à jour)
 - [x] **1.6.22** : RDS : composition des racks du 8-ball (pleines et rayées génériques dans le rack, légende « X pleines · X rayées · la 8 », placement libre), « 3 racks sur 3 ! » quand les 3 sont réussis, message spécial au niveau 16
+- [x] **1.6.23** : données plus robustes : module de sauvegarde commun, entrées illisibles écartées sans planter (original gardé en copie de secours), noms de joueurs comme « __proto__ » ou « constructor » gérés, progression RDS supprimée avec le profil, tests de compatibilité sur les données réelles de la 1.6.22
 - [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »

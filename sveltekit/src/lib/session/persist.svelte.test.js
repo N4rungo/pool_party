@@ -70,6 +70,7 @@ describe('store savedGame', () => {
 
 describe('session — option persist', () => {
   beforeEach(() => {
+    localStorage.clear();
     clearSavedGame();
     endMatch();
   });

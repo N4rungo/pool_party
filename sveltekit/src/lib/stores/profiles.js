@@ -5,34 +5,18 @@
  * Les joueurs invités ne créent pas de profil : profileId = null dans l'historique.
  */
 
-import { writable, get } from 'svelte/store';
+import { get } from 'svelte/store';
+import { persisted, isObject } from './persisted.js';
+import { newId } from './ids.js';
 
 const STORAGE_KEY = 'pool_party_profiles';
 
-function loadFromStorage() {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed;
-  } catch {
-    return [];
-  }
-}
+const isValidProfile = (p) => isObject(p) && typeof p.id === 'string' && typeof p.name === 'string';
 
-function saveToStorage(profiles) {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
-  } catch {
-    /* stockage indisponible (navigation privée, quota) : on ignore */
-  }
-}
-
-const _store = writable(loadFromStorage());
-_store.subscribe(saveToStorage);
+const { store: _store } = persisted(STORAGE_KEY, {
+  fallback: () => [],
+  validate: (v) => (Array.isArray(v) ? v.filter(isValidProfile) : undefined)
+});
 
 export const profilesStore = _store;
 
@@ -43,10 +27,7 @@ export const profilesStore = _store;
  */
 export function createProfile(name) {
   const profile = {
-    id:
-      typeof crypto !== 'undefined' && crypto.randomUUID
-        ? crypto.randomUUID()
-        : Date.now().toString(36) + Math.random().toString(36).slice(2),
+    id: newId(),
     name: name.trim(),
     createdAt: Date.now()
   };

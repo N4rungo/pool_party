@@ -8,6 +8,7 @@
     deleteProfile
   } from '#lib/stores/profiles.js';
   import { historyStore, unlinkProfile } from '#lib/stores/history.js';
+  import { deleteProgress } from '#lib/stores/rds.js';
   import { askConfirm } from '#lib/stores/confirm.js';
   import { t } from 'svelte-i18n';
 
@@ -62,6 +63,7 @@
       })
     ) {
       unlinkProfile(profile.id);
+      deleteProgress(profile.id);
       deleteProfile(profile.id);
     }
   }
