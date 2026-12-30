@@ -682,7 +682,7 @@
       "bihExtra": "Take cue ball in hand after the break, plus {count} more time(s) during the run.",
       "anyOrder": "Pocket each ball in any order.",
       "inOrder": "Pocket the balls in rotation, always hitting the lowest-numbered ball first.",
-      "eightBallGroups": "Pocket all the stripes or all the solids, then the 8 ball.",
+      "eightBallGroups": "Pocket the stripes or the solids, then the 8 ball.",
       "nineBallRules": "9-ball rules: always hit the lowest-numbered ball first — win by pocketing the 9.",
       "remainingInOrder": "Then pocket the remaining balls in rotation, lowest first."
     },

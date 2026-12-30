@@ -25,13 +25,13 @@ essaie de rentrer toutes les billes requises selon les règles du niveau.
 |---|---|---|
 | Novice débutant | 6 | Empocher directement, sans blanche |
 | Novice intermédiaire | 6 | Ordre libre, bille en main à chaque coup |
-| Novice confirmé | 6 | Ordre libre, 3 bille en main supplémentaires |
-| Débutant bas (D-) | 6 | Ordre libre, 2 bille en main supplémentaires |
+| Novice confirmé | 6 | Ordre libre, 3 billes en main supplémentaires |
+| Débutant bas (D-) | 6 | Ordre libre, 2 billes en main supplémentaires |
 | Débutant moyen (D) | 6 | Ordre libre, 1 bille en main supplémentaire |
 | Débutant confirmé (D+) | 7 (3 pleines, 3 rayées, 8) | Règles du 8-ball, 1 bille en main supplémentaire |
 | Intermédiaire bas (C-) | 9 | Ordre libre, 1 bille en main supplémentaire |
 | Intermédiaire moyen (C) | 9 (4 pleines, 4 rayées, 8) | Règles du 8-ball, 1 bille en main supplémentaire |
-| Intermédiaire confirmé (C+) | 15 | Ordre libre, 2 bille en main supplémentaires |
+| Intermédiaire confirmé (C+) | 15 | Ordre libre, 2 billes en main supplémentaires |
 | Avancé bas (B-) | 6 | Dans l'ordre (rotation) |
 | Avancé moyen (B) | 15 | Ordre libre |
 | Avancé confirmé (B+) | 15 | Règles du 8-ball |

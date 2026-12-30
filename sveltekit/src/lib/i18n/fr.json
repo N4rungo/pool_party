@@ -389,7 +389,7 @@
     "modeSimple": "🟢 Simple",
     "modeExpert": "🔴 Expert",
     "faultRulesLabel": "Règles des fautes :",
-    "simpleTip": "Faute : les autres joueurs reçoivent les points automatiquement.",
+    "simpleTip": "Faute : les autres joueurs reçoivent les points automatiquement.",
     "expertTip": "Faute : le joueur lésé choisit (prendre les points / faire rejouer depuis la position d'origine ou la nouvelle position). Free ball disponible.",
     "shortMode": "⏱️ Mode rapide (6 rouges)",
     "currentTurn": "Tour de {name}",
@@ -682,7 +682,7 @@
       "bihExtra": "Bille en main après la casse, puis {count} fois pendant la partie.",
       "anyOrder": "Empochez chaque bille dans l'ordre de votre choix.",
       "inOrder": "Empochez les billes en rotation, en jouant toujours la bille la plus basse en premier.",
-      "eightBallGroups": "Empochez toutes les rayées ou toutes les pleines, puis la 8.",
+      "eightBallGroups": "Empochez les rayées ou les pleines, puis la 8.",
       "nineBallRules": "Règles du 9-ball : jouez toujours la bille la plus basse en premier — la victoire s'obtient en empochant la 9.",
       "remainingInOrder": "Puis empochez les billes restantes en rotation, la plus basse en premier."
     },

@@ -26,8 +26,10 @@
   .toast-container {
     position: fixed;
     bottom: calc(30px + var(--inset-bottom));
-    left: 50%;
-    transform: translateX(-50%);
+    /* toute la largeur (centré par align-items) : avec left: 50%, un message
+       n'avait que la moitié de l'écran et passait à la ligne trop tôt */
+    left: 0;
+    right: 0;
     z-index: 999;
     display: flex;
     flex-direction: column;

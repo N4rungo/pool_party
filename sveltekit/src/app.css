@@ -63,6 +63,9 @@ body {
   );
   color: rgb(var(--color-text-rgb));
   font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
+  /* jamais un mot seul sur la dernière ligne d'un texte (navigateurs récents ;
+     les autres coupent comme avant) */
+  text-wrap: pretty;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -158,4 +161,16 @@ h1 {
   cursor: pointer;
   accent-color: var(--color-gold);
   flex-shrink: 0;
+}
+
+/* Textes courts (titres, boutons, cellules de tableau) : lignes de longueur
+   égale plutôt qu'un mot seul en dessous (« Bille / en main », pas
+   « Bille en / main »). */
+h1,
+h2,
+h3,
+button,
+th,
+td {
+  text-wrap: balance;
 }

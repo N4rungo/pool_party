@@ -10,7 +10,7 @@ Every shot must be **called** (ball + pocket) before it is played.
 The 10 balls are racked in a **triangle**:
 - The **1 ball** at the front (closest to the breaker)
 - The **10 ball** in the centre
-- Balls 2–9 placed randomly
+- Balls 2–⁠9 placed randomly
 
 The cue ball is placed behind the **head string** by the breaking player.
 

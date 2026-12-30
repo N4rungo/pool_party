@@ -34,7 +34,7 @@ You keep shooting as long as you pocket in the correct order. As soon as you mis
 Once all reds are pocketed, the colours are played **in ascending point order**: yellow → green → brown → blue → pink → black. This time, **colours are not replaced**: a pocketed colour is gone.
 
 ## ⚠️ Fouls
-A foul awards points to the opponent (to all other players in a 3–4 player game).
+A foul awards points to the opponent (to all other players in a 3–⁠4 player game).
 The penalty is **at least 4 points**, or the value of the ball involved if higher (max 7 pts).
 
 ### 🟢 Simple mode

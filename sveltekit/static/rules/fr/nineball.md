@@ -10,7 +10,7 @@ le premier joueur à y parvenir remporte la manche.
 Les 9 billes sont disposées en **losange** :
 - La **bille 1** en tête (côté briseur)
 - La **bille 9** au centre
-- Les billes 2–8 placées au hasard
+- Les billes 2–⁠8 placées au hasard
 
 La bille blanche est posée derrière la **ligne de casse** par le casseur.
 

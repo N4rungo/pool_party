@@ -13,6 +13,7 @@
   import Overlay from './Overlay.svelte';
   import GameTips, { hasTips } from './GameTips.svelte';
   import { t } from 'svelte-i18n';
+  import { noWidowsHtml } from '#lib/noWidows.js';
 
   /**
    * @typedef {Object} Props
@@ -47,7 +48,7 @@
       const md = (await r.text()).replace(/\{\{base\}\}\/([^\s)"']+)/g, (_, file) =>
         dynamicAsset(file)
       );
-      const parsed = await marked.parse(md);
+      const parsed = noWidowsHtml(await marked.parse(md));
       if (current === request) html = parsed;
     } catch {
       if (current === request) error = true;

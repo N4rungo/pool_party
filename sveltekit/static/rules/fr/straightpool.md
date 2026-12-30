@@ -1,4 +1,4 @@
-# 📏 14-1 Continu
+# 📏 14‑1 Continu
 > Comptez vos points, pas vos billes.
 
 ## 🎯 But du jeu
@@ -12,7 +12,7 @@ Chaque bille empochée = **1 point**, peu importe son numéro.
 - Triangle classique de 15 billes
 
 ## ▶️ Comment jouer
-Le 14-1 se joue par **breaks** : à votre tour, vous empochez autant de billes que vous pouvez d'affilée.
+Le 14‑1 se joue par **breaks** : à votre tour, vous empochez autant de billes que vous pouvez d'affilée.
 - ✅ Vous empochez une bille → +1 dans votre break en cours, vous continuez.
 - ❌ Vous ratez → appuyez sur « Suivant » : votre score grimpe d'autant, la main passe.
 - ⚠️ Faute → appuyez sur « Faute » (la main passe et la pénalité éventuelle reste à votre convention).

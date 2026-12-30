@@ -9,9 +9,9 @@ Le dernier joueur qui a encore au moins une bille sur la table remporte la parti
 - **2 à 15 joueurs** (3 par défaut)
 - 15 billes réparties par groupes :
   - **2 joueurs** — la 8 est retirée après la casse. J1 = 1 à 7, J2 = 9 à 15.
-  - **3 joueurs** — 5 billes par groupe (1-5, 6-10, 11-15).
-  - **4-5 joueurs** — 3 billes par groupe.
-  - **6-7 joueurs** — 2 billes par groupe.
+  - **3 joueurs** — 5 billes par groupe (1‑5, 6‑10, 11‑15).
+  - **4‑5 joueurs** — 3 billes par groupe.
+  - **6‑7 joueurs** — 2 billes par groupe.
   - **8+ joueurs** — 1 bille chacun
 - Triangle classique avec **3 billes "neutres" placées aux coins**, rappelées sur l'écran de jeu jusqu'à la première bille empochée (issues des billes en surplus, ou des joueurs les plus expérimentés si pas assez de neutres).
 - L'ordre des joueurs va du **moins au plus expérimenté** (l'expert reçoit le dernier groupe).

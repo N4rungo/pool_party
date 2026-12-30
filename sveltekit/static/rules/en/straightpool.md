@@ -1,4 +1,4 @@
-# 📏 14-1 Continuous
+# 📏 14‑1 Continuous
 > Count your points, not your balls.
 
 ## 🎯 Objective
@@ -12,7 +12,7 @@ Each ball pocketed = **1 point**, regardless of its number.
 - Standard rack of 15 balls
 
 ## ▶️ How to play
-14-1 is played in **runs**: on your turn, you pocket as many balls in a row as you can.
+14‑1 is played in **runs**: on your turn, you pocket as many balls in a row as you can.
 - ✅ You pocket a ball → +1 to your current run, you keep shooting.
 - ❌ You miss → tap “Next”: your score increases accordingly, turn passes.
 - ⚠️ Foul → tap “Foul” (turn passes; any penalty is up to your house rules).
