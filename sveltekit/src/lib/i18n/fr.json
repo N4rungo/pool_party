@@ -687,7 +687,7 @@
       "remainingInOrder": "Puis empochez les billes restantes en rotation, la plus basse en premier."
     },
     "outcome": {
-      "levelUpTitle": "2 racks sur 3 !",
+      "levelUpTitle": "{count} racks sur 3 !",
       "levelUpBody": "Vous pouvez monter au niveau {level}.",
       "next": "⬆️ Niveau suivant",
       "continueLevel": "▶️ Continuer",
@@ -698,7 +698,9 @@
       "downTitle": "0 rack sur 3",
       "downBody": "Vous descendez au niveau {level}.",
       "acceptDown": "OK, je descends d'un niveau",
-      "stayAnyway": "Rester à ce niveau"
+      "stayAnyway": "Rester à ce niveau",
+      "topTitle": "Incroyable !",
+      "topBody": "Vous avez réussi le niveau le plus difficile du RDS. Rares sont les pros qui y arrivent."
     },
     "ratings": {
       "1": "novice débutant",
@@ -717,6 +719,12 @@
       "14": "expert confirmé (A)",
       "15": "semi-pro / pro (A+/AA)",
       "16": "pro classe mondiale (A++/AAA)"
+    },
+    "rack": {
+      "solids": "{count} pleines",
+      "stripes": "{count} rayées",
+      "eight": "la 8",
+      "free": "Placement libre, sauf les billes en couleur"
     }
   },
   "error": {

@@ -38,6 +38,9 @@ export const STRIPE_SAMPLE = 9;
 // bihMode : 'none' (niveau 1, pas de bille de touche) | 'everyShot' | nombre de BIH
 //           supplémentaires autorisés pendant la remontée (en plus de celle après la casse)
 //
+// composition : { solid, stripe } pour les racks du 8-ball (en plus de la 8) :
+//           nombre de pleines et de rayées à mettre dans le rack
+//
 // special : { [slotIndex]: '8' | 'solid' | 'stripe' | <numéro de bille> }
 //           emplacements dont la bille est imposée par les règles ; tous les
 //           autres emplacements sont remplis avec une bille grise neutre
@@ -108,6 +111,7 @@ export const LEVELS = [
     ballCount: 7,
     shape: 'arrow7',
     special: { 4: '8', 3: 'stripe', 5: 'solid' },
+    composition: { solid: 3, stripe: 3 },
     bihMode: 1,
     inOrder: false,
     eightBallRules: true,
@@ -132,6 +136,7 @@ export const LEVELS = [
     ballCount: 9,
     shape: 'diamond9',
     special: { 4: '8', 3: 'stripe', 5: 'solid' },
+    composition: { solid: 4, stripe: 4 },
     bihMode: 1,
     inOrder: false,
     eightBallRules: true,
@@ -180,6 +185,7 @@ export const LEVELS = [
     ballCount: 15,
     shape: 'triangle15',
     special: { 4: '8', 10: 'stripe', 14: 'solid' },
+    composition: { solid: 7, stripe: 7 },
     bihMode: 0,
     inOrder: false,
     eightBallRules: true,
@@ -192,6 +198,7 @@ export const LEVELS = [
     ballCount: 9,
     shape: 'diamond9',
     special: { 4: '8', 3: 'stripe', 5: 'solid' },
+    composition: { solid: 4, stripe: 4 },
     bihMode: 0,
     inOrder: false,
     eightBallRules: true,
@@ -216,6 +223,7 @@ export const LEVELS = [
     ballCount: 15,
     shape: 'triangle15',
     special: { 4: '8', 10: 'stripe', 14: 'solid' },
+    composition: { solid: 7, stripe: 7 },
     bihMode: 0,
     inOrder: false,
     eightBallRules: true,
@@ -239,6 +247,31 @@ export const LEVELS = [
 
 export const MIN_LEVEL = 1;
 export const MAX_LEVEL = LEVELS.length;
+
+/**
+ * Contenu de chaque emplacement du rack, pour l'affichage : les billes
+ * imposées (`special`), puis, pour les racks du 8-ball, des pleines et des
+ * rayées génériques ('anySolid' / 'anyStripe') en alternance pour compléter la
+ * composition. Les autres emplacements restent indéfinis (bille grise : bille
+ * quelconque).
+ * @param {{ shape: string, special: Record<number, any>, composition?: { solid: number, stripe: number } }} levelDef
+ * @returns {Record<number, any>}
+ */
+export function rackSlots(levelDef) {
+  const slots = { ...levelDef.special };
+  if (!levelDef.composition) return slots;
+  const placed = Object.values(slots);
+  let solids = levelDef.composition.solid - placed.filter((v) => v === 'solid').length;
+  let stripes = levelDef.composition.stripe - placed.filter((v) => v === 'stripe').length;
+  for (let i = 0; i < SHAPES[levelDef.shape].slotCount; i++) {
+    if (slots[i] !== undefined) continue;
+    const solidTurn = solids > 0 && (solids >= stripes || stripes === 0);
+    slots[i] = solidTurn ? 'anySolid' : 'anyStripe';
+    if (solidTurn) solids--;
+    else stripes--;
+  }
+  return slots;
+}
 
 /** Retourne la définition d'un niveau (bornée à [1, 16]). */
 export function getLevel(n) {

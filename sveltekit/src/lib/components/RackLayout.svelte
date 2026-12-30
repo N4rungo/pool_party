@@ -4,9 +4,10 @@
 
   Props :
    - shape   : 'triangle6' | 'arrow7' | 'diamond9' | 'triangle15'
-   - special : { [slotIndex]: '8' | 'solid' | 'stripe' | number }
-               billes imposées par les règles (voir #lib/games/rds.js).
-               Tous les autres emplacements affichent une bille grise neutre.
+   - special : { [slotIndex]: '8' | 'solid' | 'stripe' | 'anySolid' | 'anyStripe' | number }
+               billes imposées par les règles, et pleines ou rayées
+               génériques (voir rackSlots dans #lib/games/rds.js).
+               Les autres emplacements affichent une bille grise neutre.
 
   Chaque forme a une taille de bille "naturelle" (en px, plus grosse pour un
   petit rack que pour un grand — 6 billes se voient donc bien plus gros que
@@ -104,6 +105,8 @@
     if (value === 'solid') return dynamicAsset(`assets/bille_${SOLID_SAMPLE}.png`);
     if (value === 'stripe') return dynamicAsset(`assets/bille_${STRIPE_SAMPLE}.png`);
     if (typeof value === 'number') return dynamicAsset(`assets/bille_${value}.png`);
+    if (value === 'anySolid') return asset('assets/pleine.png');
+    if (value === 'anyStripe') return asset('assets/rayee.png');
     return asset('assets/grise.png');
   }
 
