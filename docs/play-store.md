@@ -62,6 +62,7 @@ Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures
 
 - [x] **1.6.19** : meilleur break de chaque joueur dans le récap des matchs (pour les jeux qui s'y prêtent), à faire avant les captures
 - [x] **1.6.20** : limite de joueurs ramenée de 16 à 15, comme les billes d'un triangle (description longue et capture n° 3 mises à jour)
+- [x] **1.6.21** : Cutthroat plus lisible : rappel des coins du triangle en grand, billes plus grosses et centrées (sur deux lignes équilibrées si besoin), plage de numéros de chaque joueur, zoom sur les billes d'un joueur en touchant son nom (capture n° 2 mise à jour)
 - [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »

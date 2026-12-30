@@ -43,6 +43,7 @@
     isFaultDisabled,
     undo
   } from '#lib/games/cutthroat.js';
+  import { ballLayout, zoomLayout, rangeOf, TABLET_WIDTH } from '#lib/games/cutthroatLayout.js';
 
   const EMOJIS = [
     '🟡',
@@ -269,6 +270,8 @@
 
   // ── Layout adaptatif ──────────────────────────────────
   let innerWidth = $state(480);
+  /** Largeur de la liste des joueurs (= d'une carte en une colonne). */
+  let listWidth = $state(0);
   onMount(() => {
     innerWidth = window.innerWidth;
   });
@@ -279,23 +282,26 @@
     game && !Object.values(game.balls).includes('out') ? cornerBalls(game.distribution) : []
   );
   const tabCols = $derived(game ? (game.players.length >= 5 ? 3 : 2) : 2);
-  const ballSize = $derived(
-    innerWidth >= 700
-      ? perPlayer >= 5
-        ? 54
-        : perPlayer >= 3
-          ? 50
-          : perPlayer === 2
-            ? 44
-            : 64
-      : perPlayer >= 5
-        ? 42
-        : perPlayer === 3
-          ? 36
-          : perPlayer === 2
-            ? 32
-            : 28
+  const tablet = $derived(innerWidth >= TABLET_WIDTH);
+
+  // Taille des billes et largeur de rangée : voir #lib/games/cutthroatLayout.js
+  const layout = $derived(
+    ballLayout(perPlayer, listWidth || Math.min(innerWidth, 480) - 32, tablet)
   );
+  const ballSize = $derived(layout.size);
+
+  // Badge seulement quand le nom a la place : une colonne, au moins 3 billes
+  const showRange = $derived(!tablet && perPlayer >= 3);
+
+  // ── Zoom : toucher le nom d'un joueur affiche ses billes en grand ──
+  /** @type {number | null} */
+  let zoomIdx = $state(null);
+  /** Largeur utile de la fenêtre de zoom (marges de l'écran et de la fenêtre déduites). */
+  const zoomWidth = $derived(Math.min(innerWidth, 480) - 90);
+  function pocketFromZoom(/** @type {number} */ b) {
+    zoomIdx = null;
+    onPocketBall(b);
+  }
 </script>
 
 <!-- ============== SETUP 1 : nb joueurs ============== -->
@@ -430,18 +436,40 @@
         class:compact={perPlayer <= 3}
         class:two-col={perPlayer <= 2}
         style="--tab-cols: {tabCols}"
+        bind:clientWidth={listWidth}
       >
         {#each game.players as player, i (i)}
+          {@const group = game.distribution.groups[i]}
           <div class="ct-player-card" class:eliminated={player.eliminated}>
-            <div class="ct-player-name">
+            <!-- Toucher le nom affiche ses billes en grand -->
+            <button
+              class="ct-player-name"
+              aria-label={$t('cutthroat.zoomOf', { values: { name: player.name } })}
+              onclick={() => (zoomIdx = i)}
+            >
               <span class="ct-player-emoji">{EMOJIS[i % EMOJIS.length]}</span>
-              <span class="ct-name-text">{player.name}</span>
+              <span class="ct-name-col">
+                <span class="ct-name-text">{player.name}</span>
+                {#if showRange && perPlayer === 3}
+                  <span class="ct-range">{rangeOf(group)}</span>
+                {/if}
+              </span>
+              {#if perPlayer > 3}
+                <span class="ct-zoom-hint" aria-hidden="true">🔍</span>
+              {/if}
               {#if player.eliminated}
                 <span class="ct-badge-eliminated">{$t('cutthroat.eliminated')}</span>
               {/if}
-            </div>
-            <div class="ct-balls-row">
-              {#each game.distribution.groups[i] as b}
+              {#if showRange && perPlayer > 3}
+                <span class="ct-range end">{rangeOf(group)}</span>
+              {/if}
+            </button>
+            <div
+              class="ct-balls-row"
+              class:own-line={layout.rowWidth}
+              style:max-width={layout.rowWidth ? `${layout.rowWidth}px` : null}
+            >
+              {#each group as b}
                 {#if game.balls[b] !== undefined}
                   <BallButton
                     src={dynamicAsset(`assets/bille_${b}.png`)}
@@ -461,13 +489,15 @@
         {#if gameCorners.length}
           <div class="ct-corners-reminder">
             <span>🔺 {$t('cutthroat.cornersReminder')}</span>
-            {#each gameCorners as b (b)}
-              <img
-                src={dynamicAsset(`assets/bille_${b}.png`)}
-                alt={$t('common.ballN', { values: { n: b } })}
-                class="ball-mini"
-              />
-            {/each}
+            <div class="ct-corners-balls">
+              {#each gameCorners as b (b)}
+                <img
+                  src={dynamicAsset(`assets/bille_${b}.png`)}
+                  alt={$t('common.ballN', { values: { n: b } })}
+                  class="ball-reminder"
+                />
+              {/each}
+            </div>
           </div>
         {/if}
         <div class="game-bottombar">
@@ -490,6 +520,25 @@
 
 <!-- ============== OVERLAYS ============== -->
 <!-- Sélection du fautif -->
+<!-- Zoom : les billes d'un joueur en grand -->
+<Overlay open={zoomIdx !== null} onclose={() => (zoomIdx = null)}>
+  {#if game && zoomIdx !== null}
+    {@const group = game.distribution.groups[zoomIdx]}
+    <h2 class="ct-zoom-title">{game.players[zoomIdx].name}</h2>
+    <div class="ct-zoom-balls" style:max-width="{zoomLayout(group.length, zoomWidth).rowWidth}px">
+      {#each group as b}
+        <BallButton
+          src={dynamicAsset(`assets/bille_${b}.png`)}
+          alt={$t('common.ballN', { values: { n: b } })}
+          size={zoomLayout(group.length, zoomWidth).size}
+          pocketed={game.balls[b] === 'out'}
+          onclick={() => pocketFromZoom(b)}
+        />
+      {/each}
+    </div>
+  {/if}
+</Overlay>
+
 <Overlay open={faultSelectOpen} onclose={() => (faultSelectOpen = false)}>
   {#if game}
     <h2 style="text-align:center;margin-bottom:14px;">{$t('cutthroat.faultWho')}</h2>
@@ -616,14 +665,97 @@
     text-align: center;
   }
 
+  /* Rappel des coins : un cadre, le libellé au-dessus, les billes en grand */
   .ct-corners-reminder {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 6px;
     margin-bottom: 8px;
+    padding: 8px 12px 10px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.2);
+    font-size: 15px;
+    color: rgba(var(--color-text-rgb), 0.75);
+  }
+  .ct-corners-balls {
+    display: flex;
+    gap: 14px;
+  }
+  .ball-reminder {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+  }
+
+  /* Nom + badge de numéros */
+  .ct-name-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+  }
+  .ct-name-col .ct-name-text {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ct-range {
+    flex-shrink: 0;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: rgba(var(--color-gold-rgb), 0.18);
+    color: var(--color-gold);
+    font-weight: 800;
     font-size: 13px;
-    color: rgba(var(--color-text-rgb), 0.7);
+    line-height: 20px;
+  }
+  .ct-range.end {
+    margin-left: auto;
+    font-size: 15px;
+  }
+
+  /* 2 ou 3 joueurs : billes sur leur ligne, centrées ; la largeur maximale
+     (voir ballLayout) fait passer les billes en trop à la ligne, centrées
+     elles aussi : 4 + 3, les 3 entre celles du dessus */
+  .ct-balls-row.own-line {
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto;
+  }
+
+  /* Zoom */
+  button.ct-player-name {
+    width: 100%;
+    background: none;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .ct-zoom-hint {
+    margin-left: 6px;
+    font-size: 13px;
+    opacity: 0.6;
+  }
+  /* Zoom : nom en grand, centré */
+  .ct-zoom-title {
+    padding: 0 30px; /* bouton de fermeture */
+    margin-bottom: 18px;
+    font-size: 30px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .ct-zoom-balls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 auto;
   }
 
   .ct-corners {
