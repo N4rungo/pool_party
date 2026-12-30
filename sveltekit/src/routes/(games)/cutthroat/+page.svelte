@@ -20,6 +20,7 @@
   import GameLayout from '#lib/components/GameLayout.svelte';
   import RulesViewer from '#lib/components/RulesViewer.svelte';
   import Overlay from '#lib/components/Overlay.svelte';
+  import RackLayout from '#lib/components/RackLayout.svelte';
   import BallButton from '#lib/components/BallButton.svelte';
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
@@ -269,8 +270,12 @@
 
   // ── Layout adaptatif ──────────────────────────────────
   let innerWidth = $state(480);
+  let ctv = $state('0');
+  let ctb = $state('0');
   onMount(() => {
     innerWidth = window.innerWidth;
+    ctv = new URLSearchParams(location.search).get('ctv') ?? '0';
+    ctb = new URLSearchParams(location.search).get('ctb') ?? '0';
   });
 
   const perPlayer = $derived(game?.distribution?.perPlayer ?? 0);
@@ -279,8 +284,19 @@
     game && !Object.values(game.balls).includes('out') ? cornerBalls(game.distribution) : []
   );
   const tabCols = $derived(game ? (game.players.length >= 5 ? 3 : 2) : 2);
+  const bigBall = $derived(
+    perPlayer >= 5
+      ? Math.min(48, Math.floor((Math.min(innerWidth, 480) - 64) / perPlayer) - 6)
+      : perPlayer === 3
+        ? 46
+        : perPlayer === 2
+          ? 38
+          : 42
+  );
   const ballSize = $derived(
-    innerWidth >= 700
+    ctb !== '0' && innerWidth < 700
+      ? bigBall
+      : innerWidth >= 700
       ? perPlayer >= 5
         ? 54
         : perPlayer >= 3
@@ -436,6 +452,10 @@
             <div class="ct-player-name">
               <span class="ct-player-emoji">{EMOJIS[i % EMOJIS.length]}</span>
               <span class="ct-name-text">{player.name}</span>
+              {#if ctb === 'range'}
+                {@const g = game.distribution.groups[i]}
+                <span class="ct-range">{g.length > 1 ? `${g[0]}–${g[g.length - 1]}` : g[0]}</span>
+              {/if}
               {#if player.eliminated}
                 <span class="ct-badge-eliminated">{$t('cutthroat.eliminated')}</span>
               {/if}
@@ -459,16 +479,30 @@
 
       {#snippet footer()}
         {#if gameCorners.length}
-          <div class="ct-corners-reminder">
-            <span>🔺 {$t('cutthroat.cornersReminder')}</span>
-            {#each gameCorners as b (b)}
-              <img
-                src={dynamicAsset(`assets/bille_${b}.png`)}
-                alt={$t('common.ballN', { values: { n: b } })}
-                class="ball-mini"
-              />
-            {/each}
-          </div>
+          {#if ctv === 'c'}
+            <div class="ct-corners-rack">
+              <span class="ct-corners-rack-label">🔺 {$t('cutthroat.cornersReminder')}</span>
+              <div class="ct-corners-rack-tri">
+                <RackLayout
+                  shape="triangle15"
+                  special={{ 0: gameCorners[0], 10: gameCorners[1], 14: gameCorners[2] }}
+                />
+              </div>
+            </div>
+          {:else}
+            <div class="ct-corners-reminder v-{ctv}">
+              <span>🔺 {$t('cutthroat.cornersReminder')}</span>
+              <div class="ct-corners-balls">
+                {#each gameCorners as b (b)}
+                  <img
+                    src={dynamicAsset(`assets/bille_${b}.png`)}
+                    alt={$t('common.ballN', { values: { n: b } })}
+                    class="ball-mini"
+                  />
+                {/each}
+              </div>
+            </div>
+          {/if}
         {/if}
         <div class="game-bottombar">
           <button
@@ -616,6 +650,55 @@
     text-align: center;
   }
 
+  .ct-range {
+    flex-shrink: 0;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: rgba(var(--color-gold-rgb), 0.18);
+    color: var(--color-gold);
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .ct-corners-balls {
+    display: flex;
+    gap: 6px;
+  }
+  .ct-corners-reminder.v-a {
+    font-size: 16px;
+    gap: 10px;
+  }
+  .ct-corners-reminder.v-a .ball-mini {
+    width: 38px;
+    height: 38px;
+  }
+  .ct-corners-reminder.v-b {
+    flex-direction: column;
+    gap: 6px;
+    font-size: 15px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 14px;
+    padding: 8px 12px 10px;
+  }
+  .ct-corners-reminder.v-b .ct-corners-balls {
+    gap: 14px;
+  }
+  .ct-corners-reminder.v-b .ball-mini {
+    width: 48px;
+    height: 48px;
+  }
+  .ct-corners-rack {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: rgba(var(--color-text-rgb), 0.75);
+  }
+  .ct-corners-rack-tri {
+    width: 150px;
+  }
   .ct-corners-reminder {
     display: flex;
     align-items: center;
