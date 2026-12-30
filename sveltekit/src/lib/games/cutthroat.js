@@ -1,4 +1,4 @@
-import { UNDO_DEPTH } from './undo.js';
+import { undoable } from './undo.js';
 /**
  * Logique métier du Cutthroat.
  *
@@ -26,8 +26,6 @@ export const CT_TOTAL_BALLS = 15;
 export const CT_MIN_PLAYERS = 2;
 export const CT_MAX_PLAYERS = 15;
 export const CT_DEFAULT_PLAYERS = 3;
-
-export const CT_HISTORY_MAX = UNDO_DEPTH;
 
 // Au-delà de ce nombre de joueurs, la désactivation de fin de partie
 // (cf. isFaultDisabled) ne s'applique pas : avec beaucoup de joueurs,
@@ -108,33 +106,9 @@ export function createInitialState(setupPlayers) {
   };
 }
 
-// ── Snapshot / undo ─────────────────────────────────────
-function snapshot(state) {
-  return JSON.stringify({
-    players: state.players,
-    balls: state.balls,
-    currentIndex: state.currentIndex
-  });
-}
-
-function pushHistory(history, snap) {
-  const next = [...history, snap];
-  if (next.length > CT_HISTORY_MAX) next.shift();
-  return next;
-}
-
-export function undo(state) {
-  if (state.history.length === 0) return state;
-  const newHistory = [...state.history];
-  const prev = JSON.parse(newHistory.pop());
-  return {
-    ...state,
-    players: prev.players,
-    balls: prev.balls,
-    currentIndex: prev.currentIndex,
-    history: newHistory
-  };
-}
+// ── Annulation (#lib/games/undo.js) ────────────────────────────
+const { record, undo } = undoable(['players', 'balls', 'currentIndex']);
+export { undo };
 
 // ── Helpers ─────────────────────────────────────────────
 /**
@@ -160,7 +134,7 @@ export function pocketBall(state, ballNum) {
   }
 
   const newBalls = { ...state.balls, [ballNum]: 'out' };
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
 
   let newState = {
     ...state,
@@ -235,7 +209,7 @@ export function faultCandidates(state, faulterIdx) {
  * Renvoie { newState, returns: [{ playerIdx, ball }, ...] }.
  */
 export function applyFault(state, selections) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const newBalls = { ...state.balls };
 
   const returns = selections.map(({ playerIdx, ball }) => ({ playerIdx, ball }));

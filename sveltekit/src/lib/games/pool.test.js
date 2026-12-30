@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as pool from './pool.js';
+import { UNDO_DEPTH } from './undo.js';
 import * as blackball from './blackball.js';
 
 const teams = [
@@ -42,7 +43,7 @@ describe.each([
     expect(s.breakerTeamIndex).toBe(0);
     expect(s.history).toEqual([]);
     expect(game.undo(s)).toBe(s);
-    for (let i = 0; i < pool.POOL_MAX_HISTORY + 3; i++) s = game.declareWinner(s, 0).newState;
-    expect(s.history).toHaveLength(pool.POOL_MAX_HISTORY);
+    for (let i = 0; i < UNDO_DEPTH + 3; i++) s = game.declareWinner(s, 0).newState;
+    expect(s.history).toHaveLength(UNDO_DEPTH);
   });
 });

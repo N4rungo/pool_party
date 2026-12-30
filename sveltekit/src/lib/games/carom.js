@@ -13,7 +13,7 @@
 
 import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
-import { UNDO_DEPTH } from './undo.js';
+import { undoable } from './undo.js';
 
 export const CAROM_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
@@ -22,8 +22,6 @@ export const CAROM_DEFAULT_TARGET = 20;
 export const CAROM_MIN_TARGET = 5;
 export const CAROM_MAX_TARGET = 200;
 export const CAROM_TARGET_STEP = 5;
-
-export const CAROM_HISTORY_MAX = UNDO_DEPTH;
 
 export function createInitialState(setupPlayers) {
   return {
@@ -39,31 +37,8 @@ export function createInitialState(setupPlayers) {
   };
 }
 
-function snapshot(state) {
-  return JSON.stringify({
-    players: state.players,
-    currentIndex: state.currentIndex,
-    currentBreak: state.currentBreak
-  });
-}
-
-function pushHistory(history, snap) {
-  const next = [...history, snap];
-  if (next.length > CAROM_HISTORY_MAX) next.shift();
-  return next;
-}
-
-export function undo(state) {
-  if (state.history.length === 0) return state;
-  const newHistory = [...state.history];
-  const prev = JSON.parse(newHistory.pop());
-  return {
-    players: prev.players,
-    currentIndex: prev.currentIndex,
-    currentBreak: prev.currentBreak,
-    history: newHistory
-  };
-}
+const { record, undo } = undoable(['players', 'currentIndex', 'currentBreak']);
+export { undo };
 
 /**
  * Augmente le break courant de 1 (carambole réussie).
@@ -72,7 +47,7 @@ export function undo(state) {
  *   - { kind: 'win', winner }
  */
 export function incBreak(state) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const newPlayers = state.players.map((p, i) =>
     i === state.currentIndex ? { ...p, score: p.score + 1 } : p
   );
@@ -119,7 +94,7 @@ export function decBreak(state) {
  * Passe la main. Valide le bestBreak du joueur courant.
  */
 export function passTurn(state) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const newPlayers = state.players.map((p, i) =>
     i === state.currentIndex ? { ...p, bestBreak: Math.max(p.bestBreak, state.currentBreak) } : p
   );

@@ -17,7 +17,7 @@
 
 import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
-import { UNDO_DEPTH } from './undo.js';
+import { undoable } from './undo.js';
 
 export const CASIN_ACTIONS = [
   { id: 'direct', icon: '🎯', label: 'Direct', desc: 'Toucher les 2 billes sans toucher de bande' },
@@ -58,8 +58,6 @@ export const CASIN_DEFAULT_X = 2;
 export const CASIN_MIN_X = 1;
 export const CASIN_MAX_X = 5;
 
-export const CASIN_HISTORY_MAX = UNDO_DEPTH;
-
 /**
  * Crée l'état initial.
  */
@@ -77,31 +75,9 @@ export function createInitialState(setupPlayers) {
   };
 }
 
-// ── Snapshot / undo ─────────────────────────────────────
-function snapshot(state) {
-  return JSON.stringify({
-    players: state.players,
-    currentIndex: state.currentIndex
-  });
-}
-
-function pushHistory(history, snap) {
-  const next = [...history, snap];
-  if (next.length > CASIN_HISTORY_MAX) next.shift();
-  return next;
-}
-
-export function undo(state) {
-  if (state.history.length === 0) return state;
-  const newHistory = [...state.history];
-  const prev = JSON.parse(newHistory.pop());
-  return {
-    ...state,
-    players: prev.players,
-    currentIndex: prev.currentIndex,
-    history: newHistory
-  };
-}
+// ── Annulation (#lib/games/undo.js) ────────────────────────────
+const { record, undo } = undoable(['players', 'currentIndex']);
+export { undo };
 
 // ── Helpers ─────────────────────────────────────────────
 /**
@@ -146,7 +122,7 @@ export function doAction(state, actionId) {
     return { newState: state, outcome: { kind: 'blocked' } };
   }
 
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const newPlayers = state.players.map((p, i) => {
     if (i !== state.currentIndex) return p;
     return {
@@ -179,7 +155,7 @@ export function neutralShot(state) {
   if (player.lastAction === null) {
     return { newState: state, outcome: { kind: 'noop' } };
   }
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const newPlayers = state.players.map((p, i) =>
     i === state.currentIndex ? { ...p, lastAction: null } : p
   );
@@ -193,7 +169,7 @@ export function neutralShot(state) {
  * Passe la main au joueur suivant. Reset lastAction du joueur courant.
  */
 export function nextPlayer(state) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const newPlayers = state.players.map((p, i) =>
     i === state.currentIndex ? { ...p, lastAction: null } : p
   );

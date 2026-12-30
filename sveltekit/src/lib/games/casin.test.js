@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   CASIN_ACTIONS,
-  CASIN_HISTORY_MAX,
   createInitialState,
   undo,
   doneCount,
@@ -11,6 +10,7 @@ import {
   neutralShot,
   nextPlayer
 } from './casin.js';
+import { UNDO_DEPTH } from './undo.js';
 
 const setup = (x1 = 1, x2 = 1) => [
   { name: 'A', x: x1 },
@@ -115,6 +115,6 @@ describe('casin', () => {
     expect(s).toEqual(s0);
     expect(undo(s)).toBe(s);
     for (let i = 0; i < 14; i++) s = nextPlayer(s);
-    expect(s.history).toHaveLength(CASIN_HISTORY_MAX);
+    expect(s.history).toHaveLength(UNDO_DEPTH);
   });
 });

@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-  FIVE_BALL_HISTORY_MAX,
   createInitialState,
   activeCueBall,
   selectedTotal,
@@ -10,6 +9,7 @@ import {
   undo,
   findHintBalls
 } from './fiveball.js';
+import { UNDO_DEPTH } from './undo.js';
 
 const setup = (t1 = 51, t2 = 51) => [
   { name: 'A', target: t1 },
@@ -162,10 +162,10 @@ describe('5-ball — undo', () => {
     expect(undo(s)).toBe(s);
   });
 
-  it(`historique limité à ${FIVE_BALL_HISTORY_MAX}`, () => {
+  it(`historique limité à ${UNDO_DEPTH}`, () => {
     let s = createInitialState(setup());
     for (let i = 0; i < 13; i++) s = validateTurn(s).newState;
-    expect(s.history).toHaveLength(FIVE_BALL_HISTORY_MAX);
+    expect(s.history).toHaveLength(UNDO_DEPTH);
   });
 });
 

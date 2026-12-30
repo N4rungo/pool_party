@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { GAMES } from '#lib/games.js';
 import {
   CHICAGO_TARGET_SCORE,
-  CHICAGO_MAX_HISTORY,
   CHICAGO_TRIANGLE,
   createInitialState,
   nextStarter,
@@ -12,6 +11,7 @@ import {
   endTurn,
   undo
 } from './chicago.js';
+import { UNDO_DEPTH } from './undo.js';
 
 const startWith = (first = 0) => {
   vi.spyOn(Math, 'random').mockReturnValue(first === 0 ? 0.1 : 0.9);
@@ -108,10 +108,10 @@ describe('chicago', () => {
     expect(undo(s)).toBe(s);
   });
 
-  it(`historique limité à ${CHICAGO_MAX_HISTORY}`, () => {
+  it(`historique limité à ${UNDO_DEPTH}`, () => {
     let s = startWith(0);
-    for (let i = 0; i < CHICAGO_MAX_HISTORY + 3; i++) s = endTurn(s);
-    expect(s.history).toHaveLength(CHICAGO_MAX_HISTORY);
+    for (let i = 0; i < UNDO_DEPTH + 3; i++) s = endTurn(s);
+    expect(s.history).toHaveLength(UNDO_DEPTH);
   });
 
   it('ne mute pas l’état d’origine', () => {
