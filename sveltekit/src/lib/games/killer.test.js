@@ -3,7 +3,6 @@ import {
   JOKER_TYPES,
   KILLER_MAX_LIVES,
   KILLER_MAX_JOKERS,
-  KILLER_HISTORY_MAX,
   createInitialState,
   undo,
   activeIndex,
@@ -14,6 +13,7 @@ import {
   applyTarget,
   targetCandidates
 } from './killer.js';
+import { UNDO_DEPTH } from './undo.js';
 
 const setup = (lives = [3, 3, 3]) => lives.map((l, i) => ({ name: 'ABCDEFGHIJ'[i], lives: l }));
 
@@ -288,9 +288,9 @@ describe('killer — undo', () => {
     expect(undo(s)).toBe(s);
   });
 
-  it(`historique limité à ${KILLER_HISTORY_MAX}`, () => {
+  it(`historique limité à ${UNDO_DEPTH}`, () => {
     let s = createInitialState(setup([5, 5, 5]), 'choice');
     for (let i = 0; i < 14; i++) s = act(s, 'hit');
-    expect(s.history).toHaveLength(KILLER_HISTORY_MAX);
+    expect(s.history).toHaveLength(UNDO_DEPTH);
   });
 });

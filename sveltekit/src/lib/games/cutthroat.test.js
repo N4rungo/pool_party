@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-  CT_HISTORY_MAX,
   computeDistribution,
   cornerBalls,
   createInitialState,
@@ -11,6 +10,7 @@ import {
   faultCandidates,
   applyFault
 } from './cutthroat.js';
+import { UNDO_DEPTH } from './undo.js';
 
 const setup = (n) => Array.from({ length: n }, (_, i) => ({ name: 'P' + (i + 1) }));
 const pocket = (s, ...balls) => balls.reduce((st, b) => pocketBall(st, b).newState, s);
@@ -180,8 +180,8 @@ describe('cutthroat — undo', () => {
     expect(undo(s)).toBe(s);
   });
 
-  it(`historique limité à ${CT_HISTORY_MAX}`, () => {
+  it(`historique limité à ${UNDO_DEPTH}`, () => {
     const s = pocket(createInitialState(setup(15)), 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
-    expect(s.history).toHaveLength(CT_HISTORY_MAX);
+    expect(s.history).toHaveLength(UNDO_DEPTH);
   });
 });

@@ -16,7 +16,7 @@
 
 import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
-import { UNDO_DEPTH } from './undo.js';
+import { undoable } from './undo.js';
 
 export const FIVE_BALL_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
@@ -29,8 +29,6 @@ export const FIVE_BALL_TARGET_STEP = 10;
 
 // Scores restants impossibles à clore en un coup à 2+ carambolages
 export const FIVE_BALL_BUST_REMAINING = [1, 2, 4];
-
-export const FIVE_BALL_HISTORY_MAX = UNDO_DEPTH;
 
 // id -> { value, label, asset }
 export const FIVE_BALL_BALLS = {
@@ -102,26 +100,10 @@ export function toggleBall(state, ballId) {
   return { ...state, selected };
 }
 
-/**
- * Renvoie un snapshot deep-copy pour l'historique.
- */
-function snapshot(state) {
-  return JSON.stringify({
-    players: state.players,
-    currentIndex: state.currentIndex,
-    turnNumber: state.turnNumber,
-    isFirstTurn: state.isFirstTurn
-  });
-}
-
-/**
- * Push avec rotation si plein.
- */
-function pushHistory(history, snap) {
-  const next = [...history, snap];
-  if (next.length > FIVE_BALL_HISTORY_MAX) next.shift();
-  return next;
-}
+const { record, undo } = undoable(['players', 'currentIndex', 'turnNumber', 'isFirstTurn'], {
+  reset: { selected: [] } // une sélection en cours est abandonnée
+});
+export { undo };
 
 /**
  * Valide le tour courant. Renvoie { newState, outcome } où outcome est :
@@ -140,7 +122,7 @@ export function validateTurn(state) {
   const bust = isBustRemaining(remaining);
 
   // Snapshot avant modification (pour permettre l'undo)
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
 
   let outcome;
   let newPlayers = state.players;
@@ -201,24 +183,6 @@ export function validateTurn(state) {
   };
 
   return { newState, outcome };
-}
-
-/**
- * Annule la dernière action. Renvoie l'état précédent (ou state inchangé).
- */
-export function undo(state) {
-  if (state.history.length === 0) return state;
-  const newHistory = [...state.history];
-  const prev = JSON.parse(newHistory.pop());
-  return {
-    firstCue: state.firstCue,
-    players: prev.players,
-    currentIndex: prev.currentIndex,
-    turnNumber: prev.turnNumber,
-    isFirstTurn: prev.isFirstTurn,
-    selected: [],
-    history: newHistory
-  };
 }
 
 // ─── Hint : combinaison optimale pour atteindre 0 ────────────────────────────

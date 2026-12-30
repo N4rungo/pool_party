@@ -1,10 +1,8 @@
-import { UNDO_DEPTH } from './undo.js';
+import { undoable } from './undo.js';
 /**
  * Logique métier du jeu Pool (8-ball américain).
  * Fonctions pures — la réactivité est gérée côté .svelte.
  */
-
-export const POOL_MAX_HISTORY = UNDO_DEPTH;
 
 /**
  * Crée l'état initial d'une partie.
@@ -26,15 +24,8 @@ export function createInitialState(teams, breakOrder, initialBreakerIndex = null
   };
 }
 
-function snapshot(state) {
-  return { breakerTeamIndex: state.breakerTeamIndex };
-}
-
-function pushHistory(history, snap) {
-  const next = [...history, snap];
-  if (next.length > POOL_MAX_HISTORY) next.shift();
-  return next;
-}
+const { record, undo } = undoable(['breakerTeamIndex']);
+export { undo };
 
 /**
  * Déclare le vainqueur d'une partie.
@@ -51,7 +42,7 @@ export function declareWinner(state, winnerTeamIndex) {
   const newState = {
     ...state,
     breakerTeamIndex: nextBreakerTeamIndex,
-    history: pushHistory(state.history, snapshot(state))
+    history: record(state)
   };
 
   return {
@@ -61,19 +52,5 @@ export function declareWinner(state, winnerTeamIndex) {
       winnerTeamIndex,
       winnerTeam: state.teams[winnerTeamIndex]
     }
-  };
-}
-
-/**
- * Annule la dernière déclaration de victoire.
- */
-export function undo(state) {
-  if (state.history.length === 0) return state;
-  const newHistory = [...state.history];
-  const prev = newHistory.pop();
-  return {
-    ...state,
-    breakerTeamIndex: prev.breakerTeamIndex,
-    history: newHistory
   };
 }

@@ -1,4 +1,4 @@
-import { UNDO_DEPTH } from './undo.js';
+import { undoable } from './undo.js';
 /**
  * Logique métier du jeu Chicago — extraite du composant Svelte pour rester
  * testable et lisible. Que des fonctions pures (sauf le random initial) ;
@@ -6,7 +6,6 @@ import { UNDO_DEPTH } from './undo.js';
  */
 
 export const CHICAGO_TARGET_SCORE = 61;
-export const CHICAGO_MAX_HISTORY = UNDO_DEPTH;
 
 // Triangle : numéros des billes par rangée (1 en haut, 11-15 en bas)
 export const CHICAGO_TRIANGLE = [[1], [2, 3], [4, 5, 6], [7, 8, 9, 10], [11, 12, 13, 14, 15]];
@@ -69,17 +68,22 @@ export function nextStarter({ breakOrder, previousStarter, lastWinners, names })
   return previousStarter === null ? null : 1 - previousStarter;
 }
 
-/**
- * Renvoie un snapshot deep-copy de l'état (pour pousser dans l'historique).
- */
-function snapshot(state) {
-  return {
-    players: state.players.map((p) => ({ ...p })),
+const { record, undo } = undoable([], {
+  // JSON ne sait pas écrire les Set : les billes sont copiées en tableaux
+  encode: (state) => ({
+    players: state.players,
     currentIndex: state.currentIndex,
     pocketedBalls: [...state.pocketedBalls],
     lostBalls: [...lostOf(state)]
-  };
-}
+  }),
+  decode: (snap) => ({
+    players: snap.players,
+    currentIndex: snap.currentIndex,
+    pocketedBalls: new Set(snap.pocketedBalls),
+    lostBalls: new Set(snap.lostBalls ?? [])
+  })
+});
+export { undo };
 
 /** Plus aucune bille sur la table : le plus haut score gagne (ou égalité). */
 function tableCleared(state) {
@@ -90,16 +94,6 @@ function endOnScores(newState) {
   const [p0, p1] = newState.players;
   if (p0.score === p1.score) return { kind: 'draw', score: p0.score };
   return { kind: 'win', winner: p0.score > p1.score ? p0 : p1 };
-}
-
-/**
- * Pousse un snapshot dans l'historique, avec rotation si plein.
- * Retourne le nouvel historique.
- */
-function pushHistory(history, snap) {
-  const next = [...history, snap];
-  if (next.length > CHICAGO_MAX_HISTORY) next.shift();
-  return next;
 }
 
 /**
@@ -120,7 +114,7 @@ export function pocketBall(state, ballNumber) {
     players: state.players.map((p) => ({ ...p })),
     pocketedBalls: new Set(state.pocketedBalls),
     lostBalls: new Set(lostOf(state)),
-    history: pushHistory(state.history, snapshot(state))
+    history: record(state)
   };
   newState.pocketedBalls.add(ballNumber);
   newState.players[newState.currentIndex].score += ballNumber;
@@ -153,7 +147,7 @@ export function foulLost(state, balls) {
     pocketedBalls: new Set(state.pocketedBalls),
     lostBalls,
     currentIndex: state.currentIndex === 0 ? 1 : 0,
-    history: pushHistory(state.history, snapshot(state))
+    history: record(state)
   };
   if (tableCleared(newState)) return { newState, outcome: endOnScores(newState) };
   return { newState, outcome: { kind: 'continue' } };
@@ -165,24 +159,7 @@ export function foulLost(state, balls) {
 export function endTurn(state) {
   return {
     ...state,
-    history: pushHistory(state.history, snapshot(state)),
+    history: record(state),
     currentIndex: state.currentIndex === 0 ? 1 : 0
-  };
-}
-
-/**
- * Annule la dernière action. Renvoie l'état précédent (ou state inchangé si rien à annuler).
- */
-export function undo(state) {
-  if (state.history.length === 0) return state;
-  const newHistory = [...state.history];
-  const prev = newHistory.pop();
-  return {
-    ...state,
-    players: prev.players,
-    currentIndex: prev.currentIndex,
-    pocketedBalls: new Set(prev.pocketedBalls),
-    lostBalls: new Set(prev.lostBalls ?? []),
-    history: newHistory
   };
 }

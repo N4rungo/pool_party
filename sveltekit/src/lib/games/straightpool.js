@@ -11,13 +11,13 @@
  *    (break - 1) (sans le point retiré).
  *  - Victoire : un joueur atteint son score cible.
  *
- *  L'historique snapshote les +1 et les passages de main / fautes
+ *  L'annulation reprend les +1 et les passages de main / fautes
  *  (pas les -1 qui sont des corrections).
  */
 
 import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
-import { UNDO_DEPTH } from './undo.js';
+import { undoable } from './undo.js';
 
 export const STRAIGHTPOOL_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
@@ -26,8 +26,6 @@ export const STRAIGHTPOOL_DEFAULT_TARGET = 50;
 export const STRAIGHTPOOL_MIN_TARGET = 10;
 export const STRAIGHTPOOL_MAX_TARGET = 300;
 export const STRAIGHTPOOL_TARGET_STEP = 10;
-
-export const STRAIGHTPOOL_HISTORY_MAX = UNDO_DEPTH;
 
 /**
  * Crée l'état initial à partir de la liste des joueurs configurés.
@@ -47,32 +45,9 @@ export function createInitialState(setupPlayers) {
   };
 }
 
-// ── Snapshot / undo ─────────────────────────────────────
-function snapshot(state) {
-  return JSON.stringify({
-    players: state.players,
-    currentIndex: state.currentIndex,
-    currentBreak: state.currentBreak
-  });
-}
-
-function pushHistory(history, snap) {
-  const next = [...history, snap];
-  if (next.length > STRAIGHTPOOL_HISTORY_MAX) next.shift();
-  return next;
-}
-
-export function undo(state) {
-  if (state.history.length === 0) return state;
-  const newHistory = [...state.history];
-  const prev = JSON.parse(newHistory.pop());
-  return {
-    players: prev.players,
-    currentIndex: prev.currentIndex,
-    currentBreak: prev.currentBreak,
-    history: newHistory
-  };
-}
+// ── Annulation (#lib/games/undo.js) ────────────────────────────
+const { record, undo } = undoable(['players', 'currentIndex', 'currentBreak']);
+export { undo };
 
 // ── Actions ─────────────────────────────────────────────
 /**
@@ -82,7 +57,7 @@ export function undo(state) {
  *   - { kind: 'win', winner }
  */
 export function incBreak(state) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const newPlayers = state.players.map((p, i) =>
     i === state.currentIndex ? { ...p, score: p.score + 1 } : p
   );
@@ -131,7 +106,7 @@ export function decBreak(state) {
  * Passe la main. Valide le bestBreak du joueur courant si > ancien max.
  */
 export function passTurn(state) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const newPlayers = state.players.map((p, i) =>
     i === state.currentIndex ? { ...p, bestBreak: Math.max(p.bestBreak, state.currentBreak) } : p
   );
@@ -148,7 +123,7 @@ export function passTurn(state) {
  * Faute : −1 point, passe la main. bestBreak validé sur (break - 1).
  */
 export function fault(state) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const effectiveBreak = Math.max(0, state.currentBreak - 1);
   const newPlayers = state.players.map((p, i) => {
     if (i !== state.currentIndex) return p;

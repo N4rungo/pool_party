@@ -15,7 +15,7 @@
  */
 
 import { PLAYER_LIMIT } from '../games.js';
-import { UNDO_DEPTH } from './undo.js';
+import { undoable } from './undo.js';
 
 export const JOKER_TYPES = [
   {
@@ -48,7 +48,6 @@ export const KILLER_MAX_LIVES = 5;
 export const KILLER_DEFAULT_LIVES = 3;
 
 export const KILLER_MAX_JOKERS = 3;
-export const KILLER_HISTORY_MAX = UNDO_DEPTH;
 
 // Fisher-Yates shuffle
 function shuffle(arr) {
@@ -94,37 +93,15 @@ export function createInitialState(setupPlayers, jokerMode) {
   };
 }
 
-// ── Snapshot / undo ─────────────────────────────────────
-function snapshot(state) {
-  return JSON.stringify({
-    players: state.players,
-    currentIndex: state.currentIndex,
-    pool: state.pool,
-    forcedTurnFor: state.forcedTurnFor,
-    forcedTurnBack: state.forcedTurnBack
-  });
-}
-
-function pushHistory(history, snap) {
-  const next = [...history, snap];
-  if (next.length > KILLER_HISTORY_MAX) next.shift();
-  return next;
-}
-
-export function undo(state) {
-  if (state.history.length === 0) return state;
-  const newHistory = [...state.history];
-  const prev = JSON.parse(newHistory.pop());
-  return {
-    ...state,
-    players: prev.players,
-    currentIndex: prev.currentIndex,
-    pool: prev.pool,
-    forcedTurnFor: prev.forcedTurnFor,
-    forcedTurnBack: prev.forcedTurnBack,
-    history: newHistory
-  };
-}
+// ── Annulation (#lib/games/undo.js) ────────────────────────────
+const { record, undo } = undoable([
+  'players',
+  'currentIndex',
+  'pool',
+  'forcedTurnFor',
+  'forcedTurnBack'
+]);
+export { undo };
 
 // ── Helpers ─────────────────────────────────────────────
 /**
@@ -188,7 +165,7 @@ export function canUseJoker(state) {
  *  - { kind: 'win', winner }
  */
 export function doAction(state, type) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const idx = activeIndex(state);
   let players = state.players.map((p, i) => (i === idx ? { ...p } : p));
   const player = players[idx];
@@ -236,7 +213,7 @@ export function doAction(state, type) {
 export function drawAndApplyRandomJoker(state) {
   if (state.pool.length === 0) return { newState: state, jokerId: null };
 
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
 
   // Tirer du pool
   const poolIdx = Math.floor(Math.random() * state.pool.length);
@@ -266,7 +243,7 @@ export function drawAndApplyRandomJoker(state) {
  */
 export function drawRandomJoker(state) {
   if (state.pool.length === 0) return { newState: state, jokerId: null };
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const idx = Math.floor(Math.random() * state.pool.length);
   const newPool = [...state.pool];
   const drawn = newPool.splice(idx, 1)[0];
@@ -287,7 +264,7 @@ export function drawRandomJoker(state) {
  * Pour 'target' : on snapshote AVANT (le forced turn lui-même ne snapshote pas).
  */
 export function useJoker(state, jokerId) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const idx = state.currentIndex;
   const players = state.players.map((p, i) => {
     if (i !== idx) return p;

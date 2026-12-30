@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   SNOOKER_BALLS,
-  SNOOKER_HISTORY_MAX,
   createInitialState,
   maxPointsRemaining,
   undo,
@@ -20,6 +19,7 @@ import {
   playFreeBall,
   endTurn
 } from './snooker.js';
+import { UNDO_DEPTH } from './undo.js';
 
 const players = (...names) => names.map((name) => ({ name }));
 const start = (mode = 'simple', n = 2, short = false) =>
@@ -388,10 +388,10 @@ describe('snooker — undo et historique', () => {
     expect(undo(s)).toBe(s);
   });
 
-  it(`historique limité à ${SNOOKER_HISTORY_MAX} entrées`, () => {
+  it(`historique limité à ${UNDO_DEPTH} entrées`, () => {
     let s = start();
     for (let i = 0; i < 15; i++) s = endTurn(s);
-    expect(s.history).toHaveLength(SNOOKER_HISTORY_MAX);
+    expect(s.history).toHaveLength(UNDO_DEPTH);
   });
 
   it('setFreeBall et undo : la free ball est restaurée avec le snapshot', () => {

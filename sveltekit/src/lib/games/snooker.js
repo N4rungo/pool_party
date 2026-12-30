@@ -25,7 +25,7 @@
  */
 
 import { PLAYER_LIMIT } from '../games.js';
-import { UNDO_DEPTH } from './undo.js';
+import { undoable } from './undo.js';
 
 export const SNOOKER_BALLS = {
   red: { id: 'red', points: 1, icon: 'assets/rouge.png', label: 'Rouge' },
@@ -47,7 +47,6 @@ export const SNOOKER_MAX_PLAYERS = PLAYER_LIMIT;
 export const SNOOKER_DEFAULT_PLAYERS = 2;
 
 export const SNOOKER_MIN_FAULT = 4;
-export const SNOOKER_HISTORY_MAX = UNDO_DEPTH;
 
 // Somme des points des couleurs (jaune..noire) : 2+3+4+5+6+7
 const SNOOKER_COLORS_POINTS_SUM = SNOOKER_COLORS_ORDER.reduce(
@@ -107,43 +106,18 @@ export function maxPointsRemaining(state) {
   );
 }
 
-// ── Snapshot / undo ─────────────────────────────────────
-function snapshot(state) {
-  return JSON.stringify({
-    players: state.players,
-    currentIndex: state.currentIndex,
-    redsRemaining: state.redsRemaining,
-    phase: state.phase,
-    endgameColorIdx: state.endgameColorIdx,
-    freeBallActive: state.freeBallActive,
-    mustReplay: state.mustReplay,
-    respotPlayers: state.respotPlayers ?? null
-  });
-}
-
-function pushHistory(history, snap) {
-  const next = [...history, snap];
-  if (next.length > SNOOKER_HISTORY_MAX) next.shift();
-  return next;
-}
-
-export function undo(state) {
-  if (state.history.length === 0) return state;
-  const newHistory = [...state.history];
-  const prev = JSON.parse(newHistory.pop());
-  return {
-    ...state,
-    players: prev.players,
-    currentIndex: prev.currentIndex,
-    redsRemaining: prev.redsRemaining,
-    phase: prev.phase,
-    endgameColorIdx: prev.endgameColorIdx,
-    freeBallActive: prev.freeBallActive,
-    mustReplay: prev.mustReplay,
-    respotPlayers: prev.respotPlayers ?? null,
-    history: newHistory
-  };
-}
+// ── Annulation (#lib/games/undo.js) ────────────────────────────
+const { record, undo } = undoable([
+  'players',
+  'currentIndex',
+  'redsRemaining',
+  'phase',
+  'endgameColorIdx',
+  'freeBallActive',
+  'mustReplay',
+  'respotPlayers'
+]);
+export { undo };
 
 // ── Helpers ─────────────────────────────────────────────
 function bumpBestBreak(player) {
@@ -223,7 +197,7 @@ function nextIndex(state) {
  *  - { kind: 'tie', players, score } (cf. respotBlack)
  */
 export function pocketBall(state, ballId) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const pts = SNOOKER_BALLS[ballId].points;
   let players = state.players.map((p, i) => {
     if (i !== state.currentIndex) return p;
@@ -296,7 +270,7 @@ export function multiShotPoints(multiShot) {
  * à 'color' (la couleur du dernier coup est remise en jeu pour le coup suivant).
  */
 export function applyMultiShot(state, multiShot) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   // pas plus de rouges que sur la table
   const reds = Math.min(multiShot.reds, state.redsRemaining);
   const { total } = multiShotPoints({ reds });
@@ -343,7 +317,7 @@ export function getMinFault(state) {
  * définitivement de la table (elles ne comptent pas et ne sont pas remises).
  */
 export function applyFaultSimple(state, value, redsPocketed = 0) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const faulterIdx = state.currentIndex;
 
   let players = state.players.map((p, i) => {
@@ -394,7 +368,7 @@ export const EXPERT_FAULT_CHOICES = ['take', 'replayOrigin', 'replayNew'];
  * en phase 'red' ou 'endgame' (on peut alors proposer la free ball).
  */
 export function applyFaultExpert(state, value, choice, redsPocketed = 0) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const faulterIdx = state.currentIndex;
 
   // Tous les non-fautifs prennent les points
@@ -482,7 +456,7 @@ export function respotBlack(state, tiedPlayers, starterIdx = null) {
  * plus de deux à égalité).
  */
 export function applyFaultRespot(state, value) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   const faulterIdx = state.currentIndex;
   const players = state.players.map((p, i) => {
     if (i === faulterIdx) return bumpBestBreak({ ...p, currentBreak: 0 });
@@ -512,7 +486,7 @@ export function setFreeBall(state, useFreeBall) {
  * à jouer (endgameColorIdx ne change pas).
  */
 export function playFreeBall(state) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
 
   let pts = 0;
   let phase = state.phase;
@@ -542,7 +516,7 @@ export function playFreeBall(state) {
 
 // ── Passer la main volontairement ───────────────────────
 export function endTurn(state) {
-  const newHistory = pushHistory(state.history, snapshot(state));
+  const newHistory = record(state);
   return nextPlayerInternal({ ...state, history: newHistory });
 }
 
