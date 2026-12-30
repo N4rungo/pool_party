@@ -79,3 +79,22 @@ test('rappel des coins du triangle, jusqu’à la première bille empochée', as
   await undoBtn(page).click();
   await expect(reminder).toBeVisible();
 });
+
+test('zoom : toucher le nom affiche les billes du joueur en grand', async ({ page }) => {
+  await page.goto('cutthroat');
+  await btn(page, 'Suivant →').click();
+  await addGuests(page, ['Alice', 'Bob', 'Carl']);
+  await btn(page, 'Suivant →').click();
+  await btn(page, '🎱 Lancer la partie !').click();
+
+  await btn(page, 'Voir les billes de Bob en grand').click();
+  const zoom = page.getByRole('dialog');
+  await expect(zoom.getByRole('heading')).toContainText('Bob');
+  for (const n of [6, 7, 8, 9, 10])
+    await expect(zoom.getByRole('button', { name: `Bille ${n}` })).toBeVisible();
+  await expect(zoom.getByRole('button', { name: 'Bille 1', exact: true })).toHaveCount(0);
+  // toucher une bille l'empoche et ferme le zoom
+  await zoom.getByRole('button', { name: 'Bille 7' }).click();
+  await expect(zoom).toBeHidden();
+  await expect(ball(page, 7)).toBeDisabled();
+});

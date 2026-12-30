@@ -566,7 +566,7 @@
       "ball": "🎱 Bille {n} empochée"
     },
     "cornersReminder": "Coins du triangle :",
-    "padOut": "hors jeu"
+    "zoomOf": "Voir les billes de {name} en grand"
   },
   "blackball": {
     "winSub": "Félicitations !",
@@ -821,6 +821,7 @@
     ],
     "cutthroat": [
       "Sélectionnez la bille empochée, sous le nom de son propriétaire.",
+      "Touchez le nom d'un joueur pour voir ses billes en grand.",
       "Les billes à placer aux coins du triangle sont rappelées au-dessus du bouton « Faute », jusqu'à la première bille empochée.",
       "Faute : appuyez sur « Faute » et choisissez le fautif. Chaque adversaire remet en jeu une de ses billes (placement : voir les règles).",
       "Le dernier joueur qui a encore une bille sur la table gagne."

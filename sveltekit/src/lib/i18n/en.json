@@ -566,7 +566,7 @@
       "ball": "🎱 Ball {n} potted"
     },
     "cornersReminder": "Rack corners:",
-    "padOut": "out of play"
+    "zoomOf": "Show {name}'s balls in large"
   },
   "blackball": {
     "winSub": "Congratulations!",
@@ -821,6 +821,7 @@
     ],
     "cutthroat": [
       "Select the potted ball, under its owner's name.",
+      "Tap a player's name to see their balls in large.",
       "The balls for the corners of the rack are shown above the “Foul” button, until the first ball is potted.",
       "Foul: tap “Foul” and pick who fouled. Each opponent brings back one of their balls (placement: see the rules).",
       "The last player with a ball still on the table wins."

@@ -271,11 +271,8 @@
   let innerWidth = $state(480);
   /** Largeur de la liste des joueurs (= d'une carte en une colonne). */
   let listWidth = $state(0);
-  // PROTOTYPE (à retirer) : ?ctui=zoom | pad
-  let ctui = $state('');
   onMount(() => {
     innerWidth = window.innerWidth;
-    ctui = new URLSearchParams(location.search).get('ctui') ?? '';
   });
 
   const perPlayer = $derived(game?.distribution?.perPlayer ?? 0);
@@ -320,25 +317,13 @@
   // Badge seulement quand le nom a la place : une colonne, au moins 3 billes
   const showRange = $derived(!tablet && perPlayer >= 3);
 
-  // ── PROTOTYPE zoom : billes d'un joueur en grand ──────
+  // ── Zoom : toucher le nom d'un joueur affiche ses billes en grand ──
   /** @type {number | null} */
   let zoomIdx = $state(null);
   function pocketFromZoom(/** @type {number} */ b) {
     zoomIdx = null;
     onPocketBall(b);
   }
-
-  // ── PROTOTYPE pavé : les 15 billes, chacune avec son propriétaire ──
-  const COLORS = [
-    '#fdd835', '#1e88e5', '#e53935', '#eeeeee', '#fb8c00', '#8e24aa', '#6d4c41', '#43a047',
-    '#1565c0', '#c62828', '#f9a825', '#2e7d32', '#ef6c00', '#6a1b9a', '#4e342e'
-  ];
-  const owners = $derived.by(() => {
-    /** @type {Record<number, number>} */
-    const o = {};
-    game?.distribution.groups.forEach((g, i) => g.forEach((b) => (o[b] = i)));
-    return o;
-  });
 </script>
 
 <!-- ============== SETUP 1 : nb joueurs ============== -->
@@ -467,104 +452,62 @@
       onundo={onUndo}
       onrules={() => (rulesOpen = true)}
     >
-      {#if ctui === 'pad'}
-        <!-- PROTOTYPE pavé : les 15 billes par numéro, avec leur propriétaire -->
-        <div class="ct-pad">
-          {#each Array.from({ length: 15 }, (_, k) => k + 1) as b (b)}
-            {@const o = owners[b]}
-            {#if o === undefined}
-              <div class="ct-pad-cell off">
-                <span class="ct-pad-off">{b}</span>
-                <span class="ct-pad-name">{$t('cutthroat.padOut')}</span>
-              </div>
-            {:else}
-              <div
-                class="ct-pad-cell"
-                class:gone={game.players[o].eliminated}
-                style="--owner: {COLORS[o % COLORS.length]}"
-              >
-                <BallButton
-                  src={dynamicAsset(`assets/bille_${b}.png`)}
-                  alt={$t('common.ballN', { values: { n: b } })}
-                  size={52}
-                  pocketed={game.balls[b] === 'out'}
-                  onclick={() => onPocketBall(b)}
-                />
-                <span class="ct-pad-name">{game.players[o].name}</span>
-              </div>
-            {/if}
-          {/each}
-        </div>
-        <div class="ct-pad-players">
-          {#each game.players as player, i (i)}
-            {@const left = game.distribution.groups[i].filter((b) => game.balls[b] !== 'out')}
-            <span
-              class="ct-pad-chip"
-              class:eliminated={player.eliminated}
-              style="--owner: {COLORS[i % COLORS.length]}"
+      <!-- Liste des joueurs avec leurs billes -->
+      <div
+        class="ct-players"
+        class:compact={perPlayer <= 3}
+        class:two-col={perPlayer <= 2}
+        style="--tab-cols: {tabCols}"
+        bind:clientWidth={listWidth}
+      >
+        {#each game.players as player, i (i)}
+          {@const group = game.distribution.groups[i]}
+          <div class="ct-player-card" class:eliminated={player.eliminated}>
+            <!-- Toucher le nom affiche ses billes en grand -->
+            <button
+              class="ct-player-name"
+              aria-label={$t('cutthroat.zoomOf', { values: { name: player.name } })}
+              onclick={() => (zoomIdx = i)}
             >
-              {player.name} · {left.length}
-            </span>
-          {/each}
-        </div>
-      {:else}
-        <!-- Liste des joueurs avec leurs billes -->
-        <div
-          class="ct-players"
-          class:compact={perPlayer <= 3}
-          class:two-col={perPlayer <= 2}
-          style="--tab-cols: {tabCols}"
-          bind:clientWidth={listWidth}
-        >
-          {#each game.players as player, i (i)}
-            {@const group = game.distribution.groups[i]}
-            <div class="ct-player-card" class:eliminated={player.eliminated}>
-              <!-- PROTOTYPE zoom : toucher le nom affiche les billes en grand -->
-              <svelte:element
-                this={ctui === 'zoom' ? 'button' : 'div'}
-                class="ct-player-name"
-                class:zoomable={ctui === 'zoom'}
-                role={ctui === 'zoom' ? 'button' : undefined}
-                onclick={ctui === 'zoom' ? () => (zoomIdx = i) : undefined}
-              >
-                <span class="ct-player-emoji">{EMOJIS[i % EMOJIS.length]}</span>
-                <span class="ct-name-col">
-                  <span class="ct-name-text">{player.name}</span>
-                  {#if showRange && perPlayer === 3}
-                    <span class="ct-range">{rangeOf(group)}</span>
-                  {/if}
-                </span>
-                {#if player.eliminated}
-                  <span class="ct-badge-eliminated">{$t('cutthroat.eliminated')}</span>
+              <span class="ct-player-emoji">{EMOJIS[i % EMOJIS.length]}</span>
+              <span class="ct-name-col">
+                <span class="ct-name-text">{player.name}</span>
+                {#if showRange && perPlayer === 3}
+                  <span class="ct-range">{rangeOf(group)}</span>
                 {/if}
-                {#if showRange && perPlayer > 3}
-                  <span class="ct-range end">{rangeOf(group)}</span>
+              </span>
+              {#if perPlayer > 3}
+                <span class="ct-zoom-hint" aria-hidden="true">🔍</span>
+              {/if}
+              {#if player.eliminated}
+                <span class="ct-badge-eliminated">{$t('cutthroat.eliminated')}</span>
+              {/if}
+              {#if showRange && perPlayer > 3}
+                <span class="ct-range end">{rangeOf(group)}</span>
+              {/if}
+            </button>
+            <div
+              class="ct-balls-row"
+              class:grid={ballLayout.cols > 0}
+              style={ballLayout.cols
+                ? `grid-template-columns: repeat(${ballLayout.cols}, ${ballSize}px)`
+                : ''}
+            >
+              {#each group as b}
+                {#if game.balls[b] !== undefined}
+                  <BallButton
+                    src={dynamicAsset(`assets/bille_${b}.png`)}
+                    alt={$t('common.ballN', { values: { n: b } })}
+                    size={ballSize}
+                    pocketed={game.balls[b] === 'out'}
+                    onclick={() => onPocketBall(b)}
+                  />
                 {/if}
-                {#if ctui === 'zoom'}<span class="ct-zoom-hint">🔍</span>{/if}
-              </svelte:element>
-              <div
-                class="ct-balls-row"
-                class:grid={ballLayout.cols > 0}
-                style={ballLayout.cols
-                  ? `grid-template-columns: repeat(${ballLayout.cols}, ${ballSize}px)`
-                  : ''}
-              >
-                {#each group as b}
-                  {#if game.balls[b] !== undefined}
-                    <BallButton
-                      src={dynamicAsset(`assets/bille_${b}.png`)}
-                      alt={$t('common.ballN', { values: { n: b } })}
-                      size={ballSize}
-                      pocketed={game.balls[b] === 'out'}
-                      onclick={() => onPocketBall(b)}
-                    />
-                  {/if}
-                {/each}
-              </div>
+              {/each}
             </div>
-          {/each}
-        </div>
-      {/if}
+          </div>
+        {/each}
+      </div>
 
       {#snippet footer()}
         {#if gameCorners.length}
@@ -601,7 +544,7 @@
 
 <!-- ============== OVERLAYS ============== -->
 <!-- Sélection du fautif -->
-<!-- PROTOTYPE zoom -->
+<!-- Zoom : les billes d'un joueur en grand -->
 <Overlay open={zoomIdx !== null} onclose={() => (zoomIdx = null)}>
   {#if game && zoomIdx !== null}
     <h2 class="ct-zoom-title">
@@ -804,16 +747,20 @@
   .ct-balls-row.grid {
     display: grid;
     gap: 8px;
-    justify-content: start;
+    justify-content: center;
+  }
+  /* 2 ou 3 joueurs : billes sur leur propre ligne, centrées dans la carte */
+  .ct-players:not(.compact) .ct-balls-row {
+    justify-content: center;
   }
 
-  /* PROTOTYPE zoom */
-  .ct-player-name.zoomable {
+  /* Zoom */
+  button.ct-player-name {
     width: 100%;
     background: none;
     border: none;
     color: inherit;
-    font: inherit;
+    font-family: inherit;
     padding: 0;
     cursor: pointer;
     text-align: left;
@@ -833,63 +780,6 @@
     justify-content: center;
     gap: 12px;
   }
-
-  /* PROTOTYPE pavé */
-  .ct-pad {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-  }
-  .ct-pad-cell {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 6px 2px 4px;
-    border-radius: 12px;
-    background: rgba(0, 0, 0, 0.25);
-    border-bottom: 4px solid var(--owner);
-    min-width: 0;
-  }
-  .ct-pad-cell.gone {
-    opacity: 0.35;
-  }
-  .ct-pad-cell.off {
-    opacity: 0.35;
-    justify-content: center;
-    border-bottom-color: transparent;
-  }
-  .ct-pad-off {
-    font-size: 20px;
-    font-weight: 800;
-    line-height: 52px;
-  }
-  .ct-pad-name {
-    max-width: 100%;
-    font-size: 11px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .ct-pad-players {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-    margin: 14px 0 90px;
-  }
-  .ct-pad-chip {
-    padding: 3px 10px;
-    border-radius: 12px;
-    background: rgba(0, 0, 0, 0.25);
-    border-left: 4px solid var(--owner);
-    font-size: 13px;
-  }
-  .ct-pad-chip.eliminated {
-    opacity: 0.4;
-    text-decoration: line-through;
-  }
-
 
   .ct-corners {
     display: flex;
