@@ -565,7 +565,8 @@
     "toast": {
       "ball": "🎱 Bille {n} empochée"
     },
-    "cornersReminder": "Coins du triangle :"
+    "cornersReminder": "Coins du triangle :",
+    "padOut": "hors jeu"
   },
   "blackball": {
     "winSub": "Félicitations !",

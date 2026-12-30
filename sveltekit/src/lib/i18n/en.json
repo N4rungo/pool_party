@@ -565,7 +565,8 @@
     "toast": {
       "ball": "🎱 Ball {n} potted"
     },
-    "cornersReminder": "Rack corners:"
+    "cornersReminder": "Rack corners:",
+    "padOut": "out of play"
   },
   "blackball": {
     "winSub": "Congratulations!",
