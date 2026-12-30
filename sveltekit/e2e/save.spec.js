@@ -30,7 +30,7 @@ test.describe('chicago', () => {
     await page.goto('chicago');
     await addGuests(page, ['Alice', 'Bob']);
     await btn(page, '🎱 Lancer la partie !').click();
-    const toast = page.getByText(/commence !/);
+    const toast = page.getByText(/commence\s!/);
     await expect(toast).toBeVisible();
     return (await toast.innerText()).includes('Alice') ? 'Alice' : 'Bob';
   }

@@ -101,7 +101,7 @@ const GAMES = [
       await addGuests(page, ['Alice', 'Bob']);
       if (match) await switchAfter(page, 'Mode match').click();
       await btn(page, match ? '🏆 Lancer le match !' : '🎱 Lancer la partie !').click();
-      const toast = page.getByText(/commence !/).last();
+      const toast = page.getByText(/commence\s!/).last();
       await expect(toast).toBeVisible();
       return (await toast.innerText()).includes('Alice') ? 'Alice' : 'Bob';
     },

@@ -16,6 +16,7 @@
 
 import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
+import { UNDO_DEPTH } from './undo.js';
 
 export const FIVE_BALL_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
@@ -29,7 +30,7 @@ export const FIVE_BALL_TARGET_STEP = 10;
 // Scores restants impossibles à clore en un coup à 2+ carambolages
 export const FIVE_BALL_BUST_REMAINING = [1, 2, 4];
 
-export const FIVE_BALL_HISTORY_MAX = 10;
+export const FIVE_BALL_HISTORY_MAX = UNDO_DEPTH;
 
 // id -> { value, label, asset }
 export const FIVE_BALL_BALLS = {

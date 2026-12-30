@@ -81,7 +81,8 @@
     "viewGames": "Show games",
     "savedTitle": "Game in progress",
     "savedResume": "Resume",
-    "savedDiscard": "Abandon the game in progress"
+    "savedDiscard": "Abandon the game in progress",
+    "filters": "Filters"
   },
   "games": {
     "categories": {
@@ -137,7 +138,6 @@
   "match": {
     "randomOrder": "🔀 Random order",
     "matchMode": "🏆 Match mode",
-    "gamesCount": "Number of games",
     "boFormat": "Best of",
     "boUnit": "games",
     "breakOrder": "Break order",
@@ -296,7 +296,8 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "ballN": "Ball {n}",
-    "activeBadge": "ACTIVE"
+    "activeBadge": "ACTIVE",
+    "close": "Close"
   },
   "toast": {
     "actionCancelled": "↩ Action undone",
@@ -636,7 +637,6 @@
     "reminderFault": "⚠️ <strong>Foul</strong>: ball in hand anywhere on the table",
     "reminderBlack": "⚫ <strong>8 ball</strong>: call your pocket before shooting",
     "toast": {
-      "allNameRequired": "⚠️ All players need a name",
       "onePlayerPerTeam": "⚠️ Each team needs at least one player",
       "break": "🎱 {team} breaks!"
     }
@@ -876,5 +876,9 @@
       "The black last, calling the pocket.",
       "At the end, tap the winning side's 🏆 button."
     ]
+  },
+  "rules": {
+    "loading": "Loading…",
+    "error": "The rules could not be displayed. Please try again in a moment."
   }
 }

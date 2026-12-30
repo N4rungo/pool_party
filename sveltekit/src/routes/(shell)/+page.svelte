@@ -90,7 +90,7 @@
       class="filter-chip"
       class:active={isFilterActive}
       onclick={openFilter}
-      aria-label="Filtres"
+      aria-label={$t('home.filters')}
     >
       <!-- Icône sliders -->
       <svg
@@ -154,7 +154,7 @@
         <div class="game-name">{$t('home.comingSoon')}</div>
         <div class="game-tagline">{$t('home.comingSoonSub')}</div>
       </div>
-      <div class="game-arrow">Bientôt</div>
+      <div class="game-arrow">{$t('home.comingSoon')}</div>
     </div>
   {/if}
 </div>

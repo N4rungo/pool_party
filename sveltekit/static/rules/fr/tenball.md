@@ -1,13 +1,13 @@
 # 🎱 10-Ball
 
-> Un seul objectif : la 10 !
+> Un seul objectif : la 10 !
 
 ## 🎯 But du jeu
 Empocher légalement la **bille 10**. Le premier joueur à y parvenir remporte la manche.
 Chaque coup doit être **annoncé** (bille visée + trou) avant d'être joué.
 
 ## 🔢 Mise en place
-Les 10 billes sont disposées en **triangle** :
+Les 10 billes sont disposées en **triangle** :
 - La **bille 1** en tête (côté briseur)
 - La **bille 10** au centre
 - Les billes 2–9 placées au hasard
@@ -16,24 +16,24 @@ La bille blanche est posée derrière la **ligne de casse** par le casseur.
 
 ## 🎱 La casse
 - Le casseur doit **toucher la bille 1 en premier**.
-- La casse est valide si : une bille est empochée **ou** au moins **4 billes atteignent une bande**.
-- Si la **bille 10** est empochée sur la casse : **victoire immédiate** pour le casseur.
-- Si la **bille blanche** est empochée : **bille en main** pour le joueur suivant (derrière la ligne de casse).
+- La casse est valide si : une bille est empochée **ou** au moins **4 billes atteignent une bande**.
+- Si la **bille 10** est empochée sur la casse : **victoire immédiate** pour le casseur.
+- Si la **bille blanche** est empochée : **bille en main** pour le joueur suivant (derrière la ligne de casse).
 - Casse invalide → le joueur suivant peut exiger un **re-rack** ou garder la position.
 
 ## 📢 Annonce obligatoire
 Avant **chaque coup**, le joueur doit annoncer la bille visée et le trou dans lequel il souhaite l'empocher.
-- Un empochage **non annoncé** est un coup raté : la bille reste en poche, mais le tour passe.
+- Un empochage **non annoncé** est un coup raté : la bille reste en poche, mais le tour passe.
 - Une bille tombée **accidentellement** (par déviation non prévue) ne compte pas.
 
 ## ▶️ Tour de jeu
 - On doit toujours toucher la **bille au numéro le plus bas** présente sur la table en premier.
-- Si on empoche légalement la bille annoncée, on continue. Sinon : **passage au joueur suivant**.
-- La **bille 10** peut être empochée à tout moment sur un coup légal annoncé :
+- Si on empoche légalement la bille annoncée, on continue. Sinon : **passage au joueur suivant**.
+- La **bille 10** peut être empochée à tout moment sur un coup légal annoncé :
   en direct, en déviation ou en **combinaison** avec la bille la plus basse.
 
 ## ⚠️ Fautes → bille en main pour le joueur suivant
-Une faute est commise si :
+Une faute est commise si :
 - On **empoche la blanche** (scratch)
 - On touche une autre bille que la **plus basse** en premier
 - Après contact, aucune bille ne touche une **bande** et aucune bille n'est empochée
@@ -51,11 +51,11 @@ Empocher la **bille 10** légalement et avec annonce — à n'importe quel momen
 
 ---
 
-## 🧠 Règle expert : Push out
-Uniquement après la casse, le joueur ayant la main peut annoncer un **push out** :
+## 🧠 Règle expert : Push out
+Uniquement après la casse, le joueur ayant la main peut annoncer un **push out** :
 il joue librement la blanche, sans obligation de toucher la bille la plus basse
 ni de faire contact avec une bande. La bille 10 ne peut pas être empochée sur un push out.
 
-Le joueur suivant peut alors :
+Le joueur suivant peut alors :
 - **Accepter la position** et jouer normalement
 - **Forcer le joueur** à rejouer depuis cette position

@@ -175,14 +175,15 @@ export function getHistoryForProfile(profileId) {
 }
 
 /**
- * Constantes de période utilisées par filterByPeriod.
+ * Périodes des statistiques et du nettoyage de l'historique (libellés :
+ * stats.periods.<id> dans les fichiers de langue).
  */
 export const PERIODS = [
-  { id: '1d', label: 'Dernières 24 heures', days: 1 },
-  { id: '7d', label: '7 derniers jours', days: 7 },
-  { id: '30d', label: '30 derniers jours', days: 30 },
-  { id: '6m', label: '6 derniers mois', days: 183 },
-  { id: 'all', label: 'Tout le temps', days: null }
+  { id: '1d', days: 1 },
+  { id: '7d', days: 7 },
+  { id: '30d', days: 30 },
+  { id: '6m', days: 183 },
+  { id: 'all', days: null }
 ];
 
 /**

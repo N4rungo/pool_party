@@ -1,3 +1,4 @@
+import { UNDO_DEPTH } from './undo.js';
 import { describe, it, expect, vi } from 'vitest';
 import * as nineball from './nineball.js';
 import * as tenball from './tenball.js';
@@ -31,13 +32,13 @@ describe.each([
     expect(s.breakerIndex).toBe(0);
   });
 
-  it('undo et historique limité à 5', () => {
+  it(`undo et historique limité à ${UNDO_DEPTH}`, () => {
     let s = game.createInitialState(players, 'alternate', 0);
     s = game.declareWinner(s, 1).newState;
     s = game.undo(s);
     expect(s).toEqual({ players, breakOrder: 'alternate', breakerIndex: 0, history: [] });
     expect(game.undo(s)).toBe(s);
-    for (let i = 0; i < 9; i++) s = game.declareWinner(s, 1).newState;
-    expect(s.history).toHaveLength(5);
+    for (let i = 0; i < UNDO_DEPTH + 3; i++) s = game.declareWinner(s, 1).newState;
+    expect(s.history).toHaveLength(UNDO_DEPTH);
   });
 });

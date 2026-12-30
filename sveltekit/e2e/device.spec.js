@@ -37,7 +37,7 @@ async function startChicago(page) {
   await page.goto('chicago');
   await addGuests(page, ['Alice', 'Bob']);
   await btn(page, '🎱 Lancer la partie !').click();
-  await expect(page.getByText(/commence !/)).toBeVisible();
+  await expect(page.getByText(/commence\s!/)).toBeVisible();
 }
 
 test('par défaut : écran gardé allumé et vibration en jeu, pas avant', async ({ page }) => {
@@ -46,7 +46,7 @@ test('par défaut : écran gardé allumé et vibration en jeu, pas avant', async
   expect(await device(page)).toEqual({ vibrations: [], locks: 0, released: 0 });
 
   await btn(page, '🎱 Lancer la partie !').click();
-  await expect(page.getByText(/commence !/)).toBeVisible();
+  await expect(page.getByText(/commence\s!/)).toBeVisible();
   await expect.poll(async () => (await device(page)).locks).toBe(1);
 
   await btn(page, 'Bille 15').click();

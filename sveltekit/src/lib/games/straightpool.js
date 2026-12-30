@@ -17,6 +17,7 @@
 
 import { PLAYER_LIMIT } from '../games.js';
 import { nextActive } from './places.js';
+import { UNDO_DEPTH } from './undo.js';
 
 export const STRAIGHTPOOL_MIN_PLAYERS = 2;
 // Limite technique ; le maximum recommandé est dans #lib/games.js
@@ -26,7 +27,7 @@ export const STRAIGHTPOOL_MIN_TARGET = 10;
 export const STRAIGHTPOOL_MAX_TARGET = 300;
 export const STRAIGHTPOOL_TARGET_STEP = 10;
 
-export const STRAIGHTPOOL_HISTORY_MAX = 10;
+export const STRAIGHTPOOL_HISTORY_MAX = UNDO_DEPTH;
 
 /**
  * Crée l'état initial à partir de la liste des joueurs configurés.

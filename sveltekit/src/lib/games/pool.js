@@ -1,9 +1,10 @@
+import { UNDO_DEPTH } from './undo.js';
 /**
  * Logique métier du jeu Pool (8-ball américain).
  * Fonctions pures — la réactivité est gérée côté .svelte.
  */
 
-export const POOL_MAX_HISTORY = 5;
+export const POOL_MAX_HISTORY = UNDO_DEPTH;
 
 /**
  * Crée l'état initial d'une partie.

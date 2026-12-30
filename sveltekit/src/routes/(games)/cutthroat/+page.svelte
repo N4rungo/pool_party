@@ -836,80 +836,75 @@
     padding-bottom: 80px;
   }
 
-  /* 4-5 joueurs (3 billes) : 1 col, nom + billes sur la même ligne */
-  .ct-players.compact .ct-player-card {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-  }
-  .ct-players.compact .ct-player-name {
-    flex: 1;
-    font-size: 14px;
-    margin-bottom: 0;
-    min-width: 0;
-  }
-  .ct-players.compact .ct-balls-row {
-    flex-shrink: 0;
+  /* ── Téléphone : la mise en page dépend du nombre de billes par joueur ── */
+  @media (max-width: 699px) {
+    /* 4-5 joueurs (3 billes) : 1 col, nom + billes sur la même ligne */
+    .ct-players.compact .ct-player-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+    }
+    .ct-players.compact .ct-player-name {
+      flex: 1;
+      font-size: 14px;
+      margin-bottom: 0;
+      min-width: 0;
+    }
+    .ct-players.compact .ct-balls-row {
+      flex-shrink: 0;
+    }
+
+    /* 6-15 joueurs (1-2 billes) : 2 colonnes, tout sur une ligne */
+    .ct-players.two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .ct-players.two-col .ct-player-card {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+    }
+    .ct-players.two-col .ct-player-name {
+      flex: 1;
+      font-size: 13px;
+      margin-bottom: 0;
+      min-width: 0;
+    }
+    .ct-players.two-col .ct-name-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+    .ct-players.two-col .ct-badge-eliminated {
+      display: none; /* opacity suffit en 2-col */
+    }
+    .ct-players.two-col .ct-balls-row {
+      flex-shrink: 0;
+      gap: 3px;
+    }
   }
 
-  /* 6-15 joueurs (1-2 billes) : 2 colonnes, tout sur une ligne */
-  .ct-players.two-col {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .ct-players.two-col .ct-player-card {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 10px;
-  }
-  .ct-players.two-col .ct-player-name {
-    flex: 1;
-    font-size: 13px;
-    margin-bottom: 0;
-    min-width: 0;
-  }
-  .ct-players.two-col .ct-name-text {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: block;
-  }
-  .ct-players.two-col .ct-badge-eliminated {
-    display: none; /* opacity suffit en 2-col */
-  }
-  .ct-players.two-col .ct-balls-row {
-    flex-shrink: 0;
-    gap: 3px;
-  }
-
-  /* ── Tablette : tuiles 2 ou 3 colonnes ── */
+  /* ── Tablette (TABLET_WIDTH, cutthroatLayout.js) : tuiles 2 ou 3 colonnes ── */
   @media (min-width: 700px) {
     .ct-players {
-      display: grid !important;
+      display: grid;
       grid-template-columns: repeat(var(--tab-cols, 2), 1fr);
       gap: 12px;
     }
     .ct-players .ct-player-card {
-      display: block !important;
-      padding: 14px 14px !important;
+      padding: 14px;
     }
     .ct-players .ct-player-name {
-      flex: unset !important;
-      font-size: 14px !important;
-      margin-bottom: 8px !important;
-      min-width: unset !important;
+      font-size: 14px;
     }
     .ct-players .ct-balls-row {
-      flex-shrink: unset !important;
-      flex-wrap: nowrap !important;
+      flex-wrap: nowrap;
       justify-content: center;
-      gap: 6px !important;
-    }
-    .ct-players .ct-badge-eliminated {
-      display: inline !important;
+      gap: 6px;
     }
   }
 

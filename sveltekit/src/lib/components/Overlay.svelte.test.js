@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
 // Le bouton retour d'Android ferme la fenêtre ouverte, si elle peut l'être.
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
+import { addMessages, init } from 'svelte-i18n';
+import fr from '#lib/i18n/fr.json';
 import Overlay from './Overlay.svelte';
 import { handleBack } from '#lib/back.js';
+
+beforeAll(() => {
+  addMessages('fr', fr);
+  init({ fallbackLocale: 'fr', initialLocale: 'fr' });
+});
 
 let component;
 afterEach(() => {

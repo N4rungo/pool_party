@@ -1,3 +1,4 @@
+import { UNDO_DEPTH } from './undo.js';
 /**
  * Logique métier du Cutthroat.
  *
@@ -26,7 +27,7 @@ export const CT_MIN_PLAYERS = 2;
 export const CT_MAX_PLAYERS = 15;
 export const CT_DEFAULT_PLAYERS = 3;
 
-export const CT_HISTORY_MAX = 10;
+export const CT_HISTORY_MAX = UNDO_DEPTH;
 
 // Au-delà de ce nombre de joueurs, la désactivation de fin de partie
 // (cf. isFaultDisabled) ne s'applique pas : avec beaucoup de joueurs,

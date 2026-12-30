@@ -12,13 +12,13 @@ Chaque bille empochée = **1 point**, peu importe son numéro.
 - Triangle classique de 15 billes
 
 ## ▶️ Comment jouer
-Le 14-1 se joue par **breaks** : à votre tour, vous empochez autant de billes que vous pouvez d'affilée.
+Le 14-1 se joue par **breaks** : à votre tour, vous empochez autant de billes que vous pouvez d'affilée.
 - ✅ Vous empochez une bille → +1 dans votre break en cours, vous continuez.
-- ❌ Vous ratez → appuyez sur « Suivant » : votre score grimpe d'autant, la main passe.
-- ⚠️ Faute → appuyez sur « Faute » (la main passe et la pénalité éventuelle reste à votre convention).
+- ❌ Vous ratez → appuyez sur « Suivant » : votre score grimpe d'autant, la main passe.
+- ⚠️ Faute → appuyez sur « Faute » (la main passe et la pénalité éventuelle reste à votre convention).
 
 ### 🔁 La règle "continu"
-Quand il ne reste **plus qu'1 bille** sur la table : on **refait le triangle avec les 14 autres**, on laisse la dernière à sa place, on casse à travers le triangle, et on continue. C'est ce qui permet de scorer indéfiniment, jusqu'à atteindre la cible.
+Quand il ne reste **plus qu'1 bille** sur la table : on **refait le triangle avec les 14 autres**, on laisse la dernière à sa place, on casse à travers le triangle, et on continue. C'est ce qui permet de scorer indéfiniment, jusqu'à atteindre la cible.
 
 ## 🏆 Victoire
 Le premier joueur qui atteint **son** score cible gagne. 🥳

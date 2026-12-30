@@ -35,13 +35,13 @@
         },
         {
           "icon": "🎚️",
-          "title": "« On joue à quoi ? »",
+          "title": "« On joue à quoi ? »",
           "text": "Filtre les jeux selon le nombre de joueurs et le type de table."
         },
         {
           "icon": "👥",
           "title": "Profils ou invités",
-          "text": "Un profil garde ses statistiques d'une soirée à l'autre ; un invité joue une partie, sans suivi."
+          "text": "Un profil garde ses statistiques d'une soirée à l'autre ; un invité joue une partie, sans suivi."
         },
         {
           "icon": "🏆",
@@ -66,22 +66,23 @@
       ]
     },
     "contact": {
-      "title": "✉️ Une idée ? Un bug ?",
-      "text": "Écrivez-nous :"
+      "title": "✉️ Une idée ? Un bug ?",
+      "text": "Écrivez-nous :"
     },
     "email": "poolparty.saint399@passinbox.com"
   },
   "home": {
-    "filterLabel": "On joue à quoi ?",
+    "filterLabel": "On joue à quoi ?",
     "favorites": "Favoris",
     "comingSoon": "Bientôt",
-    "comingSoonSub": "Soyez patient...",
+    "comingSoonSub": "Soyez patient…",
     "tableType": "Type de table",
     "resetFilter": "Tout afficher",
     "viewGames": "Voir les jeux",
     "savedTitle": "Partie en cours",
     "savedResume": "Reprendre",
-    "savedDiscard": "Abandonner la partie en cours"
+    "savedDiscard": "Abandonner la partie en cours",
+    "filters": "Filtres"
   },
   "games": {
     "categories": {
@@ -102,15 +103,15 @@
       "killer": "Il ne peut en rester qu'un",
       "cutthroat": "Éliminez-les tous",
       "chicago": "Premier à 61 points",
-      "pool": "Pleines ou Rayées ?",
-      "blackball": "Jaunes ou Rouges ?",
+      "pool": "Pleines ou Rayées ?",
+      "blackball": "Jaunes ou Rouges ?",
       "nineball": "La 9 est votre seule cible",
-      "tenball": "La 10 et rien d'autre !",
-      "straightpool": "Empochez-les toutes !",
-      "carom": "Touchez les deux billes !",
+      "tenball": "La 10 et rien d'autre !",
+      "straightpool": "Empochez-les toutes !",
+      "carom": "Touchez les deux billes !",
       "casin": "Le français revisité",
-      "fiveball": "On vise 0 pile !",
-      "snooker": "Objectif : 147 points",
+      "fiveball": "On vise 0 pile !",
+      "snooker": "Objectif : 147 points",
       "rds": "Entraînement solo, 16 niveaux"
     },
     "card": {
@@ -137,7 +138,6 @@
   "match": {
     "randomOrder": "🔀 Ordre aléatoire",
     "matchMode": "🏆 Mode match",
-    "gamesCount": "Nombre de parties",
     "boFormat": "Meilleur sur",
     "boUnit": "manches",
     "breakOrder": "Ordre de casse",
@@ -157,12 +157,12 @@
     "viewFinal": "Voir le récap final →",
     "endMatch": "Terminer le match →",
     "continueForFun": "Continuer (pour le fun)",
-    "matchWon": "{name} remporte le match !",
+    "matchWon": "{name} remporte le match !",
     "abandon": "Abandonner le match",
-    "matchFinished": "Match terminé !",
+    "matchFinished": "Match terminé !",
     "matchAbandoned": "Match abandonné",
-    "tie": "Égalité :",
-    "winner": "Vainqueur du match :",
+    "tie": "Égalité :",
+    "winner": "Vainqueur du match :",
     "playAgain": "🔄 Rejouer un match",
     "home": "🏠 Accueil"
   },
@@ -179,11 +179,11 @@
     "recap": "Récapitulatif",
     "next": "Suivant →",
     "back": "← Retour",
-    "launchMatch": "🏆 Lancer le match !",
-    "launchGame": "🎱 Lancer la partie !",
+    "launchMatch": "🏆 Lancer le match !",
+    "launchGame": "🎱 Lancer la partie !",
     "validate": "Valider",
     "targetScore": "Score à atteindre",
-    "playerHint": "👥 Recommandé jusqu'à {max} joueurs : au-delà, les parties s'allongent."
+    "playerHint": "👥 Recommandé jusqu'à {max} joueurs : au-delà, les parties s'allongent."
   },
   "players": {
     "newProfile": "Nouveau profil",
@@ -194,7 +194,7 @@
     "cancel": "Annuler",
     "delete": "Supprimer",
     "rename": "Renommer",
-    "deleteConfirm": "Supprimer \"{name}\" ?",
+    "deleteConfirm": "Supprimer \"{name}\" ?",
     "deleteHistorySuffix": "\nL'historique sera conservé (joueur anonymisé)."
   },
   "stats": {
@@ -249,8 +249,8 @@
   },
   "settings": {
     "history": "Historique des parties",
-    "deleteRecent": "Supprimer les parties récentes :",
-    "deleteByGame": "Supprimer tout l'historique d'un jeu :",
+    "deleteRecent": "Supprimer les parties récentes :",
+    "deleteByGame": "Supprimer tout l'historique d'un jeu :",
     "delete": "Supprimer",
     "deleteAll": "💥 Effacer tout l'historique",
     "themes": "Thèmes",
@@ -265,9 +265,9 @@
     },
     "language": "Langue",
     "comingSoon": "Bientôt disponible",
-    "confirmDeleteRecent": "Supprimer {count} partie(s) {period} ?",
-    "confirmDeleteGame": "Supprimer {count} partie(s) de {game} ?",
-    "confirmDeleteAll": "Effacer tout l'historique ({count} partie{s}) ?",
+    "confirmDeleteRecent": "Supprimer {count} partie(s) {period} ?",
+    "confirmDeleteGame": "Supprimer {count} partie(s) de {game} ?",
+    "confirmDeleteAll": "Effacer tout l'historique ({count} partie{s}) ?",
     "confirmDeleteAllBtn": "Tout effacer",
     "changeTheme": "Changer de thème",
     "changeLanguage": "Changer de langue",
@@ -296,31 +296,32 @@
     "cancel": "Annuler",
     "delete": "Supprimer",
     "ballN": "Bille {n}",
-    "activeBadge": "EN JEU"
+    "activeBadge": "EN JEU",
+    "close": "Fermer"
   },
   "toast": {
     "actionCancelled": "↩ Action annulée",
-    "finalShotCancelled": "↩ Coup décisif annulé — on continue !",
-    "winCancelled": "↩ Victoire annulée — on continue !",
+    "finalShotCancelled": "↩ Coup décisif annulé — on continue !",
+    "winCancelled": "↩ Victoire annulée — on continue !",
     "yourTurn": "👤 Tour de {name}",
-    "starts": "🎯 {name} commence !",
-    "fault": "⚠️ Faute ! −1 point",
+    "starts": "🎯 {name} commence !",
+    "fault": "⚠️ Faute ! −1 point",
     "gameResumed": "▶ Partie reprise là où vous l'aviez laissée"
   },
   "confirm": {
-    "leaveGame": "Abandonner la partie et revenir à l'accueil ?",
-    "leaveMatch": "Abandonner le match en cours ?",
+    "leaveGame": "Abandonner la partie et revenir à l'accueil ?",
+    "leaveMatch": "Abandonner le match en cours ?",
     "abandonLabel": "Abandonner",
     "continueLabel": "Continuer",
-    "discardSaved": "Abandonner la partie de {game} ?"
+    "discardSaved": "Abandonner la partie de {game} ?"
   },
   "killer": {
-    "winSub": "Dernier survivant !",
+    "winSub": "Dernier survivant !",
     "jokerMode": "Mode jokers",
     "jokerRandom": "🎲 Aléatoire",
     "jokerChoice": "🃏 Choix libre",
-    "jokerRandomRecap": "🃏 Jokers : Aléatoire",
-    "jokerChoiceRecap": "🃏 Jokers : Choix libre",
+    "jokerRandomRecap": "🃏 Jokers : Aléatoire",
+    "jokerChoiceRecap": "🃏 Jokers : Choix libre",
     "jokerRandomTip": "Un joker aléatoire est tiré depuis le pool commun.",
     "jokerChoiceTip": "Chaque joueur démarre avec 1 joker de chaque type.",
     "adjustLivesTip": "Ajustez les vies par joueur si besoin.",
@@ -350,76 +351,76 @@
     },
     "toast": {
       "hit": "✅ {name} a réussi son tir",
-      "miss": "⚪ {name} a raté ! −1 vie (reste {lives})",
-      "eliminated": "💀 {name} est éliminé !",
-      "blackGained": "🎱 {name} : noire empochée ! +1 vie ({lives})",
-      "blackMax": "🎱 {name} : noire empochée (vies max)",
-      "joker": "{icon} {name} : {label}",
-      "targetMustPlay": "🎯 {name} doit jouer maintenant !"
+      "miss": "⚪ {name} a raté ! −1 vie (reste {lives})",
+      "eliminated": "💀 {name} est éliminé !",
+      "blackGained": "🎱 {name} : noire empochée ! +1 vie ({lives})",
+      "blackMax": "🎱 {name} : noire empochée (vies max)",
+      "joker": "{icon} {name} : {label}",
+      "targetMustPlay": "🎯 {name} doit jouer maintenant !"
     },
     "livesAria": "{count, plural, one {{count} vie} other {{count} vies}}",
     "poolLeft": "{count, plural, one {{count} joker restant dans la pioche} other {{count} jokers restants dans la pioche}}",
-    "jokerCounter": "🃏 Jokers : {used}/{max}",
+    "jokerCounter": "🃏 Jokers : {used}/{max}",
     "jokerCounterMaxed": "— épuisés"
   },
   "chicago": {
-    "winSub": "Félicitations !",
+    "winSub": "Félicitations !",
     "drawSub": "Les deux joueurs finissent à {score} points",
     "toast": {
-      "starts": "🎲 {name} commence !",
+      "starts": "🎲 {name} commence !",
       "points": "🎱 +{n} pts pour {name}",
       "foul": "⚠️ Faute — à {name} de jouer"
     },
-    "drawName": "Égalité !",
+    "drawName": "Égalité !",
     "foulRule": "Bille empochée sur faute",
     "foulRespot": "🔁 Remise en jeu",
     "foulLost": "❌ Perdue",
-    "foulRespotTip": "La bille est replacée sur la mouche : il suffit de passer la main.",
-    "foulLostTip": "La bille reste empochée, sans points : bouton « Faute » pendant la partie.",
+    "foulRespotTip": "La bille est replacée sur la mouche : il suffit de passer la main.",
+    "foulLostTip": "La bille reste empochée, sans points : bouton « Faute » pendant la partie.",
     "foulTitle": "⚠️ Faute",
-    "foulHint": "Sélectionnez les billes tombées pendant la faute : elles sont perdues, sans points.",
+    "foulHint": "Sélectionnez les billes tombées pendant la faute : elles sont perdues, sans points.",
     "foulConfirm": "{n, plural, one {Perdre # bille} other {Perdre # billes}} et passer la main",
-    "foulConfirmNone": "Aucune bille tombée : passer la main",
+    "foulConfirmNone": "Aucune bille tombée : passer la main",
     "lostBall": "Bille {n} (perdue)"
   },
   "snooker": {
-    "winSub": "{score} points • Meilleur break : {breakMax}",
+    "winSub": "{score} points • Meilleur break : {breakMax}",
     "gameMode": "Mode de jeu",
     "modeSimple": "🟢 Simple",
     "modeExpert": "🔴 Expert",
-    "faultRulesLabel": "Règles des fautes :",
-    "simpleTip": "Faute : les autres joueurs reçoivent les points automatiquement.",
-    "expertTip": "Faute : le joueur lésé choisit (prendre les points / faire rejouer depuis la position d'origine ou la nouvelle position). Free ball disponible.",
+    "faultRulesLabel": "Règles des fautes :",
+    "simpleTip": "Faute : les autres joueurs reçoivent les points automatiquement.",
+    "expertTip": "Faute : le joueur lésé choisit (prendre les points / faire rejouer depuis la position d'origine ou la nouvelle position). Free ball disponible.",
     "shortMode": "⏱️ Mode rapide (6 rouges)",
     "currentTurn": "Tour de {name}",
     "replaying": "Rejoue (suite à une faute)",
-    "currentBreak": "Break : {n}",
-    "redsLeft": "🔴 Rouges restantes : {n} —",
-    "maxRemaining": "Max restant sur la table : {n} pts",
+    "currentBreak": "Break : {n}",
+    "redsLeft": "🔴 Rouges restantes : {n} —",
+    "maxRemaining": "Max restant sur la table : {n} pts",
     "multiShot": "🔴🔴 Coup multiple",
     "multiShotTitle": "🔴 Coup multiple",
-    "multiShotHint": "Combien de rouges empochées en un seul coup ?",
+    "multiShotHint": "Combien de rouges empochées en un seul coup ?",
     "faultTitle": "⚠️ Faute",
     "faultHint": "Valeur de la pénalité (min {min}, max 7)",
     "redsPocketedFault": "Rouges empochées pendant la faute",
     "expertChoiceTitle": "⚖️ Choix de la faute",
-    "expertChoiceHint": "+{value} pts attribués au lésé. Que voulez-vous faire ?",
+    "expertChoiceHint": "+{value} pts attribués au lésé. Que voulez-vous faire ?",
     "takePoints": "Prendre les points et jouer",
     "replayOrigin": "Faire rejouer — position d'origine",
     "replayOriginHint": "Les billes empochées pendant la faute sont replacées.",
     "replayNew": "Faire rejouer — nouvelle position",
     "replayNewHint": "Le fautif rejoue d'ici et doit viser une rouge.",
-    "freeBallTitle": "🎱 Free Ball ?",
+    "freeBallTitle": "🎱 Free Ball ?",
     "freeBallHint": "Suite à la faute, le joueur est snookered. Il peut désigner une bille libre qui vaudra les points de la bille normalement visée.",
     "useFreeBall": "✅ Utiliser la free ball",
     "noFreeBall": "✖️ Non merci",
-    "tieTitle": "🤝 Égalité !",
+    "tieTitle": "🤝 Égalité !",
     "tieHint": "{names} sont à égalité ({score} pts).",
     "respotBlack": "⚫ Remettre la noire en jeu",
     "respotBlackHint": "Seuls les joueurs à égalité la jouent, le premier est tiré au sort. Noire empochée = victoire, faute = défaite.",
     "declareDraw": "🤝 Déclarer match nul",
-    "respotBanner": "⚫ Noire remise en jeu : {names}",
-    "drawName": "Égalité !",
+    "respotBanner": "⚫ Noire remise en jeu : {names}",
+    "drawName": "Égalité !",
     "drawSub": "{score} points chacun",
     "balls": {
       "red": "Rouge",
@@ -431,8 +432,8 @@
       "black": "Noire"
     },
     "toast": {
-      "ball": "🎱 {label} : +{points} pts",
-      "multiShot": "🔴×{reds} : +{points} pts",
+      "ball": "🎱 {label} : +{points} pts",
+      "multiShot": "🔴×{reds} : +{points} pts",
       "fault": "⚠️ Faute (+{value} pts pour les autres)",
       "faultReplay": "⚠️ Faute (+{value} pts) — {name} rejoue",
       "faultPass": "⚠️ Faute (+{value} pts) — main passe",
@@ -445,16 +446,16 @@
     "phase": {
       "red": "🔴 Jouer une rouge",
       "color": "🔵 Jouer une couleur",
-      "endgame": "Phase finale — jouer : {ball}"
+      "endgame": "Phase finale — jouer : {ball}"
     }
   },
   "carom": {
-    "winSub": "Score atteint !",
+    "winSub": "Score atteint !",
     "setupTip": "Chaque carambole réussie = 1 point.",
     "currentTurn": "Tour de {name}",
     "currentBreakLabel": "Break en cours",
     "breakHint": "+ à chaque carambole. − pour corriger.",
-    "bestBreak": "🏆 Meilleur break : {n}",
+    "bestBreak": "🏆 Meilleur break : {n}",
     "targetPerPlayer": "Score cible par joueur",
     "targetPerPlayerSub": "Ajustez pour équilibrer les niveaux",
     "nextBtn": "Suivant →",
@@ -463,13 +464,13 @@
     }
   },
   "casin": {
-    "winSub": "Checklist complétée !",
+    "winSub": "Checklist complétée !",
     "repetitionsLabel": "Répétitions par action (X)",
     "repetitionsTip": "Chaque joueur doit réussir chaque action X fois.",
     "targetPerPlayer": "Score cible par joueur",
     "targetPerPlayerSub": "Ajustez pour équilibrer les niveaux",
-    "alreadyDone": "✅ Action déjà complétée !",
-    "actionDone": "✅ {label} validé !",
+    "alreadyDone": "✅ Action déjà complétée !",
+    "actionDone": "✅ {label} validé !",
     "neutralShot": "↺ Coup libre",
     "neutralResetToast": "↺ Coup libre — toutes les actions disponibles",
     "neutralNoneToast": "ℹ️ Aucune action à réinitialiser",
@@ -499,19 +500,19 @@
     }
   },
   "fiveball": {
-    "winSub": "Pile à 0 ! Bravo !",
+    "winSub": "Pile à 0 ! Bravo !",
     "validate": {
       "pass": "⏩ Passer le tour",
-      "engagement": "❌ Engagement raté : tour passé",
-      "bust": "🚫 Bust : tour annulé",
+      "engagement": "❌ Engagement raté : tour passé",
+      "bust": "🚫 Bust : tour annulé",
       "ok": "✅ Valider −{total} pts",
       "win": "🏆 Valider la victoire"
     },
-    "goalTip": "Le but : descendre à 0 pile.",
+    "goalTip": "Le but : descendre à 0 pile.",
     "targetPerPlayer": "Score modifiable par joueur",
     "currentTurn": "Tour de {name}",
-    "cueBall": "Votre bille : {ball}",
-    "engagement": "🎯 Engagement — la rouge doit être touchée en premier !",
+    "cueBall": "Votre bille : {ball}",
+    "engagement": "🎯 Engagement — la rouge doit être touchée en premier !",
     "balls": {
       "red": "Rouge",
       "green": "Verte",
@@ -522,16 +523,16 @@
     "preview": {
       "zero": "Aucune bille sélectionnée — tour passé sans points.",
       "one": "1 seule bille — il en faut au moins 2 pour scorer.",
-      "engagementFail": "Engagement raté : la rouge doit être touchée.",
-      "bust": "−{total} → resterait {remaining} : tour annulé.",
-      "win": "−{total} → 0 pile, partie gagnée ! 🏆",
+      "engagementFail": "Engagement raté : la rouge doit être touchée.",
+      "bust": "−{total} → resterait {remaining} : tour annulé.",
+      "win": "−{total} → 0 pile, partie gagnée ! 🏆",
       "ok": "−{total} → reste {remaining} pts"
     },
     "toast": {
-      "start": "🎯 Engagement : {name} doit toucher la rouge !",
+      "start": "🎯 Engagement : {name} doit toucher la rouge !",
       "scored": "🎱 −{delta} pts",
-      "bust": "🚫 Bust ! Tour annulé.",
-      "engagementFail": "❌ Engagement raté ! La rouge doit être touchée.",
+      "bust": "🚫 Bust ! Tour annulé.",
+      "engagementFail": "❌ Engagement raté ! La rouge doit être touchée.",
       "noScore": "⏩ Aucun point — tour passé."
     }
   },
@@ -539,7 +540,7 @@
     "playerShort": "J",
     "choose": "Choisir le joueur",
     "guest": "Invité",
-    "noProfile": "Aucun profil pour « {name} »",
+    "noProfile": "Aucun profil pour « {name} »",
     "noProfiles": "Aucun profil enregistré",
     "allSelected": "Tous les profils sont déjà sélectionnés",
     "createProfile": "+ Créer le profil",
@@ -547,29 +548,29 @@
     "nameIsProfile": "Ce nom correspond à un profil — sélectionnez-le dans la liste."
   },
   "cutthroat": {
-    "winSub": "Dernier joueur en lice !",
+    "winSub": "Dernier joueur en lice !",
     "skillTip": "Du débutant (Joueur 1) à l'expert (dernier).",
     "ballsPerPlayer": "Billes par joueur",
     "triangleTitle": "Formation du triangle",
     "triangleCorners": "Dans les 3 coins",
     "eliminated": "ÉLIMINÉ",
     "faultBtn": "⚠️ Faute",
-    "faultWho": "⚠️ Qui a fait la faute ?",
+    "faultWho": "⚠️ Qui a fait la faute ?",
     "faultOf": "Faute de {name}",
-    "faultPickHint": "Choisissez la bille à remettre en jeu pour chaque adversaire :",
+    "faultPickHint": "Choisissez la bille à remettre en jeu pour chaque adversaire :",
     "faultConfirm": "Valider",
-    "faultReturns": "Remise en jeu des billes (dans l'ordre) :",
+    "faultReturns": "Remise en jeu des billes (dans l'ordre) :",
     "faultPutsBack": "remet la",
     "faultNone": "Aucune bille à remettre en jeu.",
-    "faultDisabledHint": "Faute désactivée : chaque joueur encore en jeu n'a plus qu'une bille.",
+    "faultDisabledHint": "Faute désactivée : chaque joueur encore en jeu n'a plus qu'une bille.",
     "toast": {
       "ball": "🎱 Bille {n} empochée"
     },
-    "cornersReminder": "Coins du triangle :",
+    "cornersReminder": "Coins du triangle :",
     "zoomOf": "Voir les billes de {name} en grand"
   },
   "blackball": {
-    "winSub": "Félicitations !",
+    "winSub": "Félicitations !",
     "teamA": "Équipe A",
     "teamB": "Équipe B",
     "teams": "Équipes",
@@ -579,18 +580,18 @@
     "breakAlternate": "🔄 Casse alternée",
     "breakWinner": "🏆 Le vainqueur casse",
     "breakBadge": "🎱 Casse",
-    "reminderTeam": "👥 <strong>En équipe</strong>, soit :",
+    "reminderTeam": "👥 <strong>En équipe</strong>, soit :",
     "reminderTeamRule1": "Le même joueur reste à table tant qu'il empoche",
     "reminderTeamRule2": "Les coéquipiers alternent entre chaque empochage",
-    "reminderFault": "⚠️ <strong>Faute</strong> : 2 visites pour l'adversaire ; bille en main dans le D si blanche empochée",
-    "reminderBlack": "⚫ <strong>Bille noire</strong> : annoncer le trou avant de jouer",
+    "reminderFault": "⚠️ <strong>Faute</strong> : 2 visites pour l'adversaire ; bille en main dans le D si blanche empochée",
+    "reminderBlack": "⚫ <strong>Bille noire</strong> : annoncer le trou avant de jouer",
     "toast": {
       "onePlayerPerTeam": "⚠️ Il faut au moins un joueur par équipe",
-      "break": "🎱 {team} casse !"
+      "break": "🎱 {team} casse !"
     }
   },
   "nineball": {
-    "winSub": "Félicitations !",
+    "winSub": "Félicitations !",
     "playOrder": "Ordre de jeu",
     "randomOrder": "🔀 Ordre aléatoire",
     "breakOrder": "Ordre de casse",
@@ -598,29 +599,29 @@
     "breakWinner": "🏆 Le vainqueur casse",
     "breakBadge": "🎱 Casse",
     "declareWinner": "🏆 Le vainqueur est…",
-    "chooseWinner": "Qui a gagné ?",
-    "reminderLowest": "⚡ <strong>Plus basse en premier</strong> : toucher la bille au numéro le plus bas présente sur la table",
-    "reminderNine": "🎯 <strong>La 9 gagne</strong> : elle peut être empochée à tout moment sur un coup légal — directement, en combinaison ou sur la casse",
-    "reminderFault": "⚠️ <strong>Faute</strong> : bille en main n'importe où sur la table pour le joueur suivant",
+    "chooseWinner": "Qui a gagné ?",
+    "reminderLowest": "⚡ <strong>Plus basse en premier</strong> : toucher la bille au numéro le plus bas présente sur la table",
+    "reminderNine": "🎯 <strong>La 9 gagne</strong> : elle peut être empochée à tout moment sur un coup légal — directement, en combinaison ou sur la casse",
+    "reminderFault": "⚠️ <strong>Faute</strong> : bille en main n'importe où sur la table pour le joueur suivant",
     "toast": {
-      "break": "🎱 {name} casse !"
+      "break": "🎱 {name} casse !"
     }
   },
   "tenball": {
-    "winSub": "Félicitations !",
+    "winSub": "Félicitations !",
     "breakBadge": "🎱 Casse",
     "declareWinner": "🏆 Le vainqueur est…",
-    "chooseWinner": "Qui a gagné ?",
-    "reminderLowest": "⚡ <strong>Plus basse en premier</strong> : toucher la bille au numéro le plus bas présente sur la table",
-    "reminderCall": "📢 <strong>Annonce obligatoire</strong> : déclarer la bille visée et le trou avant chaque coup",
-    "reminderTen": "🎯 <strong>La 10 gagne</strong> : elle peut être empochée à tout moment sur un coup légal annoncé",
-    "reminderFault": "⚠️ <strong>Faute</strong> : bille en main n'importe où sur la table pour le joueur suivant",
+    "chooseWinner": "Qui a gagné ?",
+    "reminderLowest": "⚡ <strong>Plus basse en premier</strong> : toucher la bille au numéro le plus bas présente sur la table",
+    "reminderCall": "📢 <strong>Annonce obligatoire</strong> : déclarer la bille visée et le trou avant chaque coup",
+    "reminderTen": "🎯 <strong>La 10 gagne</strong> : elle peut être empochée à tout moment sur un coup légal annoncé",
+    "reminderFault": "⚠️ <strong>Faute</strong> : bille en main n'importe où sur la table pour le joueur suivant",
     "toast": {
-      "break": "🎱 {name} casse !"
+      "break": "🎱 {name} casse !"
     }
   },
   "pool": {
-    "winSub": "Félicitations !",
+    "winSub": "Félicitations !",
     "teamA": "Équipe A",
     "teamB": "Équipe B",
     "teams": "Équipes",
@@ -630,29 +631,28 @@
     "breakAlternate": "🔄 Casse alternée",
     "breakWinner": "🏆 Le vainqueur casse",
     "breakBadge": "🎱 Casse",
-    "reminderTeam": "👥 <strong>En équipe</strong>, soit :",
+    "reminderTeam": "👥 <strong>En équipe</strong>, soit :",
     "reminderTeamRule1": "Le même joueur reste à table tant qu'il empoche",
     "reminderTeamRule2": "Les coéquipiers alternent entre chaque empochage",
-    "reminderFault": "⚠️ <strong>Faute</strong> : bille en main n'importe où sur la table",
-    "reminderBlack": "⚫ <strong>Bille noire</strong> : annoncer le trou avant de jouer",
+    "reminderFault": "⚠️ <strong>Faute</strong> : bille en main n'importe où sur la table",
+    "reminderBlack": "⚫ <strong>Bille noire</strong> : annoncer le trou avant de jouer",
     "toast": {
-      "allNameRequired": "⚠️ Tous les joueurs doivent avoir un nom",
       "onePlayerPerTeam": "⚠️ Il faut au moins un joueur par équipe",
-      "break": "🎱 {team} casse !"
+      "break": "🎱 {team} casse !"
     }
   },
   "straightpool": {
-    "winSub": "Score atteint !",
+    "winSub": "Score atteint !",
     "setupTip": "Chaque bille empochée = 1 point.",
     "currentTurn": "Tour de {name}",
     "currentBreakLabel": "Break en cours",
     "breakHint": "+ à chaque bille empochée. − pour corriger.",
-    "bestBreak": "🏆 Meilleur break : {n}",
+    "bestBreak": "🏆 Meilleur break : {n}",
     "targetPerPlayer": "Score cible par joueur",
     "targetPerPlayerSub": "Ajustez pour équilibrer les niveaux",
     "toast": {
       "starts": "🎯 Tour de {name}",
-      "fault": "⚠️ Faute ! −1 point"
+      "fault": "⚠️ Faute ! −1 point"
     }
   },
   "langPicker": {
@@ -683,23 +683,23 @@
       "anyOrder": "Empochez chaque bille dans l'ordre de votre choix.",
       "inOrder": "Empochez les billes en rotation, en jouant toujours la bille la plus basse en premier.",
       "eightBallGroups": "Empochez toutes les rayées ou toutes les pleines, puis la 8.",
-      "nineBallRules": "Règles du 9-ball : jouez toujours la bille la plus basse en premier — la victoire s'obtient en empochant la 9.",
+      "nineBallRules": "Règles du 9-ball : jouez toujours la bille la plus basse en premier — la victoire s'obtient en empochant la 9.",
       "remainingInOrder": "Puis empochez les billes restantes en rotation, la plus basse en premier."
     },
     "outcome": {
-      "levelUpTitle": "{count} racks sur 3 !",
+      "levelUpTitle": "{count} racks sur 3 !",
       "levelUpBody": "Vous pouvez monter au niveau {level}.",
       "next": "⬆️ Niveau suivant",
       "continueLevel": "▶️ Continuer",
       "replay": "🔄 Rejouer ce niveau",
       "stayTitle": "1 rack sur 3",
-      "stayBody": "Vous restez à ce niveau. Retentez votre chance !",
+      "stayBody": "Vous restez à ce niveau. Retentez votre chance !",
       "acknowledge": "OK, on continue",
       "downTitle": "0 rack sur 3",
       "downBody": "Vous descendez au niveau {level}.",
       "acceptDown": "OK, je descends d'un niveau",
       "stayAnyway": "Rester à ce niveau",
-      "topTitle": "Incroyable !",
+      "topTitle": "Incroyable !",
       "topBody": "Vous avez réussi le niveau le plus difficile du RDS. Rares sont les pros qui y arrivent."
     },
     "ratings": {
@@ -734,19 +734,19 @@
   },
   "privacy": {
     "title": "Politique de confidentialité",
-    "updated": "Dernière mise à jour : {date}",
+    "updated": "Dernière mise à jour : {date}",
     "intro": "Pool Party est une application gratuite de comptage de scores pour le billard, éditée par N4rungo. Elle est disponible en version web (n4rungo.github.io/pool_party) et en application Android. Cette page explique quelles données l'application utilise et où elles vont.",
-    "summary": "En bref : vos données restent sur votre appareil. Pool Party ne collecte rien, n'envoie rien et ne partage rien.",
+    "summary": "En bref : vos données restent sur votre appareil. Pool Party ne collecte rien, n'envoie rien et ne partage rien.",
     "sections": [
       {
         "title": "Données enregistrées",
         "paragraphs": [
-          "Pour fonctionner, l'application enregistre sur votre appareil, et uniquement sur votre appareil :"
+          "Pour fonctionner, l'application enregistre sur votre appareil, et uniquement sur votre appareil :"
         ],
         "items": [
-          "les profils de joueurs que vous créez (un nom) ;",
-          "l'historique et les statistiques de vos parties ;",
-          "la partie en cours, pour pouvoir la reprendre ;",
+          "les profils de joueurs que vous créez (un nom) ;",
+          "l'historique et les statistiques de vos parties ;",
+          "la partie en cours, pour pouvoir la reprendre ;",
           "vos réglages (langue, thème, favoris, vibration, écran allumé)."
         ]
       },
@@ -788,7 +788,7 @@
       {
         "title": "Modifications et contact",
         "paragraphs": [
-          "Toute modification de cette politique sera publiée sur cette page, avec sa date de mise à jour. Pour toute question, écrivez à poolparty.saint399@passinbox.com, ou ouvrez un ticket sur le dépôt du projet : github.com/N4rungo/pool_party/issues."
+          "Toute modification de cette politique sera publiée sur cette page, avec sa date de mise à jour. Pour toute question, écrivez à poolparty.saint399@passinbox.com, ou ouvrez un ticket sur le dépôt du projet : github.com/N4rungo/pool_party/issues."
         ],
         "items": []
       }
@@ -804,58 +804,58 @@
     "review": "💡 Astuces",
     "fiveball": [
       "Après chaque coup, sélectionnez en bas de l'écran les billes touchées par votre bille, puis validez.",
-      "Votre bille (celle que vous frappez) est grisée : blanche et jaune alternent à chaque tour.",
+      "Votre bille (celle que vous frappez) est grisée : blanche et jaune alternent à chaque tour.",
       "Au premier coup, il faut toucher la rouge. Pour marquer, il faut au moins 2 billes.",
-      "Finir sur 1, 2, 4 ou en négatif : bust, le tour est annulé. Les billes qui brillent montrent un coup gagnant."
+      "Finir sur 1, 2, 4 ou en négatif : bust, le tour est annulé. Les billes qui brillent montrent un coup gagnant."
     ],
     "casin": [
-      "Sélectionnez l'action réussie : chacune doit être réussie X fois.",
+      "Sélectionnez l'action réussie : chacune doit être réussie X fois.",
       "On ne peut pas réussir deux fois de suite la même action.",
       "Un coup libre (carambolage sans action) débloque toutes les actions.",
-      "Vous ratez : appuyez sur « Suivant »."
+      "Vous ratez : appuyez sur « Suivant »."
     ],
     "snooker": [
-      "Sélectionnez la bille empochée : rouge et couleur alternent toutes seules.",
-      "Coup multiple : plusieurs rouges empochées en un seul coup.",
-      "Faute : indiquez la pénalité (4 à 7). En mode Expert, le joueur lésé choisit la suite.",
-      "Vous ratez : appuyez sur « Suivant ». Une fois les rouges finies, les couleurs se jouent dans l'ordre."
+      "Sélectionnez la bille empochée : rouge et couleur alternent toutes seules.",
+      "Coup multiple : plusieurs rouges empochées en un seul coup.",
+      "Faute : indiquez la pénalité (4 à 7). En mode Expert, le joueur lésé choisit la suite.",
+      "Vous ratez : appuyez sur « Suivant ». Une fois les rouges finies, les couleurs se jouent dans l'ordre."
     ],
     "killer": [
       "Chaque joueur tente d'empocher une bille, à tour de rôle.",
-      "Réussi ? Pas de problème. Raté ? Une vie en moins.",
-      "Bille noire empochée : une vie de plus (jusqu'au maximum).",
-      "Jokers : passer son tour, bille en main, ou faire jouer un autre joueur.",
+      "Réussi ? Pas de problème. Raté ? Une vie en moins.",
+      "Bille noire empochée : une vie de plus (jusqu'au maximum).",
+      "Jokers : passer son tour, bille en main, ou faire jouer un autre joueur.",
       "Le dernier joueur avec des vies gagne."
     ],
     "cutthroat": [
       "Sélectionnez la bille empochée, sous le nom de son propriétaire.",
       "Touchez le nom d'un joueur pour voir ses billes en grand.",
-      "Les billes à placer aux coins du triangle sont rappelées au-dessus du bouton « Faute », jusqu'à la première bille empochée.",
-      "Faute : appuyez sur « Faute » et choisissez le fautif. Chaque adversaire remet en jeu une de ses billes (placement : voir les règles).",
+      "Les billes à placer aux coins du triangle sont rappelées au-dessus du bouton « Faute », jusqu'à la première bille empochée.",
+      "Faute : appuyez sur « Faute » et choisissez le fautif. Chaque adversaire remet en jeu une de ses billes (placement : voir les règles).",
       "Le dernier joueur qui a encore une bille sur la table gagne."
     ],
     "straightpool": [
-      "Appuyez sur « + » à chaque bille empochée, sur « − » pour corriger.",
-      "Vous ratez : appuyez sur « Suivant », la main passe.",
-      "Faute : −1 point.",
+      "Appuyez sur « + » à chaque bille empochée, sur « − » pour corriger.",
+      "Vous ratez : appuyez sur « Suivant », la main passe.",
+      "Faute : −1 point.",
       "Le premier à atteindre sa cible gagne."
     ],
     "carom": [
-      "Appuyez sur « + » à chaque carambolage réussi, sur « − » pour corriger.",
-      "Vous ratez : appuyez sur « Suivant », la main passe.",
+      "Appuyez sur « + » à chaque carambolage réussi, sur « − » pour corriger.",
+      "Vous ratez : appuyez sur « Suivant », la main passe.",
       "Le premier à atteindre sa cible gagne."
     ],
     "chicago": [
       "Visez toujours la plus petite bille sur la table.",
-      "Sélectionnez la bille empochée : son numéro s'ajoute au score.",
-      "Vous ratez : appuyez sur « Suivant ».",
-      "Bille empochée sur une faute : remise sur la mouche, ou perdue sans points, selon la variante choisie.",
+      "Sélectionnez la bille empochée : son numéro s'ajoute au score.",
+      "Vous ratez : appuyez sur « Suivant ».",
+      "Bille empochée sur une faute : remise sur la mouche, ou perdue sans points, selon la variante choisie.",
       "Le premier à 61 gagne. Si toutes les billes tombent avant, le plus haut score l'emporte."
     ],
     "nineball": [
       "La blanche doit toucher d'abord la plus petite bille sur la table.",
       "La 9 gagne, même sur la casse ou en combinaison.",
-      "Faute : bille en main pour l'adversaire.",
+      "Faute : bille en main pour l'adversaire.",
       "En fin de partie, appuyez sur le bouton 🏆 du gagnant."
     ],
     "tenball": [
@@ -865,16 +865,20 @@
       "En fin de partie, appuyez sur le bouton 🏆 du gagnant."
     ],
     "pool": [
-      "Groupes (pleines ou rayées) : la table reste ouverte tant qu'aucune bille n'est empochée légalement après la casse.",
+      "Groupes (pleines ou rayées) : la table reste ouverte tant qu'aucune bille n'est empochée légalement après la casse.",
       "La noire en dernier, en annonçant le trou.",
-      "En équipe : le même joueur reste tant qu'il empoche, ou les coéquipiers alternent (à décider avant).",
+      "En équipe : le même joueur reste tant qu'il empoche, ou les coéquipiers alternent (à décider avant).",
       "En fin de partie, appuyez sur le bouton 🏆 du camp gagnant."
     ],
     "blackball": [
-      "Groupes (jaunes ou rouges) : la table reste ouverte tant qu'aucune bille n'est empochée légalement après la casse.",
-      "Faute : 2 visites pour l'adversaire ; blanche empochée : bille en main dans le D.",
+      "Groupes (jaunes ou rouges) : la table reste ouverte tant qu'aucune bille n'est empochée légalement après la casse.",
+      "Faute : 2 visites pour l'adversaire ; blanche empochée : bille en main dans le D.",
       "La noire en dernier, en annonçant le trou.",
       "En fin de partie, appuyez sur le bouton 🏆 du camp gagnant."
     ]
+  },
+  "rules": {
+    "loading": "Chargement…",
+    "error": "Les règles n'ont pas pu être affichées. Réessayez dans un instant."
   }
 }

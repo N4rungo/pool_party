@@ -8,7 +8,7 @@ async function start(page, { lost = false } = {}) {
   await addGuests(page, ['Alice', 'Bob']);
   if (lost) await btn(page, '❌ Perdue').click();
   await btn(page, '🎱 Lancer la partie !').click();
-  const toast = page.getByText(/commence !/);
+  const toast = page.getByText(/commence\s!/);
   await expect(toast).toBeVisible();
   const first = (await toast.innerText()).includes('Alice') ? 'Alice' : 'Bob';
   return [first, first === 'Alice' ? 'Bob' : 'Alice'];
@@ -79,14 +79,16 @@ for (const [chip, sameStarter] of [
     await switchAfter(page, 'Mode match').click();
     await btn(page, chip).click();
     await btn(page, '🏆 Lancer le match !').click();
-    const starts = page.getByText(/commence !/).last();
+    const starts = page.getByText(/commence\s!/).last();
     await expect(starts).toBeVisible();
     const first = (await starts.innerText()).includes('Alice') ? 'Alice' : 'Bob';
     const second = first === 'Alice' ? 'Bob' : 'Alice';
 
     await pocket(page, 15, 14, 13, 12, 7);
     await btn(page, 'Partie suivante →').click();
-    await expect(page.getByText(`${sameStarter ? first : second} commence !`).last()).toBeVisible();
+    await expect(
+      page.getByText(`${sameStarter ? first : second} commence\u202f!`).last()
+    ).toBeVisible();
   });
 }
 

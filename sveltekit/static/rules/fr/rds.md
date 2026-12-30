@@ -3,7 +3,7 @@
 > Casse, et enchaîne les billes… comme dans une partie normale.
 
 ## 🎯 Objectif
-RDS est un système d'entraînement solo : une série de **16 défis progressifs**
+RDS est un système d'entraînement solo : une série de **16 défis progressifs**
 de casse-et-enchaînement, couvrant des situations de 8-ball, 9-ball, 10-ball et
 billard américain (14.1). Pas de mise en place particulière — on casse et on
 essaie de rentrer toutes les billes requises selon les règles du niveau.
@@ -41,7 +41,7 @@ essaie de rentrer toutes les billes requises selon les règles du niveau.
 | Pro classe mondiale (A++/AAA) | 15 | Dans l'ordre (rotation) |
 
 ## 🔄 Progression
-RDS est **progressif et adaptatif** :
+RDS est **progressif et adaptatif** :
 - Réussir **2 racks sur 3** à un niveau (toutes les billes requises, sans
   faute ni bille ratée) → passage au niveau suivant.
 - Réussir seulement **1 rack sur 3** → maintien au niveau actuel.

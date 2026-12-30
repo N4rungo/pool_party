@@ -5,7 +5,8 @@
     historyStore,
     deleteHistorySince,
     deleteHistoryForGame,
-    clearAllHistory
+    clearAllHistory,
+    PERIODS
   } from '#lib/stores/history.js';
   import { GAMES } from '#lib/games.js';
   import { askConfirm } from '#lib/stores/confirm.js';
@@ -22,13 +23,8 @@
   ];
 
   // ── Nettoyage des parties récentes (les X derniers jours) ────────────
-  // Propres aux Réglages (la page Stats a ses propres périodes).
-  const CLEAN_PERIODS = [
-    { id: '1d', days: 1 },
-    { id: '7d', days: 7 },
-    { id: '30d', days: 30 },
-    { id: '6m', days: 183 }
-  ];
+  // Les périodes des statistiques, sauf « tout » (il y a un bouton à part).
+  const CLEAN_PERIODS = PERIODS.filter((p) => p.days !== null);
   // 24h par défaut : la suppression la plus petite
   let cleanPeriodId = $state('1d');
 

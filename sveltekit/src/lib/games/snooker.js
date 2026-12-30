@@ -25,6 +25,7 @@
  */
 
 import { PLAYER_LIMIT } from '../games.js';
+import { UNDO_DEPTH } from './undo.js';
 
 export const SNOOKER_BALLS = {
   red: { id: 'red', points: 1, icon: 'assets/rouge.png', label: 'Rouge' },
@@ -46,7 +47,7 @@ export const SNOOKER_MAX_PLAYERS = PLAYER_LIMIT;
 export const SNOOKER_DEFAULT_PLAYERS = 2;
 
 export const SNOOKER_MIN_FAULT = 4;
-export const SNOOKER_HISTORY_MAX = 10;
+export const SNOOKER_HISTORY_MAX = UNDO_DEPTH;
 
 // Somme des points des couleurs (jaune..noire) : 2+3+4+5+6+7
 const SNOOKER_COLORS_POINTS_SUM = SNOOKER_COLORS_ORDER.reduce(

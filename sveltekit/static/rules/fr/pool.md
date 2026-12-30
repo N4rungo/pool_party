@@ -13,12 +13,12 @@ puis la **bille 8** remporte la partie.
 | **Rayées** | 9 à 15 — rayure blanche |
 | **La noire** | 8 — clé de la victoire |
 
-La **table reste ouverte** tant qu'aucune bille n'est empochée légalement **après la casse** :
+La **table reste ouverte** tant qu'aucune bille n'est empochée légalement **après la casse** :
 une bille empochée sur la casse ne fixe pas les groupes. La première bille empochée ensuite
 donne son groupe au joueur qui l'a empochée.
 
 ## 🔢 Mise en place
-Les 15 billes sont disposées en **triangle**, en bas de la table :
+Les 15 billes sont disposées en **triangle**, en bas de la table :
 - La **bille 8** se place au **centre** du triangle, sur **la mouche**.
 - Les **deux coins arrière** du triangle doivent chacun contenir une bille **pleine** et une bille **rayée** — jamais deux billes du même groupe.
 - La **bille de tête** (au sommet) peut être une pleine ou une rayée.
@@ -32,18 +32,18 @@ La bille blanche est posée n'importe où derrière la **ligne de casse** par le
 - Le joueur qui casse doit frapper le triangle et **disperser les billes**.
 - Si une bille rentre, il continue son tour. Sinon, l'adversaire joue depuis
   la position laissée.
-- Si la **bille 8** est empochée sur la casse : **remise en jeu** (re-rack).
-- Si la **bille blanche** est empochée sur la casse : **bille en main** pour
+- Si la **bille 8** est empochée sur la casse : **remise en jeu** (re-rack).
+- Si la **bille blanche** est empochée sur la casse : **bille en main** pour
   l'adversaire (derrière la ligne de casse).
 
 ## ▶️ Tour de jeu
 - Il est impératif de **toucher une de ses propres billes en premier**.
 - On continue à jouer tant qu'on empoche **une de ses propres billes**.
-- Si on rate, si on empoche une bille adverse ou si on commet une faute :
+- Si on rate, si on empoche une bille adverse ou si on commet une faute :
   **passage de main**.
 
 ## ⚠️ Fautes → bille en main pour l'adversaire
-Une faute est commise si :
+Une faute est commise si :
 - On **empoche la bille blanche** (scratch)
 - On frappe **en premier une bille adverse** (ou la bille 8 avant d'avoir
   terminé ses billes)
@@ -51,11 +51,11 @@ Une faute est commise si :
 - Après contact, aucune bille ne touche une **bande** et aucune bille
   n'est empochée
 
-En cas de faute, l'adversaire a **bille en main** : il peut placer
+En cas de faute, l'adversaire a **bille en main** : il peut placer
 la blanche n'importe où sur la table avant de jouer.
 
 ## 👥 Jeu en équipe
-2 variantes possibles : 
+2 variantes possibles : 
 - Les coéquipiers se relaient après chaque empochage de bille.
 - Le même joueur reste à la table tant qu'il empoche des billes.
 
@@ -64,7 +64,7 @@ La bille 8 ne peut être jouée qu'**après avoir empoché toutes ses billes**.
 Le trou visé doit être **annoncé** avant le coup.
 
 ## ❌ Défaite immédiate
-On perd instantanément si :
+On perd instantanément si :
 - On empoche la **bille 8 avant** ses 7 billes
 - On empoche la **bille 8 et la blanche** simultanément
 - On **sort la bille 8** de la table
