@@ -347,6 +347,35 @@ test('historique : toutes les parties, détail au toucher, filtre par jeu', asyn
   await expect(page.locator('.history-detail .detail-row')).toHaveCount(3);
 });
 
+test('filtres des stats : une ligne de jeux qui glisse, le choix reste visible', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('stats');
+  await btn(page, 'Par jeu').click();
+  const games = page.getByRole('group', { name: 'Jeu' });
+  // une seule ligne, plus large que l'écran : on la fait glisser
+  const { scrollWidth, clientWidth } = await games.evaluate((e) => ({
+    scrollWidth: e.scrollWidth,
+    clientWidth: e.clientWidth
+  }));
+  expect(scrollWidth).toBeGreaterThan(clientWidth);
+  expect((await games.boundingBox()).height).toBeLessThan(50);
+  await games.evaluate((e) => (e.scrollLeft = e.scrollWidth));
+  const snooker = games.getByRole('button', { name: 'Snooker' });
+  await snooker.click();
+  await expect(snooker).toHaveAttribute('aria-pressed', 'true');
+  // retour à l'onglet : la ligne redéfile jusqu'au Snooker
+  await btn(page, 'Global').click();
+  await btn(page, 'Par jeu').click();
+  await expect(games.getByRole('button', { name: 'Snooker' })).toBeInViewport({ ratio: 1 });
+  // périodes : barre segmentée
+  await page.getByRole('group', { name: 'Période' }).getByRole('button', { name: '7j' }).click();
+  await expect(
+    page.getByRole('group', { name: 'Période' }).getByRole('button', { name: '7j' })
+  ).toHaveAttribute('aria-pressed', 'true');
+});
+
 test.describe('réglages', () => {
   test('thème : appliqué et conservé', async ({ page }) => {
     await page.goto('settings');

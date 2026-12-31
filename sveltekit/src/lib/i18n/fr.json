@@ -251,6 +251,11 @@
       "draw": "Égalité",
       "showMore": "Voir plus ({n} restantes)",
       "allGames": "Tous"
+    },
+    "filter": {
+      "game": "Jeu",
+      "period": "Période",
+      "sort": "Trier par"
     }
   },
   "settings": {

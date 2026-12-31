@@ -251,6 +251,11 @@
       "draw": "Draw",
       "showMore": "Show more ({n} left)",
       "allGames": "All"
+    },
+    "filter": {
+      "game": "Game",
+      "period": "Period",
+      "sort": "Sort by"
     }
   },
   "settings": {

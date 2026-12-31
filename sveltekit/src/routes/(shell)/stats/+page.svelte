@@ -6,6 +6,8 @@
   import { globalLeaderboard, gameLeaderboard, gameSortOptions } from '#lib/utils/stats.js';
   import { GAMES } from '#lib/games.js';
   import HistoryList from '#lib/components/HistoryList.svelte';
+  import ChipScroller from '#lib/components/ChipScroller.svelte';
+  import SegmentedControl from '#lib/components/SegmentedControl.svelte';
   import { t } from 'svelte-i18n';
 
   // RDS n'a pas d'historique de partie (pas de victoires/défaites) — son
@@ -53,6 +55,15 @@
     all: $t('stats.periods.all')
   });
 
+  // ── Choix des filtres ───────────────────────────────────────────────────
+  let periodOptions = $derived(PERIODS.map((p) => ({ id: p.id, label: PERIOD_SHORT[p.id] })));
+  const gameOptions = LEADERBOARD_GAMES.map((g) => ({ id: g.id, label: g.name }));
+  let histGameOptions = $derived([
+    { id: 'all', label: $t('stats.history.allGames') },
+    ...gameOptions
+  ]);
+  const sortLabels = (ids) => ids.map((id) => ({ id, label: $t('stats.sort.' + id) }));
+
   function statLabel(sortBy, stats) {
     if (sortBy === 'winRate')
       return $t('stats.statLabel.winRate', { values: { rate: stats.winRate } });
@@ -84,24 +95,16 @@
   <!-- ══ GLOBAL ══ -->
   {#if tab === 'global'}
     <div class="filters-row">
-      <div class="pill-group">
-        {#each PERIODS as p}
-          <button
-            class="pill"
-            class:active={globalPeriodId === p.id}
-            onclick={() => (globalPeriodId = p.id)}
-          >
-            {PERIOD_SHORT[p.id]}
-          </button>
-        {/each}
-      </div>
-      <div class="pill-group">
-        {#each ['won', 'played', 'winRate'] as s}
-          <button class="pill" class:active={globalSortBy === s} onclick={() => (globalSortBy = s)}>
-            {$t('stats.sort.' + s)}
-          </button>
-        {/each}
-      </div>
+      <SegmentedControl
+        options={periodOptions}
+        bind:value={globalPeriodId}
+        label={$t('stats.filter.period')}
+      />
+      <ChipScroller
+        options={sortLabels(['won', 'played', 'winRate'])}
+        bind:value={globalSortBy}
+        label={$t('stats.filter.sort')}
+      />
     </div>
 
     {#if globalBoard.length === 0}
@@ -125,35 +128,16 @@
     <!-- ══ HISTORIQUE ══ -->
   {:else if tab === 'historique'}
     <div class="filters-row">
-      <div class="pill-group wrap">
-        <button
-          class="pill"
-          class:active={histGameId === 'all'}
-          onclick={() => (histGameId = 'all')}
-        >
-          {$t('stats.history.allGames')}
-        </button>
-        {#each LEADERBOARD_GAMES as g}
-          <button
-            class="pill"
-            class:active={histGameId === g.id}
-            onclick={() => (histGameId = g.id)}
-          >
-            {g.name}
-          </button>
-        {/each}
-      </div>
-      <div class="pill-group">
-        {#each PERIODS as p}
-          <button
-            class="pill"
-            class:active={histPeriodId === p.id}
-            onclick={() => (histPeriodId = p.id)}
-          >
-            {PERIOD_SHORT[p.id]}
-          </button>
-        {/each}
-      </div>
+      <ChipScroller
+        options={histGameOptions}
+        bind:value={histGameId}
+        label={$t('stats.filter.game')}
+      />
+      <SegmentedControl
+        options={periodOptions}
+        bind:value={histPeriodId}
+        label={$t('stats.filter.period')}
+      />
     </div>
 
     {#if histEntries.length === 0}
@@ -167,35 +151,21 @@
     <!-- ══ PAR JEU ══ -->
   {:else}
     <div class="filters-row">
-      <div class="pill-group wrap">
-        {#each LEADERBOARD_GAMES as g}
-          <button
-            class="pill"
-            class:active={selectedGameId === g.id}
-            onclick={() => (selectedGameId = g.id)}
-          >
-            {g.name}
-          </button>
-        {/each}
-      </div>
-      <div class="pill-group">
-        {#each PERIODS as p}
-          <button
-            class="pill"
-            class:active={jeuPeriodId === p.id}
-            onclick={() => (jeuPeriodId = p.id)}
-          >
-            {PERIOD_SHORT[p.id]}
-          </button>
-        {/each}
-      </div>
-      <div class="pill-group wrap">
-        {#each sortOptions as s}
-          <button class="pill" class:active={gameSortBy === s} onclick={() => (gameSortBy = s)}>
-            {$t('stats.sort.' + s)}
-          </button>
-        {/each}
-      </div>
+      <ChipScroller
+        options={gameOptions}
+        bind:value={selectedGameId}
+        label={$t('stats.filter.game')}
+      />
+      <SegmentedControl
+        options={periodOptions}
+        bind:value={jeuPeriodId}
+        label={$t('stats.filter.period')}
+      />
+      <ChipScroller
+        options={sortLabels(sortOptions)}
+        bind:value={gameSortBy}
+        label={$t('stats.filter.sort')}
+      />
     </div>
 
     {#if gameBoard.length === 0}
