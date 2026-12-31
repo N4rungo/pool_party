@@ -364,7 +364,7 @@
     "jokerCounterMaxed": "— épuisés"
   },
   "chicago": {
-    "winSub": "Félicitations !",
+    "winSub": "{score} points • Meilleur break : {breakMax}",
     "drawSub": "Les deux joueurs finissent à {score} points",
     "toast": {
       "starts": "🎲 {name} commence !",
@@ -381,7 +381,9 @@
     "foulHint": "Sélectionnez les billes tombées pendant la faute : elles sont perdues, sans points.",
     "foulConfirm": "{n, plural, one {Perdre # bille} other {Perdre # billes}} et passer la main",
     "foulConfirmNone": "Aucune bille tombée : passer la main",
-    "lostBall": "Bille {n} (perdue)"
+    "lostBall": "Bille {n} (perdue)",
+    "currentBreak": "Break en cours : {n}",
+    "bestBreak": "🏅 Meilleur break : {n}"
   },
   "snooker": {
     "winSub": "{score} points • Meilleur break : {breakMax}",

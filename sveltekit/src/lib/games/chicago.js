@@ -29,16 +29,22 @@ export function createInitialState(
 ) {
   return {
     players: [
-      { name: player0Name || 'Joueur 1', score: 0 },
-      { name: player1Name || 'Joueur 2', score: 0 }
+      { name: player0Name || 'Joueur 1', score: 0, bestBreak: 0 },
+      { name: player1Name || 'Joueur 2', score: 0, bestBreak: 0 }
     ],
     currentIndex: starterIndex ?? (Math.random() < 0.5 ? 0 : 1),
+    // points marqués depuis que le joueur actif a la main
+    currentBreak: 0,
     foulRule,
     pocketedBalls: new Set(),
     lostBalls: new Set(),
     history: []
   };
 }
+
+/** Break en cours et meilleur break (une sauvegarde d'avant la 1.6.30 n'en a pas). */
+export const currentBreakOf = (state) => state.currentBreak ?? 0;
+export const bestBreakOf = (player) => player.bestBreak ?? 0;
 
 /** Billes perdues sur faute (une ancienne sauvegarde n'en a pas). */
 const lostOf = (state) => state.lostBalls ?? new Set();
@@ -73,12 +79,14 @@ const { record, undo } = undoable([], {
   encode: (state) => ({
     players: state.players,
     currentIndex: state.currentIndex,
+    currentBreak: currentBreakOf(state),
     pocketedBalls: [...state.pocketedBalls],
     lostBalls: [...lostOf(state)]
   }),
   decode: (snap) => ({
     players: snap.players,
     currentIndex: snap.currentIndex,
+    currentBreak: snap.currentBreak ?? 0,
     pocketedBalls: new Set(snap.pocketedBalls),
     lostBalls: new Set(snap.lostBalls ?? [])
   })
@@ -117,7 +125,11 @@ export function pocketBall(state, ballNumber) {
     history: record(state)
   };
   newState.pocketedBalls.add(ballNumber);
-  newState.players[newState.currentIndex].score += ballNumber;
+  const player = newState.players[newState.currentIndex];
+  player.score += ballNumber;
+  // le break compte dès la bille empochée : un break gagnant est enregistré
+  newState.currentBreak = currentBreakOf(state) + ballNumber;
+  player.bestBreak = Math.max(bestBreakOf(player), newState.currentBreak);
 
   const [p0, p1] = newState.players;
 
@@ -147,6 +159,7 @@ export function foulLost(state, balls) {
     pocketedBalls: new Set(state.pocketedBalls),
     lostBalls,
     currentIndex: state.currentIndex === 0 ? 1 : 0,
+    currentBreak: 0,
     history: record(state)
   };
   if (tableCleared(newState)) return { newState, outcome: endOnScores(newState) };
@@ -160,6 +173,7 @@ export function endTurn(state) {
   return {
     ...state,
     history: record(state),
-    currentIndex: state.currentIndex === 0 ? 1 : 0
+    currentIndex: state.currentIndex === 0 ? 1 : 0,
+    currentBreak: 0
   };
 }

@@ -364,7 +364,7 @@
     "jokerCounterMaxed": "— exhausted"
   },
   "chicago": {
-    "winSub": "Congratulations!",
+    "winSub": "{score} points • Best break: {breakMax}",
     "drawSub": "Both players finish on {score} points",
     "toast": {
       "starts": "🎲 {name} goes first!",
@@ -381,7 +381,9 @@
     "foulHint": "Select the balls potted during the foul: they are lost, with no points.",
     "foulConfirm": "{n, plural, one {Lose # ball} other {Lose # balls}} and pass the turn",
     "foulConfirmNone": "No ball potted: pass the turn",
-    "lostBall": "Ball {n} (lost)"
+    "lostBall": "Ball {n} (lost)",
+    "currentBreak": "Current break: {n}",
+    "bestBreak": "🏅 Best break: {n}"
   },
   "snooker": {
     "winSub": "{score} points • Best break: {breakMax}",
