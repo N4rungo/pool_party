@@ -175,6 +175,7 @@ describe('instantanés d’anciennes versions', () => {
     expect(back.currentIndex).toBe(0);
     expect(back.pocketedBalls).toEqual(new Set([3]));
     expect(back.lostBalls).toEqual(new Set());
+    expect(back.currentBreak).toBe(0); // copie d'avant les breaks
     expect(back.history).toEqual([]);
   });
 });

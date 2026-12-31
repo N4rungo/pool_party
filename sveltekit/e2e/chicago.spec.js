@@ -56,6 +56,23 @@ test('passer la main, annuler', async ({ page }) => {
   await expect(undoBtn(page)).toBeDisabled();
 });
 
+test('break en cours et meilleur break, jusque dans l’historique', async ({ page }) => {
+  const [first, second] = await start(page);
+  const now = page.getByText(/^Break en cours\s:/);
+  await expect(now).toHaveText(/:\s0$/);
+  await pocket(page, 3, 6);
+  await expect(now).toHaveText(/:\s9$/);
+  await btn(page, 'Suivant →').click();
+  await expect(now).toHaveText(/:\s0$/);
+  await pocket(page, 2);
+  await btn(page, 'Suivant →').click();
+  await pocket(page, 15, 14, 13, 10); // first : 9 + 52 = 61, break de 52
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText(/Meilleur break\s:\s52/);
+  const [e] = await history(page);
+  expect(e.extras).toEqual({ [first]: { breakMax: 52 }, [second]: { breakMax: 2 } });
+});
+
 test('toutes les billes sans 61 : égalité', async ({ page }) => {
   const [first, second] = await start(page);
   await pocket(page, 15, 14, 13, 11, 7); // 60
