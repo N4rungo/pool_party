@@ -3,7 +3,7 @@
   import { goto } from '$app/navigation';
   import { profilesStore } from '#lib/stores/profiles.js';
   import { historyStore, PERIODS, filterByPeriod } from '#lib/stores/history.js';
-  import { globalLeaderboard, gameLeaderboard, GAME_SORT_OPTIONS } from '#lib/utils/stats.js';
+  import { globalLeaderboard, gameLeaderboard, gameSortOptions } from '#lib/utils/stats.js';
   import { GAMES } from '#lib/games.js';
   import { t } from 'svelte-i18n';
 
@@ -28,10 +28,10 @@
 
   let jeuHistory = $derived(filterByPeriod($historyStore, jeuPeriodId));
   let gameBoard = $derived(gameLeaderboard(jeuHistory, $profilesStore, selectedGameId, gameSortBy));
-  let gameSortOptions = $derived(GAME_SORT_OPTIONS[selectedGameId] ?? ['won', 'played', 'winRate']);
+  let sortOptions = $derived(gameSortOptions(selectedGameId));
   // Le tri choisi n'existe pas pour tous les jeux : on revient au premier.
   $effect.pre(() => {
-    if (!gameSortOptions.includes(gameSortBy)) gameSortBy = gameSortOptions[0];
+    if (!sortOptions.includes(gameSortBy)) gameSortBy = sortOptions[0];
   });
 
   // ── Helpers ─────────────────────────────────────────────────────────────
@@ -131,7 +131,7 @@
         {/each}
       </div>
       <div class="pill-group wrap">
-        {#each gameSortOptions as s}
+        {#each sortOptions as s}
           <button class="pill" class:active={gameSortBy === s} onclick={() => (gameSortBy = s)}>
             {$t('stats.sort.' + s)}
           </button>

@@ -70,6 +70,7 @@ Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures
 - [x] **1.6.26** : RDS : rayées et pleines bien distinctes (anthracite sur blanc franc, style des vraies billes, sans gros reflet), bande un peu plus étroite ; images générées par scripts/rds-balls.py
 - [x] **1.6.27** : annulation commune à tous les jeux (games/undo.js) au lieu de 10 copies, testée jeu par jeu (y compris après reprise d'une partie sauvegardée) ; les parties en cours d'une version précédente restent annulables
 - [x] **1.6.28** : jamais un mot seul en fin de ligne : rappel du RDS raccourci, messages sur toute la largeur (ils n'avaient que la moitié de l'écran), text-wrap pretty/balance, deux derniers mots liés dans les règles ; outil scripts/find-widows.mjs
+- [x] **1.6.29** : stats utiles seulement : plus de score max/moyen au Killer (vies), au Casin et au 5-Ball, plus de score dans l'historique du Killer, du Casin et du 5-Ball ; la carambole gagne score et séries dans le classement (table GAME_STATS)
 - [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »
