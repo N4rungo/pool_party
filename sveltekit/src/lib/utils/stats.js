@@ -148,6 +148,48 @@ function emptyGameStats() {
   };
 }
 
+// ── Détail d'une partie ────────────────────────────────────────────────────
+
+/**
+ * Joueurs d'une partie de l'historique, dans l'ordre d'arrivée, avec ce qui
+ * a un sens pour ce jeu (GAME_STATS).
+ *  - Ordre d'arrivée connu (`places`) : on le suit, place = rang ; les joueurs
+ *    absents de la liste viennent ensuite, sans place.
+ *  - Sinon : vainqueurs d'abord, puis les autres (par score décroissant si le
+ *    score a un sens), sans place.
+ * @returns {{ name: string, place: number|null, winner: boolean,
+ *             score: number|null, breakMax: number|null }[]}
+ */
+export function entryRanking(entry) {
+  const showScore = hasStat(entry.gameId, 'history');
+  const showBreak = hasStat(entry.gameId, 'break');
+  const rows = entry.players.map((p, i) => {
+    const score = showScore ? own(entry.scores, p.name) : null;
+    const breakMax = showBreak ? own(entry.extras, p.name)?.breakMax : null;
+    return {
+      name: p.name,
+      place: null,
+      winner: entry.winners.includes(p.name),
+      score: typeof score === 'number' ? score : null,
+      breakMax: typeof breakMax === 'number' ? breakMax : null,
+      order: i
+    };
+  });
+  const places = Array.isArray(entry.places) ? entry.places : null;
+  for (const r of rows) {
+    const at = places ? places.indexOf(r.name) : -1;
+    if (at !== -1) r.place = at + 1;
+  }
+  const key = (r) => [r.place ?? Infinity, r.winner ? 0 : 1, -(r.score ?? -Infinity), r.order];
+  rows.sort((a, b) => {
+    const ka = key(a);
+    const kb = key(b);
+    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] < kb[i] ? -1 : 1;
+    return 0;
+  });
+  return rows.map(({ order: _order, ...r }) => r);
+}
+
 // ── Classements ────────────────────────────────────────────────────────────
 
 /**

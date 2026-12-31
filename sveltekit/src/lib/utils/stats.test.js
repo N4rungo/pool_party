@@ -8,7 +8,8 @@ import {
   globalLeaderboard,
   gameLeaderboard,
   gameSortOptions,
-  hasStat
+  hasStat,
+  entryRanking
 } from './stats.js';
 
 const entry = (gameId, players, winners, scores = {}, extras = {}) => ({
@@ -194,5 +195,53 @@ describe('stats', () => {
       false,
       true
     ]);
+  });
+
+  describe('entryRanking (détail d’une partie)', () => {
+    const pl = (...names) => names.map((n) => [n, n === 'Invité' ? null : n.toLowerCase()]);
+
+    it('ordre d’arrivée connu : suivi, avec la place', () => {
+      const e = {
+        ...entry('fiveball', pl('A', 'B', 'C'), ['C'], { A: 10, B: 20, C: 30 }),
+        places: ['C', 'A', 'B']
+      };
+      expect(entryRanking(e).map((r) => [r.name, r.place, r.winner, r.score])).toEqual([
+        ['C', 1, true, null], // score du 5-Ball : pas affiché
+        ['A', 2, false, null],
+        ['B', 3, false, null]
+      ]);
+    });
+
+    it('sans ordre : vainqueurs, puis score décroissant, avec les breaks', () => {
+      const e = entry(
+        'snooker',
+        pl('A', 'B', 'C'),
+        ['B'],
+        { A: 20, B: 50, C: 40 },
+        { A: { breakMax: 8 }, B: { breakMax: 21 } }
+      );
+      expect(entryRanking(e).map((r) => [r.name, r.place, r.score, r.breakMax])).toEqual([
+        ['B', null, 50, 21],
+        ['C', null, 40, null],
+        ['A', null, 20, 8]
+      ]);
+    });
+
+    it('sans score qui ait un sens : vainqueurs puis ordre de jeu', () => {
+      const e = entry('killer', pl('A', 'Invité', 'C'), ['C'], { A: 0, Invité: 0, C: 2 });
+      expect(entryRanking(e).map((r) => [r.name, r.score])).toEqual([
+        ['C', null],
+        ['A', null],
+        ['Invité', null]
+      ]);
+    });
+
+    it('anciennes entrées sans scores ni extras', () => {
+      const e = { ...entry('carom', pl('A', 'B'), ['A']), scores: undefined, extras: undefined };
+      expect(entryRanking(e).map((r) => [r.name, r.score, r.breakMax])).toEqual([
+        ['A', null, null],
+        ['B', null, null]
+      ]);
+    });
   });
 });
