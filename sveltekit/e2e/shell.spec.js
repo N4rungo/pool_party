@@ -104,6 +104,28 @@ test.describe('accueil', () => {
     await expect(page.getByText(/61/).last()).toBeVisible();
   });
 
+  test('bouton Astuces : réduit à 💡 seulement si le titre ne tient pas', async ({ page }) => {
+    // 360 px : écarts nets, quelle que soit la police (« Killer » tient
+    // largement à côté du mot, « Billard américain » non)
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('');
+    const openRules = (name) =>
+      page
+        .getByRole('link', { name: `Jouer à ${name}` })
+        .locator('..')
+        .getByRole('button', { name: 'Règles' })
+        .click();
+    const tips = page.getByRole('dialog').getByRole('button', { name: '💡 Astuces' });
+    const word = tips.locator('.tips-word');
+    await openRules('Killer');
+    await expect(word).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
+    // « 🎱 Billard américain » : avec le mot, le titre passerait à la ligne
+    await openRules('Pool');
+    await expect(tips).toBeVisible();
+    await expect(word).toBeHidden();
+  });
+
   test('règles introuvables : message traduit, sans détail technique', async ({ page }) => {
     await page.route('**/rules/**', (route) => route.fulfill({ status: 500, body: '' }));
     await page.goto('');
