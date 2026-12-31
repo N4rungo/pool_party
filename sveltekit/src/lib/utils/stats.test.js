@@ -6,7 +6,9 @@ import {
   playedGameIds,
   gameStats,
   globalLeaderboard,
-  gameLeaderboard
+  gameLeaderboard,
+  gameSortOptions,
+  hasStat
 } from './stats.js';
 
 const entry = (gameId, players, winners, scores = {}, extras = {}) => ({
@@ -161,5 +163,36 @@ describe('stats', () => {
     ]);
     const pool = gameLeaderboard(history, profiles, 'pool', 'avgScore');
     expect(pool.map((r) => r.profile.id)).toEqual(['a', 'b']);
+  });
+
+  it('stats sans intérêt cachées : vies du Killer, Casin, score du 5-Ball', () => {
+    const hist = [
+      entry('killer', [['Bob', 'b']], ['Bob'], { Bob: 2 }),
+      entry('casin', [['Bob', 'b']], ['Bob'], { Bob: 4 }),
+      entry('fiveball', [['Bob', 'b']], ['Bob'], { Bob: 20 }),
+      entry('carom', [['Bob', 'b']], ['Bob'], { Bob: 30 }, { Bob: { breakMax: 7 } })
+    ];
+    for (const id of ['killer', 'casin', 'fiveball']) {
+      expect(gameStats(hist, 'b', id)).toMatchObject({ maxScore: null, avgScore: null });
+      expect(gameSortOptions(id)).toEqual(['won', 'played', 'winRate']);
+    }
+    // carambole : séries et score (absents du classement jusqu'ici)
+    expect(gameStats(hist, 'b', 'carom')).toMatchObject({ maxScore: 30, maxBreak: 7 });
+    expect(gameSortOptions('carom')).toEqual([
+      'won',
+      'played',
+      'winRate',
+      'maxScore',
+      'avgScore',
+      'maxBreak',
+      'avgBreak'
+    ]);
+    // historique d'un joueur : le score du 5-Ball reste, pas les vies ni le Casin
+    expect(['killer', 'casin', 'fiveball', 'chicago'].map((id) => hasStat(id, 'history'))).toEqual([
+      false,
+      false,
+      true,
+      true
+    ]);
   });
 });

@@ -56,11 +56,36 @@ export function playedGameIds(history, profileId) {
   return [...ids];
 }
 
+// ── Ce qui a un sens pour chaque jeu ──────────────────────────────────────
+
+/**
+ * Stats de score et de break utiles pour chaque jeu (absent : aucune).
+ * Le score enregistré n'est pas toujours parlant : vies restantes au
+ * Killer, actions terminées au Casin, points du 5-Ball (toujours la cible
+ * pour le vainqueur). On le garde dans l'historique, sans en faire de stat.
+ *  - score   : score max / moyen dans les stats et le classement ;
+ *  - history : score affiché dans l'historique d'un joueur ;
+ *  - break   : break max / moyen.
+ */
+export const GAME_STATS = {
+  chicago: { score: true, history: true },
+  straightpool: { score: true, history: true, break: true },
+  carom: { score: true, history: true, break: true },
+  snooker: { score: true, history: true, break: true },
+  fiveball: { history: true }
+};
+
+/** Le jeu a-t-il cette stat ('score' | 'history' | 'break') ? */
+export function hasStat(gameId, kind) {
+  return GAME_STATS[gameId]?.[kind] === true;
+}
+
 /**
  * Stats spécifiques à un jeu pour un profil.
  *
  * Retourne : { played, won, lost, winRate, avgScore, maxScore, avgBreak, maxBreak }
- * Les champs score/break sont null si non applicable au jeu.
+ * Les champs score/break sont null si non applicable au jeu (GAME_STATS)
+ * ou sans valeur enregistrée.
  */
 export function gameStats(history, profileId, gameId) {
   const entries = entriesForProfileAndGame(history, profileId, gameId);
@@ -74,7 +99,7 @@ export function gameStats(history, profileId, gameId) {
   }).length;
 
   // Scores
-  const scoreValues = entries
+  const scoreValues = (hasStat(gameId, 'score') ? entries : [])
     .map((e) => {
       const name = playerName(e, profileId);
       return name ? (own(e.scores, name) ?? null) : null;
@@ -86,8 +111,8 @@ export function gameStats(history, profileId, gameId) {
     : null;
   const maxScore = scoreValues.length ? Math.max(...scoreValues) : null;
 
-  // Breaks (Snooker + Straight Pool)
-  const breakValues = entries
+  // Breaks
+  const breakValues = (hasStat(gameId, 'break') ? entries : [])
     .map((e) => {
       const name = playerName(e, profileId);
       return name ? (own(e.extras, name)?.breakMax ?? null) : null;
@@ -169,39 +194,15 @@ export function gameLeaderboard(history, profiles, gameId, sortBy = 'won') {
 // ── Méta par jeu ───────────────────────────────────────────────────────────
 
 /**
- * Colonnes de tri disponibles pour chaque jeu.
- * Utilisé pour afficher les bons filtres dans le leaderboard par jeu.
+ * Colonnes de tri disponibles pour un jeu, dans le classement.
+ * @param {string} gameId
  */
-export const GAME_SORT_OPTIONS = {
-  chicago: ['won', 'played', 'winRate', 'maxScore', 'avgScore'],
-  killer: ['won', 'played', 'winRate', 'maxScore', 'avgScore'],
-  cutthroat: ['won', 'played', 'winRate'],
-  pool: ['won', 'played', 'winRate'],
-  straightpool: ['won', 'played', 'winRate', 'maxScore', 'avgScore', 'maxBreak', 'avgBreak'],
-  snooker: ['won', 'played', 'winRate', 'maxScore', 'avgScore', 'maxBreak', 'avgBreak'],
-  casin: ['won', 'played', 'winRate', 'maxScore', 'avgScore'],
-  fiveball: ['won', 'played', 'winRate', 'maxScore', 'avgScore']
-};
-
-export const SORT_LABELS = {
-  won: 'Victoires',
-  played: 'Parties jouées',
-  lost: 'Défaites',
-  winRate: 'Taux de victoire',
-  maxScore: 'Score max',
-  avgScore: 'Score moyen',
-  maxBreak: 'Break max',
-  avgBreak: 'Break moyen'
-};
-
-/** Label du score brut selon le jeu (pour l'affichage). */
-export const GAME_SCORE_LABEL = {
-  chicago: 'Points',
-  killer: 'Vies restantes',
-  cutthroat: null,
-  pool: null,
-  straightpool: 'Billes empochées',
-  snooker: 'Points de frame',
-  casin: 'Score',
-  fiveball: 'Score'
-};
+export function gameSortOptions(gameId) {
+  return [
+    'won',
+    'played',
+    'winRate',
+    ...(hasStat(gameId, 'score') ? ['maxScore', 'avgScore'] : []),
+    ...(hasStat(gameId, 'break') ? ['maxBreak', 'avgBreak'] : [])
+  ];
+}

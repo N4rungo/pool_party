@@ -5,7 +5,7 @@
   import { profilesStore, renameProfile } from '#lib/stores/profiles.js';
   import { historyStore } from '#lib/stores/history.js';
   import { own } from '#lib/stores/persisted.js';
-  import { globalStats, gameStats, playedGameIds } from '#lib/utils/stats.js';
+  import { globalStats, gameStats, playedGameIds, hasStat } from '#lib/utils/stats.js';
   import { GAMES } from '#lib/games.js';
   import { getProgress as getRdsProgress } from '#lib/stores/rds.js';
   import { t } from 'svelte-i18n';
@@ -96,6 +96,7 @@
   }
 
   function entryScore(entry) {
+    if (!hasStat(entry.gameId, 'history')) return null;
     const name = playerNameInEntry(entry);
     if (!name) return null;
     const v = own(entry.scores, name);
