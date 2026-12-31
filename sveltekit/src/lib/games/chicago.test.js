@@ -33,9 +33,10 @@ describe('chicago', () => {
     expect(startWith(1).currentIndex).toBe(1);
     const s = startWith(0);
     expect(s.players).toEqual([
-      { name: 'A', score: 0 },
-      { name: 'B', score: 0 }
+      { name: 'A', score: 0, bestBreak: 0 },
+      { name: 'B', score: 0, bestBreak: 0 }
     ]);
+    expect(s.currentBreak).toBe(0);
     expect(s.pocketedBalls).toBeInstanceOf(Set);
     expect(s.pocketedBalls.size).toBe(0);
   });
@@ -64,7 +65,7 @@ describe('chicago', () => {
     expect(r.outcome.kind).toBe('continue');
     r = pocketBall(r.newState, 1); // 61
     expect(r.outcome.kind).toBe('win');
-    expect(r.outcome.winner).toEqual({ name: 'A', score: 61 });
+    expect(r.outcome.winner).toEqual({ name: 'A', score: 61, bestBreak: 61 });
   });
 
   it('toutes les billes sorties sans 61 : le meilleur score gagne', () => {
@@ -85,6 +86,51 @@ describe('chicago', () => {
     const r = pocketBall(s, 12); // B = 61 → victoire au score
     expect(r.outcome.kind).toBe('win');
     expect(r.outcome.winner.name).toBe('B');
+  });
+
+  describe('break', () => {
+    it('cumule les billes du joueur actif, garde le meilleur', () => {
+      let s = pocket(startWith(0), 3, 6);
+      expect(s.currentBreak).toBe(9);
+      expect(s.players[0].bestBreak).toBe(9);
+      s = endTurn(s); // la main passe : nouveau break
+      expect(s.currentBreak).toBe(0);
+      s = pocket(s, 2);
+      expect(s.players[1].bestBreak).toBe(2);
+      s = pocket(endTurn(s), 4); // A : break de 4, son meilleur reste 9
+      expect(s.currentBreak).toBe(4);
+      expect(s.players[0].bestBreak).toBe(9);
+    });
+
+    it('le break gagnant compte', () => {
+      const r = pocketBall(pocket(startWith(0), 15, 14, 13, 12), 7); // 61 d'un coup
+      expect(r.outcome.kind).toBe('win');
+      expect(r.newState.players[0].bestBreak).toBe(61);
+    });
+
+    it('une faute remet le break à 0', () => {
+      const s = pocket(createInitialState('A', 'B', 0, 'lost'), 5);
+      const r = foulLost(s, [2]);
+      expect(r.newState.currentBreak).toBe(0);
+      expect(r.newState.players[0].bestBreak).toBe(5);
+    });
+
+    it('undo restaure le break en cours et le meilleur', () => {
+      const s = pocket(startWith(0), 3, 6);
+      const back = undo(s);
+      expect(back.currentBreak).toBe(3);
+      expect(back.players[0].bestBreak).toBe(3);
+      expect(undo(endTurn(s)).currentBreak).toBe(9);
+    });
+
+    it('partie sauvegardée avant les breaks : repart de 0', () => {
+      const old = pocket(startWith(0), 5);
+      delete old.currentBreak;
+      old.players = old.players.map(({ name, score }) => ({ name, score }));
+      const s = pocketBall(old, 4).newState;
+      expect(s.currentBreak).toBe(4);
+      expect(s.players[0].bestBreak).toBe(4);
+    });
   });
 
   it('endTurn alterne et compte dans l’historique', () => {

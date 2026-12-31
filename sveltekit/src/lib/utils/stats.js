@@ -68,7 +68,7 @@ export function playedGameIds(history, profileId) {
  *  - break   : break max / moyen.
  */
 export const GAME_STATS = {
-  chicago: { score: true, history: true },
+  chicago: { score: true, history: true, break: true },
   straightpool: { score: true, history: true, break: true },
   carom: { score: true, history: true, break: true },
   snooker: { score: true, history: true, break: true }

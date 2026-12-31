@@ -37,7 +37,9 @@
     foulLost,
     isOut,
     endTurn,
-    undo
+    undo,
+    currentBreakOf,
+    bestBreakOf
   } from '#lib/games/chicago.js';
 
   // ── Session (phase, fin de partie, match) ─────────────
@@ -156,7 +158,10 @@
         history: {
           players: game.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
           winners,
-          scores: Object.fromEntries(game.players.map((p) => [p.name, p.score]))
+          scores: Object.fromEntries(game.players.map((p) => [p.name, p.score])),
+          extras: Object.fromEntries(
+            game.players.map((p) => [p.name, { breakMax: bestBreakOf(p) }])
+          )
         },
         match: {
           winners,
@@ -212,7 +217,14 @@
   const isDraw = $derived(winOutcome?.kind === 'draw');
   const winName = $derived(isDraw ? $t('chicago.drawName') : (winOutcome?.winner?.name ?? ''));
   const winSub = $derived(
-    isDraw ? $t('chicago.drawSub', { values: { score: winOutcome.score } }) : $t('chicago.winSub')
+    isDraw
+      ? $t('chicago.drawSub', { values: { score: winOutcome.score } })
+      : $t('chicago.winSub', {
+          values: {
+            score: winOutcome?.winner?.score ?? 0,
+            breakMax: bestBreakOf(winOutcome?.winner ?? {})
+          }
+        })
   );
 </script>
 
@@ -298,8 +310,14 @@
               <div class="chicago-progress-fill" style="width: {progressPct(player)}%"></div>
             </div>
             <div class="chicago-target">/ {CHICAGO_TARGET_SCORE}</div>
+            <div class="chicago-best-break">
+              {$t('chicago.bestBreak', { values: { n: bestBreakOf(player) } })}
+            </div>
           </div>
         {/each}
+      </div>
+      <div class="chicago-break-now">
+        {$t('chicago.currentBreak', { values: { n: currentBreakOf(game) } })}
       </div>
 
       <!-- Triangle de billes : utilise le composant BallButton partagé -->
@@ -441,6 +459,19 @@
     font-size: 11px;
     color: rgba(var(--color-text-rgb), 0.3);
     margin-top: 4px;
+  }
+
+  .chicago-best-break {
+    font-size: 12px;
+    color: rgba(var(--color-text-rgb), 0.6);
+    margin-top: 6px;
+  }
+
+  .chicago-break-now {
+    text-align: center;
+    font-size: 14px;
+    color: rgba(var(--color-text-rgb), 0.85);
+    margin: -6px 0 12px;
   }
 
   .chicago-progress-bar {
