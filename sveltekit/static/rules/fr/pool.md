@@ -2,8 +2,8 @@
 > Empochez vos 7 billes, puis la noire.
 
 ## 🎯 But du jeu
-Deux joueurs (ou équipes) s'affrontent. L'un joue les **pleines** (billes 1–7),
-l'autre les **rayées** (billes 9–15). Le premier à empocher toutes ses billes
+Deux joueurs (ou équipes) s'affrontent. L'un joue les **pleines** (billes 1–⁠7),
+l'autre les **rayées** (billes 9–⁠15). Le premier à empocher toutes ses billes
 puis la **bille 8** remporte la partie.
 
 ## 🔵🔴 Répartition des billes

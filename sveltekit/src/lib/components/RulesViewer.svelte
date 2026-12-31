@@ -10,9 +10,11 @@
   import { dynamicAsset } from '#lib/paths.js';
   import { locale } from 'svelte-i18n';
   import { get } from 'svelte/store';
+  import { tick } from 'svelte';
   import Overlay from './Overlay.svelte';
   import GameTips, { hasTips } from './GameTips.svelte';
   import { t } from 'svelte-i18n';
+  import { noWidowsHtml } from '#lib/noWidows.js';
 
   /**
    * @typedef {Object} Props
@@ -47,7 +49,7 @@
       const md = (await r.text()).replace(/\{\{base\}\}\/([^\s)"']+)/g, (_, file) =>
         dynamicAsset(file)
       );
-      const parsed = await marked.parse(md);
+      const parsed = noWidowsHtml(await marked.parse(md));
       if (current === request) html = parsed;
     } catch {
       if (current === request) error = true;
@@ -58,10 +60,47 @@
   $effect(() => {
     if (open && gameId) loadRules(gameId);
   });
+
+  // Bouton « 💡 Astuces » à droite du titre : réduit à 💡 seulement si,
+  // avec le mot, le titre passerait sur deux lignes.
+  let content = $state();
+  let tipsCompact = $state(false);
+
+  /** Nombre de lignes d'un élément (lignes de texte de hauteur variable : emoji). */
+  function lineCount(el) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    const tops = [...range.getClientRects()].map((r) => r.top).sort((a, b) => a - b);
+    return tops.filter((top, i) => i === 0 || top - tops[i - 1] > size / 2).length;
+  }
+
+  async function fitTips() {
+    const title = content?.querySelector('h1');
+    if (!title) return;
+    tipsCompact = false;
+    await tick();
+    tipsCompact = lineCount(title) > 1;
+  }
+
+  $effect(() => {
+    if (!content || !html) return;
+    fitTips();
+    // à chaque changement de largeur (rotation, fenêtre), pas de hauteur :
+    // réduire le bouton change la hauteur du titre
+    let width = content.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (content.clientWidth === width) return;
+      width = content.clientWidth;
+      fitTips();
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  });
 </script>
 
 <Overlay {open} {onclose}>
-  <div class="rules-content">
+  <div class="rules-content" bind:this={content}>
     {#if loading}
       <div class="rules-loading">⏳ {$t('rules.loading')}</div>
     {:else if error}
@@ -69,8 +108,14 @@
     {:else}
       {#if gameId && hasTips(gameId)}
         <!-- flottant à droite : sur la ligne du titre (le # du markdown) -->
-        <button class="rules-tips-link" onclick={() => (tipsOpen = true)}>
-          {$t('tips.review')}
+        <button
+          class="rules-tips-link"
+          class:compact={tipsCompact}
+          aria-label={$t('tips.review')}
+          title={$t('tips.review')}
+          onclick={() => (tipsOpen = true)}
+        >
+          <span aria-hidden="true">💡</span><span class="tips-word">{$t('tips.reviewWord')}</span>
         </button>
       {/if}
       <!-- @html : injecte le HTML rendu par marked. Le contenu vient
@@ -98,6 +143,15 @@
     font-weight: bold;
     white-space: nowrap;
     cursor: pointer;
+  }
+  .tips-word {
+    margin-left: 0.35em;
+  }
+  .rules-tips-link.compact {
+    padding: 5px 9px;
+  }
+  .rules-tips-link.compact .tips-word {
+    display: none;
   }
 
   .rules-loading,

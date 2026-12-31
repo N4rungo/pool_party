@@ -2,7 +2,7 @@
 > Pocket your 7 balls, then the black.
 
 ## 🎯 Objective
-Two players (or teams) compete. One plays **solids** (balls 1–7), the other plays **stripes** (balls 9–15). The first to pocket all their balls and then the **8 ball** wins the game.
+Two players (or teams) compete. One plays **solids** (balls 1–⁠7), the other plays **stripes** (balls 9–⁠15). The first to pocket all their balls and then the **8 ball** wins the game.
 
 ## 🔵🔴 Ball groups
 | Group | Balls |

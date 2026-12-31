@@ -8,10 +8,10 @@ The last player who still has at least one ball on the table wins.
 ## 🎱 Setup
 - **2 to 15 players** (3 by default)
 - 15 balls split into groups:
-  - **2 players** — the 8 is removed after the break. P1 = 1–7, P2 = 9–15.
-  - **3 players** — 5 balls per group (1–5, 6–10, 11–15).
-  - **4–5 players** — 3 balls per group.
-  - **6–7 players** — 2 balls per group.
+  - **2 players** — the 8 is removed after the break. P1 = 1–⁠7, P2 = 9–⁠15.
+  - **3 players** — 5 balls per group (1–⁠5, 6–⁠10, 11–⁠15).
+  - **4–⁠5 players** — 3 balls per group.
+  - **6–⁠7 players** — 2 balls per group.
   - **8+ players** — 1 ball each.
 - Standard rack with **3 "neutral" balls placed in the corners**, shown on the game screen until the first ball is potted (taken from spare balls, or from the most experienced players if there aren't enough neutrals).
 - Player order goes from **least to most experienced** (the expert gets the last group).

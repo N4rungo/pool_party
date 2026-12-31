@@ -10,7 +10,7 @@ Chaque coup doit être **annoncé** (bille visée + trou) avant d'être joué.
 Les 10 billes sont disposées en **triangle** :
 - La **bille 1** en tête (côté briseur)
 - La **bille 10** au centre
-- Les billes 2–9 placées au hasard
+- Les billes 2–⁠9 placées au hasard
 
 La bille blanche est posée derrière la **ligne de casse** par le casseur.
 

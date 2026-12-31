@@ -34,7 +34,7 @@ Vous continuez à jouer tant que vous empochez dans le bon ordre. Dès que vous 
 Quand toutes les rouges sont empochées, on attaque les couleurs **dans l'ordre croissant de points** : jaune → verte → marron → bleue → rose → noire. Cette fois, **les couleurs ne sont plus remises** : une couleur empochée disparaît.
 
 ## ⚠️ Les fautes
-Une faute donne des points à l'adversaire (à tous les autres joueurs en équipe à 3-4 joueurs).
+Une faute donne des points à l'adversaire (à tous les autres joueurs en équipe à 3‑4 joueurs).
 La pénalité est de **4 points minimum**, ou la valeur de la bille concernée si elle est plus élevée (donc max 7 pts).
 
 ### Mode 🟢 Simple
