@@ -5,6 +5,7 @@
   import { historyStore, PERIODS, filterByPeriod } from '#lib/stores/history.js';
   import { globalLeaderboard, gameLeaderboard, gameSortOptions } from '#lib/utils/stats.js';
   import { GAMES } from '#lib/games.js';
+  import HistoryList from '#lib/components/HistoryList.svelte';
   import { t } from 'svelte-i18n';
 
   // RDS n'a pas d'historique de partie (pas de victoires/défaites) — son
@@ -34,6 +35,15 @@
     if (!sortOptions.includes(gameSortBy)) gameSortBy = sortOptions[0];
   });
 
+  // ── Historique ──────────────────────────────────────────────────────────
+  let histPeriodId = $state('all');
+  let histGameId = $state('all');
+  let histEntries = $derived(
+    filterByPeriod($historyStore, histPeriodId)
+      .filter((e) => histGameId === 'all' || e.gameId === histGameId)
+      .sort((a, b) => b.playedAt - a.playedAt)
+  );
+
   // ── Helpers ─────────────────────────────────────────────────────────────
   let PERIOD_SHORT = $derived({
     '1d': $t('stats.periods.1d'),
@@ -61,6 +71,13 @@
     </button>
     <button class="tab-btn" class:active={tab === 'jeux'} onclick={() => (tab = 'jeux')}>
       {$t('stats.byGame')}
+    </button>
+    <button
+      class="tab-btn"
+      class:active={tab === 'historique'}
+      onclick={() => (tab = 'historique')}
+    >
+      {$t('stats.history.tab')}
     </button>
   </div>
 
@@ -103,6 +120,48 @@
           </button>
         {/each}
       </div>
+    {/if}
+
+    <!-- ══ HISTORIQUE ══ -->
+  {:else if tab === 'historique'}
+    <div class="filters-row">
+      <div class="pill-group wrap">
+        <button
+          class="pill"
+          class:active={histGameId === 'all'}
+          onclick={() => (histGameId = 'all')}
+        >
+          {$t('stats.history.allGames')}
+        </button>
+        {#each LEADERBOARD_GAMES as g}
+          <button
+            class="pill"
+            class:active={histGameId === g.id}
+            onclick={() => (histGameId = g.id)}
+          >
+            {g.name}
+          </button>
+        {/each}
+      </div>
+      <div class="pill-group">
+        {#each PERIODS as p}
+          <button
+            class="pill"
+            class:active={histPeriodId === p.id}
+            onclick={() => (histPeriodId = p.id)}
+          >
+            {PERIOD_SHORT[p.id]}
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    {#if histEntries.length === 0}
+      <div class="empty-state">{$t('stats.detail.noGames')}</div>
+    {:else}
+      {#key histGameId + histPeriodId}
+        <HistoryList entries={histEntries} />
+      {/key}
     {/if}
 
     <!-- ══ PAR JEU ══ -->

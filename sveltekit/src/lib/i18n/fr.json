@@ -245,6 +245,12 @@
       "casin": "Score",
       "fiveball": "Score",
       "default": "Score"
+    },
+    "history": {
+      "tab": "Historique",
+      "draw": "Égalité",
+      "showMore": "Voir plus ({n} restantes)",
+      "allGames": "Tous"
     }
   },
   "settings": {

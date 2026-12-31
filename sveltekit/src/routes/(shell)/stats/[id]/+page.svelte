@@ -4,11 +4,11 @@
   import { goto } from '$app/navigation';
   import { profilesStore, renameProfile } from '#lib/stores/profiles.js';
   import { historyStore } from '#lib/stores/history.js';
-  import { own } from '#lib/stores/persisted.js';
-  import { globalStats, gameStats, playedGameIds, hasStat } from '#lib/utils/stats.js';
+  import { globalStats, gameStats, playedGameIds } from '#lib/utils/stats.js';
   import { GAMES } from '#lib/games.js';
   import { getProgress as getRdsProgress } from '#lib/stores/rds.js';
   import { t } from 'svelte-i18n';
+  import HistoryList from '#lib/components/HistoryList.svelte';
 
   const MAX_NAME = 16;
 
@@ -69,38 +69,6 @@
 
   function cancelRename() {
     editing = false;
-  }
-
-  // ── Helpers ──────────────────────────────────────────────────────────────
-  let locale = $derived($t('nav.games') === 'Games' ? 'en-GB' : 'fr-FR');
-
-  function fmtDate(ts) {
-    return new Date(ts).toLocaleDateString(locale, {
-      day: 'numeric',
-      month: 'short',
-      year: '2-digit'
-    });
-  }
-
-  function gameName(id) {
-    return GAMES.find((g) => g.id === id)?.name ?? id;
-  }
-
-  function playerNameInEntry(entry) {
-    return entry.players.find((p) => p.profileId === profileId)?.name ?? null;
-  }
-
-  function isWinner(entry) {
-    const name = playerNameInEntry(entry);
-    return name !== null && entry.winners.includes(name);
-  }
-
-  function entryScore(entry) {
-    if (!hasStat(entry.gameId, 'history')) return null;
-    const name = playerNameInEntry(entry);
-    if (!name) return null;
-    const v = own(entry.scores, name);
-    return v !== null && v !== undefined ? v : null;
   }
 </script>
 
@@ -182,22 +150,7 @@
         {#if history.length === 0}
           <div class="empty-state">{$t('stats.detail.noGames')}</div>
         {:else}
-          <div class="history-list">
-            {#each history as entry}
-              {@const win = isWinner(entry)}
-              {@const score = entryScore(entry)}
-              <div class="history-row" class:win-row={win}>
-                <span class="history-date">{fmtDate(entry.playedAt)}</span>
-                <span class="history-game">{gameName(entry.gameId)}</span>
-                {#if score !== null}
-                  <span class="history-score">{score}</span>
-                {/if}
-                <span class="history-result" class:result-win={win} class:result-loss={!win}>
-                  {win ? '✓' : '·'}
-                </span>
-              </div>
-            {/each}
-          </div>
+          <HistoryList entries={history} {profileId} />
         {/if}
       </div>
 
@@ -452,60 +405,6 @@
   }
 
   /* ── History ── */
-  .history-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .history-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(var(--color-text-rgb), 0.06);
-    border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 13px;
-  }
-
-  .history-row.win-row {
-    border-color: rgba(var(--color-gold-rgb), 0.2);
-    background: rgba(var(--color-gold-rgb), 0.04);
-  }
-
-  .history-date {
-    color: rgba(var(--color-text-rgb), 0.4);
-    font-size: 11px;
-    white-space: nowrap;
-    flex-shrink: 0;
-    min-width: 60px;
-  }
-
-  .history-game {
-    flex: 1;
-    color: rgba(var(--color-text-rgb), 0.8);
-  }
-
-  .history-score {
-    color: rgba(var(--color-text-rgb), 0.5);
-    font-size: 12px;
-  }
-
-  .history-result {
-    font-size: 16px;
-    flex-shrink: 0;
-    width: 20px;
-    text-align: center;
-  }
-
-  .result-win {
-    color: var(--color-gold);
-    font-weight: bold;
-  }
-  .result-loss {
-    color: rgba(var(--color-text-rgb), 0.2);
-  }
 
   /* ── Empty state ── */
 </style>

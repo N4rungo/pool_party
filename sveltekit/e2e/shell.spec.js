@@ -273,6 +273,80 @@ test('statistiques : filtre des dernières 24h', async ({ page }) => {
   await expect(btn(page, /Alice 1 victoire/)).toHaveCount(0);
 });
 
+test('historique : toutes les parties, détail au toucher, filtre par jeu', async ({ page }) => {
+  await createProfiles(page, ['Alice', 'Bob']);
+  await page.evaluate(() => {
+    const ids = Object.fromEntries(
+      JSON.parse(localStorage.getItem('pool_party_profiles')).map((p) => [p.name, p.id])
+    );
+    const t = Date.now();
+    localStorage.setItem(
+      'pool_party_history',
+      JSON.stringify([
+        {
+          id: 'snk',
+          gameId: 'snooker',
+          playedAt: t - 60000,
+          players: [
+            { name: 'Alice', profileId: ids.Alice },
+            { name: 'Bob', profileId: ids.Bob }
+          ],
+          winners: ['Bob'],
+          scores: { Alice: 40, Bob: 72 },
+          extras: { Alice: { breakMax: 9 }, Bob: { breakMax: 31 } }
+        },
+        {
+          id: 'fb',
+          gameId: 'fiveball',
+          playedAt: t,
+          players: [
+            { name: 'Alice', profileId: ids.Alice },
+            { name: 'Invité', profileId: null },
+            { name: 'Bob', profileId: ids.Bob }
+          ],
+          winners: ['Invité'],
+          places: ['Invité', 'Bob', 'Alice'],
+          scores: { Alice: 5, Invité: 20, Bob: 12 }
+        }
+      ])
+    );
+  });
+  await page.goto('stats');
+  await btn(page, 'Historique').click();
+  const rows = page.locator('.history-row');
+  // la plus récente d'abord, avec son vainqueur
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('5-Ball');
+  await expect(rows.first()).toContainText('🏆 Invité');
+
+  // détail : ordre d'arrivée, sans le score du 5-Ball
+  await rows.first().click();
+  await expect(rows.first()).toHaveAttribute('aria-expanded', 'true');
+  const detail = page.locator('.history-detail');
+  await expect(detail.locator('.detail-row')).toHaveText([/🥇\s*Invité/, /🥈\s*Bob/, /🥉\s*Alice/]);
+  await expect(detail).not.toContainText('20');
+
+  // snooker : scores et meilleurs breaks, vainqueur en tête
+  await rows.nth(1).click(); // un seul détail ouvert à la fois
+  await expect(detail).toHaveCount(1);
+  await expect(detail.locator('.detail-row')).toHaveText([
+    /🏆\s*Bob\s*🏅 31\s*72/,
+    /Alice\s*🏅 9\s*40/
+  ]);
+
+  await page.locator('.pill', { hasText: 'Snooker' }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Snooker');
+
+  // la fiche du joueur utilise la même liste
+  await btn(page, 'Global').click();
+  await btn(page, /Alice/).click();
+  await btn(page, 'Historique').click();
+  await expect(rows).toHaveCount(2);
+  await rows.first().click();
+  await expect(page.locator('.history-detail .detail-row')).toHaveCount(3);
+});
+
 test.describe('réglages', () => {
   test('thème : appliqué et conservé', async ({ page }) => {
     await page.goto('settings');
