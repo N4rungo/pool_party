@@ -62,7 +62,7 @@ export function playedGameIds(history, profileId) {
  * Stats de score et de break utiles pour chaque jeu (absent : aucune).
  * Le score enregistré n'est pas toujours parlant : vies restantes au
  * Killer, actions terminées au Casin, points du 5-Ball (toujours la cible
- * pour le vainqueur). On le garde dans l'historique, sans en faire de stat.
+ * pour le vainqueur). Il reste enregistré, sans être affiché.
  *  - score   : score max / moyen dans les stats et le classement ;
  *  - history : score affiché dans l'historique d'un joueur ;
  *  - break   : break max / moyen.
@@ -71,8 +71,7 @@ export const GAME_STATS = {
   chicago: { score: true, history: true },
   straightpool: { score: true, history: true, break: true },
   carom: { score: true, history: true, break: true },
-  snooker: { score: true, history: true, break: true },
-  fiveball: { history: true }
+  snooker: { score: true, history: true, break: true }
 };
 
 /** Le jeu a-t-il cette stat ('score' | 'history' | 'break') ? */

@@ -187,11 +187,11 @@ describe('stats', () => {
       'maxBreak',
       'avgBreak'
     ]);
-    // historique d'un joueur : le score du 5-Ball reste, pas les vies ni le Casin
+    // historique d'un joueur : ni les vies, ni le Casin, ni le 5-Ball
     expect(['killer', 'casin', 'fiveball', 'chicago'].map((id) => hasStat(id, 'history'))).toEqual([
       false,
       false,
-      true,
+      false,
       true
     ]);
   });
