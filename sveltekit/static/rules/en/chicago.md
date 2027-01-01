@@ -47,5 +47,12 @@ When **nobody can reach the target any more** (balls lost on fouls, not enough p
 ## 🔁 Match with 3 or 4 players
 The break passes to each player in turn (or goes to the winner, depending on the option). With the random order, before each game you can **draw the order again** for the other players, or keep it.
 
+## 👥 Teams
+With 3 players or more, turn on **👥 Team mode**: two teams (2 against 2, or 2 against 1). Tap **A / B** next to a player to switch their team.
+- **Target**: **61 points per team** (its players' points add up).
+- **Playing order**: teams alternate, and each one rotates its players: A1, B1, A2, B2… A one-player team plays on each of its team's turns.
+- **End**: the first team to 61 wins. If the trailing team can no longer catch up, the game stops on the score; perfect tie: draw. 🤝
+- **Stats**: wins and best breaks count for each player, not the score.
+
 ## 💡 Example — end of game
 Léa is at 54 points, Tom at 47. Léa pockets the 9 → 63 points → **game won immediately**, even though Tom could have pocketed the 14 (worth more) on the next shot.

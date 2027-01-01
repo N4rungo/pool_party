@@ -242,7 +242,7 @@ export function createGameSession({
      * en a un), puis affiche le récap de match ou l'écran de victoire.
      *
      * @param {{
-     *   history: { players: object[], winners: string[], scores: object, extras?: object, places?: string[] },
+     *   history: { players: object[], winners: string[], scores: object, extras?: object, places?: string[], teams?: string[][] },
      *   match:   { winners: string[], allScores: { name: string, score: number|null }[] },
      *   continuePlace?: number,
      * }} result

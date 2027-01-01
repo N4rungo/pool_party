@@ -55,6 +55,73 @@ export function createInitialState(names, { starterIndex = 0, foulRule = 'respot
   };
 }
 
+/**
+ * Partie en équipes (deux équipes, objectif 61 comme à 2 joueurs).
+ * `teams` : noms des joueurs de chaque équipe, dans leur ordre de passage.
+ * Les équipes alternent, et chacune fait tourner ses joueurs :
+ * A1, B1, A2, B2… Une équipe plus petite repasse plus souvent (2 contre 1 :
+ * A1, B1, A2, B1).
+ *
+ * @param {{ label: string, players: string[] }[]} teams
+ * @param {{ starterTeam?: number, foulRule?: string }} [options]
+ */
+export function createTeamState(teams, { starterTeam = 0, foulRule = 'respot' } = {}) {
+  const players = [];
+  const members = teams.map((tm, t) =>
+    tm.players.map((name) => players.push({ name, score: 0, bestBreak: 0, team: t }) - 1)
+  );
+  const first = members[starterTeam];
+  const second = members[1 - starterTeam];
+  const rotation = [];
+  for (let k = 0; k < Math.max(first.length, second.length); k++) {
+    rotation.push(first[k % first.length], second[k % second.length]);
+  }
+  return {
+    players,
+    teams: teams.map((tm, t) => ({ label: tm.label, members: members[t] })),
+    rotation,
+    turn: 0,
+    currentIndex: rotation[0],
+    target: chicagoTarget(2),
+    currentBreak: 0,
+    foulRule,
+    pocketedBalls: new Set(),
+    lostBalls: new Set(),
+    history: []
+  };
+}
+
+/** Score d'une équipe : la somme des points de ses joueurs. */
+export const teamScore = (state, t) =>
+  state.teams[t].members.reduce((sum, i) => sum + state.players[i].score, 0);
+
+/** Équipe du joueur actif (null hors mode équipe). */
+export const currentTeam = (state) => (state.teams ? state.players[state.currentIndex].team : null);
+
+/** Joueur suivant : le suivant encore en jeu, ou le suivant de la rotation des équipes. */
+function advance(state) {
+  if (!state.teams) return { currentIndex: nextActive(state.players, state.currentIndex) };
+  const turn = (state.turn + 1) % state.rotation.length;
+  return { turn, currentIndex: state.rotation[turn] };
+}
+
+/**
+ * Partie en équipes : objectif atteint, fin figée (l'équipe menée ne peut
+ * plus revenir, ou la table est vide), ou on continue.
+ * winner : index de l'équipe gagnante, null en cas d'égalité.
+ */
+function teamOutcome(state) {
+  const a = teamScore(state, 0);
+  const b = teamScore(state, 1);
+  const target = targetOf(state);
+  const t = currentTeam(state);
+  if ((t === 0 ? a : b) >= target) return { kind: 'teamWin', winner: t };
+  const rest = remainingPoints(state);
+  if (a + rest >= target || b + rest >= target) return { kind: 'continue' };
+  if (rest > 0 && Math.abs(a - b) <= rest) return { kind: 'continue' };
+  return { kind: 'teamWin', winner: a === b ? null : a > b ? 0 : 1, settled: true };
+}
+
 /** Break en cours et meilleur break (une sauvegarde d'avant la 1.6.30 n'en a pas). */
 export const currentBreakOf = (state) => state.currentBreak ?? 0;
 export const bestBreakOf = (player) => player.bestBreak ?? 0;
@@ -72,6 +139,7 @@ const { record, undo } = undoable([], {
   encode: (state) => ({
     players: state.players,
     currentIndex: state.currentIndex,
+    turn: state.turn,
     currentBreak: currentBreakOf(state),
     pocketedBalls: [...state.pocketedBalls],
     lostBalls: [...lostOf(state)]
@@ -79,6 +147,7 @@ const { record, undo } = undoable([], {
   decode: (snap) => ({
     players: snap.players,
     currentIndex: snap.currentIndex,
+    turn: snap.turn,
     currentBreak: snap.currentBreak ?? 0,
     pocketedBalls: new Set(snap.pocketedBalls),
     lostBalls: new Set(snap.lostBalls ?? [])
@@ -129,6 +198,7 @@ export function clearPlaces(sorted) {
 
 /** Après un coup : objectif atteint, classement figé, ou on continue. */
 function outcomeOf(newState) {
+  if (newState.teams) return teamOutcome(newState);
   const player = newState.players[newState.currentIndex];
   if (isActive(player) && player.score >= targetOf(newState)) {
     return { kind: 'win', winner: player };
@@ -156,7 +226,8 @@ export function chicagoArrival(state) {
  * Retourne { newState, outcome } où outcome est :
  *   - { kind: 'continue' }
  *   - { kind: 'win', winner: player }
- *   - { kind: 'draw', score: number }
+ *   - { kind: 'settled', ranking } : classement figé (voir settledRanking)
+ *   - { kind: 'teamWin', winner, settled? } en équipes (winner null : égalité)
  *   - { kind: 'noop' } si la bille était déjà empochée
  */
 export function pocketBall(state, ballNumber) {
@@ -195,10 +266,11 @@ export function foulLost(state, balls) {
     players: state.players.map((p) => ({ ...p })),
     pocketedBalls: new Set(state.pocketedBalls),
     lostBalls,
-    currentIndex: nextActive(state.players, state.currentIndex),
+    ...advance(state),
     currentBreak: 0,
     history: record(state)
   };
+  if (newState.teams) return { newState, outcome: teamOutcome(newState) };
   const ranking = settledRanking(newState);
   return { newState, outcome: ranking ? { kind: 'settled', ranking } : { kind: 'continue' } };
 }
@@ -210,7 +282,7 @@ export function endTurn(state) {
   return {
     ...state,
     history: record(state),
-    currentIndex: nextActive(state.players, state.currentIndex),
+    ...advance(state),
     currentBreak: 0
   };
 }

@@ -13,6 +13,10 @@
   À 3 ou 4 joueurs en match, avec l'ordre aléatoire : avant chaque partie,
   on demande s'il faut retirer l'ordre au sort (le casseur ne change pas).
 
+  Mode équipe (3 ou 4 joueurs) : deux équipes, objectif 61, les équipes
+  alternent et chacune fait tourner ses joueurs. Pas de places : une équipe
+  gagne, ou c'est l'égalité.
+
   Toute la logique métier vit dans #lib/games/chicago.js (testable, pure).
   Ce composant n'est que de l'orchestration UI + état réactif local.
 -->
@@ -31,9 +35,18 @@
   import MatchSetup from '#lib/components/MatchSetup.svelte';
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
+  import ShuffleIcon from '#lib/components/ShuffleIcon.svelte';
+  import FitZone from '#lib/components/FitZone.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
-  import { matchOrder } from '#lib/session/setup.js';
+  import { matchOrder, teamOrder } from '#lib/session/setup.js';
+  import {
+    buildTeams,
+    fillUnnamed,
+    hasEmptyTeam,
+    shuffledTeams,
+    toggleTeam as toggledTeam
+  } from '#lib/session/teams.js';
   import { showToast } from '#lib/stores/toast.js';
   import { finishPlayer, medal, placesOf, ranking } from '#lib/games/places.js';
   import {
@@ -44,6 +57,9 @@
     chicagoTarget,
     clearPlaces,
     createInitialState,
+    createTeamState,
+    currentTeam,
+    teamScore,
     pocketBall,
     foulLost,
     isOut,
@@ -80,7 +96,11 @@
         randomizeOrder,
         seats,
         askOrder,
-        keepChoice
+        keepChoice,
+        teamMode,
+        playerTeams,
+        teamSetup,
+        firstTeam
       }),
       restore: (d) => {
         ({ game, breakOrder, picksMap } = d);
@@ -92,6 +112,10 @@
         seats = d.seats ?? null;
         askOrder = d.askOrder ?? true;
         keepChoice = d.keepChoice ?? null;
+        teamMode = d.teamMode ?? false;
+        playerTeams = d.playerTeams ?? picks.map((_, i) => i % 2);
+        teamSetup = d.teamSetup ?? null;
+        firstTeam = d.firstTeam ?? 0;
         clearWin();
       },
       players: () => game.players.map((p) => p.name)
@@ -113,6 +137,28 @@
   let foulRule = $state('respot');
   let randomizeOrder = $state(true);
 
+  // ── Mode équipe (3 ou 4 joueurs) ──────────────────────
+  let teamMode = $state(false);
+  /** Équipe de chaque joueur saisi : 0 = A, 1 = B. */
+  let playerTeams = $state([0, 1]);
+  const teamsOn = $derived(teamMode && count >= 3);
+  // même longueur que les joueurs ; les nouveaux alternent A, B
+  $effect.pre(() => {
+    if (playerTeams.length !== count) {
+      playerTeams = Array.from({ length: count }, (_, i) => playerTeams[i] ?? i % 2);
+    }
+  });
+  const toggleTeam = (i) => (playerTeams = toggledTeam(playerTeams, i));
+  const randomizeTeams = () => (playerTeams = shuffledTeams(count));
+  /**
+   * Équipes de la partie lancée, dans l'ordre saisi : { label, players }.
+   * null hors mode équipe.
+   * @type {{ label: string, players: string[] }[]|null}
+   */
+  let teamSetup = null;
+  /** Équipe qui a cassé la 1re partie du match : la casse alterne à partir d'elle. */
+  let firstTeam = 0;
+
   // ── Mode match ────────────────────────────────────────
   let matchMode = $state(false);
   let matchTotalGames = $state(3);
@@ -131,6 +177,10 @@
     if (session.resume()) return;
     const pending = session.pendingMatch();
     if (!pending) return;
+    // match en équipes : la composition n'est plus connue, retour aux réglages
+    const _t = get(t);
+    const labels = [_t('chicago.teamA'), _t('chicago.teamB')];
+    if (pending.players.some((n) => labels.includes(n))) return;
     picks = pending.players.map((name) => ({ name, profileId: null }));
     count = picks.length;
     matchMode = true;
@@ -150,8 +200,14 @@
   let winBreak = $state(0);
   let winSettled = $state(false);
   let winRanking = $state.raw([]);
+  /** Équipe gagnante (null : pas en équipes, ou égalité). */
+  let winTeam = $state(null);
+  /** Joueurs de l'équipe gagnante, « Alice & Chloé ». */
+  let winMembers = $state('');
 
   function clearWin() {
+    winTeam = null;
+    winMembers = '';
     winName = '';
     winPlace = 1;
     winDraw = false;
@@ -172,6 +228,7 @@
   // Ensuite : la casse alterne (ou le gagnant casse, option du mode match),
   // et à 3 ou 4 joueurs on peut retirer au sort l'ordre des autres.
   function startGame(reshuffle = false) {
+    if (teamSetup) return startTeamGame(reshuffle);
     const names = playerNames();
     picksMap = Object.fromEntries(names.map((n, i) => [n, picks[i]?.profileId ?? null]));
     const { match } = session;
@@ -195,16 +252,59 @@
     showToast(get(t)('chicago.toast.starts', { values: { name: order[0] } }));
   }
 
+  // En équipes : la casse alterne entre les équipes (ou va à l'équipe
+  // gagnante) ; « Nouvel ordre » retire au sort l'ordre dans chaque équipe.
+  function nextTeamOrder(reshuffle = false) {
+    const previous = game?.teams
+      ? game.teams.map((tm) => tm.members.map((i) => game.players[i].name))
+      : null;
+    return teamOrder(teamSetup, {
+      match: session.match,
+      randomize: randomizeOrder,
+      breakOrder,
+      previous,
+      firstTeam,
+      reshuffle
+    });
+  }
+
+  function startTeamGame(reshuffle) {
+    picksMap = Object.fromEntries(picks.map((p) => [p.name.trim(), p.profileId ?? null]));
+    const { match } = session;
+    const firstGame = !match.isActive || match.results.length === 0;
+    const order = nextTeamOrder(reshuffle);
+    if (firstGame) {
+      firstTeam = order.starterTeam;
+      askOrder = true;
+      keepChoice = null;
+    }
+    game = createTeamState(order.teams, { starterTeam: order.starterTeam, foulRule });
+    clearWin();
+    session.phase = 'game';
+    showToast(
+      get(t)('chicago.toast.starts', { values: { name: game.players[game.currentIndex].name } })
+    );
+  }
+
   // ── Partie suivante d'un match : garder l'ordre ou le retirer ──
   let orderOpen = $state(false);
   let orderDontAsk = $state(false);
   let nextBreaker = $state('');
+  let nextBreakerTeam = $state(false);
 
   function requestNextGame() {
     const { match } = session;
-    const asks = match.isActive && match.results.length > 0 && randomizeOrder && picks.length >= 3;
+    const mixable = teamSetup ? teamSetup.some((tm) => tm.players.length > 1) : picks.length >= 3;
+    const asks = match.isActive && match.results.length > 0 && randomizeOrder && mixable;
     if (!asks) return startGame();
     if (!askOrder) return startGame(keepChoice === true);
+    orderDontAsk = false;
+    orderOpen = true;
+    nextBreakerTeam = !!teamSetup;
+    if (teamSetup) {
+      nextBreaker = teamSetup[nextTeamOrder().starterTeam].label;
+      return;
+    }
     nextBreaker = matchOrder(playerNames(), {
       match,
       randomize: randomizeOrder,
@@ -212,8 +312,6 @@
       previous: game?.players.map((p) => p.name) ?? null,
       seats
     })[0];
-    orderDontAsk = false;
-    orderOpen = true;
   }
 
   function chooseOrder(reshuffle) {
@@ -227,7 +325,27 @@
 
   function handleLaunch() {
     seats = null;
-    session.beginMatch(matchMode, playerNames(), matchTotalGames);
+    teamSetup = null;
+    if (teamsOn) {
+      const _t = get(t);
+      const filled = fillUnnamed(picks, playerTeams, (i) =>
+        _t('setup.defaultPlayer', { values: { n: i + 1 } })
+      );
+      if (hasEmptyTeam(filled.teams)) {
+        showToast(_t('chicago.onePlayerPerTeam'));
+        return;
+      }
+      ({ picks, teams: playerTeams } = filled);
+      teamSetup = buildTeams(picks, playerTeams, {
+        a: _t('chicago.teamA'),
+        b: _t('chicago.teamB')
+      }).map((tm) => ({ label: tm.label, players: tm.players.map((p) => p.name) }));
+    }
+    session.beginMatch(
+      matchMode,
+      teamSetup ? teamSetup.map((tm) => tm.label) : playerNames(),
+      matchTotalGames
+    );
     startGame();
   }
 
@@ -249,6 +367,10 @@
 
   /** Partie (ou place) terminée : on la clôt. Renvoie true si c'est le cas. */
   function endIfOver(outcome) {
+    if (outcome.kind === 'teamWin') {
+      onTeamEnd(outcome.winner);
+      return true;
+    }
     if (outcome.kind === 'win') {
       onArrival();
       return true;
@@ -304,6 +426,38 @@
       several() ? places : null,
       0
     );
+  }
+
+  /** Partie en équipes terminée : `winner` = index de l'équipe, null si égalité. */
+  function onTeamEnd(winner) {
+    const scores = [teamScore(game, 0), teamScore(game, 1)];
+    const members = (ti) => game.teams[ti].members.map((i) => game.players[i]);
+    const draw = winner === null;
+    const first = draw ? 0 : winner;
+    clearWin();
+    winDraw = draw;
+    winTeam = winner;
+    winName = draw ? '' : game.teams[winner].label;
+    winScore = scores[first];
+    winMembers = members(first)
+      .map((p) => p.name)
+      .join(' & ');
+    winRanking = [...members(first), ...members(1 - first)];
+    const names = game.players.map((p) => p.name);
+    session.finish({
+      continuePlace: 0,
+      history: {
+        players: game.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
+        winners: draw ? names : members(winner).map((p) => p.name),
+        scores: scoresOf(),
+        extras: extrasOf(),
+        teams: game.teams.map((_, ti) => members(ti).map((p) => p.name))
+      },
+      match: {
+        winners: draw ? game.teams.map((tm) => tm.label) : [game.teams[winner].label],
+        allScores: game.teams.map((tm, ti) => ({ name: tm.label, score: scores[ti] }))
+      }
+    });
   }
 
   function showWin(player, place, draw, board, settled = false) {
@@ -371,7 +525,8 @@
     showToast(get(t)('toast.actionCancelled'));
   }
 
-  const target = $derived(game ? targetOf(game) : chicagoTarget(count));
+  const target = $derived(game ? targetOf(game) : chicagoTarget(teamsOn ? 2 : count));
+  const teamPct = (ti) => Math.min(100, Math.round((teamScore(game, ti) / target) * 100));
   const progressPct = (p) => Math.min(100, Math.round((p.score / target) * 100));
 
   // Contenu de l'écran de fin
@@ -380,11 +535,13 @@
   const winSub = $derived(
     winDraw
       ? $t('chicago.drawSub', { values: { score: winScore } })
-      : winSettled && several()
-        ? $t('chicago.settledSub', { values: { target } })
-        : winPlace > 1
-          ? $t('win.placeSub', { values: { place: winPlace } })
-          : $t('chicago.winSub', { values: { score: winScore, breakMax: winBreak } })
+      : winMembers
+        ? $t('chicago.teamWinSub', { values: { players: winMembers, score: winScore } })
+        : winSettled && several()
+          ? $t('chicago.settledSub', { values: { target } })
+          : winPlace > 1
+            ? $t('win.placeSub', { values: { place: winPlace } })
+            : $t('chicago.winSub', { values: { score: winScore, breakMax: winBreak } })
   );
 </script>
 
@@ -398,17 +555,37 @@
     <div class="setup-sub">{$t('setup.configuration')}</div>
 
     <div class="popup-box setup-box">
-      <NumberSelector
-        bind:value={count}
-        min={CHICAGO_MIN_PLAYERS}
-        max={CHICAGO_MAX_PLAYERS}
-        label={$t('setup.playerCount')}
-      />
+      <div class="number-row">
+        <NumberSelector
+          bind:value={count}
+          min={CHICAGO_MIN_PLAYERS}
+          max={CHICAGO_MAX_PLAYERS}
+          label={$t('setup.playerCount')}
+        />
+        {#if teamsOn}
+          <button
+            class="btn-shuffle"
+            onclick={randomizeTeams}
+            title={$t('chicago.randomizeTeams')}
+            aria-label={$t('chicago.randomizeTeams')}
+          >
+            <ShuffleIcon size={18} />
+          </button>
+        {/if}
+      </div>
       <div class="setup-tip chicago-target-tip">
-        {$t('chicago.targetTip', { values: { target: chicagoTarget(count) } })}
+        {teamsOn
+          ? $t('chicago.targetTeamTip', { values: { target: chicagoTarget(2) } })
+          : $t('chicago.targetTip', { values: { target: chicagoTarget(count) } })}
       </div>
 
-      <PlayerSetupList bind:picks {count} />
+      <PlayerSetupList
+        bind:picks
+        {count}
+        teams={teamsOn ? playerTeams : null}
+        ontoggle={toggleTeam}
+        toggleTitle={$t('chicago.toggleTeam')}
+      />
 
       <div class="ns-label" style="margin:14px 0 10px;">{$t('chicago.foulRule')}</div>
       <div class="toggle-group">
@@ -432,6 +609,8 @@
       </div>
 
       <MatchSetup
+        bind:extraToggle={() => (count >= 3 ? teamMode : undefined), (v) => (teamMode = v)}
+        extraToggleLabel={$t('setup.teamMode')}
         bind:randomizeOrder
         bind:matchMode
         bind:totalGames={matchTotalGames}
@@ -460,31 +639,76 @@
       onundo={onUndo}
       onrules={() => (rulesOpen = true)}
     >
-      <!-- Cartes de score -->
-      <div class="chicago-scores" class:grid={game.players.length > 2}>
-        {#each game.players as player, i (i)}
-          <div
-            class="chicago-score-card"
-            class:active-card={game.currentIndex === i}
-            class:arrived={player.place}
-          >
-            <div class="chicago-player-name" class:chicago-active={game.currentIndex === i}>
-              {#if player.place}<span class="chicago-medal">{medal(player.place)}</span>{/if}
-              {player.name}
-            </div>
-            <div class="chicago-score" class:chicago-active={game.currentIndex === i}>
-              {player.score}
-            </div>
-            <div class="chicago-progress-bar">
-              <div class="chicago-progress-fill" style="width: {progressPct(player)}%"></div>
-            </div>
-            <div class="chicago-target">/ {target}</div>
-            <div class="chicago-best-break">
-              {$t('chicago.bestBreak', { values: { n: bestBreakOf(player) } })}
-            </div>
+      <!-- Cartes de score : une par équipe (joueurs détaillés), ou une par joueur -->
+      <!-- Le triangle passe en priorité : si la place manque en hauteur, les
+           cartes rognent et défilent, le joueur en cours restant visible -->
+      <FitZone>
+        {#if game.teams}
+          <div class="chicago-scores">
+            {#each game.teams as tm, ti (ti)}
+              {@const active = currentTeam(game) === ti}
+              <div
+                class="chicago-score-card"
+                class:team-a={ti === 0}
+                class:team-b={ti === 1}
+                class:active-card={active}
+              >
+                <div class="chicago-team-label">{tm.label}</div>
+                <div class="chicago-score" class:chicago-active={active}>
+                  {teamScore(game, ti)}
+                </div>
+                <div class="chicago-progress-bar">
+                  <div class="chicago-progress-fill" style="width: {teamPct(ti)}%"></div>
+                </div>
+                <div class="chicago-target">/ {target}</div>
+                <div class="chicago-members">
+                  {#each tm.members as pi (pi)}
+                    {@const p = game.players[pi]}
+                    <div
+                      class="chicago-member"
+                      class:now={game.currentIndex === pi}
+                      aria-current={game.currentIndex === pi ? 'true' : undefined}
+                    >
+                      <span class="chicago-member-name">
+                        {game.currentIndex === pi ? '🎱 ' : ''}{p.name}
+                      </span>
+                      <small>
+                        {$t('chicago.memberLine', { values: { n: p.score, b: bestBreakOf(p) } })}
+                      </small>
+                    </div>
+                  {/each}
+                </div>
+              </div>
+            {/each}
           </div>
-        {/each}
-      </div>
+        {:else}
+          <div class="chicago-scores" class:grid={game.players.length > 2}>
+            {#each game.players as player, i (i)}
+              <div
+                class="chicago-score-card"
+                class:active-card={game.currentIndex === i}
+                aria-current={game.currentIndex === i ? 'true' : undefined}
+                class:arrived={player.place}
+              >
+                <div class="chicago-player-name" class:chicago-active={game.currentIndex === i}>
+                  {#if player.place}<span class="chicago-medal">{medal(player.place)}</span>{/if}
+                  {player.name}
+                </div>
+                <div class="chicago-score" class:chicago-active={game.currentIndex === i}>
+                  {player.score}
+                </div>
+                <div class="chicago-progress-bar">
+                  <div class="chicago-progress-fill" style="width: {progressPct(player)}%"></div>
+                </div>
+                <div class="chicago-target">/ {target}</div>
+                <div class="chicago-best-break">
+                  {$t('chicago.bestBreak', { values: { n: bestBreakOf(player) } })}
+                </div>
+              </div>
+            {/each}
+          </div>
+        {/if}
+      </FitZone>
       <div class="chicago-break-now">
         {$t('chicago.currentBreak', { values: { n: currentBreakOf(game) } })}
       </div>
@@ -570,8 +794,13 @@
   {#if winRanking.length > 0}
     <div class="chicago-ranking">
       {#each winRanking as p (p.name)}
-        <div class="chicago-ranking-row" class:winner={p.name === winName}>
-          <span class="chicago-rank-medal">{p.place ? medal(p.place) : '•'}</span>
+        <div
+          class="chicago-ranking-row"
+          class:winner={p.name === winName || (winTeam !== null && p.team === winTeam)}
+        >
+          <span class="chicago-rank-medal">
+            {p.place ? medal(p.place) : p.team === undefined ? '•' : p.team === 0 ? '🔵' : '🔴'}
+          </span>
           <span class="chicago-rank-name">{p.name}</span>
           <span class="chicago-rank-score">{$t('chicago.points', { values: { n: p.score } })}</span>
           <span class="chicago-rank-break">🏅 {bestBreakOf(p)}</span>
@@ -585,7 +814,9 @@
 <Overlay open={orderOpen} onclose={() => chooseOrder(false)}>
   <h2 style="text-align:center;margin-bottom:6px;">{$t('chicago.orderTitle')}</h2>
   <div class="chicago-order-hint">
-    {$t('chicago.orderBreaker', { values: { name: nextBreaker } })}
+    {$t(nextBreakerTeam ? 'chicago.orderBreakerTeam' : 'chicago.orderBreaker', {
+      values: { name: nextBreaker }
+    })}
   </div>
   <label class="chicago-order-dontask">
     <input type="checkbox" bind:checked={orderDontAsk} />
@@ -691,6 +922,38 @@
     margin-top: 6px;
   }
 
+  /* Place comptée en hauteur (voir FitZone) : cartes resserrées */
+  :global(.fit-zone.tight) .chicago-scores {
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  :global(.fit-zone.tight) .chicago-score-card,
+  :global(.fit-zone.tight) .chicago-scores.grid .chicago-score-card {
+    padding: 6px 6px 5px;
+  }
+  :global(.fit-zone.tight) .chicago-player-name {
+    margin-bottom: 2px;
+  }
+  :global(.fit-zone.tight) .chicago-score,
+  :global(.fit-zone.tight) .chicago-scores.grid .chicago-score {
+    font-size: 28px;
+  }
+  :global(.fit-zone.tight) .chicago-target {
+    margin-top: 1px;
+  }
+  :global(.fit-zone.tight) .chicago-best-break,
+  :global(.fit-zone.tight) .chicago-scores.grid .chicago-best-break {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+  :global(.fit-zone.tight) .chicago-members {
+    margin-top: 4px;
+    gap: 1px;
+  }
+  :global(.fit-zone.tight) .chicago-member {
+    padding: 1px 6px;
+  }
+
   .chicago-break-now {
     text-align: center;
     font-size: 14px;
@@ -757,6 +1020,82 @@
   .chicago-foul-triangle .chicago-row {
     gap: 4px;
     margin-bottom: 4px;
+  }
+
+  /* ===== Équipes : carte par équipe, joueurs détaillés ===== */
+  .chicago-score-card.team-a {
+    --team-rgb: 100, 181, 246;
+  }
+  .chicago-score-card.team-b {
+    --team-rgb: 239, 154, 154;
+  }
+  .chicago-score-card.team-a:not(.active-card),
+  .chicago-score-card.team-b:not(.active-card) {
+    border-color: rgba(var(--team-rgb), 0.4);
+  }
+  .chicago-team-label {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgb(var(--team-rgb));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chicago-members {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .chicago-member {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 3px 6px;
+    border-radius: 8px;
+    color: rgba(var(--color-text-rgb), 0.7);
+  }
+  .chicago-member.now {
+    background: rgba(255, 215, 0, 0.15);
+    color: var(--color-gold);
+    font-weight: bold;
+  }
+  .chicago-member-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .chicago-member small {
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+
+  /* ===== Réglages : bouton « équipes au hasard » à côté du nombre ===== */
+  .number-row {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+  .btn-shuffle {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 2px solid rgba(var(--color-text-rgb), 0.2);
+    background: rgba(var(--color-text-rgb), 0.08);
+    color: rgba(var(--color-text-rgb), 0.6);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* ===== Classement (écran de fin, 3 ou 4 joueurs) ===== */

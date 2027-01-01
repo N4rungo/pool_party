@@ -61,10 +61,12 @@ let lastRecordedId = null;
  *   scores   : Record<string, number|null>,
  *   extras?  : Record<string, { breakMax?: number }>,
  *   places?  : string[],
+ *   teams?   : string[][],
  * }} entry
  *   places : ordre d'arrivée, quand il est connu (jeux à score à atteindre).
+ *   teams  : noms des joueurs de chaque équipe, pour une partie en équipes.
  */
-export function recordHistory({ gameId, players, winners, scores, extras = {}, places }) {
+export function recordHistory({ gameId, players, winners, scores, extras = {}, places, teams }) {
   const entry = {
     id: newId(),
     gameId,
@@ -73,7 +75,8 @@ export function recordHistory({ gameId, players, winners, scores, extras = {}, p
     winners,
     scores,
     extras,
-    ...(places ? { places } : {})
+    ...(places ? { places } : {}),
+    ...(teams ? { teams } : {})
   };
   _store.update((list) => [...list, entry]);
   lastRecordedId = entry.id;

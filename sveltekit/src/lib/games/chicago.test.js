@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { GAMES } from '#lib/games.js';
+import * as chicago from './chicago.js';
 import {
   CHICAGO_MAX_PLAYERS,
   CHICAGO_TRIANGLE,
@@ -333,5 +334,98 @@ describe('chicago', () => {
       expect(r.outcome.kind).toBe('settled');
       expect(clearPlaces(r.outcome.ranking)).toEqual(['A', 'B', 'C']);
     });
+  });
+});
+
+describe('équipes', () => {
+  const two = () =>
+    chicago.createTeamState(
+      [
+        { label: 'A', players: ['Alice', 'Chloé'] },
+        { label: 'B', players: ['Bob', 'Dan'] }
+      ],
+      { foulRule: 'lost' }
+    );
+  const names = (s) => s.players[s.currentIndex].name;
+
+  it('objectif 61, rotation A1 B1 A2 B2', () => {
+    let s = two();
+    expect(chicago.targetOf(s)).toBe(61);
+    const seen = [];
+    for (let k = 0; k < 5; k++) {
+      seen.push(names(s));
+      s = chicago.endTurn(s);
+    }
+    expect(seen).toEqual(['Alice', 'Bob', 'Chloé', 'Dan', 'Alice']);
+  });
+
+  it('2 contre 1 : le joueur seul passe une fois sur deux', () => {
+    let s = chicago.createTeamState(
+      [
+        { label: 'A', players: ['Alice', 'Chloé'] },
+        { label: 'Bob', players: ['Bob'] }
+      ],
+      { starterTeam: 1 }
+    );
+    const seen = [];
+    for (let k = 0; k < 4; k++) {
+      seen.push(names(s));
+      s = chicago.endTurn(s);
+    }
+    expect(seen).toEqual(['Bob', 'Alice', 'Bob', 'Chloé']);
+  });
+
+  it("les points s'additionnent, l'équipe gagne à 61", () => {
+    let s = two();
+    let r;
+    for (const n of [15, 14, 13]) ({ newState: s } = chicago.pocketBall(s, n)); // Alice 42
+    s = chicago.endTurn(s); // Bob
+    s = chicago.endTurn(s); // Chloé
+    ({ newState: s } = chicago.pocketBall(s, 12)); // A : 54
+    ({ newState: s, outcome: r } = chicago.pocketBall(s, 11)); // A : 65
+    expect(chicago.teamScore(s, 0)).toBe(65);
+    expect(r).toEqual({ kind: 'teamWin', winner: 0 });
+    expect(s.players.find((p) => p.name === 'Chloé')).toMatchObject({ score: 23, bestBreak: 23 });
+  });
+
+  it('fin figée : l’équipe menée ne peut plus revenir', () => {
+    let s = two();
+    let r;
+    for (const n of [15, 14, 11]) ({ newState: s } = chicago.pocketBall(s, n)); // A : 40
+    s = chicago.endTurn(s); // Bob
+    ({ newState: s } = chicago.pocketBall(s, 10)); // B : 10
+    // il reste 70 points : en perdre 50 sur faute en laisse 20
+    ({ newState: s, outcome: r } = chicago.foulLost(s, [13, 12, 9, 8, 7, 1]));
+    expect(chicago.remainingPoints(s)).toBe(20);
+    expect(r).toEqual({ kind: 'teamWin', winner: 0, settled: true });
+  });
+
+  it('égalité quand la table est vide', () => {
+    let s = two();
+    const lost = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+    ({ newState: s } = chicago.pocketBall(s, 15)); // A : 15
+    s = chicago.endTurn(s); // Bob
+    ({ newState: s } = chicago.pocketBall(s, 14)); // B : 14
+    const { outcome: r } = chicago.foulLost(s, lost);
+    expect(r).toEqual({ kind: 'teamWin', winner: 0, settled: true });
+  });
+
+  it('égalité parfaite : pas de gagnant', () => {
+    let s = two();
+    ({ newState: s } = chicago.pocketBall(s, 15));
+    s = chicago.endTurn(s);
+    ({ newState: s } = chicago.pocketBall(s, 14));
+    ({ newState: s } = chicago.pocketBall(s, 1)); // B : 15
+    const { outcome: r } = chicago.foulLost(s, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    expect(r).toEqual({ kind: 'teamWin', winner: null, settled: true });
+  });
+
+  it('annuler garde la rotation', () => {
+    let s = chicago.endTurn(chicago.endTurn(two())); // Chloé
+    s = chicago.endTurn(s); // Dan
+    s = chicago.undo(s);
+    expect(names(s)).toBe('Chloé');
+    s = chicago.endTurn(s);
+    expect(names(s)).toBe('Dan');
   });
 });

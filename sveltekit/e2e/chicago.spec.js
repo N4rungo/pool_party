@@ -249,3 +249,97 @@ test('match à 3 : avant la partie suivante, garder ou retirer l’ordre', async
   await expect(page.getByText('🔀 Ordre de jeu')).toHaveCount(0);
   await expect(page.locator('.chicago-scores')).toBeVisible();
 });
+
+// ── Équipes ─────────────────────────────────────────────────────────────────
+
+/** 4 joueurs en équipes : Alice & Chloé (A) contre Bob & Dan (B). */
+async function startTeams(page, { match = false, random = false } = {}) {
+  await page.goto('chicago');
+  await setNumber(page, 2, 4);
+  await addGuests(page, ['Alice', 'Bob', 'Chloé', 'Dan']);
+  await switchAfter(page, 'Mode équipe').click();
+  await expect(page.getByText('🎯 Objectif : 61 points par équipe')).toBeVisible();
+  if (!random) await switchAfter(page, 'Ordre aléatoire').click();
+  if (match) {
+    await switchAfter(page, 'Mode match').click();
+    await btn(page, '🏆 Lancer le match !').click();
+  } else {
+    await btn(page, '🎱 Lancer la partie !').click();
+  }
+}
+
+test('équipes : rotation A1 B1 A2 B2, points additionnés, victoire à 61', async ({ page }) => {
+  await startTeams(page);
+  const cards = page.locator('.chicago-score-card');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText('Équipe A');
+  await expect(page.locator('.chicago-member.now')).toContainText('Alice');
+  await pocket(page, 15, 14, 13); // Alice : 42
+  await btn(page, 'Suivant →').click();
+  await expect(page.locator('.chicago-member.now')).toContainText('Bob');
+  await btn(page, 'Suivant →').click();
+  await expect(page.locator('.chicago-member.now')).toContainText('Chloé');
+  await pocket(page, 12, 11); // A : 65
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Équipe A');
+  await expect(dialog).toContainText('Alice & Chloé • 65 points');
+  await expectNoHorizontalOverflow(page);
+
+  const [e] = await history(page);
+  expect(e).toMatchObject({
+    winners: ['Alice', 'Chloé'],
+    teams: [
+      ['Alice', 'Chloé'],
+      ['Bob', 'Dan']
+    ],
+    scores: { Alice: 42, Chloé: 23, Bob: 0, Dan: 0 },
+    extras: { Alice: { breakMax: 42 }, Chloé: { breakMax: 23 } }
+  });
+});
+
+test('équipes à 3 : le joueur seul donne son nom à son équipe', async ({ page }) => {
+  await page.goto('chicago');
+  await setNumber(page, 2, 3);
+  await addGuests(page, ['Alice', 'Bob', 'Chloé']);
+  await switchAfter(page, 'Mode équipe').click();
+  await btn(page, '🎱 Lancer la partie !').click();
+  await expect(page.locator('.chicago-team-label')).toHaveText(['Équipe A', 'Bob']);
+});
+
+test('match en équipes : la question porte sur l’ordre dans chaque équipe', async ({ page }) => {
+  await startTeams(page, { match: true, random: true });
+  await pocket(page, 15, 14, 13, 12, 11); // l'équipe qui casse gagne
+  await btn(page, 'Partie suivante →').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('🔀 Ordre de jeu');
+  await expect(dialog).toContainText(/Équipe [AB] casse. Et l.ordre dans chaque équipe/);
+  await btn(page, '🔀 Nouvel ordre').click();
+  await expect(page.locator('.chicago-score-card')).toHaveCount(2);
+});
+
+// Le triangle passe en priorité : sur un écran moins haut, les cartes se
+// resserrent puis défilent, et le joueur en cours reste visible.
+for (const teams of [false, true]) {
+  test(`écran bas${teams ? ', en équipes' : ''} : triangle entier, joueur en cours visible`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 412, height: 740 });
+    await page.goto('chicago');
+    await setNumber(page, 2, 4);
+    await addGuests(page, ['Alice', 'Bob', 'Chloé', 'Dan']);
+    if (teams) await switchAfter(page, 'Mode équipe').click();
+    await switchAfter(page, 'Ordre aléatoire').click();
+    await btn(page, '🎱 Lancer la partie !').click();
+    const footer = page.locator('.game-layout-footer');
+    for (const name of ['Alice', 'Bob', 'Chloé', 'Dan']) {
+      const current = page.locator('[aria-current="true"]');
+      await expect(current).toContainText(name);
+      await expect(current).toBeInViewport({ ratio: 1 });
+      // dernière rangée du triangle au-dessus du bouton « Suivant »
+      const ball = await btn(page, 'Bille 11').boundingBox();
+      const foot = await footer.boundingBox();
+      expect(ball.y + ball.height).toBeLessThanOrEqual(foot.y);
+      await btn(page, 'Suivant →').click();
+    }
+  });
+}

@@ -46,7 +46,8 @@
   }
 
   function playerScore(entry) {
-    if (!hasStat(entry.gameId, 'history')) return null;
+    // en équipes, les points d'un joueur ne sont pas le score de la partie
+    if (!hasStat(entry.gameId, 'history') || entry.teams) return null;
     const v = own(entry.scores, nameOf(entry));
     return typeof v === 'number' ? v : null;
   }
