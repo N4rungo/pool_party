@@ -6,8 +6,14 @@ Score **61 points before your opponent** by pocketing balls. Each ball is worth 
 
 ## 🎱 Setup
 - **2 players**
-- Standard rack of 15 balls, racked randomly.
+- Rack of 15 balls:
+  - the **1** at the apex, in front;
+  - the **2** and the **3** in the **back corners**;
+  - the **15** in the **centre**;
+  - the other balls (grey below) at random.
 - Coin toss to decide who breaks.
+
+![Chicago rack setup]({{base}}/assets/rack_chicago.png)
 
 ## ▶️ How to play
 Like 9-Ball, on your turn you must target the lowest-numbered ball on the table — but any ball can be legally pocketed as a result.
