@@ -316,3 +316,30 @@ test('match en équipes : la question porte sur l’ordre dans chaque équipe', 
   await btn(page, '🔀 Nouvel ordre').click();
   await expect(page.locator('.chicago-score-card')).toHaveCount(2);
 });
+
+// Le triangle passe en priorité : sur un écran moins haut, les cartes se
+// resserrent puis défilent, et le joueur en cours reste visible.
+for (const teams of [false, true]) {
+  test(`écran bas${teams ? ', en équipes' : ''} : triangle entier, joueur en cours visible`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 412, height: 740 });
+    await page.goto('chicago');
+    await setNumber(page, 2, 4);
+    await addGuests(page, ['Alice', 'Bob', 'Chloé', 'Dan']);
+    if (teams) await switchAfter(page, 'Mode équipe').click();
+    await switchAfter(page, 'Ordre aléatoire').click();
+    await btn(page, '🎱 Lancer la partie !').click();
+    const footer = page.locator('.game-layout-footer');
+    for (const name of ['Alice', 'Bob', 'Chloé', 'Dan']) {
+      const current = page.locator('[aria-current="true"]');
+      await expect(current).toContainText(name);
+      await expect(current).toBeInViewport({ ratio: 1 });
+      // dernière rangée du triangle au-dessus du bouton « Suivant »
+      const ball = await btn(page, 'Bille 11').boundingBox();
+      const foot = await footer.boundingBox();
+      expect(ball.y + ball.height).toBeLessThanOrEqual(foot.y);
+      await btn(page, 'Suivant →').click();
+    }
+  });
+}

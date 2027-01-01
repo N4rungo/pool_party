@@ -36,6 +36,7 @@
   import NumberSelector from '#lib/components/NumberSelector.svelte';
   import PlayerSetupList from '#lib/components/PlayerSetupList.svelte';
   import ShuffleIcon from '#lib/components/ShuffleIcon.svelte';
+  import FitZone from '#lib/components/FitZone.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
   import { matchOrder, teamOrder } from '#lib/session/setup.js';
@@ -639,66 +640,75 @@
       onrules={() => (rulesOpen = true)}
     >
       <!-- Cartes de score : une par équipe (joueurs détaillés), ou une par joueur -->
-      {#if game.teams}
-        <div class="chicago-scores">
-          {#each game.teams as tm, ti (ti)}
-            {@const active = currentTeam(game) === ti}
-            <div
-              class="chicago-score-card"
-              class:team-a={ti === 0}
-              class:team-b={ti === 1}
-              class:active-card={active}
-            >
-              <div class="chicago-team-label">{tm.label}</div>
-              <div class="chicago-score" class:chicago-active={active}>
-                {teamScore(game, ti)}
+      <!-- Le triangle passe en priorité : si la place manque en hauteur, les
+           cartes rognent et défilent, le joueur en cours restant visible -->
+      <FitZone>
+        {#if game.teams}
+          <div class="chicago-scores">
+            {#each game.teams as tm, ti (ti)}
+              {@const active = currentTeam(game) === ti}
+              <div
+                class="chicago-score-card"
+                class:team-a={ti === 0}
+                class:team-b={ti === 1}
+                class:active-card={active}
+              >
+                <div class="chicago-team-label">{tm.label}</div>
+                <div class="chicago-score" class:chicago-active={active}>
+                  {teamScore(game, ti)}
+                </div>
+                <div class="chicago-progress-bar">
+                  <div class="chicago-progress-fill" style="width: {teamPct(ti)}%"></div>
+                </div>
+                <div class="chicago-target">/ {target}</div>
+                <div class="chicago-members">
+                  {#each tm.members as pi (pi)}
+                    {@const p = game.players[pi]}
+                    <div
+                      class="chicago-member"
+                      class:now={game.currentIndex === pi}
+                      aria-current={game.currentIndex === pi ? 'true' : undefined}
+                    >
+                      <span class="chicago-member-name">
+                        {game.currentIndex === pi ? '🎱 ' : ''}{p.name}
+                      </span>
+                      <small>
+                        {$t('chicago.memberLine', { values: { n: p.score, b: bestBreakOf(p) } })}
+                      </small>
+                    </div>
+                  {/each}
+                </div>
               </div>
-              <div class="chicago-progress-bar">
-                <div class="chicago-progress-fill" style="width: {teamPct(ti)}%"></div>
+            {/each}
+          </div>
+        {:else}
+          <div class="chicago-scores" class:grid={game.players.length > 2}>
+            {#each game.players as player, i (i)}
+              <div
+                class="chicago-score-card"
+                class:active-card={game.currentIndex === i}
+                aria-current={game.currentIndex === i ? 'true' : undefined}
+                class:arrived={player.place}
+              >
+                <div class="chicago-player-name" class:chicago-active={game.currentIndex === i}>
+                  {#if player.place}<span class="chicago-medal">{medal(player.place)}</span>{/if}
+                  {player.name}
+                </div>
+                <div class="chicago-score" class:chicago-active={game.currentIndex === i}>
+                  {player.score}
+                </div>
+                <div class="chicago-progress-bar">
+                  <div class="chicago-progress-fill" style="width: {progressPct(player)}%"></div>
+                </div>
+                <div class="chicago-target">/ {target}</div>
+                <div class="chicago-best-break">
+                  {$t('chicago.bestBreak', { values: { n: bestBreakOf(player) } })}
+                </div>
               </div>
-              <div class="chicago-target">/ {target}</div>
-              <div class="chicago-members">
-                {#each tm.members as pi (pi)}
-                  {@const p = game.players[pi]}
-                  <div class="chicago-member" class:now={game.currentIndex === pi}>
-                    <span class="chicago-member-name">
-                      {game.currentIndex === pi ? '🎱 ' : ''}{p.name}
-                    </span>
-                    <small>
-                      {$t('chicago.memberLine', { values: { n: p.score, b: bestBreakOf(p) } })}
-                    </small>
-                  </div>
-                {/each}
-              </div>
-            </div>
-          {/each}
-        </div>
-      {:else}
-        <div class="chicago-scores" class:grid={game.players.length > 2}>
-          {#each game.players as player, i (i)}
-            <div
-              class="chicago-score-card"
-              class:active-card={game.currentIndex === i}
-              class:arrived={player.place}
-            >
-              <div class="chicago-player-name" class:chicago-active={game.currentIndex === i}>
-                {#if player.place}<span class="chicago-medal">{medal(player.place)}</span>{/if}
-                {player.name}
-              </div>
-              <div class="chicago-score" class:chicago-active={game.currentIndex === i}>
-                {player.score}
-              </div>
-              <div class="chicago-progress-bar">
-                <div class="chicago-progress-fill" style="width: {progressPct(player)}%"></div>
-              </div>
-              <div class="chicago-target">/ {target}</div>
-              <div class="chicago-best-break">
-                {$t('chicago.bestBreak', { values: { n: bestBreakOf(player) } })}
-              </div>
-            </div>
-          {/each}
-        </div>
-      {/if}
+            {/each}
+          </div>
+        {/if}
+      </FitZone>
       <div class="chicago-break-now">
         {$t('chicago.currentBreak', { values: { n: currentBreakOf(game) } })}
       </div>
@@ -910,6 +920,38 @@
     font-size: 12px;
     color: rgba(var(--color-text-rgb), 0.6);
     margin-top: 6px;
+  }
+
+  /* Place comptée en hauteur (voir FitZone) : cartes resserrées */
+  :global(.fit-zone.tight) .chicago-scores {
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  :global(.fit-zone.tight) .chicago-score-card,
+  :global(.fit-zone.tight) .chicago-scores.grid .chicago-score-card {
+    padding: 6px 6px 5px;
+  }
+  :global(.fit-zone.tight) .chicago-player-name {
+    margin-bottom: 2px;
+  }
+  :global(.fit-zone.tight) .chicago-score,
+  :global(.fit-zone.tight) .chicago-scores.grid .chicago-score {
+    font-size: 28px;
+  }
+  :global(.fit-zone.tight) .chicago-target {
+    margin-top: 1px;
+  }
+  :global(.fit-zone.tight) .chicago-best-break,
+  :global(.fit-zone.tight) .chicago-scores.grid .chicago-best-break {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+  :global(.fit-zone.tight) .chicago-members {
+    margin-top: 4px;
+    gap: 1px;
+  }
+  :global(.fit-zone.tight) .chicago-member {
+    padding: 1px 6px;
   }
 
   .chicago-break-now {
