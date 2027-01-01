@@ -108,3 +108,47 @@ export function matchOrder(
   const i = base.indexOf(breaker);
   return [...base.slice(i), ...base.slice(0, i)];
 }
+
+/**
+ * Ordre d'une partie en équipes (Chicago) : l'équipe qui casse, et l'ordre
+ * de passage dans chaque équipe.
+ *
+ * Hors match, et à la 1re partie d'un match : équipe et ordre tirés au sort
+ * si `randomize`, sinon l'équipe A commence, dans l'ordre saisi.
+ * Ensuite : la casse alterne à partir de `firstTeam` (ou va à l'équipe
+ * gagnante, option « vainqueur ») ; l'ordre dans chaque équipe est celui de
+ * la partie d'avant (`previous`), ou tiré à nouveau avec `reshuffle`.
+ *
+ * @param {{ label: string, players: string[] }[]} teams  les deux équipes, ordre saisi
+ * @returns {{ teams: { label: string, players: string[] }[], starterTeam: number }}
+ */
+export function teamOrder(
+  teams,
+  { match, randomize, breakOrder = 'alternate', previous = null, firstTeam = 0, reshuffle = false },
+  random = shuffle
+) {
+  const withPlayers = (list) => teams.map((tm, t) => ({ ...tm, players: list[t] }));
+  if (!match.isActive || match.results.length === 0) {
+    return randomize
+      ? {
+          teams: withPlayers(teams.map((tm) => random(tm.players))),
+          starterTeam: random([0, 1])[0]
+        }
+      : { teams: withPlayers(teams.map((tm) => [...tm.players])), starterTeam: 0 };
+  }
+  const same = (list, t) =>
+    Array.isArray(list) &&
+    list.length === teams[t].players.length &&
+    list.every((n) => teams[t].players.includes(n));
+  const base = teams.map((tm, t) => (same(previous?.[t], t) ? previous[t] : tm.players));
+  const winners = match.results[match.results.length - 1]?.winners ?? [];
+  const winnerTeam = teams.findIndex((tm) => winners.length === 1 && winners[0] === tm.label);
+  const starterTeam =
+    breakOrder === 'winner' && winnerTeam >= 0
+      ? winnerTeam
+      : (firstTeam + match.results.length) % 2;
+  return {
+    teams: withPlayers(base.map((list) => (reshuffle ? random(list) : [...list]))),
+    starterTeam
+  };
+}

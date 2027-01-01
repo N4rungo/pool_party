@@ -422,7 +422,16 @@
     "orderBreaker": "{name} casse. Et pour les autres joueurs ?",
     "orderNew": "🔀 Nouvel ordre",
     "orderKeep": "Garder l'ordre",
-    "orderDontAsk": "Ne plus demander pour ce match"
+    "orderDontAsk": "Ne plus demander pour ce match",
+    "teamA": "Équipe A",
+    "teamB": "Équipe B",
+    "toggleTeam": "Changer d'équipe",
+    "randomizeTeams": "Équipes au hasard",
+    "onePlayerPerTeam": "⚠️ Il faut au moins un joueur par équipe",
+    "targetTeamTip": "🎯 Objectif : {target} points par équipe",
+    "memberLine": "{n} pts · 🏅 {b}",
+    "teamWinSub": "{players} • {score} points",
+    "orderBreakerTeam": "{name} casse. Et l'ordre dans chaque équipe ?"
   },
   "snooker": {
     "winSub": "{score} points • Meilleur break : {breakMax}",

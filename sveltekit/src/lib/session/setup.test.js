@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { resizeSetup, nameSetup, profilesByName, playOrder, matchOrder } from './setup.js';
+import {
+  resizeSetup,
+  nameSetup,
+  profilesByName,
+  playOrder,
+  matchOrder,
+  teamOrder
+} from './setup.js';
 
 const P = (...names) => names.map((name) => ({ name }));
 
@@ -246,5 +253,71 @@ describe('matchOrder', () => {
       'D',
       'A'
     ]);
+  });
+});
+
+describe('teamOrder', () => {
+  const teams = [
+    { label: 'A', players: ['Alice', 'Chloé'] },
+    { label: 'B', players: ['Bob', 'Dan'] }
+  ];
+  const reverse = (list) => [...list].reverse();
+  const match = (results = []) => ({ isActive: true, results });
+
+  it('hors match : ordre saisi, A commence', () => {
+    const r = teamOrder(teams, { match: { isActive: false, results: [] }, randomize: false });
+    expect(r.starterTeam).toBe(0);
+    expect(r.teams.map((tm) => tm.players)).toEqual([
+      ['Alice', 'Chloé'],
+      ['Bob', 'Dan']
+    ]);
+  });
+
+  it('aléatoire : ordres et équipe tirés au sort', () => {
+    const r = teamOrder(teams, { match: match(), randomize: true }, reverse);
+    expect(r.starterTeam).toBe(1);
+    expect(r.teams[0].players).toEqual(['Chloé', 'Alice']);
+  });
+
+  it('casse alternée à partir de la 1re équipe, ordre de la partie d’avant', () => {
+    const previous = [
+      ['Chloé', 'Alice'],
+      ['Dan', 'Bob']
+    ];
+    const r = teamOrder(teams, {
+      match: match([{ winners: ['B'] }]),
+      randomize: true,
+      breakOrder: 'alternate',
+      previous,
+      firstTeam: 1
+    });
+    expect(r.starterTeam).toBe(0);
+    expect(r.teams.map((tm) => tm.players)).toEqual(previous);
+  });
+
+  it('le vainqueur casse ; nouvel ordre dans les équipes', () => {
+    const r = teamOrder(
+      teams,
+      {
+        match: match([{ winners: ['B'] }]),
+        randomize: true,
+        breakOrder: 'winner',
+        firstTeam: 1,
+        reshuffle: true
+      },
+      reverse
+    );
+    expect(r.starterTeam).toBe(1);
+    expect(r.teams[1].players).toEqual(['Dan', 'Bob']);
+  });
+
+  it('égalité en mode vainqueur : la casse alterne', () => {
+    const r = teamOrder(teams, {
+      match: match([{ winners: ['A', 'B'] }]),
+      randomize: false,
+      breakOrder: 'winner',
+      firstTeam: 0
+    });
+    expect(r.starterTeam).toBe(1);
   });
 });

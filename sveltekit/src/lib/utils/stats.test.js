@@ -228,6 +228,38 @@ describe('stats', () => {
     expect(s).toMatchObject({ played: 2, won: 2, maxScore: 64, avgScore: 64, maxBreak: 33 });
   });
 
+  it('Chicago en équipes : victoires et breaks, pas de score', () => {
+    const team = {
+      ...entry(
+        'chicago',
+        [
+          ['Alice', 'a'],
+          ['Bob', 'b'],
+          ['Chloé', 'c']
+        ],
+        ['Alice', 'Chloé'],
+        { Alice: 50, Bob: 30, Chloé: 12 },
+        { Alice: { breakMax: 40 } }
+      ),
+      teams: [['Alice', 'Chloé'], ['Bob']]
+    };
+    // même à 2 joueurs (impossible à l'écran, mais sûr) : pas de score
+    const duo = {
+      ...entry(
+        'chicago',
+        [
+          ['Alice', 'a'],
+          ['Bob', 'b']
+        ],
+        ['Alice'],
+        { Alice: 61, Bob: 0 }
+      ),
+      teams: [['Alice'], ['Bob']]
+    };
+    const s = gameStats([team, duo], 'a', 'chicago');
+    expect(s).toMatchObject({ played: 2, won: 2, maxScore: null, avgScore: null, maxBreak: 40 });
+  });
+
   describe('entryRanking (détail d’une partie)', () => {
     const pl = (...names) => names.map((n) => [n, n === 'Invité' ? null : n.toLowerCase()]);
 

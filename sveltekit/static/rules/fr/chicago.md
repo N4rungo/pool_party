@@ -47,5 +47,12 @@ Quand **plus personne ne peut atteindre l'objectif** (billes perdues sur faute, 
 ## 🔁 Match à 3 ou 4 joueurs
 La casse passe à chacun son tour (ou au vainqueur, selon l'option). Avec l'ordre aléatoire, avant chaque partie, on peut **retirer au sort l'ordre** des autres joueurs, ou le garder.
 
+## 👥 En équipes
+À partir de 3 joueurs, activez **👥 Mode équipe** : deux équipes (2 contre 2, ou 2 contre 1). Touchez **A / B** à côté d'un joueur pour changer son équipe.
+- **Objectif** : **61 points par équipe** (les points de ses joueurs s'additionnent).
+- **Ordre de jeu** : les équipes alternent, et chacune fait tourner ses joueurs : A1, B1, A2, B2… Dans une équipe d'un seul joueur, il joue à chaque tour de son équipe.
+- **Fin** : la première équipe à 61 gagne. Si l'équipe menée ne peut plus revenir, la partie s'arrête au score ; égalité parfaite : match nul. 🤝
+- **Stats** : les victoires et les meilleurs breaks comptent pour chaque joueur, pas le score.
+
 ## 💡 Exemple — fin de partie
 Léa est à 54 points, Tom à 47. Léa empoche la 9 → 63 points → **partie gagnée immédiatement**, même si Tom aurait pu empocher la 14 (qui vaut plus) au coup suivant.

@@ -82,10 +82,13 @@ export function hasStat(gameId, kind) {
   return GAME_STATS[gameId]?.[kind] === true;
 }
 
-/** Le score de cette partie compte-t-il dans le score max / moyen ? */
+/**
+ * Le score de cette partie compte-t-il dans le score max / moyen ?
+ * Pas en équipes : seuls les victoires et les breaks comptent.
+ */
 export function scoreCounts(entry) {
   const config = GAME_STATS[entry.gameId];
-  if (config?.score !== true) return false;
+  if (config?.score !== true || entry.teams) return false;
   return !config.scorePlayers || entry.players?.length === config.scorePlayers;
 }
 
