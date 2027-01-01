@@ -53,13 +53,13 @@ const GAMES = [
   [
     'chicago',
     chicago,
-    () => chicago.pocketBall(chicago.createInitialState('A', 'B', 0), 3).newState,
+    () => chicago.pocketBall(chicago.createInitialState(['A', 'B']), 3).newState,
     chicago.endTurn
   ],
   [
     'chicago (faute)',
     chicago,
-    () => chicago.createInitialState('A', 'B', 0, 'lost'),
+    () => chicago.createInitialState(['A', 'B'], { foulRule: 'lost' }),
     (s) => chicago.foulLost(s, [2, 5]).newState
   ],
   [
@@ -169,7 +169,10 @@ describe('instantanés d’anciennes versions', () => {
       pocketedBalls: [3],
       lostBalls: []
     };
-    const s = saveAndReload({ ...chicago.createInitialState('A', 'B', 1), history: [old] });
+    const s = saveAndReload({
+      ...chicago.createInitialState(['A', 'B'], { starterIndex: 1 }),
+      history: [old]
+    });
     const back = chicago.undo(s);
     expect(back.players[0].score).toBe(3);
     expect(back.currentIndex).toBe(0);

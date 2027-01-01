@@ -1,11 +1,16 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { GAMES } from '#lib/games.js';
 import {
-  CHICAGO_TARGET_SCORE,
+  CHICAGO_MAX_PLAYERS,
   CHICAGO_TRIANGLE,
+  chicagoArrival,
+  chicagoTarget,
+  clearPlaces,
   createInitialState,
-  nextStarter,
   pocketBall,
+  remainingPoints,
+  settledRanking,
+  targetOf,
   foulLost,
   isOut,
   endTurn,
@@ -13,23 +18,34 @@ import {
 } from './chicago.js';
 import { UNDO_DEPTH } from './undo.js';
 
-const startWith = (first = 0) => {
-  vi.spyOn(Math, 'random').mockReturnValue(first === 0 ? 0.1 : 0.9);
-  return createInitialState('A', 'B');
-};
+const startWith = (first = 0, foulRule = 'respot') =>
+  createInitialState(['A', 'B'], { starterIndex: first, foulRule });
 const pocket = (s, ...balls) => balls.reduce((st, b) => pocketBall(st, b).newState, s);
 
 describe('chicago', () => {
-  it('se joue à 2 joueurs uniquement (registre aligné sur la page)', () => {
-    expect(GAMES.find((g) => g.id === 'chicago')).toMatchObject({ minPlayers: 2, maxPlayers: 2 });
+  it('se joue de 2 à 4 joueurs (registre aligné sur la page)', () => {
+    expect(GAMES.find((g) => g.id === 'chicago')).toMatchObject({
+      minPlayers: 2,
+      maxPlayers: CHICAGO_MAX_PLAYERS
+    });
+    expect(CHICAGO_MAX_PLAYERS).toBe(4);
+  });
+
+  it('objectif : (120 / N) + 1', () => {
+    expect([2, 3, 4].map(chicagoTarget)).toEqual([61, 41, 31]);
+    expect(createInitialState(['A', 'B', 'C']).target).toBe(41);
+    // sauvegarde d'avant la 1.6.36 : 2 joueurs, 61
+    const old = startWith(0);
+    delete old.target;
+    expect(targetOf(old)).toBe(61);
   });
 
   it('triangle de 15 billes', () => {
     expect(CHICAGO_TRIANGLE.flat()).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
   });
 
-  it('état initial : scores à 0, premier joueur tiré au sort', () => {
-    expect(startWith(0).currentIndex).toBe(0);
+  it('état initial : scores à 0, le premier de la liste commence', () => {
+    expect(createInitialState(['A', 'B']).currentIndex).toBe(0);
     expect(startWith(1).currentIndex).toBe(1);
     const s = startWith(0);
     expect(s.players).toEqual([
@@ -42,7 +58,7 @@ describe('chicago', () => {
   });
 
   it('noms par défaut', () => {
-    const s = createInitialState('', null);
+    const s = createInitialState(['', null]);
     expect(s.players.map((p) => p.name)).toEqual(['Joueur 1', 'Joueur 2']);
   });
 
@@ -59,7 +75,7 @@ describe('chicago', () => {
     expect(pocketBall(s, 5)).toEqual({ newState: s, outcome: { kind: 'noop' } });
   });
 
-  it(`victoire dès ${CHICAGO_TARGET_SCORE} points`, () => {
+  it('victoire dès 61 points', () => {
     let s = pocket(startWith(0), 15, 14, 13, 12); // 54
     let r = pocketBall(s, 6); // 60
     expect(r.outcome.kind).toBe('continue');
@@ -75,7 +91,9 @@ describe('chicago', () => {
     s = endTurn(s);
     s = pocket(s, 1, 2, 3, 4, 5, 6, 8, 9, 10);
     const r = pocketBall(s, 12); // B = 60
-    expect(r.outcome).toEqual({ kind: 'draw', score: 60 });
+    expect(r.outcome.kind).toBe('settled');
+    expect(r.outcome.ranking.map((p) => p.score)).toEqual([60, 60]);
+    expect(clearPlaces(r.outcome.ranking)).toEqual([]); // égalité : pas de place
   });
 
   it('toutes les billes sorties, sans égalité ni 61', () => {
@@ -109,7 +127,7 @@ describe('chicago', () => {
     });
 
     it('une faute remet le break à 0', () => {
-      const s = pocket(createInitialState('A', 'B', 0, 'lost'), 5);
+      const s = pocket(startWith(0, 'lost'), 5);
       const r = foulLost(s, [2]);
       expect(r.newState.currentBreak).toBe(0);
       expect(r.newState.players[0].bestBreak).toBe(5);
@@ -167,51 +185,13 @@ describe('chicago', () => {
     expect(s.players[0].score).toBe(0);
   });
 
-  it('casseur imposé : starterIndex prime sur le tirage', () => {
-    expect(createInitialState('A', 'B', 1).currentIndex).toBe(1);
-    expect(createInitialState('A', 'B', 0).currentIndex).toBe(0);
-  });
-
-  describe('nextStarter (mode match)', () => {
-    const names = ['A', 'B'];
-    it('1re partie (pas de résultat) : tirage au sort', () => {
-      expect(
-        nextStarter({ breakOrder: 'alternate', previousStarter: 0, lastWinners: null, names })
-      ).toBeNull();
-    });
-    it('alternance : l’autre joueur casse', () => {
-      expect(
-        nextStarter({ breakOrder: 'alternate', previousStarter: 0, lastWinners: ['A'], names })
-      ).toBe(1);
-      expect(
-        nextStarter({ breakOrder: 'alternate', previousStarter: 1, lastWinners: ['A'], names })
-      ).toBe(0);
-    });
-    it('gagnant qui casse', () => {
-      expect(
-        nextStarter({ breakOrder: 'winner', previousStarter: 0, lastWinners: ['B'], names })
-      ).toBe(1);
-      expect(
-        nextStarter({ breakOrder: 'winner', previousStarter: null, lastWinners: ['A'], names })
-      ).toBe(0);
-    });
-    it('gagnant qui casse, mais égalité : on alterne', () => {
-      expect(
-        nextStarter({ breakOrder: 'winner', previousStarter: 0, lastWinners: names, names })
-      ).toBe(1);
-    });
-    it('alternance après reload (casseur précédent inconnu) : tirage', () => {
-      expect(
-        nextStarter({ breakOrder: 'alternate', previousStarter: null, lastWinners: ['A'], names })
-      ).toBeNull();
-    });
+  it('casseur imposé : starterIndex', () => {
+    expect(startWith(1).currentIndex).toBe(1);
+    expect(startWith(0).currentIndex).toBe(0);
   });
 
   describe('faute, variante « perdue »', () => {
-    const lostGame = () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.1);
-      return createInitialState('A', 'B', null, 'lost');
-    };
+    const lostGame = () => startWith(0, 'lost');
 
     it('par défaut : remise en jeu, aucune bille perdue', () => {
       const s = startWith(0);
@@ -255,15 +235,15 @@ describe('chicago', () => {
       let s = pocket(lostGame(), 15, 14, 13); // A : 42
       const rest = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
       const r = foulLost(s, rest);
-      expect(r.outcome.kind).toBe('win');
-      expect(r.outcome.winner.name).toBe('A');
+      expect(r.outcome.kind).toBe('settled');
+      expect(clearPlaces(r.outcome.ranking)).toEqual(['A', 'B']);
     });
 
     it('table vide en empochant, avec des billes perdues', () => {
       let s = foulLost(lostGame(), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]).newState;
       const r = pocketBall(s, 15); // B empoche la dernière
-      expect(r.outcome.kind).toBe('win');
-      expect(r.outcome.winner.name).toBe('B');
+      expect(r.outcome.kind).toBe('settled');
+      expect(r.outcome.ranking[0].name).toBe('B');
     });
 
     it('ancienne sauvegarde sans lostBalls : rien de cassé', () => {
@@ -273,6 +253,85 @@ describe('chicago', () => {
       expect(isOut(old, 1)).toBe(false);
       expect(pocketBall(old, 1).newState.lostBalls.size).toBe(0);
       expect(undo(pocketBall(old, 1).newState).lostBalls.size).toBe(0);
+    });
+  });
+
+  describe('3 et 4 joueurs', () => {
+    const three = () => createInitialState(['A', 'B', 'C'], { foulRule: 'lost' });
+
+    it('le tour passe à chacun, dans l’ordre', () => {
+      let s = three();
+      s = endTurn(s);
+      expect(s.currentIndex).toBe(1);
+      s = endTurn(endTurn(s));
+      expect(s.currentIndex).toBe(0);
+      expect(foulLost(s, []).newState.currentIndex).toBe(1);
+    });
+
+    it('victoire dès 41 à 3 joueurs', () => {
+      const r = pocketBall(pocket(three(), 15, 14, 11), 1); // 41
+      expect(r.outcome.kind).toBe('win');
+      expect(r.outcome.winner.name).toBe('A');
+    });
+
+    it('arrivée : la 2e place se joue si quelqu’un peut encore l’atteindre', () => {
+      const s = pocket(three(), 15, 14, 11, 1); // A = 41, reste 79
+      const a = chicagoArrival(s);
+      expect(a.places).toEqual(['A']);
+      expect(a.continuePlace).toBe(2);
+    });
+
+    it('arrivée : classement déjà figé, pas de place à jouer', () => {
+      // B = 30, C = 2, A atteint 41 ; il ne reste que 5 points (billes perdues)
+      let s = three();
+      s = foulLost(s, []).newState; // main à B
+      s = pocket(s, 15, 10, 5); // B = 30
+      s = endTurn(s);
+      s = pocket(s, 2); // C = 2
+      s = foulLost(s, [1, 3, 4, 6, 7, 8, 9]).newState; // main à A, reste 11+12+13+14 = 50
+      s = pocket(s, 14, 13, 12); // A = 39
+      expect(remainingPoints(s)).toBe(11);
+      const r = pocketBall(s, 11); // A = 50 ≥ 41, reste 0
+      expect(r.outcome.kind).toBe('win');
+      const a = chicagoArrival(r.newState);
+      expect(a.continuePlace).toBe(0);
+      expect(a.places).toEqual(['A', 'B', 'C']);
+    });
+
+    it('la place suivante se joue sans le joueur arrivé', () => {
+      let s = pocket(three(), 15, 14, 11, 1); // A = 41
+      s = chicagoArrival(s).preview;
+      expect(s.players[0].place).toBe(1);
+      expect(s.currentIndex).toBe(1);
+      s = endTurn(s);
+      expect(s.currentIndex).toBe(2);
+      expect(endTurn(s).currentIndex).toBe(1); // A ne joue plus
+    });
+
+    it('objectif hors d’atteinte : on s’arrête dès que le classement est figé', () => {
+      // 4 joueurs, objectif 31 ; les fautes retirent presque tout
+      let s = createInitialState(['A', 'B', 'C', 'D'], { foulRule: 'lost' });
+      s = pocket(s, 15, 14); // A = 29
+      s = foulLost(s, [13, 12, 11, 10, 9, 8, 7]).newState; // B a la main, reste 1..6 = 21
+      expect(settledRanking(s)).toBeNull(); // A peut encore atteindre 31
+      s = foulLost(s, [6, 5, 4, 3]).newState; // C a la main, reste 1 + 2 = 3
+      expect(settledRanking(s)).toBeNull(); // personne ne peut atteindre 31… mais B, C, D à 0
+      const r = foulLost(s, [1, 2]); // table vide
+      expect(r.outcome.kind).toBe('settled');
+      expect(clearPlaces(r.outcome.ranking)).toEqual(['A']); // B, C, D à égalité
+    });
+
+    it('classement figé : chaque écart dépasse les points restants', () => {
+      let s = three();
+      s = pocket(s, 15, 14); // A = 29
+      s = foulLost(s, [13, 12, 11, 10, 9, 8, 7, 6]).newState; // B, reste 15
+      s = pocket(s, 5); // B = 5 — A : 29 + 10 = 39 < 41
+      s = foulLost(s, [4]).newState; // C, reste 1 + 2 + 3 = 6
+      // écarts : A-B = 24, B-C = 5 ≤ 6 → C peut encore rattraper B
+      expect(settledRanking(s)).toBeNull();
+      const r = foulLost(s, [3]); // reste 3 : B-C = 5 > 3
+      expect(r.outcome.kind).toBe('settled');
+      expect(clearPlaces(r.outcome.ranking)).toEqual(['A', 'B', 'C']);
     });
   });
 });

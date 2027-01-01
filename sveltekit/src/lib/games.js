@@ -64,7 +64,7 @@ export const GAMES = [
     category: 'americain',
     tableTypes: ['americain'],
     minPlayers: 2,
-    maxPlayers: 2
+    maxPlayers: 4
   },
   {
     id: 'pool',

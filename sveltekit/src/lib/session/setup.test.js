@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resizeSetup, nameSetup, profilesByName, playOrder } from './setup.js';
+import { resizeSetup, nameSetup, profilesByName, playOrder, matchOrder } from './setup.js';
 
 const P = (...names) => names.map((name) => ({ name }));
 
@@ -178,5 +178,73 @@ describe('playOrder', () => {
     const copy = [...players];
     playOrder(players, { match: inMatch(2, 'B'), randomize: false, breakOrder: 'alternate' });
     expect(players).toEqual(copy);
+  });
+});
+
+describe('matchOrder', () => {
+  const reverse = (list) => [...list].reverse();
+  const match = (...winners) => ({ isActive: true, results: winners.map((w) => ({ winners: w })) });
+  const opts = (m, extra = {}) => ({
+    match: m,
+    randomize: true,
+    breakOrder: 'alternate',
+    seats: ['A', 'B', 'C', 'D'],
+    ...extra
+  });
+  const names = ['A', 'B', 'C', 'D'];
+
+  it('hors match ou 1re partie : tirage, ou ordre saisi', () => {
+    expect(matchOrder(names, opts({ isActive: false, results: [] }), reverse)).toEqual([
+      'D',
+      'C',
+      'B',
+      'A'
+    ]);
+    expect(matchOrder(names, opts(match(), { randomize: false }))).toEqual(names);
+  });
+
+  it('casse alternée : chacun son tour, dans l’ordre de la 1re partie', () => {
+    const order = (results, previous, reshuffle = false) =>
+      matchOrder(names, opts(match(...results), { previous, reshuffle }), reverse)[0];
+    // même après des tirages, la casse suit A, B, C, D, A…
+    expect(order([['A']], ['A', 'B', 'C', 'D'])).toBe('B');
+    expect(order([['A'], ['C']], ['B', 'D', 'A', 'C'], true)).toBe('C');
+    expect(order([['A'], ['C'], ['C']], ['C', 'A', 'B', 'D'])).toBe('D');
+    expect(order([['A'], ['C'], ['C'], ['B']], ['D', 'B', 'C', 'A'])).toBe('A');
+  });
+
+  it('garder l’ordre : celui de la partie précédente, à partir du casseur', () => {
+    expect(matchOrder(names, opts(match(['A']), { previous: ['A', 'C', 'B', 'D'] }))).toEqual([
+      'B',
+      'D',
+      'A',
+      'C'
+    ]);
+  });
+
+  it('nouvel ordre : le casseur d’abord, les autres retirés au sort', () => {
+    expect(
+      matchOrder(
+        names,
+        opts(match(['A']), { previous: ['A', 'B', 'C', 'D'], reshuffle: true }),
+        reverse
+      )
+    ).toEqual(['B', 'D', 'C', 'A']);
+  });
+
+  it('le vainqueur casse (seul vainqueur), sinon chacun son tour', () => {
+    const o = (winners) =>
+      matchOrder(names, opts(match(winners), { breakOrder: 'winner', previous: names }))[0];
+    expect(o(['C'])).toBe('C');
+    expect(o(['C', 'D'])).toBe('B');
+  });
+
+  it('ordre précédent ou places inconnus (page rechargée) : ordre saisi', () => {
+    expect(matchOrder(names, opts(match(['A']), { previous: null, seats: null }))).toEqual([
+      'B',
+      'C',
+      'D',
+      'A'
+    ]);
   });
 });

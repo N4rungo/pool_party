@@ -1,4 +1,14 @@
-import { test, expect, history, btn, addGuests, undoBtn, switchAfter } from './fixtures.js';
+import {
+  test,
+  expect,
+  history,
+  btn,
+  addGuests,
+  undoBtn,
+  switchAfter,
+  setNumber,
+  expectNoHorizontalOverflow
+} from './fixtures.js';
 
 const ball = (page, n) => btn(page, `Bille ${n}`);
 
@@ -168,4 +178,74 @@ test('faute en variante « perdue » : billes choisies barrées, sans points, an
   await expect(ball(page, 4)).toBeEnabled();
   await expect(ball(page, 15)).toBeEnabled();
   await expect(page.locator('.chicago-ball.lost')).toHaveCount(0);
+});
+
+// ── 3 ou 4 joueurs ──────────────────────────────────────────────────────────
+
+/** Lance une partie à 3 joueurs, dans l'ordre saisi (Alice, Bob, Chloé). */
+async function startThree(page, { match = false } = {}) {
+  await page.goto('chicago');
+  await setNumber(page, 2, 3);
+  await addGuests(page, ['Alice', 'Bob', 'Chloé']);
+  await expect(page.getByText('🎯 Objectif : 41 points')).toBeVisible();
+  if (match) {
+    await switchAfter(page, 'Mode match').click();
+    await btn(page, '🏆 Lancer le match !').click();
+  } else {
+    await switchAfter(page, 'Ordre aléatoire').click();
+    await btn(page, '🎱 Lancer la partie !').click();
+  }
+}
+
+test('3 joueurs : objectif 41, 2e place jouée, classement dans l’historique', async ({ page }) => {
+  await startThree(page);
+  await expect(page.getByText('Alice 0 / 41')).toBeVisible();
+  await pocket(page, 15, 14, 11, 1); // Alice : 41
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Alice');
+  await btn(page, '▶ Continuer pour la 2e place').click();
+
+  // Alice ne joue plus : la main est à Bob, puis Chloé, puis Bob
+  await pocket(page, 13, 12, 10, 6); // Bob : 41
+  await expect(dialog).toContainText('Bob');
+  await expect(dialog).toContainText('termine 2e');
+  const [e] = await history(page);
+  expect(e).toMatchObject({
+    winners: ['Alice'],
+    places: ['Alice', 'Bob', 'Chloé'],
+    scores: { Alice: 41, Bob: 41, Chloé: 0 }
+  });
+});
+
+test('4 joueurs : cartes en grille, objectif 31, pas de débordement', async ({ page }) => {
+  await page.goto('chicago');
+  await setNumber(page, 2, 4);
+  await addGuests(page, ['Alice', 'Bob', 'Chloé', 'Dan']);
+  await expect(page.getByText('🎯 Objectif : 31 points')).toBeVisible();
+  await btn(page, '🎱 Lancer la partie !').click();
+  await expect(page.locator('.chicago-scores.grid .chicago-score-card')).toHaveCount(4);
+  await expect(page.getByText('/ 31')).toHaveCount(4);
+  await expectNoHorizontalOverflow(page);
+});
+
+test('match à 3 : avant la partie suivante, garder ou retirer l’ordre', async ({ page }) => {
+  await startThree(page, { match: true });
+  const starts = page.getByText(/commence\s!/).last();
+  await expect(starts).toBeVisible();
+  const first = (await starts.innerText()).match(/🎯 (\S+) commence/)[1];
+  await pocket(page, 15, 14, 11, 1); // le premier atteint 41
+  await btn(page, 'Partie suivante →').click();
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('🔀 Ordre de jeu');
+  await expect(dialog).not.toContainText(`${first} casse`); // la casse tourne
+  await page.getByLabel('Ne plus demander pour ce match').check();
+  await btn(page, /Garder l.ordre/).click();
+  await expect(page.getByText(/commence\s!/).last()).toBeVisible();
+
+  // choix retenu : la partie 3 démarre sans poser la question
+  await pocket(page, 15, 14, 11, 1);
+  await btn(page, 'Partie suivante →').click();
+  await expect(page.getByText('🔀 Ordre de jeu')).toHaveCount(0);
+  await expect(page.locator('.chicago-scores')).toBeVisible();
 });

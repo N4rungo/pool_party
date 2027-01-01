@@ -69,3 +69,42 @@ export function playOrder(
   }
   return rotate(1 % base.length);
 }
+
+/**
+ * Ordre de jeu de la partie suivante d'un match où l'ordre peut être retiré
+ * au sort entre les parties (Chicago à 3 ou 4 joueurs).
+ * - le casseur : le vainqueur de la partie précédente (« le vainqueur
+ *   casse », s'il est seul), sinon chacun son tour, dans l'ordre de la
+ *   1re partie (`seats`) : personne ne casse deux fois avant que tout le
+ *   monde ait cassé ;
+ * - les autres : l'ordre de la partie précédente, à partir du casseur, ou
+ *   un nouveau tirage (`reshuffle`).
+ * Hors match, ou à la 1re partie : comme playOrder.
+ *
+ * @param {string[]} names joueurs de la partie
+ * @param {{ match: { isActive: boolean, results: Array<{winners: string[]}> },
+ *           randomize: boolean, breakOrder: string, previous?: string[] | null,
+ *           seats?: string[] | null, reshuffle?: boolean }} opts
+ * @returns {string[]}
+ */
+export function matchOrder(
+  names,
+  { match, randomize, breakOrder, previous = null, seats = null, reshuffle = false },
+  random = shuffle
+) {
+  if (!match.isActive || match.results.length === 0) {
+    return randomize ? random(names) : [...names];
+  }
+  const same = (list) =>
+    Array.isArray(list) && list.length === names.length && list.every((n) => names.includes(n));
+  const table = same(seats) ? seats : names;
+  const base = same(previous) ? previous : table;
+  const winners = match.results[match.results.length - 1]?.winners ?? [];
+  const breaker =
+    breakOrder === 'winner' && winners.length === 1 && names.includes(winners[0])
+      ? winners[0]
+      : table[match.results.length % table.length];
+  if (reshuffle) return [breaker, ...random(base.filter((n) => n !== breaker))];
+  const i = base.indexOf(breaker);
+  return [...base.slice(i), ...base.slice(0, i)];
+}

@@ -19,7 +19,7 @@ import {
 import { GAMES, PLAYER_LIMIT } from '../src/lib/games.js';
 
 /** Nombre maximum de joueurs de chaque jeu : PLAYER_LIMIT, sauf ceux-ci. */
-const MAX = { chicago: 2, rds: 1 };
+const MAX = { chicago: 4, rds: 1 };
 
 for (const game of GAMES) {
   test(`${game.id} : nombre maximum de joueurs, noms piégés, reprise`, async ({ page }) => {

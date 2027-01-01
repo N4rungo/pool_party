@@ -1,24 +1,32 @@
 # Chicago
-> First to 61 points — simple and effective.
+> First to the target — simple and effective.
 
 ## 🎯 Objective
-Score **61 points before your opponent** by pocketing balls. Each ball is worth its number (the 8 is worth 8, the 15 is worth 15, etc.). Total points on the table: 1 + 2 + … + 15 = **120 points**, so 61 guarantees the majority.
+Reach the **target score before your opponents** by pocketing balls. Each ball is worth its number (the 8 is worth 8, the 15 is worth 15, etc.). Total points on the table: 1 + 2 + … + 15 = **120 points**.
+
+The target is one point more than each player's share, (120 ÷ number of players) + 1:
+
+| Players | Target |
+|---|---|
+| 2 | **61** |
+| 3 | **41** |
+| 4 | **31** |
 
 ## 🎱 Setup
-- **2 players**
+- **2 to 4 players**
 - Rack of 15 balls:
   - the **1** at the apex, in front;
   - the **2** and the **3** in the **back corners**;
   - the **15** in the **centre**;
   - the other balls (grey below) at random.
-- Coin toss to decide who breaks.
+- Coin toss (or the order entered) to decide who breaks.
 
 ![Chicago rack setup]({{base}}/assets/rack_chicago.png)
 
 ## ▶️ How to play
 Like 9-Ball, on your turn you must target the lowest-numbered ball on the table — but any ball can be legally pocketed as a result.
 - ✅ You pocket a ball → its number is added to your score, you keep shooting.
-- ❌ You miss → tap “Next”, play passes.
+- ❌ You miss → tap “Next”, play passes to the next player.
 
 ### ⚠️ Foul
 A ball pocketed on a foul scores **no points**. Two variants, chosen in the setup:
@@ -28,8 +36,16 @@ A ball pocketed on a foul scores **no points**. Two variants, chosen in the setu
 > ✏️ **Note**: on a foul, the opponent may (if they wish) place the cue ball behind the head string. If the lowest ball is in that zone, it is moved to the foot spot (or as close as possible).
 
 ## 🏆 Winning
-The first player to reach **61 points** or more wins immediately. 🥳
-If all balls are pocketed before anyone reaches 61, the player with the **highest score** wins. In case of a perfect tie: draw. 🤝
+The first player to reach the **target** wins immediately. 🥳
+
+With 3 or 4 players, you can then play on for **2nd place** (then 3rd), as long as someone can still reach the target with the points left on the table.
+
+When **nobody can reach the target any more** (balls lost on fouls, not enough points left), the game stops as soon as the ranking can no longer change: every gap is bigger than the points left. The remaining players are then ranked **by score**. On a perfect tie for 1st place: draw. 🤝
+
+> ✏️ **Example**: 14 points left on the table, Tom on 25, Léa on 8 — Léa can no longer catch Tom: Tom is 2nd, Léa 3rd.
+
+## 🔁 Match with 3 or 4 players
+The break passes to each player in turn (or goes to the winner, depending on the option). With the random order, before each game you can **draw the order again** for the other players, or keep it.
 
 ## 💡 Example — end of game
 Léa is at 54 points, Tom at 47. Léa pockets the 9 → 63 points → **game won immediately**, even though Tom could have pocketed the 14 (worth more) on the next shot.
