@@ -9,7 +9,7 @@ Each ball pocketed = **1 point**, regardless of its number.
 - **2 to 6 players**
 - Shared target score (default **50 points**, configurable from 10 to 300 in steps of 10)
 - Score adjustable per player at step 3 (handicap to mix beginners and experienced players)
-- Standard rack of 15 balls
+- Standard rack of 15 balls, in any order: only the number of balls pocketed counts
 
 ## ▶️ How to play
 14‑1 is played in **runs**: on your turn, you pocket as many balls in a row as you can.

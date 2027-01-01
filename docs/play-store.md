@@ -76,6 +76,7 @@ Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures
 - [x] **1.6.32** : filtres des stats plus compacts : jeux et tris sur une ligne qui glisse (fondu sur les bords, le choix reste visible), périodes en barre segmentée, sur les 3 onglets
 - [x] **1.6.33** : harmonisation des textes : noms de jeux traduits depuis une seule source (menu, écrans, stats, historique, règles), titre des règles avec l’icône du jeu, vocabulaire unifié (empocher / pocket, bille la plus basse, parties), pluriels, guillemets et emojis cohérents
 - [x] **1.6.34** : triangles des règles dans le style du RDS (Pool, Chicago, Blackball), générés par `scripts/render-racks.mjs` ; mise en place du Chicago précisée (1 devant, 2 et 3 aux coins, 15 au centre)
+- [x] **1.6.35** : images de mise en place pour le 9-Ball (losange), le 10-Ball et le Snooker (table avec les mouches) ; 10 au milieu de la 3e rangée ; 14-1 : ordre libre
 - [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »

@@ -19,6 +19,10 @@ Marquer **plus de points** que vos adversaires en empochant des billes dans un o
 
 - Mode de jeu **Simple** ou **Expert** (choisi à la création) — ça change la gestion des fautes.
 
+Les rouges sont groupées en triangle derrière la rose ; chaque couleur a sa **mouche** (zone de baulk en bas) :
+
+![Mise en place du snooker]({{base}}/assets/rack_snooker.png)
+
 ## ▶️ Comment jouer
 Le snooker se joue en deux phases.
 

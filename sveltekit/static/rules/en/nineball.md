@@ -10,7 +10,9 @@ the first player to do it wins the game.
 The 9 balls are racked in a **diamond shape**:
 - The **1 ball** at the front (closest to the breaker)
 - The **9 ball** in the centre
-- Balls 2–⁠8 placed randomly
+- Balls 2–⁠8 placed randomly (grey below)
+
+![9-Ball rack setup]({{base}}/assets/rack_nineball.png)
 
 The cue ball is placed behind the **head string** by the breaking player.
 

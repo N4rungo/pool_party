@@ -9,8 +9,10 @@ Chaque coup doit être **annoncé** (bille visée + trou) avant d'être joué.
 ## 🔢 Mise en place
 Les 10 billes sont disposées en **triangle** :
 - La **bille 1** en tête (côté briseur)
-- La **bille 10** au centre
-- Les billes 2–⁠9 placées au hasard
+- La **bille 10** au milieu de la **3e rangée**
+- Les billes 2–⁠9 placées au hasard (en gris ci‑dessous)
+
+![Mise en place du triangle]({{base}}/assets/rack_tenball.png)
 
 La bille blanche est posée derrière la **ligne de casse** par le casseur.
 
