@@ -6,8 +6,8 @@ const ALL_GAMES = [
   'Cutthroat',
   'Chicago',
   'Pool',
-  '9 Ball',
-  '10 Ball',
+  '9-Ball',
+  '10-Ball',
   '14-1',
   'Blackball',
   'Carambole',
@@ -36,7 +36,7 @@ test.describe('accueil', () => {
     await page.goto('');
     await page.getByRole('button', { name: "Infos et mode d'emploi" }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog.getByText("📲 Installer l'app")).toBeVisible();
+    await expect(dialog.getByText('📲 Installer Pool Party')).toBeVisible();
     await expect(dialog.getByText('📖 Comment ça marche')).toBeVisible();
     await expect(dialog.getByText('Filtre les jeux selon le nombre de joueurs')).toBeVisible();
     await expect(
@@ -422,7 +422,7 @@ test.describe('réglages', () => {
     await expect(btn(page, '24h')).toHaveClass(/active/); // choix par défaut
     await btn(page, 'Supprimer').first().click();
     const confirm = page.getByRole('dialog');
-    await expect(confirm).toContainText('Supprimer 1 partie(s) des dernières 24 heures ?');
+    await expect(confirm).toContainText('Supprimer 1 partie des dernières 24 heures ?');
     await confirm.getByRole('button', { name: 'Supprimer' }).click();
     await expect.poll(async () => (await history(page)).map((e) => e.id)).toEqual(['old']);
   });

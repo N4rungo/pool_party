@@ -1,4 +1,4 @@
-# 🎱 Snooker
+# Snooker
 > Objectif 147 points, le grand classique anglais.
 
 ## 🎯 But du jeu

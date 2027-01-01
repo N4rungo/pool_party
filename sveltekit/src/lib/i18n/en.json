@@ -8,7 +8,7 @@
   },
   "info": {
     "tagline": "Pool scores for game nights — works offline, even in the back of a bar.",
-    "install": "📲 Install the app",
+    "install": "📲 Install Pool Party",
     "installDesc": "Add Pool Party to your home screen for quick access, no browser bar needed.",
     "android": "🤖 Android",
     "androidInstructions": "Menu <strong>⋮</strong> → <strong>Add to Home Screen</strong>",
@@ -85,6 +85,26 @@
     "filters": "Filters"
   },
   "games": {
+    "names": {
+      "killer": "Killer",
+      "cutthroat": "Cutthroat",
+      "chicago": "Chicago",
+      "pool": "8-Ball",
+      "nineball": "9-Ball",
+      "tenball": "10-Ball",
+      "straightpool": "14-1",
+      "blackball": "Blackball",
+      "carom": "Carom",
+      "casin": "Casin",
+      "fiveball": "5-Ball",
+      "snooker": "Snooker",
+      "rds": "RDS"
+    },
+    "rulesTitles": {
+      "pool": "8-Ball",
+      "blackball": "Blackball",
+      "straightpool": "14-1 Continuous"
+    },
     "categories": {
       "americain": "Pool",
       "anglais": "English pool",
@@ -194,7 +214,7 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "rename": "Rename",
-    "deleteConfirm": "Delete \"{name}\"?",
+    "deleteConfirm": "Delete “{name}”?",
     "deleteHistorySuffix": "\nHistory will be kept (player anonymised)."
   },
   "stats": {
@@ -206,7 +226,7 @@
       "1d": "24h",
       "7d": "7d",
       "30d": "30d",
-      "6m": "6m",
+      "6m": "6mo",
       "all": "All"
     },
     "sort": {
@@ -239,7 +259,7 @@
     "gameScore": {
       "chicago": "Points",
       "killer": "Lives left",
-      "straightpool": "Balls potted",
+      "straightpool": "Balls pocketed",
       "snooker": "Frame score",
       "carom": "Caroms",
       "casin": "Score",
@@ -276,9 +296,9 @@
     },
     "language": "Language",
     "comingSoon": "Coming soon",
-    "confirmDeleteRecent": "Delete {count} game(s) {period}?",
-    "confirmDeleteGame": "Delete {count} game(s) of {game}?",
-    "confirmDeleteAll": "Clear all history ({count} game{s})?",
+    "confirmDeleteRecent": "Delete {count, plural, one {# game} other {# games}} {period}?",
+    "confirmDeleteGame": "Delete {count, plural, one {# game} other {# games}} of {game}?",
+    "confirmDeleteAll": "Clear all history ({count, plural, one {# game} other {# games}})?",
     "confirmDeleteAllBtn": "Clear all",
     "changeTheme": "Change theme",
     "changeLanguage": "Change language",
@@ -294,7 +314,7 @@
       "1d": "24h",
       "7d": "7d",
       "30d": "30d",
-      "6m": "6m"
+      "6m": "6mo"
     },
     "cleanPeriodsLong": {
       "1d": "from the last 24 hours",
@@ -331,9 +351,9 @@
     "jokerMode": "Joker mode",
     "jokerRandom": "🎲 Random",
     "jokerChoice": "🃏 Free choice",
-    "jokerRandomRecap": "🃏 Jokers: Random",
-    "jokerChoiceRecap": "🃏 Jokers: Free choice",
-    "jokerRandomTip": "A random joker is drawn from the shared pool.",
+    "jokerRandomRecap": "🃏 Jokers: random",
+    "jokerChoiceRecap": "🃏 Jokers: free choice",
+    "jokerRandomTip": "A random joker is drawn from the shared pile.",
     "jokerChoiceTip": "Each player starts with 1 of each joker type.",
     "adjustLivesTip": "Adjust lives per player if needed.",
     "useJoker": "Use a joker",
@@ -364,8 +384,8 @@
       "hit": "✅ {name} made the shot",
       "miss": "⚪ {name} missed! −1 life ({lives} left)",
       "eliminated": "💀 {name} is out!",
-      "blackGained": "🎱 {name}: black potted! +1 life ({lives})",
-      "blackMax": "🎱 {name}: black potted (max lives)",
+      "blackGained": "🎱 {name}: black pocketed! +1 life ({lives})",
+      "blackMax": "🎱 {name}: black pocketed (max lives)",
       "joker": "{icon} {name}: {label}",
       "targetMustPlay": "🎯 {name} must play now!"
     },
@@ -378,20 +398,20 @@
     "winSub": "{score} points • Best break: {breakMax}",
     "drawSub": "Both players finish on {score} points",
     "toast": {
-      "starts": "🎲 {name} goes first!",
+      "starts": "🎯 {name} starts!",
       "points": "🎱 +{n} pts for {name}",
       "foul": "⚠️ Foul — {name} to play"
     },
     "drawName": "Draw!",
-    "foulRule": "Ball potted on a foul",
+    "foulRule": "Ball pocketed on a foul",
     "foulRespot": "🔁 Respotted",
     "foulLost": "❌ Lost",
     "foulRespotTip": "The ball goes back on the foot spot: just pass the turn.",
-    "foulLostTip": "The ball stays potted, with no points: “Foul” button during the game.",
+    "foulLostTip": "The ball stays pocketed, with no points: “Foul” button during the game.",
     "foulTitle": "⚠️ Foul",
-    "foulHint": "Select the balls potted during the foul: they are lost, with no points.",
+    "foulHint": "Select the balls pocketed during the foul: they are lost, with no points.",
     "foulConfirm": "{n, plural, one {Lose # ball} other {Lose # balls}} and pass the turn",
-    "foulConfirmNone": "No ball potted: pass the turn",
+    "foulConfirmNone": "No ball pocketed: pass the turn",
     "lostBall": "Ball {n} (lost)",
     "currentBreak": "Current break: {n}",
     "bestBreak": "🏅 Best break: {n}"
@@ -412,25 +432,25 @@
     "maxRemaining": "Max remaining on table: {n} pts",
     "multiShot": "🔴🔴 Multi-shot",
     "multiShotTitle": "🔴 Multi-shot",
-    "multiShotHint": "How many reds potted in a single shot?",
+    "multiShotHint": "How many reds pocketed in a single shot?",
     "faultTitle": "⚠️ Foul",
     "faultHint": "Penalty value (min {min}, max 7)",
-    "redsPocketedFault": "Reds potted during the foul",
+    "redsPocketedFault": "Reds pocketed during the foul",
     "expertChoiceTitle": "⚖️ Foul choice",
     "expertChoiceHint": "+{value} pts awarded to fouled player. What do you want to do?",
     "takePoints": "Take points and play",
     "replayOrigin": "Force replay — original position",
-    "replayOriginHint": "Balls potted during the foul are put back.",
+    "replayOriginHint": "Balls pocketed during the foul are put back.",
     "replayNew": "Force replay — new position",
     "replayNewHint": "The offender plays again from here and must aim at a red.",
-    "freeBallTitle": "🎱 Free Ball?",
+    "freeBallTitle": "🎱 Free ball?",
     "freeBallHint": "Following the foul, the player is snookered. They can designate a free ball worth the points of the ball normally aimed at.",
     "useFreeBall": "✅ Use free ball",
     "noFreeBall": "✖️ No thanks",
     "tieTitle": "🤝 Tie!",
     "tieHint": "{names} are tied ({score} pts).",
     "respotBlack": "⚫ Re-spot the black",
-    "respotBlackHint": "Only the tied players play it; the first one is drawn at random. Black potted = win, foul = loss.",
+    "respotBlackHint": "Only the tied players play it; the first one is drawn at random. Black pocketed = win, foul = loss.",
     "declareDraw": "🤝 Declare a draw",
     "respotBanner": "⚫ Re-spotted black: {names}",
     "drawName": "Tie!",
@@ -468,16 +488,16 @@
     "currentTurn": "{name}'s turn",
     "currentBreakLabel": "Current break",
     "breakHint": "+ for each carom. − to correct.",
-    "bestBreak": "🏆 Best break: {n}",
+    "bestBreak": "🏅 Best break: {n}",
     "targetPerPlayer": "Target per player",
     "targetPerPlayerSub": "Adjust to balance skill levels",
     "nextBtn": "Next →",
     "toast": {
-      "starts": "🎯 {name}'s turn"
+      "starts": "🎯 {name} starts!"
     }
   },
   "casin": {
-    "winSub": "Checklist complete!",
+    "winSub": "All actions done!",
     "repetitionsLabel": "Repetitions per action (X)",
     "repetitionsTip": "Each player must complete each action X times.",
     "targetPerPlayer": "Target per player",
@@ -509,7 +529,7 @@
       "casinDesc": "Hit the red which touches the 2nd ball via at least 1 rail"
     },
     "toast": {
-      "turn": "🎯 {name}'s turn"
+      "turn": "👤 {name}'s turn"
     }
   },
   "fiveball": {
@@ -517,7 +537,7 @@
     "validate": {
       "pass": "⏩ Pass the turn",
       "engagement": "❌ Break missed: turn passed",
-      "bust": "🚫 Bust: turn cancelled",
+      "bust": "🚫 Forbidden score: turn cancelled",
       "ok": "✅ Confirm −{total} pts",
       "win": "🏆 Confirm the win"
     },
@@ -544,7 +564,7 @@
     "toast": {
       "start": "🎯 Break: {name} must hit the red!",
       "scored": "🎱 −{delta} pts",
-      "bust": "🚫 Bust! Turn cancelled.",
+      "bust": "🚫 Forbidden score! Turn cancelled.",
       "engagementFail": "❌ Break missed! Red must be hit first.",
       "noScore": "⏩ No score — turn passes."
     }
@@ -577,7 +597,7 @@
     "faultNone": "No balls to return.",
     "faultDisabledHint": "Foul disabled: every player still in has only one ball left.",
     "toast": {
-      "ball": "🎱 Ball {n} potted"
+      "ball": "🎱 Ball {n} pocketed"
     },
     "cornersReminder": "Rack corners:",
     "zoomOf": "Show {name}'s balls in large"
@@ -613,7 +633,7 @@
     "breakBadge": "🎱 Break",
     "declareWinner": "🏆 Declare winner…",
     "chooseWinner": "Who won?",
-    "reminderLowest": "⚡ <strong>Lowest first</strong>: always hit the lowest-numbered ball on the table",
+    "reminderLowest": "⚡ <strong>Lowest first</strong>: always hit the lowest-numbered ball on the table first",
     "reminderNine": "🎯 <strong>The 9 wins</strong>: it can be pocketed at any time on a legal shot — directly, by combo, or on the break",
     "reminderFault": "⚠️ <strong>Foul</strong>: ball in hand anywhere on the table for the next player",
     "toast": {
@@ -660,11 +680,11 @@
     "currentTurn": "{name}'s turn",
     "currentBreakLabel": "Current break",
     "breakHint": "+ for each ball pocketed. − to correct.",
-    "bestBreak": "🏆 Best break: {n}",
+    "bestBreak": "🏅 Best break: {n}",
     "targetPerPlayer": "Target per player",
     "targetPerPlayerSub": "Adjust to balance skill levels",
     "toast": {
-      "starts": "🎯 {name}'s turn",
+      "starts": "🎯 {name} starts!",
       "fault": "⚠️ Foul! −1 point"
     }
   },
@@ -685,7 +705,7 @@
       "tip1": "Unless stated otherwise, the balls are racked in random order.",
       "tip2": "Except on level 1, you always play with the cue ball.",
       "tip3": "Run 2 out of 3 racks at a level to move up.",
-      "dontShowAgain": "Don't show this again",
+      "dontShowAgain": "Don't show at start again",
       "ok": "Got it"
     },
     "rule": {
@@ -696,7 +716,7 @@
       "anyOrder": "Pocket each ball in any order.",
       "inOrder": "Pocket the balls in rotation, always hitting the lowest-numbered ball first.",
       "eightBallGroups": "Pocket the stripes or the solids, then the 8 ball.",
-      "nineBallRules": "9-ball rules: always hit the lowest-numbered ball first — win by pocketing the 9.",
+      "nineBallRules": "9-Ball rules: always hit the lowest-numbered ball first — win by pocketing the 9.",
       "remainingInOrder": "Then pocket the remaining balls in rotation, lowest first."
     },
     "outcome": {
@@ -819,7 +839,7 @@
       "After each shot, select at the bottom of the screen the balls your cue ball hit, then confirm.",
       "Your cue ball (the one you strike) is greyed out: white and yellow alternate every turn.",
       "On the first shot, the red must be hit. To score, at least 2 balls are needed.",
-      "Ending on 1, 2, 4 or below zero: bust, the turn is cancelled. Glowing balls show a winning shot."
+      "Ending on 1, 2, 4 or below zero is forbidden: the turn is cancelled. Glowing balls show a winning shot."
     ],
     "casin": [
       "Select the action you made: each one must be made X times.",
@@ -828,27 +848,27 @@
       "You miss: tap “Next”."
     ],
     "snooker": [
-      "Select the potted ball: red and colour alternate on their own.",
-      "Multi-shot: several reds potted in a single shot.",
+      "Select the pocketed ball: red and colour alternate on their own.",
+      "Multi-shot: several reds pocketed in a single shot.",
       "Foul: enter the penalty (4 to 7). In Expert mode, the fouled player chooses what happens next.",
       "You miss: tap “Next”. Once the reds are gone, the colours are played in order."
     ],
     "killer": [
-      "Each player tries to pot a ball, in turn.",
+      "Each player tries to pocket a ball, in turn.",
       "Made it? No problem. Missed? One life less.",
-      "Black potted: one more life (up to the maximum).",
+      "Black pocketed: one more life (up to the maximum).",
       "Jokers: skip your turn, ball in hand, or make another player shoot.",
       "The last player with lives left wins."
     ],
     "cutthroat": [
-      "Select the potted ball, under its owner's name.",
+      "Select the pocketed ball, under its owner's name.",
       "Tap a player's name to see their balls in large.",
-      "The balls for the corners of the rack are shown above the “Foul” button, until the first ball is potted.",
+      "The balls for the corners of the rack are shown above the “Foul” button, until the first ball is pocketed.",
       "Foul: tap “Foul” and pick who fouled. Each opponent brings back one of their balls (placement: see the rules).",
       "The last player with a ball still on the table wins."
     ],
     "straightpool": [
-      "Tap “+” for every ball potted, “−” to correct.",
+      "Tap “+” for every ball pocketed, “−” to correct.",
       "You miss: tap “Next”, the turn passes.",
       "Foul: −1 point.",
       "The first to reach their target wins."
@@ -859,33 +879,33 @@
       "The first to reach their target wins."
     ],
     "chicago": [
-      "Always aim at the lowest ball on the table.",
-      "Select the potted ball: its number is added to the score.",
+      "Always aim at the lowest-numbered ball on the table.",
+      "Select the pocketed ball: its number is added to the score.",
       "You miss: tap “Next”.",
-      "Ball potted on a foul: respotted, or lost with no points, depending on the chosen variant.",
-      "First to 61 wins. If every ball is potted before that, the highest score wins."
+      "Ball pocketed on a foul: respotted, or lost with no points, depending on the chosen variant.",
+      "First to 61 wins. If every ball is pocketed before that, the highest score wins."
     ],
     "nineball": [
-      "The cue ball must hit the lowest ball on the table first.",
+      "The cue ball must hit the lowest-numbered ball on the table first.",
       "The 9 wins, even on the break or in a combination.",
       "Foul: ball in hand for the opponent.",
       "At the end, tap the winner's 🏆 button."
     ],
     "tenball": [
-      "The cue ball must hit the lowest ball on the table first.",
+      "The cue ball must hit the lowest-numbered ball on the table first.",
       "Call the ball and the pocket before every shot.",
       "The 10 wins, on a legal called shot.",
       "At the end, tap the winner's 🏆 button."
     ],
     "pool": [
-      "Groups (solids or stripes): the table stays open until a ball is legally potted after the break.",
+      "Groups (solids or stripes): the table stays open until a ball is legally pocketed after the break.",
       "The black last, calling the pocket.",
-      "In teams: the same player stays while potting, or teammates alternate (decide before).",
+      "In teams: the same player stays while pocketing, or teammates alternate (decide before).",
       "At the end, tap the winning side's 🏆 button."
     ],
     "blackball": [
-      "Groups (yellows or reds): the table stays open until a ball is legally potted after the break.",
-      "Foul: 2 visits for the opponent; cue ball potted: ball in hand in the D.",
+      "Groups (yellows or reds): the table stays open until a ball is legally pocketed after the break.",
+      "Foul: 2 visits for the opponent; cue ball pocketed: ball in hand in the D.",
       "The black last, calling the pocket.",
       "At the end, tap the winning side's 🏆 button."
     ],

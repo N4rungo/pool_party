@@ -121,7 +121,7 @@ for (const [bo, target] of [
     await switchAfter(page, 'Mode match').click();
     const plus = page.locator('.stepper-btn').last();
     for (let n = 3; n < bo; n += 2) await plus.click();
-    await expect(page.getByText(`${bo} manches`)).toBeVisible();
+    await expect(page.getByText(`${bo} parties`)).toBeVisible();
     await btn(page, '🏆 Lancer le match !').click();
     await page.getByRole('button', { name: 'Infos match' }).click();
     await expect(page.getByText(`0 / ${target}`)).toHaveCount(2);

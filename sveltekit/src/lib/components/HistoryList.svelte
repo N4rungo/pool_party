@@ -11,7 +11,6 @@
 <script>
   import { t, locale } from 'svelte-i18n';
   import { own } from '#lib/stores/persisted.js';
-  import { GAMES } from '#lib/games.js';
   import { medal } from '#lib/games/places.js';
   import { entryRanking, hasStat } from '#lib/utils/stats.js';
 
@@ -36,8 +35,6 @@
     if (profileId) return day;
     return `${day} · ${d.toLocaleTimeString(dateLocale, { hour: '2-digit', minute: '2-digit' })}`;
   }
-
-  const gameName = (id) => GAMES.find((g) => g.id === id)?.name ?? id;
 
   function nameOf(entry) {
     return entry.players.find((p) => p.profileId === profileId)?.name ?? null;
@@ -76,7 +73,7 @@
         onclick={() => toggle(entry.id)}
       >
         <span class="history-date">{fmtDate(entry.playedAt)}</span>
-        <span class="history-game">{gameName(entry.gameId)}</span>
+        <span class="history-game">{$t('games.names.' + entry.gameId)}</span>
         {#if profileId}
           {@const score = playerScore(entry)}
           {#if score !== null}

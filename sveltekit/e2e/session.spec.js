@@ -18,17 +18,17 @@ const MATCH_HOME = '🏠 Accueil';
 
 // rotation : jeux avec un mode « chacun pour soi » à 3+ joueurs (9-Ball, 10-Ball)
 const GAMES = [
-  { id: 'nineball', title: '9 BALL', rules: '9-Ball', rotation: true, reminder: 'La 9 gagne' },
+  { id: 'nineball', title: '9-Ball', rules: '9-Ball', rotation: true, reminder: 'La 9 gagne' },
   {
     id: 'tenball',
-    title: '10 BALL',
+    title: '10-Ball',
     rules: '10-Ball',
     rotation: true,
     reminder: 'La 10 gagne',
     call: 'Annonce obligatoire'
   },
   { id: 'pool', title: 'POOL', rules: 'Billard américain' },
-  { id: 'blackball', title: 'BLACK BALL', rules: 'Billard anglais' }
+  { id: 'blackball', title: 'Blackball', rules: 'Billard anglais' }
 ];
 
 /** Noms affichés dans la liste « ordre de jeu », dans l'ordre. */
@@ -49,7 +49,7 @@ for (const g of GAMES) {
       await switchAfter(page, 'Ordre aléatoire').click();
       await btn(page, '🎱 Lancer la partie !').click();
 
-      await expect(page.getByRole('heading', { name: new RegExp(g.title) })).toBeVisible();
+      await expect(page.getByRole('heading', { name: new RegExp(g.title, 'i') })).toBeVisible();
       await expect(page.getByText(g.reminder)).toBeVisible();
       if (g.call) await expect(page.getByText(g.call)).toBeVisible();
 
@@ -122,7 +122,7 @@ for (const g of GAMES) {
       await btn(page, 'Accueil').click();
       await expect(page.getByText('Abandonner la partie et revenir à l')).toBeVisible();
       await btn(page, 'Continuer').click();
-      await expect(page.getByRole('heading', { name: new RegExp(g.title) })).toBeVisible();
+      await expect(page.getByRole('heading', { name: new RegExp(g.title, 'i') })).toBeVisible();
 
       await btn(page, 'Accueil').click();
       await btn(page, 'Abandonner').click();

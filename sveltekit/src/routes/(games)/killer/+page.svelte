@@ -320,7 +320,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/bille_8_killer.png')} alt="" class="icon-title" />
-      Killer
+      {$t('games.names.killer')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}
@@ -375,7 +375,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/bille_8_killer.png')} alt="" class="icon-title" />
-      Killer
+      {$t('games.names.killer')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}
@@ -397,7 +397,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/bille_8_killer.png')} alt="" class="icon-title" />
-      Killer
+      {$t('games.names.killer')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}
@@ -445,7 +445,7 @@
   <div class="game">
     <GameLayout
       tipsId="killer"
-      title="KILLER"
+      title={$t('games.names.killer')}
       icon={asset('assets/bille_8_killer.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}

@@ -15,6 +15,7 @@
   import GameTips, { hasTips } from './GameTips.svelte';
   import { t } from 'svelte-i18n';
   import { noWidowsHtml } from '#lib/noWidows.js';
+  import { GAMES } from '#lib/games.js';
 
   /**
    * @typedef {Object} Props
@@ -49,7 +50,12 @@
       const md = (await r.text()).replace(/\{\{base\}\}\/([^\s)"']+)/g, (_, file) =>
         dynamicAsset(file)
       );
-      const parsed = noWidowsHtml(await marked.parse(md));
+      // Le titre (# …) du fichier est remplacé par celui de l'appli : icône du
+      // jeu et nom traduit, les mêmes que sur sa carte.
+      const parsed = noWidowsHtml(await marked.parse(md)).replace(
+        /^\s*<h1[^>]*>[\s\S]*?<\/h1>\s*/,
+        ''
+      );
       if (current === request) html = parsed;
     } catch {
       if (current === request) error = true;
@@ -60,6 +66,11 @@
   $effect(() => {
     if (open && gameId) loadRules(gameId);
   });
+
+  let gameIcon = $derived(GAMES.find((g) => g.id === gameId)?.icon ?? null);
+  let gameTitle = $derived(
+    gameId ? $t('games.rulesTitles.' + gameId, { default: $t('games.names.' + gameId) }) : ''
+  );
 
   // Bouton « 💡 Astuces » à droite du titre : réduit à 💡 seulement si,
   // avec le mot, le titre passerait sur deux lignes.
@@ -118,6 +129,10 @@
           <span aria-hidden="true">💡</span><span class="tips-word">{$t('tips.reviewWord')}</span>
         </button>
       {/if}
+      <h1 class="rules-title">
+        {#if gameIcon}<img src={dynamicAsset(gameIcon)} alt="" class="rules-title-icon" />{/if}
+        {gameTitle}
+      </h1>
       <!-- @html : injecte le HTML rendu par marked. Le contenu vient
            de fichiers .md qu'on contrôle, pas d'entrée utilisateur ↦ pas de risque XSS. -->
       {@html html}
@@ -166,6 +181,14 @@
 
   /* Styles markdown — :global() est nécessaire car le HTML est injecté
      dynamiquement (Svelte ne voit pas les balises rendues par marked). */
+  .rules-content .rules-title-icon {
+    display: inline;
+    height: 1.5em;
+    width: auto;
+    max-width: none;
+    margin: 0 0.25em 0 0;
+    vertical-align: -0.4em;
+  }
   .rules-content :global(h1) {
     text-align: left;
     font-size: 24px;

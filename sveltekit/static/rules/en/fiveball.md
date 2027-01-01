@@ -1,4 +1,4 @@
-# 🎱 5-Ball
+# 5-Ball
 > Reach exactly zero — like darts.
 
 ## 🎯 Objective

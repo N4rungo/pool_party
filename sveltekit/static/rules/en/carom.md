@@ -1,4 +1,4 @@
-# 🎱 Carom
+# Carom
 > Strike both object balls with a single shot.
 
 ## 🎯 Objective

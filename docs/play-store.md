@@ -74,6 +74,7 @@ Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures
 - [x] **1.6.30** : Chicago : break en cours sous les cartes et meilleur break dans chaque carte (comme le snooker), dans l'écran de victoire, le récap de match, les stats et le classement
 - [x] **1.6.31** : historique détaillé : onglet Historique dans les stats (toutes les parties, filtres par jeu et période), un appui déplie la partie (ordre d'arrivée, scores et breaks quand ils ont un sens) ; même liste dans la fiche du joueur
 - [x] **1.6.32** : filtres des stats plus compacts : jeux et tris sur une ligne qui glisse (fondu sur les bords, le choix reste visible), périodes en barre segmentée, sur les 3 onglets
+- [x] **1.6.33** : harmonisation des textes : noms de jeux traduits depuis une seule source (menu, écrans, stats, historique, règles), titre des règles avec l’icône du jeu, vocabulaire unifié (empocher / pocket, bille la plus basse, parties), pluriels, guillemets et emojis cohérents
 - [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »

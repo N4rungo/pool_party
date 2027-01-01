@@ -293,7 +293,7 @@
   <div class="setup">
     <h1>
       <img src={icon} alt="" class="icon-title" />
-      {config.name}
+      {$t('games.names.' + config.id)}
     </h1>
     <div class="setup-sub">{$t('setup.configuration')}</div>
 
@@ -384,7 +384,7 @@
   <div class="game">
     <GameLayout
       tipsId={config.id}
-      title={config.gameTitle}
+      title={$t('games.names.' + config.id)}
       {icon}
       canUndo={false}
       onhome={() => session.confirmLeave()}

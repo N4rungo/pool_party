@@ -1,4 +1,4 @@
-# 🎱 10-Ball
+# 10-Ball
 
 > Only one objective: the 10!
 

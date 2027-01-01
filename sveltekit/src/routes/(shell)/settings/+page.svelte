@@ -54,15 +54,19 @@
   let cleanGameId = $state(GAMES[0].id);
 
   async function handleClearGame() {
-    const game = GAMES.find((g) => g.id === cleanGameId);
     const count = $historyStore.filter((e) => e.gameId === cleanGameId).length;
     if (!count) return;
     if (
-      await askConfirm($t('settings.confirmDeleteGame', { values: { count, game: game?.name } }), {
-        icon: '🎱',
-        confirmLabel: $t('settings.delete'),
-        cancelLabel: $t('common.cancel')
-      })
+      await askConfirm(
+        $t('settings.confirmDeleteGame', {
+          values: { count, game: $t('games.names.' + cleanGameId) }
+        }),
+        {
+          icon: '🎱',
+          confirmLabel: $t('settings.delete'),
+          cancelLabel: $t('common.cancel')
+        }
+      )
     ) {
       deleteHistoryForGame(cleanGameId);
     }
@@ -73,14 +77,11 @@
     const count = $historyStore.length;
     if (!count) return;
     if (
-      await askConfirm(
-        $t('settings.confirmDeleteAll', { values: { count, s: count > 1 ? 's' : '' } }),
-        {
-          icon: '💥',
-          confirmLabel: $t('settings.confirmDeleteAllBtn'),
-          cancelLabel: $t('common.cancel')
-        }
-      )
+      await askConfirm($t('settings.confirmDeleteAll', { values: { count } }), {
+        icon: '💥',
+        confirmLabel: $t('settings.confirmDeleteAllBtn'),
+        cancelLabel: $t('common.cancel')
+      })
     ) {
       clearAllHistory();
     }
@@ -170,7 +171,7 @@
                 class:active={cleanGameId === g.id}
                 onclick={() => (cleanGameId = g.id)}
               >
-                {g.name}
+                {$t('games.names.' + g.id)}
               </button>
             {/each}
           </div>

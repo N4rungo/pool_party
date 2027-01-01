@@ -1,23 +1,23 @@
-# 🎱 RDS — Runout Drill System
+# RDS
 
 > Casse, et enchaîne les billes… comme dans une partie normale.
 
 ## 🎯 Objectif
-RDS est un système d'entraînement solo : une série de **16 défis progressifs**
-de casse-et-enchaînement, couvrant des situations de 8-ball, 9-ball, 10-ball et
-billard américain (14.1). Pas de mise en place particulière — on casse et on
-essaie de rentrer toutes les billes requises selon les règles du niveau.
+RDS (Runout Drill System) est un système d'entraînement solo : une série de **16 défis progressifs**
+de casse-et-enchaînement, couvrant des situations de billard américain, 9-Ball, 10-Ball et
+14-1 continu. Pas de mise en place particulière — on casse et on
+essaie d'empocher toutes les billes requises selon les règles du niveau.
 
 ## 🔢 Déroulement d'un rack
 - Casse un rack de la taille requise par le niveau en cours (de 6 à 15 billes).
-- Aucune pénalité en cas de touché sur la casse, et les billes rentrées à la
-  casse restent rentrées.
+- Aucune pénalité en cas de touché sur la casse, et les billes empochées à la
+  casse restent empochées.
 - Après la casse, la **bille en main (BIH)** est autorisée — la bille blanche
   peut être placée n'importe où sur la table — selon les règles du niveau (à
   chaque coup, un nombre limité de fois supplémentaires, ou juste après la
   casse).
-- Il faut rentrer toutes les billes requises sans faute ni bille ratée, en
-  suivant la règle du niveau (ordre libre, rotation, ou groupes 8-ball).
+- Il faut empocher toutes les billes requises sans faute ni bille ratée, en
+  suivant la règle du niveau (ordre libre, rotation, ou groupes du billard américain).
 
 ## 📈 16 niveaux de difficulté
 
@@ -28,16 +28,16 @@ essaie de rentrer toutes les billes requises selon les règles du niveau.
 | Novice confirmé | 6 | Ordre libre, 3 billes en main supplémentaires |
 | Débutant bas (D-) | 6 | Ordre libre, 2 billes en main supplémentaires |
 | Débutant moyen (D) | 6 | Ordre libre, 1 bille en main supplémentaire |
-| Débutant confirmé (D+) | 7 (3 pleines, 3 rayées, 8) | Règles du 8-ball, 1 bille en main supplémentaire |
+| Débutant confirmé (D+) | 7 (3 pleines, 3 rayées, 8) | Règles du billard américain, 1 bille en main supplémentaire |
 | Intermédiaire bas (C-) | 9 | Ordre libre, 1 bille en main supplémentaire |
-| Intermédiaire moyen (C) | 9 (4 pleines, 4 rayées, 8) | Règles du 8-ball, 1 bille en main supplémentaire |
+| Intermédiaire moyen (C) | 9 (4 pleines, 4 rayées, 8) | Règles du billard américain, 1 bille en main supplémentaire |
 | Intermédiaire confirmé (C+) | 15 | Ordre libre, 2 billes en main supplémentaires |
 | Avancé bas (B-) | 6 | Dans l'ordre (rotation) |
 | Avancé moyen (B) | 15 | Ordre libre |
-| Avancé confirmé (B+) | 15 | Règles du 8-ball |
-| Expert bas (A-) | 9 (4 pleines, 4 rayées, 8) | Règles du 8-ball, puis billes restantes dans l'ordre |
-| Expert confirmé (A) | 9 | Règles du 9-ball |
-| Semi-pro / pro (A+/AA) | 15 | Règles du 8-ball, puis billes restantes dans l'ordre |
+| Avancé confirmé (B+) | 15 | Règles du billard américain |
+| Expert bas (A-) | 9 (4 pleines, 4 rayées, 8) | Règles du billard américain, puis billes restantes dans l'ordre |
+| Expert confirmé (A) | 9 | Règles du 9-Ball |
+| Semi-pro / pro (A+/AA) | 15 | Règles du billard américain, puis billes restantes dans l'ordre |
 | Pro classe mondiale (A++/AAA) | 15 | Dans l'ordre (rotation) |
 
 ## 🔄 Progression

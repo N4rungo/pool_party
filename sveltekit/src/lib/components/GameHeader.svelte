@@ -86,6 +86,7 @@
     letter-spacing: clamp(0px, 0.4vw, 2px);
     line-height: 1.1;
     white-space: nowrap;
+    text-transform: uppercase;
   }
 
   .btn-home {

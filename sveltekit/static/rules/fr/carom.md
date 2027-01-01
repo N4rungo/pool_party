@@ -1,4 +1,4 @@
-# 🎱 Carambole
+# Carambole
 > Touchez les deux billes objectifs en un seul coup.
 
 ## 🎯 But du jeu

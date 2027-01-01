@@ -6,6 +6,7 @@
  */
 import { test, expect, btn } from './fixtures.js';
 import { GAMES } from '../src/lib/games.js';
+import fr from '../src/lib/i18n/fr.json' with { type: 'json' };
 import { APP_PORT } from '../playwright.config.js';
 
 test.use({ baseURL: `http://localhost:${APP_PORT}/` });
@@ -54,7 +55,7 @@ for (const game of GAMES) {
   test(`${game.id} : écran du jeu et règles`, async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('');
-    const card = page.getByRole('link', { name: `Jouer à ${game.name}` });
+    const card = page.getByRole('link', { name: `Jouer à ${fr.games.names[game.id]}` });
     await card.locator('..').getByRole('button', { name: 'Règles' }).click();
     const rules = page.getByRole('dialog');
     await expect(rules.locator('h1, h2, h3').first()).toBeVisible();

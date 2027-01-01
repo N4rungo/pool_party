@@ -1,4 +1,4 @@
-# 🎱 9-Ball
+# 9-Ball
 
 > Only one target: the 9!
 

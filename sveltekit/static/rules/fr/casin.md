@@ -1,4 +1,4 @@
-# 🌀 Casin
+# Casin
 > Le français revisité, version checklist.
 
 ## 🎯 But du jeu

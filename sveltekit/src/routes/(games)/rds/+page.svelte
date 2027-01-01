@@ -244,7 +244,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/rds.png')} alt="" class="icon-title" />
-      RDS
+      {$t('games.names.rds')}
     </h1>
     <div class="setup-sub">{$t('rds.subtitle')}</div>
 
@@ -276,7 +276,7 @@
 {#if phase === 'game'}
   <div class="game">
     <GameLayout
-      title="RDS"
+      title={$t('games.names.rds')}
       icon={asset('assets/rds.png')}
       canUndo={history.length > 0}
       onhome={confirmGoHome}

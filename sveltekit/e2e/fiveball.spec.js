@@ -89,7 +89,7 @@ test('le bouton de validation annonce ce qui va se passer', async ({ page }) => 
   await ball(page, 'Verte (1)').click();
   await expect(validate).toHaveText('✅ Valider −3 pts');
   await ball(page, 'Bleue (6)').click(); // 9 : resterait −1
-  await expect(validate).toHaveText('🚫 Bust : tour annulé');
+  await expect(validate).toHaveText('🚫 Score interdit : tour annulé');
   await ball(page, 'Verte (1)').click(); // 8 : 0 pile
   await expect(validate).toHaveText('🏆 Valider la victoire');
 });

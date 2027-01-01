@@ -131,7 +131,7 @@
       <div class="tabs-bar">
         {#each games as g}
           <button class="tab-btn" class:active={tab === g.id} onclick={() => (tab = g.id)}>
-            {g.name}
+            {$t('games.names.' + g.id)}
           </button>
         {/each}
         <button

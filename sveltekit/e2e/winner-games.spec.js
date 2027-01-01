@@ -1,5 +1,5 @@
 // Jeux où l'appli ne compte pas les points : on déclare juste le vainqueur
-// de chaque partie (9 Ball, 10 Ball, Pool, Blackball).
+// de chaque partie (9-Ball, 10-Ball, Pool, Blackball).
 import {
   test,
   expect,
@@ -13,10 +13,10 @@ import {
 } from './fixtures.js';
 
 const GAMES = [
-  { id: 'nineball', title: '9 BALL', teamToggle: true },
-  { id: 'tenball', title: '10 BALL', teamToggle: true },
+  { id: 'nineball', title: '9-Ball', teamToggle: true },
+  { id: 'tenball', title: '10-Ball', teamToggle: true },
   { id: 'pool', title: 'POOL', teamToggle: false },
-  { id: 'blackball', title: 'BLACK BALL', teamToggle: false }
+  { id: 'blackball', title: 'Blackball', teamToggle: false }
 ];
 
 for (const g of GAMES) {
@@ -30,7 +30,7 @@ for (const g of GAMES) {
       await switchAfter(page, 'Ordre aléatoire').click();
       await btn(page, '🎱 Lancer la partie !').click();
 
-      await expect(page.getByRole('heading', { name: new RegExp(g.title) })).toBeVisible();
+      await expect(page.getByRole('heading', { name: new RegExp(g.title, 'i') })).toBeVisible();
       await expect(undoBtn(page)).toBeDisabled();
       await btn(page, '🏆 Bob').click();
 
