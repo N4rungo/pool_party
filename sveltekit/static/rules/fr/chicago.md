@@ -6,8 +6,14 @@ Marquer **61 points avant l'adversaire** en empochant des billes. La valeur de c
 
 ## 🎱 Mise en place
 - **2 joueurs**
-- Triangle classique de 15 billes rackées aléatoirement.
+- Triangle de 15 billes :
+  - la **1** au sommet, devant ;
+  - la **2** et la **3** dans les **coins arrière** ;
+  - la **15** au **centre** ;
+  - les autres billes (en gris ci‑dessous) au hasard.
 - Tirage au sort pour décider qui casse
+
+![Mise en place du triangle]({{base}}/assets/rack_chicago.png)
 
 ## ▶️ Comment jouer
 À l'instar du 9-Ball, à votre tour, vous devez viser la bille avec la plus petite valeur : n'importe quelle bille peut être empochée de cette manière.

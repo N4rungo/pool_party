@@ -18,11 +18,11 @@ player who pocketed it.
 ## 🔢 Setup
 The 15 balls are racked in a **triangle** at the foot of the table:
 - The **8 ball** goes in the **centre** of the triangle, on the **foot spot**.
-- The **back two corners** of the triangle must each hold one **solid** and one **stripe** — never two balls of the same group.
+- The **back two corners**: a **solid** in one, a **stripe** in the other — never two balls of the same group.
 - The **front ball** (apex) can be either a solid or a stripe.
-- All other balls are placed randomly.
+- All other balls (grey below) are placed randomly.
 
-![8-ball rack setup]({{base}}/assets/8ball_rack.png)
+![8-ball rack setup]({{base}}/assets/rack_pool.png)
 
 The cue ball is placed anywhere behind the **head string** by the breaking player.
 
