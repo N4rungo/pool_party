@@ -1,4 +1,4 @@
-# 📏 14‑1 Continuous
+# 14‑1 Continuous
 > Count your points, not your balls.
 
 ## 🎯 Objective

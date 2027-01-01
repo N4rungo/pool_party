@@ -1,4 +1,4 @@
-# 🎱 8-Ball
+# 8-Ball
 > Pocket your 7 balls, then the black.
 
 ## 🎯 Objective
@@ -11,7 +11,7 @@ Two players (or teams) compete. One plays **solids** (balls 1–⁠7), the other
 | **Stripes** | 9 to 15 — striped |
 | **The black** | 8 — key to victory |
 
-The **table stays open** until a ball is legally pocketed **after the break**: a ball potted
+The **table stays open** until a ball is legally pocketed **after the break**: a ball pocketed
 on the break does not set the groups. The first ball pocketed after that gives its group to the
 player who pocketed it.
 

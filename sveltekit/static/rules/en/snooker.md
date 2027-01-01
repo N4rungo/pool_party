@@ -1,4 +1,4 @@
-# 🎱 Snooker
+# Snooker
 > Maximum break: 147 — the great English classic.
 
 ## 🎯 Objective
@@ -44,15 +44,15 @@ Penalty points are **automatically awarded** to the other players. The player wh
 The fouled player has a **real choice**:
 - **Take the points** (as in simple mode), then play normally.
 - **Force a replay**, either:
-  - from the **original position**: balls potted during the foul are put back, and the offender plays the same shot again;
-  - from the **new position**: the table stays as it was after the foul (reds potted stay off the table), and the offender must aim at a red. A tactical option!
+  - from the **original position**: balls pocketed during the foul are put back, and the offender plays the same shot again;
+  - from the **new position**: the table stays as it was after the foul (reds pocketed stay off the table), and the offender must aim at a red. A tactical option!
 - **Free ball**: if the position makes it impossible to aim at a legal ball (snookered), any ball may be nominated as a free ball, worth the same points as the ball that should have been played.
 
 ## 🏆 Winning
 When all balls are pocketed (or the other players concede because the score gap is unassailable), **highest score wins**. 🥳
 
 In case of a **tie**, two options:
-- **Re-spot the black**: only the tied players play it, the first one is drawn at random. Whoever pots it wins; a foul loses the frame (the foul points go to the other tied players).
+- **Re-spot the black**: only the tied players play it, the first one is drawn at random. Whoever pockets it wins; a foul loses the frame (the foul points go to the other tied players).
 - **Declare a draw**: the game counts as a win for each tied player.
 
 ## 💡 Example — a 35-point break

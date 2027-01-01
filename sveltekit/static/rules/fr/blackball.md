@@ -1,4 +1,4 @@
-# 🎱 Billard anglais
+# Billard anglais
 > Empochez vos billes, puis la noire.
 
 ## 🎯 But du jeu

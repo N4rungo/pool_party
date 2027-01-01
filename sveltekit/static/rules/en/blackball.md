@@ -1,10 +1,10 @@
-# 🎱 Blackball
+# Blackball
 
-> Pot your balls, then the black.
+> Pocket your balls, then the black.
 
 ## 🎯 Objective
 Two players (or teams) compete. One plays **yellows**, the other plays **reds**.
-The first to pot all 7 of their balls and then the **black ball** wins the game.
+The first to pocket all 7 of their balls and then the **black ball** wins the game.
 
 ## 🟡🔴 Ball groups
 | Group | Balls |
@@ -45,7 +45,7 @@ A foul is committed if:
 
 On a foul, the opponent earns **2 visits** (two turns at the table).
 The first visit may be played defensively (intentionally).
-If the player pots all their remaining balls on the first visit, the 2nd is forfeit.
+If the player pockets all their remaining balls on the first visit, the 2nd is forfeit.
 
 **Ball in hand:** if the cue ball was pocketed or left the table,
 the opponent places the cue ball anywhere within the **D**.
@@ -70,4 +70,4 @@ You lose immediately if:
 - You **knock the black ball off** the table
 
 ## 🏆 Winning
-Pot the black ball at the right moment, in the called pocket — **game over**.
+Pocket the black ball at the right moment, in the called pocket — **game over**.

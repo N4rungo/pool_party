@@ -309,7 +309,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/bille_1_target.png')} alt="" class="icon-title" />
-      Cutthroat
+      {$t('games.names.cutthroat')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}
@@ -336,7 +336,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/bille_1_target.png')} alt="" class="icon-title" />
-      Cutthroat
+      {$t('games.names.cutthroat')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}
@@ -362,7 +362,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/bille_1_target.png')} alt="" class="icon-title" />
-      Cutthroat
+      {$t('games.names.cutthroat')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}
@@ -423,7 +423,7 @@
   <div class="game">
     <GameLayout
       tipsId="cutthroat"
-      title="CUTTHROAT"
+      title={$t('games.names.cutthroat')}
       icon={asset('assets/bille_1_target.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}

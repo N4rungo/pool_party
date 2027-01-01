@@ -28,7 +28,7 @@ test('profil : progression sauvegardée, intro masquable, montée et descente de
 
   const intro = page.getByRole('dialog');
   await expect(intro).toContainText('Bon à savoir');
-  await intro.getByLabel('Ne plus afficher ce message').check();
+  await intro.getByLabel('Ne plus afficher au lancement').check();
   await intro.getByRole('button', { name: 'Compris' }).click();
   await level(page, 2);
 

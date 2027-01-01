@@ -233,7 +233,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/3_billes_americain.png')} alt="" class="icon-title" />
-      Chicago
+      {$t('games.names.chicago')}
     </h1>
     <div class="setup-sub">{$t('setup.configuration')}</div>
 
@@ -289,7 +289,7 @@
   <div class="game">
     <GameLayout
       tipsId="chicago"
-      title="CHICAGO"
+      title={$t('games.names.chicago')}
       icon={asset('assets/3_billes_americain.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}

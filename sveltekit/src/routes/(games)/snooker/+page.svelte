@@ -437,7 +437,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/3_billes_snooker.png')} alt="" class="icon-title" />
-      Snooker
+      {$t('games.names.snooker')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}
@@ -492,7 +492,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/3_billes_snooker.png')} alt="" class="icon-title" />
-      Snooker
+      {$t('games.names.snooker')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}
@@ -514,7 +514,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/3_billes_snooker.png')} alt="" class="icon-title" />
-      Snooker
+      {$t('games.names.snooker')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}
@@ -559,7 +559,7 @@
   <div class="game">
     <GameLayout
       tipsId="snooker"
-      title="SNOOKER"
+      title={$t('games.names.snooker')}
       icon={asset('assets/3_billes_snooker.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}
@@ -590,7 +590,7 @@
               <span class="snk-score-name">{player.name}</span>
               <span class="snk-score-pts">{player.score}</span>
               <span class="snk-best-break" title={$t('snooker.bestBreakTitle')}>
-                🏆 {player.bestBreak}
+                🏅 {player.bestBreak}
               </span>
             </div>
           {/each}

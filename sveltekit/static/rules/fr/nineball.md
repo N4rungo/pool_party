@@ -1,10 +1,10 @@
-# 🎱 9-Ball
+# 9-Ball
 
 > Une seule cible : la 9 !
 
 ## 🎯 But du jeu
 Empocher légalement la **bille 9**. Peu importe comment — direct, en combinaison ou sur la casse —
-le premier joueur à y parvenir remporte la manche.
+le premier joueur à y parvenir remporte la partie.
 
 ## 🔢 Mise en place
 Les 9 billes sont disposées en **losange** :

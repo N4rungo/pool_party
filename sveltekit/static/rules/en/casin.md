@@ -1,4 +1,4 @@
-# 🌀 Casin
+# Casin
 > French billiards, remixed as a checklist.
 
 ## 🎯 Objective

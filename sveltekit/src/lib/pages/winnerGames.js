@@ -4,8 +4,6 @@
  *
  * @typedef {object} WinnerGameConfig
  * @property {string} id          id du jeu (route, historique, clés i18n `<id>.*`, règles)
- * @property {string} name        titre de l'écran de réglages
- * @property {string} gameTitle   titre pendant la partie
  * @property {string} icon        image dans static/assets/
  * @property {number} maxPlayers
  * @property {boolean} solo       mode « chacun pour soi » possible (sinon toujours en équipes)
@@ -20,8 +18,6 @@ import { PLAYER_LIMIT } from '#lib/games.js';
 export const WINNER_GAMES = {
   nineball: {
     id: 'nineball',
-    name: '9 Ball',
-    gameTitle: '9 BALL',
     icon: 'bille_9.png',
     maxPlayers: PLAYER_LIMIT,
     solo: true,
@@ -30,8 +26,6 @@ export const WINNER_GAMES = {
   },
   tenball: {
     id: 'tenball',
-    name: '10 Ball',
-    gameTitle: '10 BALL',
     icon: 'bille_10.png',
     maxPlayers: PLAYER_LIMIT,
     solo: true,
@@ -45,8 +39,6 @@ export const WINNER_GAMES = {
   },
   pool: {
     id: 'pool',
-    name: 'Pool',
-    gameTitle: 'POOL',
     icon: 'bille_8.png',
     maxPlayers: PLAYER_LIMIT,
     solo: false,
@@ -55,8 +47,6 @@ export const WINNER_GAMES = {
   },
   blackball: {
     id: 'blackball',
-    name: 'Blackball',
-    gameTitle: 'BLACK BALL',
     icon: '3_billes_blackball.png',
     maxPlayers: PLAYER_LIMIT,
     solo: false,

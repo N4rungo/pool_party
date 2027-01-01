@@ -5,8 +5,6 @@
  *
  * @typedef {object} BreakGameConfig
  * @property {string} id         id du jeu (route, historique, clés i18n `<id>.*`, règles)
- * @property {string} name       titre de l'écran de réglages
- * @property {string} gameTitle  titre pendant la partie
  * @property {string} icon       image dans static/assets/
  * @property {object} logic      module de logique du jeu (#lib/games/<id>.js)
  * @property {{ minPlayers: number, maxPlayers: number, defaultTarget: number,
@@ -21,8 +19,6 @@ import * as carom from '#lib/games/carom.js';
 export const BREAK_GAMES = {
   straightpool: {
     id: 'straightpool',
-    name: '14-1 Continu',
-    gameTitle: '14-1 CONTINU',
     icon: 'triangle_14-1.png',
     logic: straightpool,
     limits: {
@@ -38,8 +34,6 @@ export const BREAK_GAMES = {
   },
   carom: {
     id: 'carom',
-    name: 'Carambole',
-    gameTitle: 'CARAMBOLE',
     icon: '3_billes.png',
     logic: carom,
     limits: {

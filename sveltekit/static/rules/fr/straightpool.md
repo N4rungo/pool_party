@@ -1,4 +1,4 @@
-# 📏 14‑1 Continu
+# 14‑1 Continu
 > Comptez vos points, pas vos billes.
 
 ## 🎯 But du jeu

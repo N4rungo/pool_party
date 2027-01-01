@@ -229,7 +229,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/3_billes_check.png')} alt="" class="icon-title" />
-      Casin
+      {$t('games.names.casin')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 1, total: 3 } })} — {$t('setup.general')}
@@ -269,7 +269,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/3_billes_check.png')} alt="" class="icon-title" />
-      Casin
+      {$t('games.names.casin')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 2, total: 3 } })} — {$t('setup.playerNames')}
@@ -291,7 +291,7 @@
   <div class="setup">
     <h1>
       <img src={asset('assets/3_billes_check.png')} alt="" class="icon-title" />
-      Casin
+      {$t('games.names.casin')}
     </h1>
     <div class="setup-sub">
       {$t('setup.step', { values: { n: 3, total: 3 } })} — {$t('setup.recap')}
@@ -334,7 +334,7 @@
   <div class="game">
     <GameLayout
       tipsId="casin"
-      title="CASIN"
+      title={$t('games.names.casin')}
       icon={asset('assets/3_billes_check.png')}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}

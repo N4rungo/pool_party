@@ -211,7 +211,7 @@
 {#snippet setupTitle()}
   <h1>
     <img src={icon} alt="" class="icon-title" />
-    {config.name}
+    {$t('games.names.' + config.id)}
   </h1>
 {/snippet}
 
@@ -316,7 +316,7 @@
   <div class="game">
     <GameLayout
       tipsId={config.id}
-      title={config.gameTitle}
+      title={$t('games.names.' + config.id)}
       {icon}
       canUndo={game.history.length > 0}
       onhome={() => session.confirmLeave()}

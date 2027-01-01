@@ -17,10 +17,13 @@
 
   async function discard() {
     const _t = get(t);
-    const ok = await askConfirm(_t('confirm.discardSaved', { values: { game: game.name } }), {
-      confirmLabel: _t('confirm.abandonLabel'),
-      cancelLabel: _t('confirm.continueLabel')
-    });
+    const ok = await askConfirm(
+      _t('confirm.discardSaved', { values: { game: _t('games.names.' + game.id) } }),
+      {
+        confirmLabel: _t('confirm.abandonLabel'),
+        cancelLabel: _t('confirm.continueLabel')
+      }
+    );
     if (!ok) return;
     const m = get(matchStore);
     if (m.isActive && m.gameId === game.id) endMatch();
@@ -34,7 +37,7 @@
       <img class="saved-icon" src={dynamicAsset(game.icon)} alt="" />
       <span class="saved-info">
         <span class="saved-label">{$t('home.savedTitle')}</span>
-        <span class="saved-title">{game.name}</span>
+        <span class="saved-title">{$t('games.names.' + game.id)}</span>
         {#if $savedGameStore.players.length}
           <span class="saved-players">{$savedGameStore.players.join(', ')}</span>
         {/if}

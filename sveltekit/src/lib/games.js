@@ -1,9 +1,9 @@
 /**
  * Registre central des jeux disponibles.
  *
- * Chaque entrée : { id, name, icon, category, tableTypes, minPlayers, maxPlayers }
+ * Chaque entrée : { id, icon, category, tableTypes, minPlayers, maxPlayers }
  *  - id         : utilisé dans l'URL (/<id>) et le nom du fichier rules/<id>.md
- *  - name       : affiché sur la carte du launcher
+ *  - nom affiché : i18n games.names.<id> (menu, écrans, stats, règles)
  *  (accroche, catégories et types de table traduits : games.taglines.<id>,
  *  games.categories.<id>, games.tableTypes.<id> dans les fichiers de langue)
  *  - icon       : chemin vers l'image (depuis static/, donc /assets/...)
@@ -44,7 +44,6 @@ export const TABLE_TYPES = [
 export const GAMES = [
   {
     id: 'killer',
-    name: 'Killer',
     icon: 'assets/bille_8_killer.png',
     category: 'americain',
     tableTypes: ['americain', 'anglais'],
@@ -53,7 +52,6 @@ export const GAMES = [
   },
   {
     id: 'cutthroat',
-    name: 'Cutthroat',
     icon: 'assets/bille_1_target.png',
     category: 'americain',
     tableTypes: ['americain'],
@@ -62,7 +60,6 @@ export const GAMES = [
   },
   {
     id: 'chicago',
-    name: 'Chicago',
     icon: 'assets/3_billes_americain.png',
     category: 'americain',
     tableTypes: ['americain'],
@@ -71,7 +68,6 @@ export const GAMES = [
   },
   {
     id: 'pool',
-    name: 'Pool',
     icon: 'assets/bille_8.png',
     category: 'americain',
     tableTypes: ['americain'],
@@ -80,7 +76,6 @@ export const GAMES = [
   },
   {
     id: 'nineball',
-    name: '9 Ball',
     icon: 'assets/bille_9.png',
     category: 'americain',
     tableTypes: ['americain'],
@@ -89,7 +84,6 @@ export const GAMES = [
   },
   {
     id: 'tenball',
-    name: '10 Ball',
     icon: 'assets/bille_10.png',
     category: 'americain',
     tableTypes: ['americain'],
@@ -98,7 +92,6 @@ export const GAMES = [
   },
   {
     id: 'straightpool',
-    name: '14-1',
     icon: 'assets/triangle_14-1.png',
     category: 'americain',
     tableTypes: ['americain'],
@@ -107,7 +100,6 @@ export const GAMES = [
   },
   {
     id: 'blackball',
-    name: 'Blackball',
     icon: 'assets/3_billes_blackball.png',
     category: 'anglais',
     tableTypes: ['anglais'],
@@ -116,7 +108,6 @@ export const GAMES = [
   },
   {
     id: 'carom',
-    name: 'Carambole',
     icon: 'assets/3_billes.png',
     category: 'francais',
     tableTypes: ['francais'],
@@ -125,7 +116,6 @@ export const GAMES = [
   },
   {
     id: 'casin',
-    name: 'Casin',
     icon: 'assets/3_billes_check.png',
     category: 'francais',
     tableTypes: ['francais'],
@@ -134,7 +124,6 @@ export const GAMES = [
   },
   {
     id: 'fiveball',
-    name: '5-Ball',
     icon: 'assets/5-ball.png',
     category: 'francais',
     tableTypes: ['francais'],
@@ -143,7 +132,6 @@ export const GAMES = [
   },
   {
     id: 'snooker',
-    name: 'Snooker',
     icon: 'assets/3_billes_snooker.png',
     category: 'snooker',
     tableTypes: ['snooker'],
@@ -152,7 +140,6 @@ export const GAMES = [
   },
   {
     id: 'rds',
-    name: 'RDS',
     icon: 'assets/rds.png',
     category: 'entrainement',
     tableTypes: ['entrainement'],

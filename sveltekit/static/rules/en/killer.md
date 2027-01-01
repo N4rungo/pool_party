@@ -1,4 +1,4 @@
-# 🎱 Killer
+# Killer
 > Be the last one standing.
 
 ## 🎯 Objective

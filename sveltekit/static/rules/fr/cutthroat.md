@@ -1,4 +1,4 @@
-# 🔺 Cutthroat
+# Cutthroat
 > Éliminez les billes des autres pour rester le seul debout.
 
 ## 🎯 But du jeu
@@ -21,7 +21,7 @@ Le dernier joueur qui a encore au moins une bille sur la table remporte la parti
 À votre tour, vous devez **empocher une bille** (de préférence, une bille adverse).
 - ✅ Vous empochez une bille → vous rejouez.
 - ❌ Vous ratez → la main passe.
-- ⚠️ Vous faites une faute (blanche rentrée, bille sortie, etc.) → appuyez sur « Faute ». Chaque adversaire (à partir du joueur suivant, dans l'ordre) **remet en jeu une de ses billes déjà empochées, au choix** : sélectionnez-la parmi celles qu'il a en poche.
+- ⚠️ Vous faites une faute (blanche empochée, bille sortie, etc.) → appuyez sur « Faute ». Chaque adversaire (à partir du joueur suivant, dans l'ordre) **remet en jeu une de ses billes déjà empochées, au choix** : sélectionnez-la parmi celles qu'il a en poche.
 
 ### 🔁 Replacer les billes après une faute
 Les billes remises en jeu sont placées **en ligne, depuis la mouche vers le centre de la table**, dans l'ordre de jeu : d'abord celle du joueur qui suit le fautif sur la mouche, puis celle du suivant juste devant, et ainsi de suite.
@@ -35,6 +35,6 @@ Si une place est occupée par une bille déjà sur la table, la bille est posée
 Le **dernier joueur** dont le groupe contient encore au moins une bille sur la table gagne. 🥳
 
 ## 💡 Exemple — la faute
-Tom, Léa et Anna jouent. Tom rentre la blanche : c'est une faute.
+Tom, Léa et Anna jouent. Tom empoche la blanche : c'est une faute.
 Les billes déjà empochées de **Léa** et d'**Anna** (les autres joueurs, dans l'ordre) s'affichent : vous choisissez, pour chacune, laquelle remettre sur la table.
 La bille de Léa va sur la mouche, celle d'Anna juste devant, vers le centre.

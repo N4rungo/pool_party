@@ -1,4 +1,4 @@
-# 🎱 Billard américain
+# Billard américain
 > Empochez vos 7 billes, puis la noire.
 
 ## 🎯 But du jeu
@@ -30,7 +30,7 @@ La bille blanche est posée n'importe où derrière la **ligne de casse** par le
 
 ## 🎱 La casse
 - Le joueur qui casse doit frapper le triangle et **disperser les billes**.
-- Si une bille rentre, il continue son tour. Sinon, l'adversaire joue depuis
+- Si une bille est empochée, il continue son tour. Sinon, l'adversaire joue depuis
   la position laissée.
 - Si la **bille 8** est empochée sur la casse : **remise en jeu** (re-rack).
 - Si la **bille blanche** est empochée sur la casse : **bille en main** pour

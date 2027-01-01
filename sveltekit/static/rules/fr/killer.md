@@ -1,4 +1,4 @@
-# 🎱 Killer
+# Killer
 > Soyez le dernier survivant.
 
 ## 🎯 But du jeu
@@ -11,7 +11,7 @@ Le dernier en vie gagne.
 - L'ordre de jeu est tiré au sort
 
 ## ▶️ Comment jouer
-À votre tour, vous devez **rentrer une bille** (n'importe laquelle).
+À votre tour, vous devez **empocher une bille** (n'importe laquelle).
 - ✅ Réussi → vous passez la main, sans perdre de vie.
 - ❌ Raté → vous perdez 1 vie ❤️.
 - ⚫ Bille noire empochée → **+1 vie** (plafonné à 5).

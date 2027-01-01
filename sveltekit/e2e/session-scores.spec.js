@@ -161,7 +161,7 @@ const GAMES = [
   },
   {
     id: 'fiveball',
-    title: '5-BALL',
+    title: '5-Ball',
     // cible 21 (51 par défaut, et après un rechargement)
     start: (page, { match }) =>
       setup3(page, { match, configure: (p) => setNumber(p, 51, 21, 1, 10) }),
@@ -243,7 +243,7 @@ for (const g of GAMES) {
       await start(page, { match: true });
       await btn(page, 'Accueil').click();
       await btn(page, 'Continuer').click();
-      await expect(page.getByRole('heading', { name: new RegExp(g.title) })).toBeVisible();
+      await expect(page.getByRole('heading', { name: new RegExp(g.title, 'i') })).toBeVisible();
       await btn(page, 'Accueil').click();
       await btn(page, 'Abandonner').click();
       await expect(page).toHaveURL(/\/pool_party\/$/);
@@ -288,7 +288,7 @@ for (const g of GAMES) {
       const before = await matchState(page);
       await page.reload();
       await expect(page.getByText('▶ Partie reprise')).toBeVisible();
-      await expect(page.getByRole('heading', { name: new RegExp(g.title) })).toBeVisible();
+      await expect(page.getByRole('heading', { name: new RegExp(g.title, 'i') })).toBeVisible();
       const after = await matchState(page);
       expect(after).toMatchObject({
         isActive: true,

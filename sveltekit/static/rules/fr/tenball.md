@@ -1,9 +1,9 @@
-# 🎱 10-Ball
+# 10-Ball
 
 > Un seul objectif : la 10 !
 
 ## 🎯 But du jeu
-Empocher légalement la **bille 10**. Le premier joueur à y parvenir remporte la manche.
+Empocher légalement la **bille 10**. Le premier joueur à y parvenir remporte la partie.
 Chaque coup doit être **annoncé** (bille visée + trou) avant d'être joué.
 
 ## 🔢 Mise en place

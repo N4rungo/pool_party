@@ -34,7 +34,7 @@ test('premier lancement : astuces, puis plus rien une fois « Ne plus afficher �
   await startChicago(page);
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('💡 Bon à savoir');
-  await expect(dialog).toContainText('Visez toujours la plus petite bille');
+  await expect(dialog).toContainText('Visez toujours la bille la plus basse');
   await page.getByLabel('Ne plus afficher au lancement').check();
   await btn(page, 'Compris').click();
   await expect(dialog).toBeHidden();
@@ -82,7 +82,7 @@ test('sans « Ne plus afficher » : à chaque lancement, pas après « Annuler �
   // retour à l'accueil puis nouveau lancement : elles reviennent
   await btn(page, '🏆 Alice').click();
   await btn(page, '🏠 Accueil').click();
-  await page.getByRole('link', { name: 'Jouer à 9 Ball' }).click();
+  await page.getByRole('link', { name: 'Jouer à 9-Ball' }).click();
   await addGuests(page, ['Alice', 'Bob']);
   await btn(page, '🎱 Lancer la partie !').click();
   await expect(page.getByText('💡 Bon à savoir')).toBeVisible();

@@ -53,16 +53,16 @@
   <a
     class="card-play-area"
     href={resolve(/** @type {import('$app/types').Path} */ (game.id))}
-    aria-label={$t('games.card.play', { values: { name: game.name } })}
+    aria-label={$t('games.card.play', { values: { name: $t('games.names.' + game.id) } })}
     ontouchstart={() => (pressing = true)}
     ontouchend={() => (pressing = false)}
     ontouchcancel={() => (pressing = false)}
   >
     <div class="game-icon">
-      <img src={dynamicAsset(game.icon)} alt={game.name} />
+      <img src={dynamicAsset(game.icon)} alt="" />
     </div>
     <div class="game-info">
-      <div class="game-name">{game.name}</div>
+      <div class="game-name">{$t('games.names.' + game.id)}</div>
       <div class="game-tagline">{$t('games.taglines.' + game.id)}</div>
     </div>
   </a>

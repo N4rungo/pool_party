@@ -1,4 +1,4 @@
-# 🔺 Cutthroat
+# Cutthroat
 > Eliminate the others' balls to be the last one standing.
 
 ## 🎯 Objective
@@ -13,7 +13,7 @@ The last player who still has at least one ball on the table wins.
   - **4–⁠5 players** — 3 balls per group.
   - **6–⁠7 players** — 2 balls per group.
   - **8+ players** — 1 ball each.
-- Standard rack with **3 "neutral" balls placed in the corners**, shown on the game screen until the first ball is potted (taken from spare balls, or from the most experienced players if there aren't enough neutrals).
+- Standard rack with **3 "neutral" balls placed in the corners**, shown on the game screen until the first ball is pocketed (taken from spare balls, or from the most experienced players if there aren't enough neutrals).
 - Player order goes from **least to most experienced** (the expert gets the last group).
 - After the break, surplus balls are removed.
 
@@ -21,7 +21,7 @@ The last player who still has at least one ball on the table wins.
 On your turn, you must **pocket a ball** (preferably one of your opponents' balls).
 - ✅ You pocket a ball → you shoot again.
 - ❌ You miss → turn passes.
-- ⚠️ You commit a foul (cue ball potted, ball off the table, etc.) → tap “Foul”. Each opponent (starting with the next player, in order) **returns one of their already-pocketed balls, of your choosing**: select it among the balls they have pocketed.
+- ⚠️ You commit a foul (cue ball pocketed, ball off the table, etc.) → tap “Foul”. Each opponent (starting with the next player, in order) **returns one of their already-pocketed balls, of your choosing**: select it among the balls they have pocketed.
 
 ### 🔁 Respotting balls after a foul
 Returned balls are placed **in a line, from the foot spot towards the centre of the table**, in playing order: first the ball of the player after the one who fouled, on the foot spot, then the next player's ball just in front of it, and so on.

@@ -1,4 +1,4 @@
-# 🎯 Chicago
+# Chicago
 > First to 61 points — simple and effective.
 
 ## 🎯 Objective
@@ -10,14 +10,14 @@ Score **61 points before your opponent** by pocketing balls. Each ball is worth 
 - Coin toss to decide who breaks.
 
 ## ▶️ How to play
-Like 9-ball, on your turn you must target the lowest-numbered ball on the table — but any ball can be legally pocketed as a result.
+Like 9-Ball, on your turn you must target the lowest-numbered ball on the table — but any ball can be legally pocketed as a result.
 - ✅ You pocket a ball → its number is added to your score, you keep shooting.
 - ❌ You miss → tap “Next”, play passes.
 
 ### ⚠️ Foul
-A ball potted on a foul scores **no points**. Two variants, chosen in the setup:
+A ball pocketed on a foul scores **no points**. Two variants, chosen in the setup:
 - **🔁 Respotted** (default): the ball goes back on the foot spot (or as close as possible). Just tap “Next”.
-- **❌ Lost**: the ball stays potted, with no points for anyone. Tap “Foul” and select the balls potted: they are crossed out on the rack, and the turn passes.
+- **❌ Lost**: the ball stays pocketed, with no points for anyone. Tap “Foul” and select the balls pocketed: they are crossed out on the rack, and the turn passes.
 
 > ✏️ **Note**: on a foul, the opponent may (if they wish) place the cue ball behind the head string. If the lowest ball is in that zone, it is moved to the foot spot (or as close as possible).
 

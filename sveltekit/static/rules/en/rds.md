@@ -1,10 +1,10 @@
-# 🎱 RDS — Runout Drill System
+# RDS
 
 > Rack, break, and run the balls… just like playing regular pool.
 
 ## 🎯 Objective
-RDS is a solo training system: a set of **16 break-and-run challenges** of
-increasing difficulty, covering 8-ball, 9-ball, 10-ball, and straight pool
+RDS (Runout Drill System) is a solo training system: a set of **16 break-and-run challenges** of
+increasing difficulty, covering 8-Ball, 9-Ball, 10-Ball and 14-1
 patterns. There is no dedicated setup — you just rack, break, and try to run
 out under that level's rules.
 
@@ -16,7 +16,7 @@ out under that level's rules.
   ball anywhere on the table — according to the rules of your level (every
   shot, a limited number of extra times, or just after the break).
 - Try to pocket all the required balls without a miss or a foul, following
-  the level's rules (any order, in rotation, or 8-ball groups).
+  the level's rules (any order, in rotation, or 8-Ball groups).
 
 ## 📈 16 levels of difficulty
 
@@ -27,16 +27,16 @@ out under that level's rules.
 | Upper novice | 6 | Any order, 3 extra BIHs |
 | Lower beginner (D-) | 6 | Any order, 2 extra BIHs |
 | Mid beginner (D) | 6 | Any order, 1 extra BIH |
-| Upper beginner (D+) | 7 (3 solids, 3 stripes, 8) | 8-ball rules, 1 extra BIH |
+| Upper beginner (D+) | 7 (3 solids, 3 stripes, 8) | 8-Ball rules, 1 extra BIH |
 | Lower intermediate (C-) | 9 | Any order, 1 extra BIH |
-| Mid intermediate (C) | 9 (4 solids, 4 stripes, 8) | 8-ball rules, 1 extra BIH |
+| Mid intermediate (C) | 9 (4 solids, 4 stripes, 8) | 8-Ball rules, 1 extra BIH |
 | Upper intermediate (C+) | 15 | Any order, 2 extra BIHs |
 | Lower advanced (B-) | 6 | In order (rotation) |
 | Mid advanced (B) | 15 | Any order |
-| Upper advanced (B+) | 15 | 8-ball rules |
-| Lower shortstop (A-) | 9 (4 solids, 4 stripes, 8) | 8-ball rules, remaining balls in order |
-| Upper shortstop (A) | 9 | 9-ball rules |
-| Semipro / pro (A+/AA) | 15 | 8-ball rules, remaining balls in order |
+| Upper advanced (B+) | 15 | 8-Ball rules |
+| Lower shortstop (A-) | 9 (4 solids, 4 stripes, 8) | 8-Ball rules, remaining balls in order |
+| Upper shortstop (A) | 9 | 9-Ball rules |
+| Semipro / pro (A+/AA) | 15 | 8-Ball rules, remaining balls in order |
 | World class pro (A++/AAA) | 15 | In order (rotation) |
 
 ## 🔄 Progression

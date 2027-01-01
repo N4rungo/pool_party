@@ -1,4 +1,4 @@
-# 🎱 5-Ball
+# 5-Ball
 > Atteignez 0 pile, comme aux fléchettes.
 
 ## 🎯 But du jeu

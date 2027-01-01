@@ -57,7 +57,9 @@
 
   // ── Choix des filtres ───────────────────────────────────────────────────
   let periodOptions = $derived(PERIODS.map((p) => ({ id: p.id, label: PERIOD_SHORT[p.id] })));
-  const gameOptions = LEADERBOARD_GAMES.map((g) => ({ id: g.id, label: g.name }));
+  let gameOptions = $derived(
+    LEADERBOARD_GAMES.map((g) => ({ id: g.id, label: $t('games.names.' + g.id) }))
+  );
   let histGameOptions = $derived([
     { id: 'all', label: $t('stats.history.allGames') },
     ...gameOptions
