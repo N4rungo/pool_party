@@ -19,6 +19,10 @@ Score **more points** than your opponents by pocketing balls in a precise order:
 
 - Game mode **Simple** or **Expert** (chosen at setup) — affects how fouls are handled.
 
+The reds are racked in a triangle behind the pink; each colour has its own **spot** (baulk area at the bottom):
+
+![Snooker setup]({{base}}/assets/rack_snooker.png)
+
 ## ▶️ How to play
 Snooker is played in two phases.
 

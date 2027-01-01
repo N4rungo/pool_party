@@ -9,7 +9,7 @@ Chaque bille empochée = **1 point**, peu importe son numéro.
 - **2 à 6 joueurs**
 - Score cible commun (par défaut **50 points**, configurable de 10 à 300, par pas de 10)
 - Score modifiable individuellement à l'étape 3 (handicap pour mixer débutants et confirmés)
-- Triangle classique de 15 billes
+- Triangle classique de 15 billes, dans n'importe quel ordre : seul le nombre de billes empochées compte
 
 ## ▶️ Comment jouer
 Le 14‑1 se joue par **breaks** : à votre tour, vous empochez autant de billes que vous pouvez d'affilée.

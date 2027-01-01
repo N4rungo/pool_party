@@ -10,7 +10,9 @@ le premier joueur à y parvenir remporte la partie.
 Les 9 billes sont disposées en **losange** :
 - La **bille 1** en tête (côté briseur)
 - La **bille 9** au centre
-- Les billes 2–⁠8 placées au hasard
+- Les billes 2–⁠8 placées au hasard (en gris ci‑dessous)
+
+![Mise en place du losange]({{base}}/assets/rack_nineball.png)
 
 La bille blanche est posée derrière la **ligne de casse** par le casseur.
 
