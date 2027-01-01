@@ -122,7 +122,7 @@
     "taglines": {
       "killer": "Il ne peut en rester qu'un",
       "cutthroat": "Éliminez-les tous",
-      "chicago": "Premier à 61 points",
+      "chicago": "Premier à l'objectif",
       "pool": "Pleines ou Rayées ?",
       "blackball": "Jaunes ou Rouges ?",
       "nineball": "La 9 est votre seule cible",
@@ -396,7 +396,7 @@
   },
   "chicago": {
     "winSub": "{score} points • Meilleur break : {breakMax}",
-    "drawSub": "Les deux joueurs finissent à {score} points",
+    "drawSub": "Égalité à {score} points",
     "toast": {
       "starts": "🎯 {name} commence !",
       "points": "🎱 +{n} pts pour {name}",
@@ -414,7 +414,15 @@
     "foulConfirmNone": "Aucune bille tombée : passer la main",
     "lostBall": "Bille {n} (perdue)",
     "currentBreak": "Break en cours : {n}",
-    "bestBreak": "🏅 Meilleur break : {n}"
+    "bestBreak": "🏅 Meilleur break : {n}",
+    "targetTip": "🎯 Objectif : {target} points",
+    "settledSub": "Plus personne ne peut atteindre {target} : classement au score",
+    "points": "{n} pts",
+    "orderTitle": "🔀 Ordre de jeu",
+    "orderBreaker": "{name} casse. Et pour les autres joueurs ?",
+    "orderNew": "🔀 Nouvel ordre",
+    "orderKeep": "Garder l'ordre",
+    "orderDontAsk": "Ne plus demander pour ce match"
   },
   "snooker": {
     "winSub": "{score} points • Meilleur break : {breakMax}",
@@ -883,7 +891,7 @@
       "Sélectionnez la bille empochée : son numéro s'ajoute au score.",
       "Vous ratez : appuyez sur « Suivant ».",
       "Bille empochée sur une faute : remise sur la mouche, ou perdue sans points, selon la variante choisie.",
-      "Le premier à 61 gagne. Si toutes les billes tombent avant, le plus haut score l'emporte."
+      "Le premier à l'objectif gagne (61 à 2 joueurs, 41 à 3, 31 à 4). Si plus personne ne peut l'atteindre, le plus haut score l'emporte."
     ],
     "nineball": [
       "La blanche doit toucher d'abord la bille la plus basse sur la table.",

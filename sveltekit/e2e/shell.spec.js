@@ -1,5 +1,5 @@
 // Pages hors jeu : accueil, joueurs, statistiques, réglages.
-import { test, expect, history, btn, switchAfter } from './fixtures.js';
+import { test, expect, history, btn, switchAfter, setNumber } from './fixtures.js';
 
 const ALL_GAMES = [
   'Killer',
@@ -68,6 +68,11 @@ test.describe('accueil', () => {
     await expectGames(page, ['RDS']);
     await btn(page, '+').click();
     await btn(page, '+').click(); // 3 joueurs
+    await expectGames(
+      page,
+      ALL_GAMES.filter((g) => g !== 'RDS')
+    );
+    await setNumber(page, 3, 5); // 5 joueurs : plus de Chicago
     await expectGames(
       page,
       ALL_GAMES.filter((g) => !['Chicago', 'RDS'].includes(g))

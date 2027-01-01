@@ -65,10 +65,13 @@ export function playedGameIds(history, profileId) {
  * pour le vainqueur). Il reste enregistré, sans être affiché.
  *  - score   : score max / moyen dans les stats et le classement ;
  *  - history : score affiché dans l'historique d'un joueur ;
- *  - break   : break max / moyen.
+ *  - break   : break max / moyen ;
+ *  - scorePlayers : le score max / moyen ne compte que les parties à ce
+ *    nombre de joueurs (Chicago : l'objectif change avec le nombre de
+ *    joueurs, 61 à 2, 31 à 4 : les scores ne se comparent pas).
  */
 export const GAME_STATS = {
-  chicago: { score: true, history: true, break: true },
+  chicago: { score: true, history: true, break: true, scorePlayers: 2 },
   straightpool: { score: true, history: true, break: true },
   carom: { score: true, history: true, break: true },
   snooker: { score: true, history: true, break: true }
@@ -77,6 +80,13 @@ export const GAME_STATS = {
 /** Le jeu a-t-il cette stat ('score' | 'history' | 'break') ? */
 export function hasStat(gameId, kind) {
   return GAME_STATS[gameId]?.[kind] === true;
+}
+
+/** Le score de cette partie compte-t-il dans le score max / moyen ? */
+export function scoreCounts(entry) {
+  const config = GAME_STATS[entry.gameId];
+  if (config?.score !== true) return false;
+  return !config.scorePlayers || entry.players?.length === config.scorePlayers;
 }
 
 /**
@@ -98,7 +108,8 @@ export function gameStats(history, profileId, gameId) {
   }).length;
 
   // Scores
-  const scoreValues = (hasStat(gameId, 'score') ? entries : [])
+  const scoreValues = entries
+    .filter(scoreCounts)
     .map((e) => {
       const name = playerName(e, profileId);
       return name ? (own(e.scores, name) ?? null) : null;

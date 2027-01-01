@@ -93,7 +93,8 @@ test.describe('accueil', () => {
     await page.goto(''); // app fermée puis rouverte sur l'accueil
     await expect(banner(page)).toContainText('Partie en cours');
     await expect(banner(page)).toContainText('Chicago');
-    await expect(banner(page)).toContainText('Alice, Bob');
+    // ordre de jeu tiré au sort
+    await expect(banner(page)).toContainText(/Alice, Bob|Bob, Alice/);
     await banner(page).getByRole('link').click();
     await expect(page.getByText('▶ Partie reprise')).toBeVisible();
     await expect(btn(page, 'Bille 15')).toBeDisabled();

@@ -122,7 +122,7 @@
     "taglines": {
       "killer": "There can be only one",
       "cutthroat": "Knock 'em all out",
-      "chicago": "First to 61 points",
+      "chicago": "First to the target",
       "pool": "Solids or Stripes?",
       "blackball": "Yellows or Reds?",
       "nineball": "The 9 is your only target",
@@ -396,7 +396,7 @@
   },
   "chicago": {
     "winSub": "{score} points • Best break: {breakMax}",
-    "drawSub": "Both players finish on {score} points",
+    "drawSub": "Tied on {score} points",
     "toast": {
       "starts": "🎯 {name} starts!",
       "points": "🎱 +{n} pts for {name}",
@@ -414,7 +414,15 @@
     "foulConfirmNone": "No ball pocketed: pass the turn",
     "lostBall": "Ball {n} (lost)",
     "currentBreak": "Current break: {n}",
-    "bestBreak": "🏅 Best break: {n}"
+    "bestBreak": "🏅 Best break: {n}",
+    "targetTip": "🎯 Target: {target} points",
+    "settledSub": "Nobody can reach {target} any more: ranked by score",
+    "points": "{n} pts",
+    "orderTitle": "🔀 Playing order",
+    "orderBreaker": "{name} breaks. What about the other players?",
+    "orderNew": "🔀 New order",
+    "orderKeep": "Keep the order",
+    "orderDontAsk": "Don't ask again for this match"
   },
   "snooker": {
     "winSub": "{score} points • Best break: {breakMax}",
@@ -883,7 +891,7 @@
       "Select the pocketed ball: its number is added to the score.",
       "You miss: tap “Next”.",
       "Ball pocketed on a foul: respotted, or lost with no points, depending on the chosen variant.",
-      "First to 61 wins. If every ball is pocketed before that, the highest score wins."
+      "First to the target wins (61 with 2 players, 41 with 3, 31 with 4). If nobody can reach it any more, the highest score wins."
     ],
     "nineball": [
       "The cue ball must hit the lowest-numbered ball on the table first.",

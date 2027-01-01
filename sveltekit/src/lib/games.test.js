@@ -9,6 +9,7 @@ import { CAROM_MAX_PLAYERS } from './games/carom.js';
 import { CASIN_MAX_PLAYERS } from './games/casin.js';
 import { SNOOKER_MAX_PLAYERS } from './games/snooker.js';
 import { KILLER_MAX_PLAYERS } from './games/killer.js';
+import { CHICAGO_MAX_PLAYERS } from './games/chicago.js';
 import { CT_MAX_PLAYERS, CT_TOTAL_BALLS } from './games/cutthroat.js';
 import { WINNER_GAMES } from './pages/winnerGames.js';
 
@@ -43,6 +44,7 @@ describe('registre des jeux', () => {
       snooker: SNOOKER_MAX_PLAYERS,
       killer: KILLER_MAX_PLAYERS,
       cutthroat: CT_MAX_PLAYERS,
+      chicago: CHICAGO_MAX_PLAYERS,
       ...Object.fromEntries(Object.values(WINNER_GAMES).map((c) => [c.id, c.maxPlayers]))
     };
     for (const [id, limit] of Object.entries(limits)) {

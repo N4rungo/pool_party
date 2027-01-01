@@ -197,6 +197,37 @@ describe('stats', () => {
     ]);
   });
 
+  it('Chicago : score max / moyen sur les parties à 2 seulement, breaks partout', () => {
+    const h = [
+      entry(
+        'chicago',
+        [
+          ['Alice', 'a'],
+          ['Bob', 'b']
+        ],
+        ['Alice'],
+        { Alice: 64, Bob: 30 },
+        {
+          Alice: { breakMax: 20 }
+        }
+      ),
+      entry(
+        'chicago',
+        [
+          ['Alice', 'a'],
+          ['Bob', 'b'],
+          ['Chloé', 'c'],
+          ['Dan', 'd']
+        ],
+        ['Alice'],
+        { Alice: 33, Bob: 10, Chloé: 5, Dan: 2 },
+        { Alice: { breakMax: 33 } }
+      )
+    ];
+    const s = gameStats(h, 'a', 'chicago');
+    expect(s).toMatchObject({ played: 2, won: 2, maxScore: 64, avgScore: 64, maxBreak: 33 });
+  });
+
   describe('entryRanking (détail d’une partie)', () => {
     const pl = (...names) => names.map((n) => [n, n === 'Invité' ? null : n.toLowerCase()]);
 
