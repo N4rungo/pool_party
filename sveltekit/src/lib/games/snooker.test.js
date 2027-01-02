@@ -20,6 +20,7 @@ import {
   endTurn
 } from './snooker.js';
 import { UNDO_DEPTH } from './undo.js';
+import * as snooker from './snooker.js';
 
 const players = (...names) => names.map((name) => ({ name }));
 const start = (mode = 'simple', n = 2, short = false) =>
@@ -531,5 +532,92 @@ describe('snooker — égalité et noire remise en jeu', () => {
 
   it('respotPlayers est null au départ', () => {
     expect(start().respotPlayers).toBe(null);
+  });
+});
+
+describe('en équipes', () => {
+  const TEAMS = [
+    { label: 'A', players: ['Alice', 'Chloé'] },
+    { label: 'B', players: ['Bob', 'Dan'] }
+  ];
+  const names = (st, idx) => idx.map((i) => st.players[i].name);
+  const who = (st) => st.players[st.currentIndex].name;
+
+  it('les équipes alternent : A1, B1, A2, B2', () => {
+    let st = snooker.createTeamState(TEAMS, 'simple');
+    const order = [who(st)];
+    for (let k = 0; k < 4; k++) {
+      st = snooker.endTurn(st);
+      order.push(who(st));
+    }
+    expect(order).toEqual(['Alice', 'Bob', 'Chloé', 'Dan', 'Alice']);
+  });
+
+  it('l’équipe B peut casser ; à 2 contre 1, le joueur seul repasse à chaque tour', () => {
+    const st = snooker.createTeamState(
+      [
+        { label: 'A', players: ['Alice', 'Chloé'] },
+        { label: 'B', players: ['Bob'] }
+      ],
+      'simple',
+      false,
+      { starterTeam: 1 }
+    );
+    expect(names(st, st.rotation)).toEqual(['Bob', 'Alice', 'Bob', 'Chloé']);
+    expect(who(st)).toBe('Bob');
+  });
+
+  it('score d’équipe : points des joueurs, et une faute profite à l’équipe adverse', () => {
+    let st = snooker.createTeamState(TEAMS, 'simple');
+    st = snooker.pocketBall(st, 'red').newState;
+    st = snooker.pocketBall(st, 'black').newState;
+    st = snooker.applyFaultSimple(st, 4).newState; // Alice fait faute
+    expect(snooker.teamScore(st, 0)).toBe(8);
+    expect(snooker.teamScore(st, 1)).toBe(4);
+    // les points de faute ne sont à aucun joueur
+    expect(st.players.map((p) => p.score)).toEqual([8, 0, 0, 0]);
+    expect(who(st)).toBe('Bob');
+    expect(snooker.currentTeam(st)).toBe(1);
+  });
+
+  it('mode expert : « prendre les points » passe à l’équipe adverse, « rejouer » garde le fautif', () => {
+    let st = snooker.createTeamState(TEAMS, 'expert');
+    const take = snooker.applyFaultExpert(st, 5, 'take').newState;
+    expect(snooker.teamScore(take, 1)).toBe(5);
+    expect(who(take)).toBe('Bob');
+    const replay = snooker.applyFaultExpert(st, 5, 'replayOrigin').newState;
+    expect(snooker.teamScore(replay, 1)).toBe(5);
+    expect(who(replay)).toBe('Alice');
+  });
+
+  it('fin de frame : victoire d’une équipe, ou égalité entre les équipes', () => {
+    const endgame = (st) => ({ ...st, redsRemaining: 0, phase: 'endgame', endgameColorIdx: 5 });
+    let st = endgame(snooker.createTeamState(TEAMS, 'simple'));
+    expect(snooker.pocketBall(st, 'black').outcome).toEqual({ kind: 'teamWin', winner: 0 });
+
+    st = { ...st, teams: st.teams.map((tm, t) => ({ ...tm, fouls: t === 1 ? 7 : 0 })) };
+    const { outcome } = snooker.pocketBall(st, 'black');
+    expect(outcome).toMatchObject({ kind: 'tie', score: 7 });
+  });
+
+  it('noire remise en jeu : la rotation continue, une faute donne la frame à l’équipe adverse', () => {
+    let st = snooker.createTeamState(TEAMS, 'simple');
+    st = snooker.respotBlack(st, [0, 1, 2, 3], null, () => 0.9); // 2e joueur suivant : Chloé
+    expect(who(st)).toBe('Chloé');
+    st = snooker.endTurn(st);
+    expect(who(st)).toBe('Dan');
+    const { newState, outcome } = snooker.applyFaultRespot(st, 7);
+    expect(snooker.teamScore(newState, 0)).toBe(7);
+    expect(outcome).toEqual({ kind: 'teamWin', winner: 0 });
+  });
+
+  it('annuler remet les points de faute et le tour', () => {
+    let st = snooker.createTeamState(TEAMS, 'simple');
+    st = snooker.endTurn(st);
+    const after = snooker.applyFaultSimple(st, 4).newState;
+    const back = snooker.undo(after);
+    expect(snooker.teamScore(back, 0)).toBe(0);
+    expect(back.turn).toBe(1);
+    expect(who(back)).toBe('Bob');
   });
 });

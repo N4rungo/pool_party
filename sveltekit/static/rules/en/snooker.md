@@ -38,7 +38,7 @@ You keep shooting as long as you pocket in the correct order. As soon as you mis
 Once all reds are pocketed, the colours are played **in ascending point order**: yellow → green → brown → blue → pink → black. This time, **colours are not replaced**: a pocketed colour is gone.
 
 ## ⚠️ Fouls
-A foul awards points to the opponent (to all other players in a 3–⁠4 player game).
+A foul awards points to the opponent (to all other players with 3 players or more, to the other team in teams).
 The penalty is **at least 4 points**, or the value of the ball involved if higher (max 7 pts).
 
 ### 🟢 Simple mode
@@ -58,6 +58,13 @@ When all balls are pocketed (or the other players concede because the score gap 
 In case of a **tie**, two options:
 - **Re-spot the black**: only the tied players play it, the first one is drawn at random. Whoever pockets it wins; a foul loses the frame (the foul points go to the other tied players).
 - **Declare a draw**: the game counts as a win for each tied player.
+
+## 👥 Teams
+With 3 players or more, turn on **👥 Team mode**: two teams (2 against 2, 3 against 2…). Tap **A / B** next to a player to switch their team.
+- **Playing order**: teams alternate, and each one rotates its players: A1, B1, A2, B2… A one-player team plays on each of its team's turns.
+- **Score**: a team's players' points add up. Foul points go to the **other team**.
+- **Tie**: the re-spotted black is played between the two teams, carrying on the rotation; the team that starts is drawn at random.
+- **Stats**: wins and best breaks count for each player, not the score.
 
 ## 💡 Example — a 35-point break
 Léa pockets: red (+1), black (+7), red (+1), black (+7), red (+1), black (+7), red (+1), blue (+5), red (+1), blue (+5) → break of **35 points**.

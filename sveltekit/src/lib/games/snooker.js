@@ -19,6 +19,11 @@
  *               billes sont replacées) ou depuis la nouvelle position. En
  *               phase 'red' ou 'endgame', on lui propose aussi la free ball.
  *
+ * En équipes (createTeamState) : les équipes alternent (A1, B1, A2, B2…),
+ * les points d'une faute vont à l'équipe adverse (`teams[t].fouls`), et le
+ * score d'une équipe est la somme des points de ses joueurs plus ces points
+ * de faute.
+ *
  * Égalité en fin de frame : la partie propose de remettre la noire en jeu
  * (seuls les joueurs à égalité la jouent ; noire empochée = victoire,
  * faute = fin de la frame) ou de déclarer le match nul.
@@ -26,6 +31,7 @@
 
 import { PLAYER_LIMIT } from '../games.js';
 import { undoable } from './undo.js';
+import { teamPlayers, nextTurn } from './teamPlay.js';
 
 export const SNOOKER_BALLS = {
   red: { id: 'red', points: 1, icon: 'assets/rouge.png', label: 'Rouge' },
@@ -106,6 +112,40 @@ export function maxPointsRemaining(state) {
   );
 }
 
+/**
+ * Partie en équipes. `teams` : noms des joueurs de chaque équipe, dans leur
+ * ordre de passage ; `starterTeam` casse.
+ * @param {{ label: string, players: string[] }[]} teams
+ */
+export function createTeamState(teams, mode, shortMode = false, { starterTeam = 0 } = {}) {
+  const {
+    players,
+    teams: teamList,
+    rotation
+  } = teamPlayers(teams, starterTeam, (name, team) => ({
+    name,
+    score: 0,
+    currentBreak: 0,
+    bestBreak: 0,
+    team
+  }));
+  return {
+    ...createInitialState(players, mode, shortMode),
+    players,
+    teams: teamList.map((tm) => ({ ...tm, fouls: 0 })),
+    rotation,
+    turn: 0,
+    currentIndex: rotation[0]
+  };
+}
+
+/** Score d'une équipe : les points de ses joueurs et ceux des fautes adverses. */
+export const teamScore = (state, t) =>
+  state.teams[t].members.reduce((sum, i) => sum + state.players[i].score, state.teams[t].fouls);
+
+/** Équipe du joueur actif (null hors mode équipe). */
+export const currentTeam = (state) => (state.teams ? state.players[state.currentIndex].team : null);
+
 // ── Annulation (#lib/games/undo.js) ────────────────────────────
 const { record, undo } = undoable([
   'players',
@@ -115,7 +155,9 @@ const { record, undo } = undoable([
   'endgameColorIdx',
   'freeBallActive',
   'mustReplay',
-  'respotPlayers'
+  'respotPlayers',
+  'teams',
+  'turn'
 ]);
 export { undo };
 
@@ -170,6 +212,12 @@ export function tiedLeaders(state) {
  *  - { kind: 'tie', players: [indices], score } si plusieurs joueurs à égalité
  */
 function frameOutcome(state) {
+  if (state.teams) {
+    const a = teamScore(state, 0);
+    const b = teamScore(state, 1);
+    if (a === b) return { kind: 'tie', players: state.players.map((_, i) => i), score: a };
+    return { kind: 'teamWin', winner: a > b ? 0 : 1 };
+  }
   const tied = tiedLeaders(state);
   if (tied) {
     return { kind: 'tie', players: tied, score: state.players[tied[0]].score };
@@ -181,12 +229,34 @@ function frameOutcome(state) {
  * Joueur suivant : dans l'ordre normal, ou parmi les seuls joueurs qui
  * disputent la noire remise en jeu.
  */
-function nextIndex(state) {
+function passTurn(state) {
+  // en équipes, la rotation continue, noire remise en jeu comprise
+  if (state.teams) return nextTurn(state);
   if (state.respotPlayers) {
     const pos = state.respotPlayers.indexOf(state.currentIndex);
-    return state.respotPlayers[(pos + 1) % state.respotPlayers.length];
+    return { currentIndex: state.respotPlayers[(pos + 1) % state.respotPlayers.length] };
   }
-  return (state.currentIndex + 1) % state.players.length;
+  return { currentIndex: (state.currentIndex + 1) % state.players.length };
+}
+
+/**
+ * Points d'une faute : à chacun des autres joueurs (ceux qui disputent la
+ * noire remise en jeu, le cas échéant), ou à l'équipe adverse. Le break du
+ * fautif est validé puis remis à 0. Renvoie { players, teams }.
+ */
+function creditFault(state, value) {
+  const faulterIdx = state.currentIndex;
+  const gets = (i) =>
+    !state.teams && i !== faulterIdx && (!state.respotPlayers || state.respotPlayers.includes(i));
+  const players = state.players.map((p, i) => {
+    if (i === faulterIdx) return bumpBestBreak({ ...p, currentBreak: 0 });
+    return gets(i) ? { ...p, score: p.score + value } : p;
+  });
+  const faulterTeam = currentTeam(state);
+  const teams = state.teams?.map((tm, t) =>
+    t === faulterTeam ? tm : { ...tm, fouls: tm.fouls + value }
+  );
+  return { players, teams };
 }
 
 // ── Empocher une bille ──────────────────────────────────
@@ -318,14 +388,7 @@ export function getMinFault(state) {
  */
 export function applyFaultSimple(state, value, redsPocketed = 0) {
   const newHistory = record(state);
-  const faulterIdx = state.currentIndex;
-
-  let players = state.players.map((p, i) => {
-    if (i === faulterIdx) {
-      return bumpBestBreak({ ...p, currentBreak: 0 });
-    }
-    return { ...p, score: p.score + value };
-  });
+  const { players, teams } = creditFault(state, value);
 
   const redsRemaining = Math.max(0, state.redsRemaining - redsPocketed);
 
@@ -337,10 +400,11 @@ export function applyFaultSimple(state, value, redsPocketed = 0) {
     newState: {
       ...state,
       players,
+      teams,
       history: newHistory,
       phase,
       redsRemaining,
-      currentIndex: nextIndex(state),
+      ...passTurn(state),
       mustReplay: false,
       freeBallActive: false
     }
@@ -369,21 +433,15 @@ export const EXPERT_FAULT_CHOICES = ['take', 'replayOrigin', 'replayNew'];
  */
 export function applyFaultExpert(state, value, choice, redsPocketed = 0) {
   const newHistory = record(state);
-  const faulterIdx = state.currentIndex;
-
-  // Tous les non-fautifs prennent les points
-  let players = state.players.map((p, i) => {
-    if (i === faulterIdx) {
-      return bumpBestBreak({ ...p, currentBreak: 0 });
-    }
-    return { ...p, score: p.score + value };
-  });
+  // Les autres joueurs (ou l'équipe adverse) prennent les points
+  const { players, teams } = creditFault(state, value);
 
   if (choice === 'replayOrigin') {
     return {
       newState: {
         ...state,
         players,
+        teams,
         history: newHistory,
         mustReplay: true,
         freeBallActive: false
@@ -400,6 +458,7 @@ export function applyFaultExpert(state, value, choice, redsPocketed = 0) {
       newState: {
         ...state,
         players,
+        teams,
         history: newHistory,
         redsRemaining,
         phase,
@@ -417,10 +476,11 @@ export function applyFaultExpert(state, value, choice, redsPocketed = 0) {
     newState: {
       ...state,
       players,
+      teams,
       history: newHistory,
       redsRemaining,
       phase,
-      currentIndex: (faulterIdx + 1) % state.players.length,
+      ...passTurn(state),
       mustReplay: false,
       freeBallActive: false
     },
@@ -435,10 +495,19 @@ export function applyFaultExpert(state, value, choice, redsPocketed = 0) {
  * commence. Ne pousse rien dans l'historique : un undo revient avant le coup
  * qui a terminé la frame.
  */
-export function respotBlack(state, tiedPlayers, starterIdx = null) {
-  const starter = starterIdx ?? tiedPlayers[Math.floor(Math.random() * tiedPlayers.length)];
+export function respotBlack(state, tiedPlayers, starterIdx = null, random = Math.random) {
+  let turn = {};
+  if (state.teams) {
+    // en équipes : le prochain joueur de l'une ou l'autre équipe, au sort
+    const pick = starterIdx ?? (random() < 0.5 ? 1 : 2);
+    const k = (state.turn + pick) % state.rotation.length;
+    turn = { turn: k, currentIndex: state.rotation[k] };
+  }
+  const starter =
+    turn.currentIndex ?? starterIdx ?? tiedPlayers[Math.floor(random() * tiedPlayers.length)];
   return {
     ...state,
+    ...turn,
     players: state.players.map((p) => ({ ...p, currentBreak: 0 })),
     phase: 'endgame',
     endgameColorIdx: SNOOKER_COLORS_ORDER.length - 1,
@@ -457,15 +526,11 @@ export function respotBlack(state, tiedPlayers, starterIdx = null) {
  */
 export function applyFaultRespot(state, value) {
   const newHistory = record(state);
-  const faulterIdx = state.currentIndex;
-  const players = state.players.map((p, i) => {
-    if (i === faulterIdx) return bumpBestBreak({ ...p, currentBreak: 0 });
-    if (state.respotPlayers.includes(i)) return { ...p, score: p.score + value };
-    return p;
-  });
+  const { players, teams } = creditFault(state, value);
   const newState = {
     ...state,
     players,
+    teams,
     history: newHistory,
     mustReplay: false,
     freeBallActive: false
@@ -539,7 +604,7 @@ function nextPlayerInternal(state) {
   return {
     ...state,
     players,
-    currentIndex: nextIndex(state),
+    ...passTurn(state),
     phase,
     mustReplay: false,
     freeBallActive: false

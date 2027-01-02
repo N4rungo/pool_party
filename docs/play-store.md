@@ -82,6 +82,7 @@ Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures
 - [x] **1.6.38** : Chicago : triangle adaptatif ; espacement normal sur les grands écrans, billes resserrées (zone à toucher de 56 à 38 px, taille visible inchangée) avant de resserrer puis rogner les cartes quand la hauteur manque
 - [x] **1.6.39** : match à 3 ou 4 joueurs : « 🔀 Nouvel ordre » change toujours l’ordre (à 3 joueurs, les deux autres échangent leur place ; en équipes, au moins une équipe change)
 - [x] **1.6.40** : question « 🔀 Ordre de jeu » entre les parties d’un match (3 joueurs ou plus, ordre aléatoire) étendue au Snooker, au 5 Ball, au Casin, au 14-1, à la carambole et au Killer ; composant et logique partagés
+- [x] **1.6.41** : Snooker en équipes (3 joueurs ou plus : équipes qui alternent A1, B1, A2, B2, fautes pour l’équipe adverse, cartes par équipe comme au Chicago) ; plus de bille 🎱 devant le joueur actif des équipes du Chicago
 - [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »

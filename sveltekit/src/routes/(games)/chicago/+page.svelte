@@ -173,7 +173,7 @@
     if (!pending) return;
     // match en équipes : la composition n'est plus connue, retour aux réglages
     const _t = get(t);
-    const labels = [_t('chicago.teamA'), _t('chicago.teamB')];
+    const labels = [_t('teams.teamA'), _t('teams.teamB')];
     if (pending.players.some((n) => labels.includes(n))) return;
     picks = pending.players.map((name) => ({ name, profileId: null }));
     count = picks.length;
@@ -303,13 +303,13 @@
         _t('setup.defaultPlayer', { values: { n: i + 1 } })
       );
       if (hasEmptyTeam(filled.teams)) {
-        showToast(_t('chicago.onePlayerPerTeam'));
+        showToast(_t('teams.onePlayerPerTeam'));
         return;
       }
       ({ picks, teams: playerTeams } = filled);
       teamSetup = buildTeams(picks, playerTeams, {
-        a: _t('chicago.teamA'),
-        b: _t('chicago.teamB')
+        a: _t('teams.teamA'),
+        b: _t('teams.teamB')
       }).map((tm) => ({ label: tm.label, players: tm.players.map((p) => p.name) }));
     }
     session.beginMatch(
@@ -529,7 +529,7 @@
     winDraw
       ? $t('chicago.drawSub', { values: { score: winScore } })
       : winMembers
-        ? $t('chicago.teamWinSub', { values: { players: winMembers, score: winScore } })
+        ? $t('teams.winSub', { values: { players: winMembers, score: winScore } })
         : winSettled && several()
           ? $t('chicago.settledSub', { values: { target } })
           : winPlace > 1
@@ -559,8 +559,8 @@
           <button
             class="btn-shuffle"
             onclick={randomizeTeams}
-            title={$t('chicago.randomizeTeams')}
-            aria-label={$t('chicago.randomizeTeams')}
+            title={$t('teams.randomize')}
+            aria-label={$t('teams.randomize')}
           >
             <ShuffleIcon size={18} />
           </button>
@@ -577,7 +577,7 @@
         {count}
         teams={teamsOn ? playerTeams : null}
         ontoggle={toggleTeam}
-        toggleTitle={$t('chicago.toggleTeam')}
+        toggleTitle={$t('teams.toggle')}
       />
 
       <div class="ns-label" style="margin:14px 0 10px;">{$t('chicago.foulRule')}</div>
@@ -663,10 +663,10 @@
                       aria-current={game.currentIndex === pi ? 'true' : undefined}
                     >
                       <span class="chicago-member-name">
-                        {game.currentIndex === pi ? '🎱 ' : ''}{p.name}
+                        {p.name}
                       </span>
                       <small>
-                        {$t('chicago.memberLine', { values: { n: p.score, b: bestBreakOf(p) } })}
+                        {$t('teams.memberLine', { values: { n: p.score, b: bestBreakOf(p) } })}
                       </small>
                     </div>
                   {/each}

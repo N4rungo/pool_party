@@ -424,14 +424,7 @@
     "targetTip": "🎯 Target: {target} points",
     "settledSub": "Nobody can reach {target} any more: ranked by score",
     "points": "{n} pts",
-    "teamA": "Team A",
-    "teamB": "Team B",
-    "toggleTeam": "Switch team",
-    "randomizeTeams": "Random teams",
-    "onePlayerPerTeam": "⚠️ Each team needs at least one player",
-    "targetTeamTip": "🎯 Target: {target} points per team",
-    "memberLine": "{n} pts · 🏅 {b}",
-    "teamWinSub": "{players} • {score} points"
+    "targetTeamTip": "🎯 Target: {target} points per team"
   },
   "snooker": {
     "winSub": "{score} points • Best break: {breakMax}",
@@ -497,7 +490,9 @@
       "red": "🔴 Play a red",
       "color": "🔵 Play a colour",
       "endgame": "Final phase — play: {ball}"
-    }
+    },
+    "foulsLine": "⚠️ Opponent fouls: +{n}",
+    "teamTip": "👥 Teams alternate: A1, B1, A2, B2… A foul gives its points to the other team."
   },
   "carom": {
     "winSub": "Target reached!",
@@ -931,5 +926,14 @@
   "rules": {
     "loading": "Loading…",
     "error": "The rules could not be displayed. Please try again in a moment."
+  },
+  "teams": {
+    "teamA": "Team A",
+    "teamB": "Team B",
+    "toggle": "Switch team",
+    "randomize": "Random teams",
+    "onePlayerPerTeam": "⚠️ Each team needs at least one player",
+    "memberLine": "{n} pts · 🏅 {b}",
+    "winSub": "{players} • {score} points"
   }
 }

@@ -1,4 +1,5 @@
 import { undoable } from './undo.js';
+import { teamPlayers, nextTurn } from './teamPlay.js';
 import { arrival, isActive, nextActive } from './places.js';
 /**
  * Logique métier du jeu Chicago — extraite du composant Svelte pour rester
@@ -66,19 +67,19 @@ export function createInitialState(names, { starterIndex = 0, foulRule = 'respot
  * @param {{ starterTeam?: number, foulRule?: string }} [options]
  */
 export function createTeamState(teams, { starterTeam = 0, foulRule = 'respot' } = {}) {
-  const players = [];
-  const members = teams.map((tm, t) =>
-    tm.players.map((name) => players.push({ name, score: 0, bestBreak: 0, team: t }) - 1)
-  );
-  const first = members[starterTeam];
-  const second = members[1 - starterTeam];
-  const rotation = [];
-  for (let k = 0; k < Math.max(first.length, second.length); k++) {
-    rotation.push(first[k % first.length], second[k % second.length]);
-  }
+  const {
+    players,
+    teams: teamList,
+    rotation
+  } = teamPlayers(teams, starterTeam, (name, team) => ({
+    name,
+    score: 0,
+    bestBreak: 0,
+    team
+  }));
   return {
     players,
-    teams: teams.map((tm, t) => ({ label: tm.label, members: members[t] })),
+    teams: teamList,
     rotation,
     turn: 0,
     currentIndex: rotation[0],
@@ -101,8 +102,7 @@ export const currentTeam = (state) => (state.teams ? state.players[state.current
 /** Joueur suivant : le suivant encore en jeu, ou le suivant de la rotation des équipes. */
 function advance(state) {
   if (!state.teams) return { currentIndex: nextActive(state.players, state.currentIndex) };
-  const turn = (state.turn + 1) % state.rotation.length;
-  return { turn, currentIndex: state.rotation[turn] };
+  return nextTurn(state);
 }
 
 /**
