@@ -7,6 +7,8 @@
  * `picks`        : emplacements saisis `{ name, profileId }`
  */
 import { shuffle } from '#lib/utils.js';
+// Tirages au sort : jamais le même ordre deux fois de suite (freshDraw.js)
+import { freshShuffle } from './freshDraw.js';
 
 /**
  * Écran 1 → 2 : ajuste le nombre de joueurs. On garde ce qui a déjà été saisi
@@ -53,7 +55,7 @@ export function profilesByName(picks) {
 export function playOrder(
   players,
   { match, randomize, breakOrder, previous = null },
-  random = shuffle
+  random = freshShuffle
 ) {
   if (!match.isActive || match.results.length === 0) {
     return randomize ? random(players) : [...players];
@@ -91,7 +93,7 @@ export function playOrder(
 export function matchOrder(
   names,
   { match, randomize, breakOrder, previous = null, seats = null, reshuffle = false },
-  random = shuffle
+  random = freshShuffle
 ) {
   if (!match.isActive || match.results.length === 0) {
     return randomize ? random(names) : [...names];
@@ -144,7 +146,7 @@ export function reshuffled(list, random = shuffle) {
 export function teamOrder(
   teams,
   { match, randomize, breakOrder = 'alternate', previous = null, firstTeam = 0, reshuffle = false },
-  random = shuffle
+  random = freshShuffle
 ) {
   const withPlayers = (list) => teams.map((tm, t) => ({ ...tm, players: list[t] }));
   if (!match.isActive || match.results.length === 0) {

@@ -148,7 +148,7 @@
     }
   });
   const toggleTeam = (i) => (playerTeams = toggledTeam(playerTeams, i));
-  const randomizeTeams = () => (playerTeams = shuffledTeams(count));
+  const randomizeTeams = () => (playerTeams = shuffledTeams(count, Math.random, playerTeams));
   /**
    * Équipes de la partie lancée, dans l'ordre saisi : { label, players }.
    * null hors mode équipe.

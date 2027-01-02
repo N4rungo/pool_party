@@ -27,8 +27,34 @@ export function toggleTeam(teams, i) {
   return teams.map((tm, j) => (j === i ? 1 - tm : tm));
 }
 
-/** Répartition aléatoire : la première moitié (arrondie au-dessus) en A. */
-export function shuffledTeams(n, random = Math.random) {
+/**
+ * Même répartition, au nom des équipes près : { Alice, Chloé } contre
+ * { Bob, Dan } reste la même répartition si les lettres A et B s'échangent.
+ */
+export function sameSplit(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  const flip = a[0] !== b[0];
+  return a.every((tm, i) => (flip ? 1 - tm : tm) === b[i]);
+}
+
+/**
+ * Répartition aléatoire : la première moitié (arrondie au-dessus) en A.
+ * Jamais la répartition `current` (celle affichée) : le bouton « équipes
+ * au hasard » change toujours quelque chose, dès 3 joueurs.
+ */
+export function shuffledTeams(n, random = Math.random, current = null) {
+  let teams = drawTeams(n, random);
+  for (let k = 0; k < 20 && n > 2 && sameSplit(teams, current); k++) teams = drawTeams(n, random);
+  if (n > 2 && sameSplit(teams, current)) {
+    // par sécurité : on échange un joueur de chaque équipe
+    const i = teams.indexOf(0);
+    const j = teams.findIndex((tm, k) => tm === 1 && k !== i);
+    teams = teams.map((tm, k) => (k === i || k === j ? 1 - tm : tm));
+  }
+  return teams;
+}
+
+function drawTeams(n, random) {
   const indices = Array.from({ length: n }, (_, i) => i);
   for (let i = n - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
