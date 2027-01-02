@@ -38,7 +38,7 @@ Vous continuez à jouer tant que vous empochez dans le bon ordre. Dès que vous 
 Quand toutes les rouges sont empochées, on attaque les couleurs **dans l'ordre croissant de points** : jaune → verte → marron → bleue → rose → noire. Cette fois, **les couleurs ne sont plus remises** : une couleur empochée disparaît.
 
 ## ⚠️ Les fautes
-Une faute donne des points à l'adversaire (à tous les autres joueurs en équipe à 3‑4 joueurs).
+Une faute donne des points à l'adversaire (à tous les autres joueurs à 3 joueurs ou plus, à l'équipe adverse en équipes).
 La pénalité est de **4 points minimum**, ou la valeur de la bille concernée si elle est plus élevée (donc max 7 pts).
 
 ### Mode 🟢 Simple
@@ -58,6 +58,13 @@ Quand toutes les billes sont empochées (ou que les autres joueurs déclarent fo
 En cas d'**égalité**, deux options :
 - **Remettre la noire en jeu** : seuls les joueurs à égalité la jouent, le premier est tiré au sort. Le premier qui l'empoche gagne ; une faute fait perdre (les points de la faute vont aux autres joueurs à égalité).
 - **Déclarer match nul** : la partie compte comme une victoire pour chaque joueur à égalité.
+
+## 👥 En équipes
+À partir de 3 joueurs, activez **👥 Mode équipe** : deux équipes (2 contre 2, 3 contre 2…). Touchez **A / B** à côté d'un joueur pour changer son équipe.
+- **Ordre de jeu** : les équipes alternent, et chacune fait tourner ses joueurs : A1, B1, A2, B2… Dans une équipe d'un seul joueur, il joue à chaque tour de son équipe.
+- **Score** : les points des joueurs d'une équipe s'additionnent. Les points d'une faute vont à l'**équipe adverse**.
+- **Égalité** : la noire remise en jeu se dispute entre les deux équipes, en continuant la rotation ; l'équipe qui commence est tirée au sort.
+- **Stats** : les victoires et les meilleurs breaks comptent pour chaque joueur, pas le score.
 
 ## 💡 Exemple — un break à 35 points
 Léa empoche : rouge (+1), noire (+7), rouge (+1), noire (+7), rouge (+1), noire (+7), rouge (+1), bleue (+5), rouge (+1), bleue (+5) → break de **35 points**.

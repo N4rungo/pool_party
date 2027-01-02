@@ -30,7 +30,16 @@
   import MatchSetup from '#lib/components/MatchSetup.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
-  import { nameSetup, profilesByName, resizeSetup } from '#lib/session/setup.js';
+  import { nameSetup, profilesByName, resizeSetup, teamOrder } from '#lib/session/setup.js';
+  import {
+    buildTeams,
+    fillUnnamed,
+    hasEmptyTeam,
+    shuffledTeams,
+    toggleTeam as toggledTeam
+  } from '#lib/session/teams.js';
+  import Switch from '#lib/components/Switch.svelte';
+  import ShuffleIcon from '#lib/components/ShuffleIcon.svelte';
   import { createOrderPrompt } from '#lib/session/orderPrompt.svelte.js';
   import NextOrderDialog from '#lib/components/NextOrderDialog.svelte';
   import { showToast } from '#lib/stores/toast.js';
@@ -44,6 +53,9 @@
     SNOOKER_DEFAULT_PLAYERS,
     SNOOKER_MIN_FAULT,
     createInitialState,
+    createTeamState,
+    teamScore,
+    currentTeam,
     pocketBall,
     applyMultiShot,
     getMinFault,
@@ -73,6 +85,7 @@
       isDraw = false;
       winnerScore = 0;
       winnerBreak = 0;
+      winTeam = null;
       finalRanking = [];
     },
     persist: {
@@ -94,7 +107,11 @@
         expertChoiceOpen,
         pendingFaultValue,
         pendingRedsPocketed,
-        freeBallAskOpen
+        freeBallAskOpen,
+        teamMode,
+        playerTeams,
+        teamSetup,
+        firstTeam
       }),
       restore: (d) => {
         orderPrompt.restore(d);
@@ -116,7 +133,12 @@
           freeBallAskOpen
         } = d);
         count = setupPlayers.length;
+        teamMode = d.teamMode ?? false;
+        playerTeams = d.playerTeams ?? setupPlayers.map((_, i) => i % 2);
+        teamSetup = d.teamSetup ?? null;
+        firstTeam = d.firstTeam ?? 0;
         winnerName = null;
+        winTeam = null;
         isDraw = false;
         finalRanking = [];
       },
@@ -140,6 +162,9 @@
     if (session.resume()) return;
     const pending = session.pendingMatch();
     if (!pending) return;
+    // match en équipes : la composition n'est plus connue, retour aux réglages
+    const _t = get(t);
+    if (pending.players.some((n) => [_t('teams.teamA'), _t('teams.teamB')].includes(n))) return;
     const p = pending.players;
     count = p.length;
     setupPlayers = p.map((name) => ({ name }));
@@ -157,12 +182,50 @@
   let breakOrder = $state('alternate');
   let setupPlayers = $state([]);
 
+  // ── Mode équipe (3 joueurs ou plus) ───────────────────
+  let teamMode = $state(false);
+  /** Équipe de chaque joueur saisi : 0 = A, 1 = B. */
+  let playerTeams = $state([0, 1]);
+  const teamsOn = $derived(teamMode && count >= 3);
+  // même longueur que les joueurs ; les nouveaux alternent A, B
+  $effect.pre(() => {
+    if (playerTeams.length !== count) {
+      playerTeams = Array.from({ length: count }, (_, i) => playerTeams[i] ?? i % 2);
+    }
+  });
+  const toggleTeam = (i) => (playerTeams = toggledTeam(playerTeams, i));
+  const randomizeTeams = () => (playerTeams = shuffledTeams(count));
+  const teamLabels = () => ({ a: get(t)('teams.teamA'), b: get(t)('teams.teamB') });
+  /**
+   * Équipes de la partie lancée, dans l'ordre saisi : { label, players }.
+   * null hors mode équipe.
+   * @type {{ label: string, players: string[] }[]|null}
+   */
+  let teamSetup = null;
+  /** Équipe qui a cassé la 1re partie du match : la casse alterne à partir d'elle. */
+  let firstTeam = 0;
+  /** Équipes affichées au récapitulatif (3e écran). */
+  const recapTeams = $derived(
+    teamsOn ? buildTeams(picks, playerTeams, { a: $t('teams.teamA'), b: $t('teams.teamB') }) : null
+  );
+
   function gotoSetup2() {
     ({ setupPlayers, picks } = resizeSetup(setupPlayers, picks, count));
     session.phase = 'setup2';
   }
 
   function gotoSetup3() {
+    if (teamsOn) {
+      const _t = get(t);
+      const filled = fillUnnamed(picks, playerTeams, (i) =>
+        _t('setup.defaultPlayer', { values: { n: i + 1 } })
+      );
+      if (hasEmptyTeam(filled.teams)) {
+        showToast(_t('teams.onePlayerPerTeam'));
+        return;
+      }
+      ({ picks, teams: playerTeams } = filled);
+    }
     setupPlayers = nameSetup(setupPlayers, picks, (i) =>
       get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
     );
@@ -171,9 +234,15 @@
 
   function launch() {
     orderPrompt.reset();
+    teamSetup = teamsOn
+      ? buildTeams(picks, playerTeams, teamLabels()).map((tm) => ({
+          label: tm.label,
+          players: tm.players.map((p) => p.name)
+        }))
+      : null;
     session.beginMatch(
       matchMode,
-      setupPlayers.map((p) => p.name),
+      teamSetup ? teamSetup.map((tm) => tm.label) : setupPlayers.map((p) => p.name),
       matchTotalGames
     );
     startGame();
@@ -187,6 +256,10 @@
   let finalRanking = $state.raw([]); // raw : on retrouve ses joueurs dans game.players (indexOf)
   let isDraw = $state(false);
   let drawScore = $state(0);
+  /** Équipe gagnante (null : pas en équipes, ou égalité). */
+  let winTeam = $state(null);
+  /** Joueurs de l'équipe gagnante, « Alice & Chloé ». */
+  let winMembers = $state('');
 
   /** Ordre entre les parties d'un match, et la question « Ordre de jeu ». */
   const orderPrompt = createOrderPrompt(session);
@@ -194,6 +267,14 @@
   // Partie suivante d'un match : à 3 joueurs ou plus avec l'ordre aléatoire,
   // on demande s'il faut garder l'ordre ou le retirer au sort
   function requestNextGame() {
+    if (teamSetup) {
+      return orderPrompt.next({
+        asks: randomizeOrder && teamSetup.some((tm) => tm.players.length > 1),
+        breaker: () => teamSetup[nextTeamOrder().starterTeam].label,
+        team: true,
+        start: startGame
+      });
+    }
     orderPrompt.nextGame({
       players: $state.snapshot(setupPlayers),
       randomize: randomizeOrder,
@@ -203,8 +284,38 @@
     });
   }
 
+  // En équipes : la casse alterne entre les équipes (ou va à l'équipe
+  // gagnante) ; « Nouvel ordre » retire au sort l'ordre dans chaque équipe.
+  function nextTeamOrder(reshuffle = false) {
+    const previous = game?.teams
+      ? game.teams.map((tm) => tm.members.map((i) => game.players[i].name))
+      : null;
+    return teamOrder(teamSetup, {
+      match: session.match,
+      randomize: randomizeOrder,
+      breakOrder,
+      previous,
+      firstTeam,
+      reshuffle
+    });
+  }
+
+  function startTeamGame(reshuffle) {
+    const { match } = session;
+    if (!match.isActive || match.results.length === 0) {
+      orderPrompt.reset();
+    }
+    const next = nextTeamOrder(reshuffle);
+    if (!match.isActive || match.results.length === 0) firstTeam = next.starterTeam;
+    game = createTeamState(next.teams, mode, shortMode, { starterTeam: next.starterTeam });
+  }
+
   function startGame(reshuffle = false) {
     picksMap = profilesByName(picks);
+    if (teamSetup) {
+      startTeamGame(reshuffle);
+      return started();
+    }
     const players = orderPrompt.arrange($state.snapshot(setupPlayers), {
       randomize: randomizeOrder,
       breakOrder,
@@ -213,19 +324,25 @@
       reshuffle
     });
     game = createInitialState(players, mode, shortMode);
+    started();
+  }
+
+  function started() {
     winnerName = null;
+    winTeam = null;
+    winMembers = '';
     finalRanking = [];
     isDraw = false;
     tieOpen = false;
     session.phase = 'game';
-    showToast(get(t)('toast.starts', { values: { name: game.players[0].name } }));
+    showToast(get(t)('toast.starts', { values: { name: game.players[game.currentIndex].name } }));
   }
 
   // ── Empocher une bille ────────────────────────────────
   function onPocketBall(ballId) {
     const { newState, outcome } = pocketBall(game, ballId);
     game = newState;
-    if (outcome.kind === 'win' || outcome.kind === 'tie') {
+    if (outcome.kind !== 'continue') {
       handleFrameEnd(outcome);
     } else {
       const b = SNOOKER_BALLS[ballId];
@@ -242,9 +359,25 @@
       tiePlayers = outcome.players;
       tieScore = outcome.score;
       tieOpen = true;
+    } else if (outcome.kind === 'teamWin') {
+      finishTeamWin(outcome.winner);
     } else {
       finishWin(outcome.winner);
     }
+  }
+
+  const membersOf = (ti) => game.teams[ti].members.map((i) => game.players[i]);
+
+  /** Frame gagnée par l'équipe `ti`. */
+  function finishTeamWin(ti) {
+    isDraw = false;
+    winTeam = ti;
+    winnerName = game.teams[ti].label;
+    winnerScore = teamScore(game, ti);
+    winMembers = membersOf(ti)
+      .map((p) => p.name)
+      .join(' & ');
+    finishFrame(membersOf(ti).map((p) => p.name));
   }
 
   function finishWin(winner) {
@@ -264,15 +397,24 @@
   }
 
   function finishFrame(winners) {
-    finalRanking = rankedPlayers(game);
+    const teams = game.teams;
+    // en équipes : les joueurs de l'équipe gagnante d'abord, puis les autres
+    const first = winTeam ?? 0;
+    finalRanking = teams ? [...membersOf(first), ...membersOf(1 - first)] : rankedPlayers(game);
     session.finish({
       history: {
         players: game.players.map((p) => ({ name: p.name, profileId: picksMap[p.name] ?? null })),
         winners,
         scores: Object.fromEntries(game.players.map((p) => [p.name, p.score])),
-        extras: Object.fromEntries(game.players.map((p) => [p.name, { breakMax: p.bestBreak }]))
+        extras: Object.fromEntries(game.players.map((p) => [p.name, { breakMax: p.bestBreak }])),
+        ...(teams && { teams: teams.map((_, ti) => membersOf(ti).map((p) => p.name)) })
       },
-      match: { winners, allScores: game.players.map((p) => ({ name: p.name, score: p.score })) }
+      match: teams
+        ? {
+            winners: winTeam === null ? teams.map((tm) => tm.label) : [teams[winTeam].label],
+            allScores: teams.map((tm, ti) => ({ name: tm.label, score: teamScore(game, ti) }))
+          }
+        : { winners, allScores: game.players.map((p) => ({ name: p.name, score: p.score })) }
     });
   }
 
@@ -438,12 +580,24 @@
   const winSubText = $derived(
     isDraw
       ? $t('snooker.drawSub', { values: { score: drawScore } })
-      : $t('snooker.winSub', { values: { score: winnerScore, breakMax: winnerBreak } })
+      : winMembers
+        ? $t('teams.winSub', { values: { players: winMembers, score: winnerScore } })
+        : $t('snooker.winSub', { values: { score: winnerScore, breakMax: winnerBreak } })
   );
-  const tieNames = $derived(tiePlayers.map((i) => game?.players[i]?.name).join(' & '));
+  // en équipes, l'égalité et la noire remise en jeu opposent les équipes
+  const tieNames = $derived(
+    game?.teams
+      ? game.teams.map((tm) => tm.label).join(' & ')
+      : tiePlayers.map((i) => game?.players[i]?.name).join(' & ')
+  );
   const respotNames = $derived(
-    game?.respotPlayers ? game.respotPlayers.map((i) => game.players[i].name).join(' & ') : ''
+    !game?.respotPlayers
+      ? ''
+      : game.teams
+        ? game.teams.map((tm) => tm.label).join(' & ')
+        : game.respotPlayers.map((i) => game.players[i].name).join(' & ')
   );
+  const activeTeam = $derived(game?.teams ? game.teams[currentTeam(game)] : null);
   const maxRemainingPoints = $derived(game ? maxPointsRemaining(game) : 0);
   const showMaxRemaining = $derived(
     game &&
@@ -471,6 +625,18 @@
         label={$t('setup.playerCount')}
       />
       <PlayerCountHint gameId="snooker" {count} />
+      {#if count >= 3}
+        <div class="snk-team-switch">
+          <Switch
+            checked={teamMode}
+            label={$t('setup.teamMode')}
+            onchange={(v) => (teamMode = v)}
+          />
+        </div>
+        {#if teamMode}
+          <div class="setup-tip">{$t('snooker.teamTip')}</div>
+        {/if}
+      {/if}
 
       <div class="sep"></div>
 
@@ -519,7 +685,19 @@
     </div>
 
     <div class="popup-box setup-box">
-      <PlayerSetupList bind:picks count={setupPlayers.length} />
+      {#if teamsOn}
+        <button class="snk-shuffle-teams" onclick={randomizeTeams}>
+          <ShuffleIcon size={16} />
+          {$t('teams.randomize')}
+        </button>
+      {/if}
+      <PlayerSetupList
+        bind:picks
+        count={setupPlayers.length}
+        teams={teamsOn ? playerTeams : null}
+        ontoggle={toggleTeam}
+        toggleTitle={$t('teams.toggle')}
+      />
 
       <button class="btn-main btn-gold" onclick={gotoSetup3}>{$t('setup.next')}</button>
       <button class="btn-main btn-gray" onclick={() => (session.phase = 'setup1')}>
@@ -547,12 +725,24 @@
       </div>
 
       <div class="recap-list">
-        {#each setupPlayers as p, i (i)}
-          <div class="recap-row">
-            <span class="recap-emoji">{EMOJIS[i % EMOJIS.length]}</span>
-            <span class="recap-name">{p.name}</span>
-          </div>
-        {/each}
+        {#if recapTeams}
+          {#each recapTeams as tm, ti (ti)}
+            <div class="recap-row">
+              <span class="recap-emoji">{ti === 0 ? '🔵' : '🔴'}</span>
+              <span class="recap-name">
+                <b>{tm.label}</b>
+                {#if tm.players.length > 1}: {tm.players.map((p) => p.name).join(' & ')}{/if}
+              </span>
+            </div>
+          {/each}
+        {:else}
+          {#each setupPlayers as p, i (i)}
+            <div class="recap-row">
+              <span class="recap-emoji">{EMOJIS[i % EMOJIS.length]}</span>
+              <span class="recap-name">{p.name}</span>
+            </div>
+          {/each}
+        {/if}
       </div>
 
       <MatchSetup
@@ -586,8 +776,43 @@
       onundo={onUndo}
       onrules={() => (rulesOpen = true)}
     >
-      <!-- Scoreboard -->
-      {#if game.players.length === 2}
+      <!-- Scoreboard : une carte par équipe (joueurs détaillés), ou par joueur -->
+      {#if game.teams}
+        <div class="snk-scores-2p">
+          {#each game.teams as tm, ti (ti)}
+            {@const active = currentTeam(game) === ti}
+            <div
+              class="snk-card-2p snk-team-card"
+              class:team-a={ti === 0}
+              class:team-b={ti === 1}
+              class:snk-card-active={active}
+            >
+              <span class="snk-team-label">{tm.label}</span>
+              <span class="snk-card-score">{teamScore(game, ti)}</span>
+              <div class="snk-members">
+                {#each tm.members as pi (pi)}
+                  {@const p = game.players[pi]}
+                  <div
+                    class="snk-member"
+                    class:now={game.currentIndex === pi}
+                    aria-current={game.currentIndex === pi ? 'true' : undefined}
+                  >
+                    <span class="snk-member-name">{p.name}</span>
+                    <small>
+                      {$t('teams.memberLine', { values: { n: p.score, b: p.bestBreak } })}
+                    </small>
+                  </div>
+                {/each}
+                {#if tm.fouls > 0}
+                  <div class="snk-member snk-member-fouls">
+                    <small>{$t('snooker.foulsLine', { values: { n: tm.fouls } })}</small>
+                  </div>
+                {/if}
+              </div>
+            </div>
+          {/each}
+        </div>
+      {:else if game.players.length === 2}
         <div class="snk-scores-2p">
           {#each game.players as player, i (i)}
             <div class="snk-card-2p" class:snk-card-active={i === game.currentIndex}>
@@ -624,6 +849,11 @@
         <div class="snk-active-info">
           <div class="snk-active-name">
             {$t('snooker.currentTurn', { values: { name: activePlayer.name } })}
+            {#if activeTeam}
+              <span class="snk-active-team" class:team-b={currentTeam(game) === 1}>
+                · {activeTeam.label}
+              </span>
+            {/if}
           </div>
           <div class="snk-break-now">
             {#if game.mustReplay}
@@ -882,10 +1112,17 @@
   {#if finalRanking.length > 0}
     <div class="snk-final-ranking">
       {#each finalRanking as p, i (p.name)}
-        {@const isTop = i === 0 || (isDraw && p.score === finalRanking[0].score)}
+        {@const isTop =
+          p.team !== undefined
+            ? p.team === winTeam
+            : i === 0 || (isDraw && p.score === finalRanking[0].score)}
         <div class="snk-ranking-row" class:winner={isTop}>
           <span>
-            {isTop ? (isDraw ? '🤝' : '🏆') : EMOJIS[game.players.indexOf(p) % EMOJIS.length]}
+            {#if p.team !== undefined}
+              {p.team === 0 ? '🔵' : '🔴'}
+            {:else}
+              {isTop ? (isDraw ? '🤝' : '🏆') : EMOJIS[game.players.indexOf(p) % EMOJIS.length]}
+            {/if}
           </span>
           <span class="snk-rank-name">{p.name}</span>
           <span class="snk-rank-score">{p.score} pts</span>
@@ -1002,6 +1239,93 @@
     font-size: 12px;
     color: rgba(var(--color-text-rgb), 0.45);
     margin-top: 2px;
+  }
+
+  /* ── Équipes : carte par équipe, joueurs détaillés (comme au Chicago) ── */
+  .snk-team-card.team-a {
+    --team-rgb: 100, 181, 246;
+  }
+  .snk-team-card.team-b {
+    --team-rgb: 239, 154, 154;
+  }
+  .snk-team-card:not(.snk-card-active) {
+    border-color: rgba(var(--team-rgb), 0.4);
+  }
+  .snk-team-card {
+    min-width: 0;
+    align-items: stretch;
+    padding: 10px 8px 8px;
+  }
+  .snk-team-label {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgb(var(--team-rgb));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .snk-members {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+    text-align: left;
+  }
+  .snk-member {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 3px 6px;
+    border-radius: 8px;
+    color: rgba(var(--color-text-rgb), 0.7);
+  }
+  .snk-member.now {
+    background: rgba(255, 215, 0, 0.15);
+    color: var(--color-gold);
+    font-weight: bold;
+  }
+  .snk-member-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .snk-member small {
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+  .snk-member-fouls {
+    justify-content: center;
+  }
+  .snk-active-team {
+    font-size: 13px;
+    color: rgb(100, 181, 246);
+  }
+  .snk-active-team.team-b {
+    color: rgb(239, 154, 154);
+  }
+
+  /* Réglages : mode équipe et équipes au hasard */
+  .snk-team-switch {
+    margin-top: 14px;
+    text-align: left;
+  }
+  .snk-shuffle-teams {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 auto 12px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(var(--color-text-rgb), 0.25);
+    background: rgba(0, 0, 0, 0.2);
+    color: inherit;
+    font-size: 13px;
+    cursor: pointer;
   }
 
   /* ===== Scoreboard ===== */

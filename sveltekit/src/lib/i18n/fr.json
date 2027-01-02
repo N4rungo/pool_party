@@ -424,14 +424,7 @@
     "targetTip": "🎯 Objectif : {target} points",
     "settledSub": "Plus personne ne peut atteindre {target} : classement au score",
     "points": "{n} pts",
-    "teamA": "Équipe A",
-    "teamB": "Équipe B",
-    "toggleTeam": "Changer d'équipe",
-    "randomizeTeams": "Équipes au hasard",
-    "onePlayerPerTeam": "⚠️ Il faut au moins un joueur par équipe",
-    "targetTeamTip": "🎯 Objectif : {target} points par équipe",
-    "memberLine": "{n} pts · 🏅 {b}",
-    "teamWinSub": "{players} • {score} points"
+    "targetTeamTip": "🎯 Objectif : {target} points par équipe"
   },
   "snooker": {
     "winSub": "{score} points • Meilleur break : {breakMax}",
@@ -497,7 +490,9 @@
       "red": "🔴 Jouer une rouge",
       "color": "🔵 Jouer une couleur",
       "endgame": "Phase finale — jouer : {ball}"
-    }
+    },
+    "foulsLine": "⚠️ Fautes adverses : +{n}",
+    "teamTip": "👥 Les équipes alternent, et les partenaires se relaient à chaque tour. Une faute donne ses points à l’équipe adverse."
   },
   "carom": {
     "winSub": "Score atteint !",
@@ -931,5 +926,14 @@
   "rules": {
     "loading": "Chargement…",
     "error": "Les règles n'ont pas pu être affichées. Réessayez dans un instant."
+  },
+  "teams": {
+    "teamA": "Équipe A",
+    "teamB": "Équipe B",
+    "toggle": "Changer d'équipe",
+    "randomize": "Équipes au hasard",
+    "onePlayerPerTeam": "⚠️ Il faut au moins un joueur par équipe",
+    "memberLine": "{n} pts · 🏅 {b}",
+    "winSub": "{players} • {score} points"
   }
 }
