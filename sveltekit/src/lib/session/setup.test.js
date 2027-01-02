@@ -5,7 +5,8 @@ import {
   profilesByName,
   playOrder,
   matchOrder,
-  teamOrder
+  teamOrder,
+  reshuffled
 } from './setup.js';
 
 const P = (...names) => names.map((name) => ({ name }));
@@ -230,13 +231,14 @@ describe('matchOrder', () => {
   });
 
   it('nouvel ordre : le casseur d’abord, les autres retirés au sort', () => {
+    // ordre gardé : B, C, D, A ; le tirage (ici inversé) porte sur C, D, A
     expect(
       matchOrder(
         names,
         opts(match(['A']), { previous: ['A', 'B', 'C', 'D'], reshuffle: true }),
         reverse
       )
-    ).toEqual(['B', 'D', 'C', 'A']);
+    ).toEqual(['B', 'A', 'D', 'C']);
   });
 
   it('le vainqueur casse (seul vainqueur), sinon chacun son tour', () => {
@@ -319,5 +321,72 @@ describe('teamOrder', () => {
       firstTeam: 0
     });
     expect(r.starterTeam).toBe(1);
+  });
+});
+
+describe('nouvel ordre : toujours différent', () => {
+  const same = (list) => [...list]; // tirage qui ne change rien
+  const match = (results) => ({ isActive: true, results });
+
+  it('reshuffled : change l’ordre même si le tirage retombe pareil', () => {
+    expect(reshuffled(['A', 'B'], same)).toEqual(['B', 'A']);
+    expect(reshuffled(['A', 'B', 'C'], same)).not.toEqual(['A', 'B', 'C']);
+    expect(reshuffled(['A'], same)).toEqual(['A']);
+  });
+
+  it('reshuffled : un vrai tirage différent est gardé', () => {
+    let calls = 0;
+    const flaky = (list) => (++calls < 3 ? [...list] : [...list].reverse());
+    expect(reshuffled(['A', 'B', 'C'], flaky)).toEqual(['C', 'B', 'A']);
+    expect(calls).toBe(3);
+  });
+
+  it('à 3 joueurs, les deux autres échangent leur place', () => {
+    const opts = {
+      match: match([{ winners: ['A'] }]),
+      randomize: true,
+      breakOrder: 'alternate',
+      previous: ['A', 'B', 'C'],
+      seats: ['A', 'B', 'C']
+    };
+    const kept = matchOrder(['A', 'B', 'C'], opts);
+    expect(kept).toEqual(['B', 'C', 'A']);
+    // même un tirage qui ne change rien donne un nouvel ordre
+    expect(matchOrder(['A', 'B', 'C'], { ...opts, reshuffle: true }, same)).toEqual([
+      'B',
+      'A',
+      'C'
+    ]);
+    // et un vrai tirage aussi, quel qu'il soit
+    for (let k = 0; k < 20; k++) {
+      expect(matchOrder(['A', 'B', 'C'], { ...opts, reshuffle: true })).toEqual(['B', 'A', 'C']);
+    }
+  });
+
+  it('en équipes, au moins une équipe change d’ordre', () => {
+    const teams = [
+      { label: 'A', players: ['Alice', 'Chloé'] },
+      { label: 'B', players: ['Bob', 'Dan'] }
+    ];
+    const r = teamOrder(
+      teams,
+      { match: match([{ winners: ['A'] }]), randomize: true, reshuffle: true },
+      same
+    );
+    expect(r.teams.map((tm) => tm.players)).toEqual([
+      ['Chloé', 'Alice'],
+      ['Bob', 'Dan']
+    ]);
+    for (let k = 0; k < 20; k++) {
+      const t = teamOrder(teams, {
+        match: match([{ winners: ['A'] }]),
+        randomize: true,
+        reshuffle: true
+      });
+      expect(t.teams.map((tm) => tm.players)).not.toEqual([
+        ['Alice', 'Chloé'],
+        ['Bob', 'Dan']
+      ]);
+    }
   });
 });
