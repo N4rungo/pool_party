@@ -492,7 +492,7 @@
       "endgame": "Phase finale — jouer : {ball}"
     },
     "foulsLine": "⚠️ Fautes adverses : +{n}",
-    "teamTip": "👥 Les équipes alternent : A1, B1, A2, B2… Une faute donne ses points à l’équipe adverse."
+    "teamTip": "👥 Les équipes alternent, et les partenaires se relaient à chaque tour. Une faute donne ses points à l’équipe adverse."
   },
   "carom": {
     "winSub": "Score atteint !",

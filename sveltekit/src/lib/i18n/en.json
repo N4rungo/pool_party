@@ -492,7 +492,7 @@
       "endgame": "Final phase — play: {ball}"
     },
     "foulsLine": "⚠️ Opponent fouls: +{n}",
-    "teamTip": "👥 Teams alternate: A1, B1, A2, B2… A foul gives its points to the other team."
+    "teamTip": "👥 Teams alternate, and partners take turns. A foul gives its points to the other team."
   },
   "carom": {
     "winSub": "Target reached!",
