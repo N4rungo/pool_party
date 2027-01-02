@@ -33,6 +33,7 @@
   import ShuffleIcon from '#lib/components/ShuffleIcon.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { onMount } from 'svelte';
+  import { drawGemPair, gemLabels } from '#lib/session/teamNames.js';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
   import { showToast } from '#lib/stores/toast.js';
   import {
@@ -165,7 +166,7 @@
         showToast(_t(kt('toast.onePlayerPerTeam')));
         return;
       }
-      gameTeams = buildTeams(current, playerTeams, { a: _t(kt('teamA')), b: _t(kt('teamB')) });
+      gameTeams = buildTeams(current, playerTeams, gemLabels(_t, drawGemPair()));
       picksMap = Object.fromEntries(current.map((p) => [p.name.trim(), p.profileId]));
       session.beginMatch(
         matchMode,

@@ -7,7 +7,10 @@ import {
   undoBtn,
   switchAfter,
   setNumber,
-  expectNoHorizontalOverflow
+  expectNoHorizontalOverflow,
+  re,
+  TEAM_A,
+  TEAM_B
 } from './fixtures.js';
 
 const ball = (page, n) => btn(page, `Bille ${n}`);
@@ -272,7 +275,7 @@ test('équipes : rotation A1 B1 A2 B2, points additionnés, victoire à 61', asy
   await startTeams(page);
   const cards = page.locator('.chicago-score-card');
   await expect(cards).toHaveCount(2);
-  await expect(cards.first()).toContainText('Équipe A');
+  await expect(cards.first()).toContainText(re(TEAM_A));
   await expect(page.locator('.chicago-member.now')).toContainText('Alice');
   await pocket(page, 15, 14, 13); // Alice : 42
   await btn(page, 'Suivant →').click();
@@ -281,7 +284,7 @@ test('équipes : rotation A1 B1 A2 B2, points additionnés, victoire à 61', asy
   await expect(page.locator('.chicago-member.now')).toContainText('Chloé');
   await pocket(page, 12, 11); // A : 65
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('Équipe A');
+  await expect(dialog).toContainText(re(TEAM_A));
   await expect(dialog).toContainText('Alice & Chloé • 65 points');
   await expectNoHorizontalOverflow(page);
 
@@ -303,7 +306,7 @@ test('équipes à 3 : le joueur seul donne son nom à son équipe', async ({ pag
   await addGuests(page, ['Alice', 'Bob', 'Chloé']);
   await switchAfter(page, 'Mode équipe').click();
   await btn(page, '🎱 Lancer la partie !').click();
-  await expect(page.locator('.chicago-team-label')).toHaveText(['Équipe A', 'Bob']);
+  await expect(page.locator('.chicago-team-label')).toHaveText([re('^', TEAM_A, '$'), 'Bob']);
 });
 
 test('match en équipes : la question porte sur l’ordre dans chaque équipe', async ({ page }) => {
@@ -312,7 +315,9 @@ test('match en équipes : la question porte sur l’ordre dans chaque équipe', 
   await btn(page, 'Partie suivante →').click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('🔀 Ordre de jeu');
-  await expect(dialog).toContainText(/Équipe [AB] casse. Et l.ordre dans chaque équipe/);
+  await expect(dialog).toContainText(
+    re('(', TEAM_A, '|', TEAM_B, ') casse. Et l.ordre dans chaque équipe')
+  );
   await btn(page, '🔀 Nouvel ordre').click();
   await expect(page.locator('.chicago-score-card')).toHaveCount(2);
 });

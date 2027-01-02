@@ -177,3 +177,11 @@ export async function setupMax(page, gameId) {
   }
   throw new Error(`${gameId} : bouton de lancement introuvable`);
 }
+
+// ── Noms d'équipe (duo de pierres précieuses tiré au sort) ──────────────────
+/** Nom de l'équipe A (pierre bleue), en expression régulière. */
+export const TEAM_A = '(?:Saphir|Lapis|Turquoise|Azurite|Iolite|Tanzanite)';
+/** Nom de l'équipe B (pierre rouge). */
+export const TEAM_B = '(?:Rubis|Grenat|Corail|Cornaline|Spinelle|Jaspe)';
+/** Expression régulière construite à partir de morceaux (TEAM_A, TEAM_B, texte). */
+export const re = (...parts) => new RegExp(parts.join(''));

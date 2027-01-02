@@ -9,7 +9,9 @@ import {
   switchAfter,
   addGuests,
   setNumber,
-  undoBtn
+  undoBtn,
+  re,
+  TEAM_A
 } from './fixtures.js';
 
 const GAMES = [
@@ -75,7 +77,7 @@ for (const g of GAMES) {
       await btn(page, '🎱 Lancer la partie !').click();
 
       // Répartition par défaut : J1 et J3 en équipe A, J2 en B (seul → son nom)
-      await btn(page, '🏆 Équipe A').click();
+      await btn(page, re('^🏆 ', TEAM_A, '$')).click();
       await expect(page.getByRole('dialog')).toContainText('Alice & Carl');
       const [e] = await history(page);
       expect(e.gameId).toBe(g.id);
