@@ -525,6 +525,28 @@
     showToast(get(t)('toast.actionCancelled'));
   }
 
+  // ── Triangle adaptatif ────────────────────────────────
+  // Taille du bouton de chaque bille (zone à toucher) : 56 px, l'espacement
+  // confortable des grands écrans. Si la hauteur manque : jusqu'à 46 px
+  // d'abord, puis (cartes déjà resserrées) jusqu'à 38 px. La bille dessinée
+  // garde sa taille : seul le vide autour se resserre.
+  const RACK_HIT = 56;
+  const RACK_HIT_MIN = [0, 46, 38];
+  /** @type {HTMLDivElement|undefined} */
+  let rackEl = $state();
+  let rackHit = RACK_HIT;
+
+  /** Appelé par FitZone : 0 remet l'espacement normal, sinon les pixels manquants. */
+  function squeezeRack(overflow, step = 1) {
+    if (!rackEl) return false;
+    const before = rackHit;
+    // 5 rangées : ~5,5 px gagnés par pixel de bouton en moins
+    rackHit =
+      overflow === 0 ? RACK_HIT : Math.max(RACK_HIT_MIN[step], rackHit - Math.ceil(overflow / 5.5));
+    rackEl.style.setProperty('--hit', `${rackHit}px`);
+    return rackHit !== before || overflow === 0;
+  }
+
   const target = $derived(game ? targetOf(game) : chicagoTarget(teamsOn ? 2 : count));
   const teamPct = (ti) => Math.min(100, Math.round((teamScore(game, ti) / target) * 100));
   const progressPct = (p) => Math.min(100, Math.round((p.score / target) * 100));
@@ -642,7 +664,7 @@
       <!-- Cartes de score : une par équipe (joueurs détaillés), ou une par joueur -->
       <!-- Le triangle passe en priorité : si la place manque en hauteur, les
            cartes rognent et défilent, le joueur en cours restant visible -->
-      <FitZone>
+      <FitZone squeeze={squeezeRack}>
         {#if game.teams}
           <div class="chicago-scores">
             {#each game.teams as tm, ti (ti)}
@@ -714,7 +736,7 @@
       </div>
 
       <!-- Triangle de billes : utilise le composant BallButton partagé -->
-      <div class="chicago-triangle-wrap">
+      <div class="chicago-triangle-wrap" bind:this={rackEl}>
         <div class="chicago-triangle">
           {#each CHICAGO_TRIANGLE as row, r (r)}
             <div class="chicago-row">
@@ -977,9 +999,12 @@
 
   /* ===== Triangle de billes ===== */
   .chicago-triangle-wrap {
+    /* bouton d'une bille : 56 px, réduit par squeezeRack si la place manque */
+    --hit: 56px;
+    --rack-gap: calc(4px + (var(--hit) - 38px) / 9);
     background: rgba(0, 0, 0, 0.2);
     border-radius: 18px;
-    padding: 18px 10px;
+    padding: calc(14px + (var(--hit) - 38px) * 2 / 9) 10px;
     margin-bottom: 14px;
     border: 1px solid rgba(var(--color-text-rgb), 0.07);
   }
@@ -987,8 +1012,20 @@
   .chicago-row {
     display: flex;
     justify-content: center;
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: var(--rack-gap, 6px);
+    margin-bottom: var(--rack-gap, 6px);
+  }
+
+  /* Bouton à la taille --hit, l'image (52 px) déborde sans être coupée :
+     à 56 px c'est exactement l'affichage d'origine (52 + 2 × 2 de marge) */
+  .chicago-triangle-wrap .chicago-ball :global(.ball) {
+    display: block;
+    width: var(--hit);
+    height: var(--hit);
+    padding: 0;
+  }
+  .chicago-triangle-wrap .chicago-ball :global(.ball img) {
+    margin: calc((var(--hit) - 52px) / 2);
   }
 
   /* Bille perdue sur faute : grisée et barrée */

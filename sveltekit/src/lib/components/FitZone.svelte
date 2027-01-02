@@ -2,17 +2,26 @@
   FitZone — zone qui se réduit pour laisser la place au reste de l'écran.
 
   La zone de jeu (plateau, boutons) passe en priorité : si la page est plus
-  haute que l'écran, la zone prend d'abord la classe `tight` (la page y
-  resserre son contenu : `:global(.fit-zone.tight) .ma-carte { … }`). Si ça
-  ne suffit pas, elle rogne sa hauteur (jusqu'à `min` pixels) et son
+  haute que l'écran, on gagne de la place dans cet ordre :
+    1. la page resserre autre chose, en douceur (`squeeze`, étape 1 : par
+       exemple l'espace entre les billes) ;
+    2. la zone prend la classe `tight` (la page y resserre son contenu :
+       `:global(.fit-zone.tight) .ma-carte { … }`) ;
+    3. la page resserre encore, au maximum (`squeeze`, étape 2) ;
+    4. la zone rogne sa hauteur (jusqu'à `min` pixels) et son
   contenu défile à l'intérieur. L'élément marqué `aria-current="true"` (le
   joueur en cours) est ramené dans la partie visible à chaque changement.
   Un léger fondu en haut ou en bas indique qu'il reste du contenu caché.
 
   Usage :
-    <FitZone min={110}>
+    <FitZone min={110} squeeze={(overflow) => …}>
       …cartes des joueurs…
     </FitZone>
+
+  `squeeze(overflow, step)` : appelé avec 0 pour tout remettre à la taille
+  normale, puis avec les pixels qui manquent et l'étape (1 ou 2) ; doit
+  modifier le DOM tout de suite (style en ligne, pas d'état Svelte) et
+  renvoyer false quand il ne peut plus rien gagner à cette étape.
 
   Si même rognée au minimum la page ne tient pas, elle défile normalement.
 -->
@@ -21,10 +30,11 @@
    * @typedef {Object} Props
    * @property {import('svelte').Snippet} [children]
    * @property {number} [min]  hauteur minimale en pixels
+   * @property {(overflow: number, step?: number) => boolean} [squeeze]  resserre d'abord autre chose
    */
 
   /** @type {Props} */
-  let { children, min = 110 } = $props();
+  let { children, min = 110, squeeze } = $props();
 
   /** @type {HTMLDivElement|undefined} */
   let el = $state();
@@ -69,8 +79,22 @@
     // mesures sans affichage : la zone dépliée, puis resserrée si besoin
     const previous = el.style.maxHeight;
     el.style.maxHeight = 'none';
+    squeeze?.(0);
     let { overflow, natural } = measure(false);
-    if (overflow > 0) ({ overflow, natural } = measure(true));
+    let tight = false;
+    // ce que la page sait resserrer, quelques passes au plus par étape
+    const squeezeStep = (step) => {
+      for (let pass = 0; squeeze && overflow > 0 && pass < 4; pass++) {
+        if (!squeeze(overflow, step)) break;
+        ({ overflow, natural } = measure(tight));
+      }
+    };
+    squeezeStep(1);
+    if (overflow > 0) {
+      tight = true;
+      ({ overflow, natural } = measure(true));
+      squeezeStep(2);
+    }
     el.style.maxHeight = previous;
     const next = overflow > 0 ? Math.max(min, natural - overflow) : null;
     if (next === null || next >= natural) maxH = null;
