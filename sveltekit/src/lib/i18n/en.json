@@ -616,8 +616,6 @@
   },
   "blackball": {
     "winSub": "Congratulations!",
-    "teamA": "Team A",
-    "teamB": "Team B",
     "teams": "Teams",
     "toggleTeam": "Switch team",
     "randomize": "🔀 Random",
@@ -667,8 +665,6 @@
   },
   "pool": {
     "winSub": "Congratulations!",
-    "teamA": "Team A",
-    "teamB": "Team B",
     "teams": "Teams",
     "toggleTeam": "Switch team",
     "randomize": "🔀 Random",
@@ -928,12 +924,24 @@
     "error": "The rules could not be displayed. Please try again in a moment."
   },
   "teams": {
-    "teamA": "Team A",
-    "teamB": "Team B",
     "toggle": "Switch team",
     "randomize": "Random teams",
     "onePlayerPerTeam": "⚠️ Each team needs at least one player",
     "memberLine": "{n} pts · 🏅 {b}",
-    "winSub": "{players} • {score} points"
+    "winSub": "{players} • {score} points",
+    "gems": {
+      "sapphire": "Sapphire",
+      "ruby": "Ruby",
+      "lapis": "Lapis",
+      "garnet": "Garnet",
+      "turquoise": "Turquoise",
+      "coral": "Coral",
+      "azurite": "Azurite",
+      "carnelian": "Carnelian",
+      "iolite": "Iolite",
+      "spinel": "Spinel",
+      "tanzanite": "Tanzanite",
+      "jasper": "Jasper"
+    }
   }
 }

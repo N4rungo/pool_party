@@ -31,6 +31,7 @@
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
   import { nameSetup, profilesByName, resizeSetup, teamOrder } from '#lib/session/setup.js';
+  import { drawGemPair, gemLabels, isTeamLabel } from '#lib/session/teamNames.js';
   import {
     buildTeams,
     fillUnnamed,
@@ -164,7 +165,7 @@
     if (!pending) return;
     // match en équipes : la composition n'est plus connue, retour aux réglages
     const _t = get(t);
-    if (pending.players.some((n) => [_t('teams.teamA'), _t('teams.teamB')].includes(n))) return;
+    if (pending.players.some((n) => isTeamLabel(_t, n))) return;
     const p = pending.players;
     count = p.length;
     setupPlayers = p.map((name) => ({ name }));
@@ -195,7 +196,8 @@
   });
   const toggleTeam = (i) => (playerTeams = toggledTeam(playerTeams, i));
   const randomizeTeams = () => (playerTeams = shuffledTeams(count));
-  const teamLabels = () => ({ a: get(t)('teams.teamA'), b: get(t)('teams.teamB') });
+  /** Duo de pierres précieuses des équipes, tiré en arrivant au récapitulatif. */
+  let gemPair = $state(0);
   /**
    * Équipes de la partie lancée, dans l'ordre saisi : { label, players }.
    * null hors mode équipe.
@@ -206,7 +208,7 @@
   let firstTeam = 0;
   /** Équipes affichées au récapitulatif (3e écran). */
   const recapTeams = $derived(
-    teamsOn ? buildTeams(picks, playerTeams, { a: $t('teams.teamA'), b: $t('teams.teamB') }) : null
+    teamsOn ? buildTeams(picks, playerTeams, gemLabels($t, gemPair)) : null
   );
 
   function gotoSetup2() {
@@ -225,6 +227,7 @@
         return;
       }
       ({ picks, teams: playerTeams } = filled);
+      gemPair = drawGemPair();
     }
     setupPlayers = nameSetup(setupPlayers, picks, (i) =>
       get(t)('setup.defaultPlayer', { values: { n: i + 1 } })
@@ -235,7 +238,7 @@
   function launch() {
     orderPrompt.reset();
     teamSetup = teamsOn
-      ? buildTeams(picks, playerTeams, teamLabels()).map((tm) => ({
+      ? buildTeams(picks, playerTeams, gemLabels(get(t), gemPair)).map((tm) => ({
           label: tm.label,
           players: tm.players.map((p) => p.name)
         }))

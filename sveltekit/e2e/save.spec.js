@@ -11,7 +11,9 @@ import {
   addGuests,
   undoBtn,
   switchAfter,
-  setNumber
+  setNumber,
+  re,
+  TEAM_A
 } from './fixtures.js';
 
 const saved = (page) =>
@@ -136,7 +138,7 @@ test.describe('jeux « vainqueur »', () => {
     await addGuests(page, ['Alice', 'Bob', 'Carl']);
     await btn(page, '🎱 Lancer la partie !').click();
     await reloadAndResume(page);
-    await btn(page, '🏆 Équipe A').click();
+    await btn(page, re('^🏆 ', TEAM_A, '$')).click();
     await expect(page.getByRole('dialog')).toContainText('Alice & Carl');
   });
 

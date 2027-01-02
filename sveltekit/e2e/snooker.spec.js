@@ -1,4 +1,14 @@
-import { test, expect, history, btn, switchAfter, undoBtn } from './fixtures.js';
+import {
+  test,
+  expect,
+  history,
+  btn,
+  switchAfter,
+  undoBtn,
+  re,
+  TEAM_A,
+  TEAM_B
+} from './fixtures.js';
 
 const ball = (page, label) => page.getByRole('button', { name: new RegExp(`^${label}\\b`) });
 const pot = async (page, ...labels) => {
@@ -207,14 +217,17 @@ test.describe('snooker en équipes', () => {
     await page.getByRole('switch', { name: '👥 Mode équipe' }).click();
     await btn(page, 'Suivant →').click();
     await btn(page, 'Suivant →').click();
-    await expect(page.getByText('Équipe A : Joueur 1 & Joueur 3')).toBeVisible();
+    await expect(page.getByText(re(TEAM_A, ' : Joueur 1 & Joueur 3'))).toBeVisible();
     await switchAfter(page, 'Mode rapide').click();
     if (!match) await switchAfter(page, 'Ordre aléatoire').click();
     if (match) await switchAfter(page, 'Mode match').click();
     await btn(page, match ? '🏆 Lancer le match !' : '🎱 Lancer la partie !').click();
-    await expect(banner(page)).toContainText(/Tour de Joueur \d · Équipe [AB]/);
+    await expect(banner(page)).toContainText(
+      re('Tour de Joueur \\d · (', TEAM_A, '|', TEAM_B, ')')
+    );
   }
-  const card = (page, label) => page.locator('.snk-team-card', { hasText: label });
+  /** Carte de l'équipe A (bleue) ou B (rouge). */
+  const card = (page, team) => page.locator(`.snk-team-card.team-${team}`);
   /** Le joueur actif empoche tout ce qui reste (rouge + noire, puis les couleurs). */
   async function clear(page) {
     while (await ball(page, 'Rouge').count()) await pot(page, 'Rouge', 'Noire');
@@ -228,23 +241,24 @@ test.describe('snooker en équipes', () => {
       turns.push((await banner(page).locator('.snk-active-name').innerText()).trim());
       await btn(page, 'Suivant →').click();
     }
-    expect(turns).toEqual([
-      'Tour de Joueur 1 · Équipe A',
-      'Tour de Joueur 2 · Équipe B',
-      'Tour de Joueur 3 · Équipe A',
-      'Tour de Joueur 4 · Équipe B'
-    ]);
+    const a = await card(page, 'a').locator('.snk-team-label').innerText();
+    const b = await card(page, 'b').locator('.snk-team-label').innerText();
+    expect(turns.map((x) => x.toUpperCase())).toEqual(
+      [`Joueur 1 · ${a}`, `Joueur 2 · ${b}`, `Joueur 3 · ${a}`, `Joueur 4 · ${b}`].map((x) =>
+        `Tour de ${x}`.toUpperCase()
+      )
+    );
 
     await pot(page, 'Rouge', 'Noire');
     await fault(page); // Joueur 1 : 4 points pour l'équipe B
-    await expect(card(page, 'Équipe B')).toContainText('Fautes adverses : +4');
-    await expect(card(page, 'Équipe B').locator('.snk-card-score')).toHaveText('4');
-    await expect(card(page, 'Équipe A').locator('.snk-card-score')).toHaveText('8');
-    await expect(card(page, 'Équipe B').locator('[aria-current="true"]')).toContainText('Joueur 2');
+    await expect(card(page, 'b')).toContainText('Fautes adverses : +4');
+    await expect(card(page, 'b').locator('.snk-card-score')).toHaveText('4');
+    await expect(card(page, 'a').locator('.snk-card-score')).toHaveText('8');
+    await expect(card(page, 'b').locator('[aria-current="true"]')).toContainText('Joueur 2');
 
     await clear(page); // Joueur 2 : 4 + 67 (5 rouges restantes)
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText('Équipe B');
+    await expect(dialog).toContainText(re(TEAM_B));
     await expect(dialog).toContainText('Joueur 2 & Joueur 4');
     const [entry] = await history(page);
     expect(entry.teams).toEqual([
@@ -263,7 +277,7 @@ test.describe('snooker en équipes', () => {
     await btn(page, 'Partie suivante →').click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('🔀 Ordre de jeu');
-    await expect(dialog).toContainText(/Équipe [AB] casse/);
+    await expect(dialog).toContainText(re('(', TEAM_A, '|', TEAM_B, ') casse'));
     await btn(page, /Garder l.ordre/).click();
     await expect(page.locator('.snk-team-card')).toHaveCount(2);
 

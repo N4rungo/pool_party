@@ -40,6 +40,7 @@
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
   import { teamOrder } from '#lib/session/setup.js';
+  import { drawGemPair, gemLabels, isTeamLabel } from '#lib/session/teamNames.js';
   import { createOrderPrompt } from '#lib/session/orderPrompt.svelte.js';
   import NextOrderDialog from '#lib/components/NextOrderDialog.svelte';
   import {
@@ -173,8 +174,7 @@
     if (!pending) return;
     // match en équipes : la composition n'est plus connue, retour aux réglages
     const _t = get(t);
-    const labels = [_t('teams.teamA'), _t('teams.teamB')];
-    if (pending.players.some((n) => labels.includes(n))) return;
+    if (pending.players.some((n) => isTeamLabel(_t, n))) return;
     picks = pending.players.map((name) => ({ name, profileId: null }));
     count = picks.length;
     matchMode = true;
@@ -307,10 +307,10 @@
         return;
       }
       ({ picks, teams: playerTeams } = filled);
-      teamSetup = buildTeams(picks, playerTeams, {
-        a: _t('teams.teamA'),
-        b: _t('teams.teamB')
-      }).map((tm) => ({ label: tm.label, players: tm.players.map((p) => p.name) }));
+      teamSetup = buildTeams(picks, playerTeams, gemLabels(_t, drawGemPair())).map((tm) => ({
+        label: tm.label,
+        players: tm.players.map((p) => p.name)
+      }));
     }
     session.beginMatch(
       matchMode,
