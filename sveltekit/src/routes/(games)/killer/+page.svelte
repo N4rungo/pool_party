@@ -27,7 +27,8 @@
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
   import { nameSetup, profilesByName, resizeSetup } from '#lib/session/setup.js';
-  import { shuffle } from '#lib/utils.js';
+  import { createOrderPrompt } from '#lib/session/orderPrompt.svelte.js';
+  import NextOrderDialog from '#lib/components/NextOrderDialog.svelte';
   import { showToast } from '#lib/stores/toast.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
@@ -73,7 +74,7 @@
   const session = createGameSession({
     gameId: 'killer',
     initialPhase: 'setup1',
-    startNext: startGame,
+    startNext: requestNextGame,
     onUndo: () => {
       handActive = false;
       game = undo(game);
@@ -82,6 +83,7 @@
     persist: {
       snapshot: () => ({
         game,
+        ...orderPrompt.snapshot(),
         picks,
         setupPlayers,
         randomizeOrder,
@@ -91,6 +93,7 @@
         targetOpen
       }),
       restore: (d) => {
+        orderPrompt.restore(d);
         ({
           game,
           picks,
@@ -159,6 +162,7 @@
   }
 
   function launch() {
+    orderPrompt.reset();
     session.beginMatch(
       matchMode,
       setupPlayers.map((p) => p.name),
@@ -171,10 +175,30 @@
   let game = $state.raw(null);
   let winnerName = $state(null);
 
-  function startGame() {
+  /** Ordre entre les parties d'un match, et la question « Ordre de jeu ». */
+  const orderPrompt = createOrderPrompt(session);
+
+  // Partie suivante d'un match : à 3 joueurs ou plus avec l'ordre aléatoire,
+  // on demande s'il faut garder l'ordre ou le retirer au sort
+  function requestNextGame() {
+    orderPrompt.nextGame({
+      players: $state.snapshot(setupPlayers),
+      randomize: randomizeOrder,
+      previous: game?.players.map((p) => p.name) ?? null,
+      start: startGame
+    });
+  }
+
+  function startGame(reshuffle = false) {
     picksMap = profilesByName(picks);
-    const players = $state.snapshot(setupPlayers);
-    game = createInitialState(randomizeOrder ? shuffle(players) : players, jokerMode);
+    // « Garder l'ordre » : le joueur suivant commence, les autres suivent
+    // dans le même ordre ; « Nouvel ordre » : les autres sont retirés au sort
+    const players = orderPrompt.arrange($state.snapshot(setupPlayers), {
+      randomize: randomizeOrder,
+      previous: game?.players.map((p) => p.name) ?? null,
+      reshuffle
+    });
+    game = createInitialState(players, jokerMode);
     winnerName = null;
     handActive = false;
     jokerOpen = false;
@@ -608,6 +632,8 @@
 </Overlay>
 
 <!-- ============== FIN DE PARTIE / MATCH ============== -->
+<NextOrderDialog prompt={orderPrompt} />
+
 <SessionOverlays
   {session}
   trophy="🏆"

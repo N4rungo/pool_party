@@ -39,7 +39,9 @@
   import FitZone from '#lib/components/FitZone.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
-  import { matchOrder, teamOrder } from '#lib/session/setup.js';
+  import { teamOrder } from '#lib/session/setup.js';
+  import { createOrderPrompt } from '#lib/session/orderPrompt.svelte.js';
+  import NextOrderDialog from '#lib/components/NextOrderDialog.svelte';
   import {
     buildTeams,
     fillUnnamed,
@@ -94,9 +96,7 @@
         foulRule,
         picksMap,
         randomizeOrder,
-        seats,
-        askOrder,
-        keepChoice,
+        ...orderPrompt.snapshot(),
         teamMode,
         playerTeams,
         teamSetup,
@@ -109,9 +109,7 @@
         count = picks.length;
         foulRule = d.foulRule ?? 'respot';
         randomizeOrder = d.randomizeOrder ?? true;
-        seats = d.seats ?? null;
-        askOrder = d.askOrder ?? true;
-        keepChoice = d.keepChoice ?? null;
+        orderPrompt.restore(d);
         teamMode = d.teamMode ?? false;
         playerTeams = d.playerTeams ?? picks.map((_, i) => i % 2);
         teamSetup = d.teamSetup ?? null;
@@ -165,12 +163,8 @@
   /** @type {'alternate'|'winner'} */
   let breakOrder = $state('alternate');
   let picksMap = {};
-  /** Ordre de la 1re partie du match : la casse tourne dans cet ordre. */
-  let seats = null;
-  /** Demander l'ordre avant chaque partie (décoché : « Ne plus demander »). */
-  let askOrder = true;
-  /** Choix retenu quand on ne demande plus : true = nouvel ordre. */
-  let keepChoice = null;
+  /** Ordre entre les parties d'un match, et la question « Ordre de jeu ». */
+  const orderPrompt = createOrderPrompt(session);
 
   // Match resté en cours (page rechargée) : on relance une partie
   onMount(() => {
@@ -231,25 +225,21 @@
     if (teamSetup) return startTeamGame(reshuffle);
     const names = playerNames();
     picksMap = Object.fromEntries(names.map((n, i) => [n, picks[i]?.profileId ?? null]));
-    const { match } = session;
-    const firstGame = !match.isActive || match.results.length === 0;
-    const order = matchOrder(names, {
-      match,
-      randomize: randomizeOrder,
-      breakOrder,
-      previous: game?.players.map((p) => p.name) ?? null,
-      seats,
-      reshuffle
-    });
-    if (firstGame) {
-      seats = order;
-      askOrder = true;
-      keepChoice = null;
-    }
-    game = createInitialState(order, { foulRule });
+    const ordered = orderPrompt
+      .arrange(
+        names.map((name) => ({ name })),
+        {
+          randomize: randomizeOrder,
+          breakOrder,
+          previous: game?.players.map((p) => p.name) ?? null,
+          reshuffle
+        }
+      )
+      .map((p) => p.name);
+    game = createInitialState(ordered, { foulRule });
     clearWin();
     session.phase = 'game';
-    showToast(get(t)('chicago.toast.starts', { values: { name: order[0] } }));
+    showToast(get(t)('chicago.toast.starts', { values: { name: ordered[0] } }));
   }
 
   // En équipes : la casse alterne entre les équipes (ou va à l'équipe
@@ -272,13 +262,12 @@
     picksMap = Object.fromEntries(picks.map((p) => [p.name.trim(), p.profileId ?? null]));
     const { match } = session;
     const firstGame = !match.isActive || match.results.length === 0;
-    const order = nextTeamOrder(reshuffle);
+    const next = nextTeamOrder(reshuffle);
     if (firstGame) {
-      firstTeam = order.starterTeam;
-      askOrder = true;
-      keepChoice = null;
+      firstTeam = next.starterTeam;
+      orderPrompt.reset();
     }
-    game = createTeamState(order.teams, { starterTeam: order.starterTeam, foulRule });
+    game = createTeamState(next.teams, { starterTeam: next.starterTeam, foulRule });
     clearWin();
     session.phase = 'game';
     showToast(
@@ -287,44 +276,26 @@
   }
 
   // ── Partie suivante d'un match : garder l'ordre ou le retirer ──
-  let orderOpen = $state(false);
-  let orderDontAsk = $state(false);
-  let nextBreaker = $state('');
-  let nextBreakerTeam = $state(false);
-
   function requestNextGame() {
-    const { match } = session;
-    const mixable = teamSetup ? teamSetup.some((tm) => tm.players.length > 1) : picks.length >= 3;
-    const asks = match.isActive && match.results.length > 0 && randomizeOrder && mixable;
-    if (!asks) return startGame();
-    if (!askOrder) return startGame(keepChoice === true);
-    orderDontAsk = false;
-    orderOpen = true;
-    nextBreakerTeam = !!teamSetup;
     if (teamSetup) {
-      nextBreaker = teamSetup[nextTeamOrder().starterTeam].label;
-      return;
+      return orderPrompt.next({
+        asks: randomizeOrder && teamSetup.some((tm) => tm.players.length > 1),
+        breaker: () => teamSetup[nextTeamOrder().starterTeam].label,
+        team: true,
+        start: startGame
+      });
     }
-    nextBreaker = matchOrder(playerNames(), {
-      match,
+    orderPrompt.nextGame({
+      players: playerNames().map((name) => ({ name })),
       randomize: randomizeOrder,
       breakOrder,
       previous: game?.players.map((p) => p.name) ?? null,
-      seats
-    })[0];
-  }
-
-  function chooseOrder(reshuffle) {
-    orderOpen = false;
-    if (orderDontAsk) {
-      askOrder = false;
-      keepChoice = reshuffle;
-    }
-    startGame(reshuffle);
+      start: startGame
+    });
   }
 
   function handleLaunch() {
-    seats = null;
+    orderPrompt.reset();
     teamSetup = null;
     if (teamsOn) {
       const _t = get(t);
@@ -833,26 +804,7 @@
 </SessionOverlays>
 
 <!-- ===== MATCH : ORDRE DE LA PARTIE SUIVANTE ===== -->
-<Overlay open={orderOpen} onclose={() => chooseOrder(false)}>
-  <h2 style="text-align:center;margin-bottom:6px;">{$t('chicago.orderTitle')}</h2>
-  <div class="chicago-order-hint">
-    {$t(nextBreakerTeam ? 'chicago.orderBreakerTeam' : 'chicago.orderBreaker', {
-      values: { name: nextBreaker }
-    })}
-  </div>
-  <label class="chicago-order-dontask">
-    <input type="checkbox" bind:checked={orderDontAsk} />
-    {$t('chicago.orderDontAsk')}
-  </label>
-  {#snippet footer()}
-    <button class="btn-main btn-gold" onclick={() => chooseOrder(true)}>
-      {$t('chicago.orderNew')}
-    </button>
-    <button class="btn-main btn-gray" onclick={() => chooseOrder(false)}>
-      {$t('chicago.orderKeep')}
-    </button>
-  {/snippet}
-</Overlay>
+<NextOrderDialog prompt={orderPrompt} />
 
 <!-- ===== OVERLAY RÈGLES ===== -->
 <RulesViewer gameId="chicago" open={rulesOpen} onclose={() => (rulesOpen = false)} />
@@ -1165,27 +1117,6 @@
   .chicago-rank-break {
     color: rgba(var(--color-text-rgb), 0.6);
     font-size: 12px;
-  }
-
-  /* ===== Fenêtre « Ordre de la partie suivante » ===== */
-  .chicago-order-hint {
-    text-align: center;
-    font-size: 14px;
-    color: rgba(var(--color-text-rgb), 0.75);
-    margin-bottom: 14px;
-  }
-  .chicago-order-dontask {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 13px;
-    color: rgba(var(--color-text-rgb), 0.7);
-  }
-  .chicago-order-dontask input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--color-gold);
   }
 
   /* ===== Barre du bas ===== */

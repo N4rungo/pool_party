@@ -30,7 +30,9 @@
   import MatchSetup from '#lib/components/MatchSetup.svelte';
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
-  import { nameSetup, playOrder, profilesByName, resizeSetup } from '#lib/session/setup.js';
+  import { nameSetup, profilesByName, resizeSetup } from '#lib/session/setup.js';
+  import { createOrderPrompt } from '#lib/session/orderPrompt.svelte.js';
+  import NextOrderDialog from '#lib/components/NextOrderDialog.svelte';
   import { showToast } from '#lib/stores/toast.js';
   import { t } from 'svelte-i18n';
   import { get } from 'svelte/store';
@@ -64,7 +66,7 @@
   const session = createGameSession({
     gameId: 'snooker',
     initialPhase: 'setup1',
-    startNext: startGame,
+    startNext: requestNextGame,
     onUndo: () => {
       game = undo(game);
       winnerName = null;
@@ -78,6 +80,7 @@
       // une faute (mode expert), bille libre.
       snapshot: () => ({
         game,
+        ...orderPrompt.snapshot(),
         picks,
         setupPlayers,
         randomizeOrder,
@@ -94,6 +97,7 @@
         freeBallAskOpen
       }),
       restore: (d) => {
+        orderPrompt.restore(d);
         ({
           game,
           picks,
@@ -166,6 +170,7 @@
   }
 
   function launch() {
+    orderPrompt.reset();
     session.beginMatch(
       matchMode,
       setupPlayers.map((p) => p.name),
@@ -183,14 +188,29 @@
   let isDraw = $state(false);
   let drawScore = $state(0);
 
-  function startGame() {
+  /** Ordre entre les parties d'un match, et la question « Ordre de jeu ». */
+  const orderPrompt = createOrderPrompt(session);
+
+  // Partie suivante d'un match : à 3 joueurs ou plus avec l'ordre aléatoire,
+  // on demande s'il faut garder l'ordre ou le retirer au sort
+  function requestNextGame() {
+    orderPrompt.nextGame({
+      players: $state.snapshot(setupPlayers),
+      randomize: randomizeOrder,
+      breakOrder,
+      previous: game?.players.map((p) => p.name) ?? null,
+      start: startGame
+    });
+  }
+
+  function startGame(reshuffle = false) {
     picksMap = profilesByName(picks);
-    const players = playOrder($state.snapshot(setupPlayers), {
-      match: session.match,
+    const players = orderPrompt.arrange($state.snapshot(setupPlayers), {
       randomize: randomizeOrder,
       breakOrder,
       // ordre de la partie qui vient de se terminer (match)
-      previous: game?.players.map((p) => p.name) ?? null
+      previous: game?.players.map((p) => p.name) ?? null,
+      reshuffle
     });
     game = createInitialState(players, mode, shortMode);
     winnerName = null;
@@ -850,6 +870,8 @@
 </Overlay>
 
 <!-- ============== FIN DE PARTIE / MATCH ============== -->
+<NextOrderDialog prompt={orderPrompt} />
+
 <SessionOverlays
   {session}
   trophy={isDraw ? '🤝' : '🏆'}
