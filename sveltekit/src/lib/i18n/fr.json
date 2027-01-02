@@ -491,8 +491,7 @@
       "color": "🔵 Jouer une couleur",
       "endgame": "Phase finale — jouer : {ball}"
     },
-    "foulsLine": "⚠️ Fautes adverses : +{n}",
-    "teamTip": "👥 Les équipes alternent, et les partenaires se relaient à chaque tour. Une faute donne ses points à l’équipe adverse."
+    "teamTip": "Les partenaires se relaient à chaque tour."
   },
   "carom": {
     "winSub": "Score atteint !",

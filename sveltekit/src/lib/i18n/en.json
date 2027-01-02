@@ -491,8 +491,7 @@
       "color": "🔵 Play a colour",
       "endgame": "Final phase — play: {ball}"
     },
-    "foulsLine": "⚠️ Opponent fouls: +{n}",
-    "teamTip": "👥 Teams alternate, and partners take turns. A foul gives its points to the other team."
+    "teamTip": "Partners take turns."
   },
   "carom": {
     "winSub": "Target reached!",

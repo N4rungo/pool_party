@@ -689,10 +689,16 @@
 
     <div class="popup-box setup-box">
       {#if teamsOn}
-        <button class="snk-shuffle-teams" onclick={randomizeTeams}>
-          <ShuffleIcon size={16} />
-          {$t('teams.randomize')}
-        </button>
+        <div class="snk-shuffle-row">
+          <button
+            class="snk-shuffle-teams"
+            onclick={randomizeTeams}
+            title={$t('teams.randomize')}
+            aria-label={$t('teams.randomize')}
+          >
+            <ShuffleIcon size={18} />
+          </button>
+        </div>
       {/if}
       <PlayerSetupList
         bind:picks
@@ -806,11 +812,6 @@
                     </small>
                   </div>
                 {/each}
-                {#if tm.fouls > 0}
-                  <div class="snk-member snk-member-fouls">
-                    <small>{$t('snooker.foulsLine', { values: { n: tm.fouls } })}</small>
-                  </div>
-                {/if}
               </div>
             </div>
           {/each}
@@ -1300,9 +1301,6 @@
     opacity: 0.75;
     white-space: nowrap;
   }
-  .snk-member-fouls {
-    justify-content: center;
-  }
   .snk-active-team {
     font-size: 13px;
     color: rgb(100, 181, 246);
@@ -1316,19 +1314,27 @@
     margin-top: 14px;
     text-align: left;
   }
+  .snk-shuffle-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+  }
   .snk-shuffle-teams {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 2px solid rgba(var(--color-text-rgb), 0.2);
+    background: rgba(var(--color-text-rgb), 0.08);
+    color: rgba(var(--color-text-rgb), 0.6);
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    margin: 0 auto 12px;
-    padding: 6px 14px;
-    border-radius: 20px;
-    border: 1px solid rgba(var(--color-text-rgb), 0.25);
-    background: rgba(0, 0, 0, 0.2);
-    color: inherit;
-    font-size: 13px;
-    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .snk-shuffle-teams:active {
+    background: rgba(var(--color-text-rgb), 0.15);
+    color: white;
   }
 
   /* ===== Scoreboard ===== */

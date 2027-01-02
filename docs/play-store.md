@@ -84,6 +84,7 @@ Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures
 - [x] **1.6.40** : question « 🔀 Ordre de jeu » entre les parties d’un match (3 joueurs ou plus, ordre aléatoire) étendue au Snooker, au 5 Ball, au Casin, au 14-1, à la carambole et au Killer ; composant et logique partagés
 - [x] **1.6.41** : Snooker en équipes (3 joueurs ou plus : équipes qui alternent A1, B1, A2, B2, fautes pour l’équipe adverse, cartes par équipe comme au Chicago) ; plus de bille 🎱 devant le joueur actif des équipes du Chicago
 - [x] **1.6.42** : noms d’équipe tirés au sort parmi des duos de pierres précieuses (Saphir / Rubis, Lapis / Grenat…) à la place de « Équipe A / B », dans tous les jeux en équipes
+- [x] **1.6.43** : Snooker en équipes : bouton 🔀 compact pour tirer les équipes (comme au Pool), plus de ligne « Fautes adverses », rappel raccourci
 - [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »

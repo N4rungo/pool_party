@@ -250,8 +250,7 @@ test.describe('snooker en équipes', () => {
     );
 
     await pot(page, 'Rouge', 'Noire');
-    await fault(page); // Joueur 1 : 4 points pour l'équipe B
-    await expect(card(page, 'b')).toContainText('Fautes adverses : +4');
+    await fault(page); // Joueur 1 : 4 points pour l'équipe B, comptés dans son total
     await expect(card(page, 'b').locator('.snk-card-score')).toHaveText('4');
     await expect(card(page, 'a').locator('.snk-card-score')).toHaveText('8');
     await expect(card(page, 'b').locator('[aria-current="true"]')).toContainText('Joueur 2');
