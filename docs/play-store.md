@@ -81,6 +81,7 @@ Tout est rangé dans le dossier `store/` du dépôt (textes, script des captures
 - [x] **1.6.37** : Chicago en équipes (3 ou 4 joueurs, 2 contre 2 ou 2 contre 1) : objectif 61 par équipe, équipes qui alternent et joueurs qui tournent, cartes d’équipe avec le détail de chaque joueur ; stats : victoires et breaks seulement ; le triangle passe en priorité sur un écran bas (cartes resserrées puis défilantes, joueur en cours toujours visible)
 - [x] **1.6.38** : Chicago : triangle adaptatif ; espacement normal sur les grands écrans, billes resserrées (zone à toucher de 56 à 38 px, taille visible inchangée) avant de resserrer puis rogner les cartes quand la hauteur manque
 - [x] **1.6.39** : match à 3 ou 4 joueurs : « 🔀 Nouvel ordre » change toujours l’ordre (à 3 joueurs, les deux autres échangent leur place ; en équipes, au moins une équipe change)
+- [x] **1.6.40** : question « 🔀 Ordre de jeu » entre les parties d’un match (3 joueurs ou plus, ordre aléatoire) étendue au Snooker, au 5 Ball, au Casin, au 14-1, à la carambole et au Killer ; composant et logique partagés
 - [x] Textes fr + en : titre (30 caractères), description courte (80), description longue (4000)
   - Titre fr « Pool Party – Scores billard », en « Pool Party – Billiards Scores »
   - Description courte fr : « Le compteur de score pour vos parties de billard, du 8-Ball au Snooker. »

@@ -184,7 +184,13 @@
     "tie": "Tie:",
     "winner": "Match winner:",
     "playAgain": "🔄 Play another match",
-    "home": "🏠 Home"
+    "home": "🏠 Home",
+    "orderTitle": "🔀 Playing order",
+    "orderBreaker": "{name} breaks. What about the other players?",
+    "orderBreakerTeam": "{name} breaks. What about the order within each team?",
+    "orderNew": "🔀 New order",
+    "orderKeep": "Keep the order",
+    "orderDontAsk": "Don't ask again for this match"
   },
   "setup": {
     "searchOrType": "Search or type a name…",
@@ -418,11 +424,6 @@
     "targetTip": "🎯 Target: {target} points",
     "settledSub": "Nobody can reach {target} any more: ranked by score",
     "points": "{n} pts",
-    "orderTitle": "🔀 Playing order",
-    "orderBreaker": "{name} breaks. What about the other players?",
-    "orderNew": "🔀 New order",
-    "orderKeep": "Keep the order",
-    "orderDontAsk": "Don't ask again for this match",
     "teamA": "Team A",
     "teamB": "Team B",
     "toggleTeam": "Switch team",
@@ -430,8 +431,7 @@
     "onePlayerPerTeam": "⚠️ Each team needs at least one player",
     "targetTeamTip": "🎯 Target: {target} points per team",
     "memberLine": "{n} pts · 🏅 {b}",
-    "teamWinSub": "{players} • {score} points",
-    "orderBreakerTeam": "{name} breaks. What about the order within each team?"
+    "teamWinSub": "{players} • {score} points"
   },
   "snooker": {
     "winSub": "{score} points • Best break: {breakMax}",
