@@ -195,7 +195,7 @@
     }
   });
   const toggleTeam = (i) => (playerTeams = toggledTeam(playerTeams, i));
-  const randomizeTeams = () => (playerTeams = shuffledTeams(count));
+  const randomizeTeams = () => (playerTeams = shuffledTeams(count, Math.random, playerTeams));
   /** Duo de pierres précieuses des équipes, tiré en arrivant au récapitulatif. */
   let gemPair = $state(0);
   /**

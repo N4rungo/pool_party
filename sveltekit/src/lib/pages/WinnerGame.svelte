@@ -34,6 +34,7 @@
   import SessionOverlays from '#lib/session/SessionOverlays.svelte';
   import { onMount } from 'svelte';
   import { drawGemPair, gemLabels } from '#lib/session/teamNames.js';
+  import { freshIndex, freshShuffle } from '#lib/session/freshDraw.js';
   import { createGameSession } from '#lib/session/gameSession.svelte.js';
   import { showToast } from '#lib/stores/toast.js';
   import {
@@ -133,7 +134,8 @@
 
   // ── Gestion des équipes ────────────────────────────────
   const toggleTeam = (i) => (playerTeams = toggledTeam(playerTeams, i));
-  const randomizeTeams = () => (playerTeams = shuffledTeams(picks.length));
+  const randomizeTeams = () =>
+    (playerTeams = shuffledTeams(picks.length, Math.random, playerTeams));
 
   // ── État de partie ─────────────────────────────────────
   let game = $state.raw(null);
@@ -176,15 +178,11 @@
       startTeamGame(randomOrder ? null : 0);
     } else {
       // ── Mode individuel ──
-      const finalPicks = $state
+      const named = $state
         .snapshot(picks)
         .map((p, i) => (p.name.trim() ? p : { ...p, name: defaultName(i) }));
-      if (randomOrder) {
-        for (let i = finalPicks.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [finalPicks[i], finalPicks[j]] = [finalPicks[j], finalPicks[i]];
-        }
-      }
+      // tirage : jamais le même ordre que le précédent
+      const finalPicks = randomOrder ? freshShuffle(named) : named;
       gamePlayers = finalPicks;
       picksMap = Object.fromEntries(finalPicks.map((p) => [p.name, p.profileId]));
       session.beginMatch(
@@ -196,8 +194,15 @@
     }
   }
 
+  // Casseur tiré au sort (1re partie, « Rejouer ») : jamais le même que la
+  // fois d'avant, avec les mêmes joueurs
+  const playersKey = (names) => [...names].sort().join('|');
+
   function startIndividualGame(initialBreakerIndex = null) {
-    game = createIndividualState(gamePlayers, gameBreakOrder, initialBreakerIndex);
+    const breaker =
+      initialBreakerIndex ??
+      freshIndex(`breaker:${playersKey(gamePlayers.map((p) => p.name))}`, gamePlayers.length);
+    game = createIndividualState(gamePlayers, gameBreakOrder, breaker);
     winnerIndex = null;
     winnerPickOpen = false;
     session.phase = 'game';
@@ -205,7 +210,9 @@
   }
 
   function startTeamGame(initialBreakerIndex = null) {
-    game = createTeamState(gameTeams, gameBreakOrder, initialBreakerIndex);
+    const teamsKey = gameTeams.map((tm) => playersKey(tm.players.map((p) => p.name))).sort();
+    const breaker = initialBreakerIndex ?? freshIndex(`breakerTeam:${teamsKey.join('/')}`, 2);
+    game = createTeamState(gameTeams, gameBreakOrder, breaker);
     winTeamIndex = null;
     session.phase = 'game';
     showToast(
