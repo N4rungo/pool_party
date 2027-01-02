@@ -343,3 +343,29 @@ for (const teams of [false, true]) {
     }
   });
 }
+
+// Triangle adaptatif : espacement normal sur un grand écran, resserré avant
+// de rogner les cartes quand la hauteur manque.
+for (const [height, spaced] of [
+  [915, true],
+  [800, false]
+]) {
+  test(`triangle en ${height} px de haut : ${spaced ? 'espacement normal' : 'resserré, cartes entières'}`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 412, height });
+    await page.goto('chicago');
+    await setNumber(page, 2, 4);
+    await addGuests(page, ['Alice', 'Bob', 'Chloé', 'Dan']);
+    await btn(page, '🎱 Lancer la partie !').click();
+    const ball = await btn(page, 'Bille 1').boundingBox();
+    if (spaced) expect(ball.height).toBe(56);
+    else expect(ball.height).toBeLessThan(56);
+    expect(ball.height).toBeGreaterThanOrEqual(38);
+    // aucune carte rognée : toutes entièrement visibles
+    for (const card of await page.locator('.chicago-score-card').all()) {
+      await expect(card).toBeInViewport({ ratio: 1 });
+    }
+    await expect(page.locator('.fit-zone.clipped')).toHaveCount(0);
+  });
+}
