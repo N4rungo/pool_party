@@ -381,6 +381,55 @@ test('filtres des stats : une ligne de jeux qui glisse, le choix reste visible',
   ).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('fiche joueur : onglets Par jeu / Historique, pilules de jeux comme les stats globales', async ({
+  page
+}) => {
+  await createProfiles(page, ['Alice', 'Bob']);
+  await page.evaluate(() => {
+    const ids = Object.fromEntries(
+      JSON.parse(localStorage.getItem('pool_party_profiles')).map((p) => [p.name, p.id])
+    );
+    const players = [
+      { name: 'Alice', profileId: ids.Alice },
+      { name: 'Bob', profileId: ids.Bob }
+    ];
+    const t = Date.now();
+    const games = ['chicago', 'snooker', 'straightpool', 'carom', 'killer', 'casin', 'nineball'];
+    localStorage.setItem(
+      'pool_party_history',
+      JSON.stringify(
+        games.map((gameId, k) => ({
+          id: gameId,
+          gameId,
+          playedAt: t - k * 60000,
+          players,
+          winners: [k === 1 ? 'Alice' : 'Bob'],
+          scores: { Alice: 40, Bob: 30 },
+          extras: { Alice: { breakMax: 12 }, Bob: { breakMax: 5 } }
+        }))
+      )
+    );
+  });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('stats');
+  await btn(page, /Alice/).click();
+
+  // Par jeu : une ligne de pilules qui glisse, le premier jeu (ordre de l'accueil) choisi
+  const games = page.getByRole('group', { name: 'Jeu' });
+  expect((await games.boundingBox()).height).toBeLessThan(50);
+  await expect(games.getByRole('button').first()).toHaveAttribute('aria-pressed', 'true');
+  await games.getByRole('button', { name: 'Snooker' }).click();
+  await expect(page.locator('.stat-card').nth(1)).toContainText('1'); // 1 victoire au Snooker
+
+  // Historique : filtres jeu et période, comme dans les stats globales
+  await btn(page, 'Historique').click();
+  const rows = page.locator('.history-row');
+  await expect(rows).toHaveCount(7);
+  await page.getByRole('group', { name: 'Jeu' }).getByRole('button', { name: 'Killer' }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'Période' })).toBeVisible();
+});
+
 test.describe('réglages', () => {
   test('thème : appliqué et conservé', async ({ page }) => {
     await page.goto('settings');

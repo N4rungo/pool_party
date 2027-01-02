@@ -3,12 +3,14 @@
   import { resolve } from '$app/paths';
   import { goto } from '$app/navigation';
   import { profilesStore, renameProfile } from '#lib/stores/profiles.js';
-  import { historyStore } from '#lib/stores/history.js';
+  import { historyStore, PERIODS, filterByPeriod } from '#lib/stores/history.js';
   import { globalStats, gameStats, playedGameIds } from '#lib/utils/stats.js';
   import { GAMES } from '#lib/games.js';
   import { getProgress as getRdsProgress } from '#lib/stores/rds.js';
   import { t } from 'svelte-i18n';
   import HistoryList from '#lib/components/HistoryList.svelte';
+  import ChipScroller from '#lib/components/ChipScroller.svelte';
+  import SegmentedControl from '#lib/components/SegmentedControl.svelte';
 
   const MAX_NAME = 16;
 
@@ -30,26 +32,36 @@
   // jouée ni comme victoire (RDS n'est pas suivi via l'historique de match).
   let rdsProgress = $derived(getRdsProgress(profileId));
 
-  // Default tab: first game played, or 'historique'
-  let tab = $state('historique');
-  // Set initial tab once games are known (then the user navigates freely)
-  let initialTabSet = false;
+  // Onglets comme dans les stats globales : « Par jeu » (un jeu choisi dans
+  // les pilules), « Historique » (filtres jeu et période)
+  let tab = $state('jeux');
+  let selectedGameId = $state('');
+  // jeu choisi : le premier joué, tant qu'on n'en a pas choisi un autre
   $effect.pre(() => {
-    if (!initialTabSet && games.length > 0) {
-      tab = games[0].id;
-      initialTabSet = true;
-    }
+    if (!gameIds.includes(selectedGameId)) selectedGameId = games[0]?.id ?? '';
   });
+  const showGames = $derived(tab === 'jeux' && games.length > 0);
 
   let currentGameStats = $derived(
-    tab !== 'historique' && gameIds.includes(tab) ? gameStats($historyStore, profileId, tab) : null
+    showGames ? gameStats($historyStore, profileId, selectedGameId) : null
   );
+  let gameOptions = $derived(games.map((g) => ({ id: g.id, label: $t('games.names.' + g.id) })));
 
-  // History for this profile, newest first
+  // Historique du joueur, du plus récent au plus ancien
+  let histGameId = $state('all');
+  let histPeriodId = $state('all');
   let history = $derived(
-    $historyStore
+    filterByPeriod($historyStore, histPeriodId)
       .filter((e) => e.players.some((p) => p.profileId === profileId))
+      .filter((e) => histGameId === 'all' || e.gameId === histGameId)
       .sort((a, b) => b.playedAt - a.playedAt)
+  );
+  let histGameOptions = $derived([
+    { id: 'all', label: $t('stats.history.allGames') },
+    ...gameOptions
+  ]);
+  let periodOptions = $derived(
+    PERIODS.map((p) => ({ id: p.id, label: $t('stats.periods.' + p.id) }))
   );
 
   // ── Rename ───────────────────────────────────────────────────────────────
@@ -126,14 +138,12 @@
       </div>
     </div>
 
-    <!-- Tabs: one per game + Historique -->
+    <!-- Onglets : Par jeu / Historique -->
     {#if games.length > 0}
       <div class="tabs-bar">
-        {#each games as g}
-          <button class="tab-btn" class:active={tab === g.id} onclick={() => (tab = g.id)}>
-            {$t('games.names.' + g.id)}
-          </button>
-        {/each}
+        <button class="tab-btn" class:active={tab === 'jeux'} onclick={() => (tab = 'jeux')}>
+          {$t('stats.byGame')}
+        </button>
         <button
           class="tab-btn"
           class:active={tab === 'historique'}
@@ -145,18 +155,41 @@
     {/if}
 
     <!-- ── Historique ── -->
-    {#if tab === 'historique'}
+    {#if !showGames}
       <div class="tab-content">
+        {#if games.length > 0}
+          <div class="filters-row">
+            <ChipScroller
+              options={histGameOptions}
+              bind:value={histGameId}
+              label={$t('stats.filter.game')}
+            />
+            <SegmentedControl
+              options={periodOptions}
+              bind:value={histPeriodId}
+              label={$t('stats.filter.period')}
+            />
+          </div>
+        {/if}
         {#if history.length === 0}
           <div class="empty-state">{$t('stats.detail.noGames')}</div>
         {:else}
-          <HistoryList entries={history} {profileId} />
+          {#key histGameId + histPeriodId}
+            <HistoryList entries={history} {profileId} />
+          {/key}
         {/if}
       </div>
 
       <!-- ── Stats par jeu ── -->
     {:else if currentGameStats}
       <div class="tab-content">
+        <div class="filters-row">
+          <ChipScroller
+            options={gameOptions}
+            bind:value={selectedGameId}
+            label={$t('stats.filter.game')}
+          />
+        </div>
         <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-value">{currentGameStats.played}</div>
@@ -178,7 +211,9 @@
             <div class="stat-card">
               <div class="stat-value">{currentGameStats.maxScore}</div>
               <div class="stat-label">
-                {$t('stats.gameScore.' + tab, { default: $t('stats.gameScore.default') })}
+                {$t('stats.gameScore.' + selectedGameId, {
+                  default: $t('stats.gameScore.default')
+                })}
                 {$t('stats.detail.max')}
               </div>
             </div>
@@ -187,7 +222,9 @@
             <div class="stat-card">
               <div class="stat-value">{currentGameStats.avgScore}</div>
               <div class="stat-label">
-                {$t('stats.gameScore.' + tab, { default: $t('stats.gameScore.default') })}
+                {$t('stats.gameScore.' + selectedGameId, {
+                  default: $t('stats.gameScore.default')
+                })}
                 {$t('stats.detail.avg')}
               </div>
             </div>
@@ -339,20 +376,25 @@
   .tabs-bar {
     display: flex;
     gap: 6px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .filters-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
   }
 
   .tab-btn {
     flex: 1;
-    min-width: fit-content;
-    padding: 9px 8px;
+    padding: 10px 6px;
     border: 1px solid rgba(var(--color-text-rgb), 0.12);
     border-radius: 12px;
     background: rgba(0, 0, 0, 0.2);
-    color: rgba(var(--color-text-rgb), 0.5);
+    color: rgba(var(--color-text-rgb), 0.55);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: bold;
     cursor: pointer;
     text-transform: uppercase;
