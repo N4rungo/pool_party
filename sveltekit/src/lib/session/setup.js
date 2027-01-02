@@ -78,7 +78,8 @@ export function playOrder(
  *   1re partie (`seats`) : personne ne casse deux fois avant que tout le
  *   monde ait cassé ;
  * - les autres : l'ordre de la partie précédente, à partir du casseur, ou
- *   un nouveau tirage (`reshuffle`).
+ *   un nouveau tirage (`reshuffle`), toujours différent de cet ordre-là
+ *   (à 3 joueurs : les deux autres échangent leur place).
  * Hors match, ou à la 1re partie : comme playOrder.
  *
  * @param {string[]} names joueurs de la partie
@@ -104,9 +105,26 @@ export function matchOrder(
     breakOrder === 'winner' && winners.length === 1 && names.includes(winners[0])
       ? winners[0]
       : table[match.results.length % table.length];
-  if (reshuffle) return [breaker, ...random(base.filter((n) => n !== breaker))];
   const i = base.indexOf(breaker);
-  return [...base.slice(i), ...base.slice(0, i)];
+  const kept = [...base.slice(i), ...base.slice(0, i)];
+  if (reshuffle) return [breaker, ...reshuffled(kept.slice(1), random)];
+  return kept;
+}
+
+const sameOrder = (a, b) => a.every((n, k) => n === b[k]);
+
+/**
+ * Nouveau tirage de `list`, forcément différent de l'ordre de départ dès
+ * 2 éléments : « 🔀 Nouvel ordre » change toujours quelque chose. On retire
+ * au sort (10 essais au plus), puis, par sécurité, on décale d'un cran.
+ */
+export function reshuffled(list, random = shuffle) {
+  if (list.length < 2) return [...list];
+  for (let k = 0; k < 10; k++) {
+    const next = random(list);
+    if (!sameOrder(next, list)) return next;
+  }
+  return [...list.slice(1), list[0]];
 }
 
 /**
@@ -117,7 +135,8 @@ export function matchOrder(
  * si `randomize`, sinon l'équipe A commence, dans l'ordre saisi.
  * Ensuite : la casse alterne à partir de `firstTeam` (ou va à l'équipe
  * gagnante, option « vainqueur ») ; l'ordre dans chaque équipe est celui de
- * la partie d'avant (`previous`), ou tiré à nouveau avec `reshuffle`.
+ * la partie d'avant (`previous`), ou tiré à nouveau avec `reshuffle` : au
+ * moins une équipe change alors d'ordre.
  *
  * @param {{ label: string, players: string[] }[]} teams  les deux équipes, ordre saisi
  * @returns {{ teams: { label: string, players: string[] }[], starterTeam: number }}
@@ -148,7 +167,17 @@ export function teamOrder(
       ? winnerTeam
       : (firstTeam + match.results.length) % 2;
   return {
-    teams: withPlayers(base.map((list) => (reshuffle ? random(list) : [...list]))),
+    teams: withPlayers(reshuffle ? reshuffledTeams(base, random) : base.map((l) => [...l])),
     starterTeam
   };
+}
+
+/** Nouveaux ordres dans les équipes : au moins une équipe de 2 ou plus change. */
+function reshuffledTeams(lists, random) {
+  for (let k = 0; k < 10; k++) {
+    const next = lists.map((l) => random(l));
+    if (next.some((l, t) => !sameOrder(l, lists[t]))) return next;
+  }
+  const t = lists.findIndex((l) => l.length > 1);
+  return lists.map((l, i) => (i === t ? reshuffled(l, random) : [...l]));
 }
